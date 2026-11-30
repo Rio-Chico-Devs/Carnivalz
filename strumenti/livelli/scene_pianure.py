@@ -807,10 +807,39 @@ def fai_scena(nome, z, anteprime=None):
         ponti |= _prato.distanza(r_, 3) <= 3
     erba_alta(out, z.get('erba_alta', []), rng)
     funghi(out, z.get('funghi', []), rng)
+    for i in z.get('si_sale', []):
+        # in cima, la pietra chiara (come nel disegno di Bru): la base, le macchie piu' scure allungate, i sassolini;
+        # verso l'orlo torna l'erba a ciuffi
+        P_ = [tuple(int(v) for v in c) for c in _tav.tavolozze()['pietra']]
+        cima = alti[i] & (_prato.distanza(~alti[i], 10) > 2 + (_prato.liscio(H, W, 8, 8, 71) * 5).astype(int))
+        mac = _prato.liscio(H, W, 30, 12, 72)
+        out[cima] = P_[4]
+        out[cima & (mac > 0.6)] = P_[3]
+        out[cima & (mac < 0.12)] = P_[5]
+        for _ in range(500):
+            x_, y_ = int(rng.integers(0, W - 2)), int(rng.integers(0, H - 2))
+            if cima[y_, x_] and cima[y_ + 1, x_ + 1]:
+                out[y_, x_:x_ + 2] = P_[5]; out[y_ + 1, x_:x_ + 2] = P_[3]
+        duro |= cima
     for (f, faccia, caverne), a_ in zip(ripiani, alti):
         par, labbro, bocche = rupe(out, a_, faccia, rng, caverne, z['seme'])
         parete |= par
         duro |= par | labbro
+    # i ripiani su cui si sale ('si_sale': i loro indici in 'ripiani'), lontano dall'orlo; le scalette nella parete
+    sopra = np.zeros((H, W), bool)
+    for i in z.get('si_sale', []):
+        sopra |= alti[i] & (_prato.distanza(~alti[i], 10) > 8)
+    scale = np.zeros((H, W), bool)
+    for (x0, y0, x1, y1) in z.get('scale', []):
+        scaletta(out, x0, y0, x1, y1)
+        scale[y0:y1, x0:x1] = True
+        duro[y0:y1, x0:x1] = True
+    for (n, x, y, piede, prima) in z.get('piatti', []):     # le cose piatte sul ripiano (dopo la rupe)
+        a = np.asarray(Image.open(os.path.join(NUOVI, n + '.png')).convert('RGBA')).astype(float)
+        h_, w_ = a.shape[:2]
+        x0, y0 = int(x - piede[0]), int(y - piede[1])
+        op = a[..., 3] > 0
+        out[y0:y0 + h_, x0:x0 + w_][op] = a[..., :3][op]
     acqua = acque & ~parete
     ninfee(out, z.get('ninfee', []), rng)
     passa = guado(out, z.get('guado', [])) | ponti
@@ -820,7 +849,9 @@ def fai_scena(nome, z, anteprime=None):
     # passa a guado
     cammino = pg.passi(tutte, misura=(H, W))
     cammino[acqua] = 0
-    cammino[parete | alto] = 0                            # la parete e il ripiano (non ci si sale)
+    libero = cammino[..., 3] > 0                          # prima di togliere parete e ripiani: fuori dalle impronte
+    cammino[parete | (alto & ~sopra)] = 0                 # la parete e i ripiani (tranne quelli su cui si sale)
+    cammino[scale & libero] = (255, 255, 255, 255)        # su per la scaletta
     cammino[acque & ~passa] = 0
     cammino[passa & (cammino[..., 3] == 0) & ~parete & ~alto] = (255, 255, 255, 255)
     for (x0, y0, x1, y1) in z.get('chiusi', []):
@@ -1023,8 +1054,99 @@ def config_albero():
 
 # l'albero della demo e' quello di prima (art/livelli/albero.*, dal commit 0372a8b); questo e' il suo rifacimento,
 # lasciato a meta' dopo le critiche di Bru: scrive art/livelli/albero_rifatto.*, che la demo non usa
-SCENE = {'albero_rifatto': config_albero}
-PREPARA = {'albero_rifatto': prepara_albero}
+def scaletta(out, x0, y0, x1, y1):
+    """una scaletta di legno appoggiata alla parete: due montanti e i pioli ogni sette pixel, la luce da sinistra, il
+    contorno scuro; dietro i pioli si vede la roccia"""
+    T_ = [tuple(int(v) for v in c) for c in _tav.tavolozze()['tronco']]
+    for y in range(y0, y1):
+        for x in (x0, x0 + 1, x0 + 2, x1 - 3, x1 - 2, x1 - 1):
+            k = x - x0 if x < x0 + 3 else x - (x1 - 3)
+            out[y, x] = (47, 41, 67) if k == 0 and x < x0 + 3 else (T_[3] if k == 1 else T_[2])
+            if x >= x1 - 3:
+                out[y, x] = (47, 41, 67) if k == 2 else (T_[2] if k == 0 else T_[1])
+        if (y - y0) % 7 in (3, 4):
+            for x in range(x0 + 3, x1 - 3):
+                out[y, x] = T_[4] if (y - y0) % 7 == 3 else T_[1]
+
+
+def fiala(n, liquido):
+    """una fiala di vetro tappata col sughero: il liquido nella pancia, il riflesso bianco, il contorno scuro"""
+    L = ['....cccc....',
+         '....cCCc....',
+         '...kkkkkk...',
+         '....kggk....',
+         '....kggk....',
+         '...kgggwk...',
+         '..kgLLLLgk..',
+         '.kgwLLLLLgk.',
+         '.kgwLLLLMgk.',
+         'kgLLLLLMMMgk',
+         'kgLLLLMMMDgk',
+         'kgLLLMMMDDgk',
+         '.kMMMMMDDDk.',
+         '..kkMMDDkk..',
+         '....kkkk....']
+    col = {'k': (47, 41, 67), 'c': (204, 152, 108), 'C': (162, 95, 87), 'g': (190, 220, 230), 'w': (255, 255, 255),
+           'L': liquido[2], 'M': liquido[1], 'D': liquido[0]}
+    a = _disegna(L, col)
+    _salva_pezzo(n, a, (6, 14))
+
+
+def piattaforma(H):
+    """la piattaforma tonda dove e' caduto il masso, piu' alta del prato (ci si sale dalla scaletta)"""
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    n = (_prato.liscio(H, W, 24, 24, 61) - 0.5) * 0.18
+    return ((xx - 880) / 250.0) ** 2 + ((yy - 300) / 150.0) ** 2 + n <= 1
+
+
+def prepara_masso():
+    ricalcato('cratere', {'chioma': 'muschio', 'tronco': 'pietra', 'oro': 'muschio'})
+    rosso = [tuple(int(v) for v in c) for c in _tav.tavolozze()['rosso']]
+    fiala('fiala_1', (rosso[1], rosso[2], rosso[3]))
+    fiala('fiala_2', (rosso[1], rosso[2], rosso[3]))
+
+
+# la scena del masso (docs/storia.md, punto 5; docs/mondi.md: "il masso gigante, nel cratere sulla piattaforma (ci si
+# sale dalla scaletta)"; docs/ambienti.md: "le fiale sulla piattaforma si vedono prima di poterle prendere, e la
+# scaletta e' la strada"). Dall'albero la strada sale a nord (entra in fondo dove esce in cima all'albero, x 503) e va
+# avanti verso il bivio; a destra la piattaforma alta e tonda col cratere e il masso spaccato (e' una capsula da
+# trasporto caduta dallo spazio), e accanto le due fiale che luccicano; la scaletta sta sul fianco verso la strada.
+def config_masso():
+    H = 720
+    return {
+        'H': H, 'seme': 113, 'nome': "Il masso gigante",
+        'ripiani': [(piattaforma, 44, ())], 'si_sale': [0],
+        'scale': [(676, 368, 700, 448)],
+        'strada': [(503.5, 760), (503.5, 700), (512, 610), (536, 520), (560, 430), (566, 340), (552, 250),
+                   (530, 160), (514, 80), (510, 0), (510, -40)],
+        'riga_fondo': 26,
+        # la scia dalla strada al piede della scaletta
+        'scie': [([(552, 470), (600, 488), (650, 488), (688, 476)], 9)],
+        'erba_alta': [(330, 520, 40, 16, 60), (210, 300, 36, 14, 50), (1120, 560, 40, 14, 60)],
+        'funghi': [(260, 610, 3), (1180, 640, 2)],
+        'alberi': [('albero_alto_dritto_1', 96, 150), ('albero_alto_dritto_3', 300, 110), ('albero_alto_4', 60, 430),
+                   ('albero_alto_2', 160, 712), ('albero_alto_1', 380, 716), ('albero_alto_3', 1236, 560),
+                   ('albero_alto_4', 1180, 712), ('albero_alto_dritto_2', 1210, 140), ('albero_alto_dritto_1', 820, 96),
+                   ('cespuglio_1', 240, 330), ('cespuglio_2', 330, 600), ('cespuglietto_1', 760, 640),
+                   ('cespuglio_2', 1210, 330), ('cespuglietto_1', 980, 650), ('cespuglio_1', 1100, 640),
+                   ('cespuglietto_1', 420, 240), ('cespuglio_2', 640, 170)],
+        'sassi': [('sasso_4', 420, 450), ('sassolino_2', 436, 456), ('masso_basso_4', 210, 520),
+                  ('sasso_2', 950, 600), ('sasso_5', 760, 540), ('sassolino_1', 776, 546)],
+        'nuovi': [('cratere', 880, 330, (40, 10)), ('fiala_1', 968, 322, (0, 0)), ('fiala_2', 988, 330, (0, 0))],
+        'aperti': [(450, 690, 560, 720), (470, 0, 560, 90)],
+        'partenza': [503, 690], 'verso': [0, -1],
+        'stanze': [{"nome": "Dall'albero", "rett": [420, 560, 620, 720]},
+                   {"nome": "Il masso gigante", "rett": [640, 160, 1130, 460]},
+                   {"nome": "Verso il bivio", "rett": [440, 0, 600, 200]},
+                   {"nome": "La strada del masso", "rett": [0, 0, W, H]}],
+        'nota': "La scena del masso gigante, fatta da strumenti/livelli/scene_pianure.py: la strada sale dall'albero "
+                "verso il bivio; accanto, sulla piattaforma tonda (ci si sale dalla scaletta), il cratere col masso "
+                "spaccato, che e' una capsula da trasporto caduta dallo spazio, e le due fiale.",
+    }
+
+
+SCENE = {'albero_rifatto': config_albero, 'masso': config_masso}
+PREPARA = {'albero_rifatto': prepara_albero, 'masso': prepara_masso}
 
 
 if __name__ == '__main__':

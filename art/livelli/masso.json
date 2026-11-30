@@ -1,0 +1,65 @@
+{
+ "_nota": "La scena del masso gigante, fatta da strumenti/livelli/scene_pianure.py: la strada sale dall'albero verso il bivio; accanto, sulla piattaforma tonda (ci si sale dalla scaletta), il cratere col masso spaccato, che e' una capsula da trasporto caduta dallo spazio, e le due fiale.",
+ "nome": "Il masso gigante",
+ "mappa": "masso.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "masso_pezzi.json",
+ "passi": "masso_passi.png",
+ "prato": "masso_prato.png",
+ "fiori": "masso_fiori.json",
+ "animati": {},
+ "limiti": [
+  0,
+  0,
+  1280,
+  720
+ ],
+ "partenza": [
+  503,
+  690
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "stanze": [
+  {
+   "nome": "Dall'albero",
+   "rett": [
+    420,
+    560,
+    620,
+    720
+   ]
+  },
+  {
+   "nome": "Il masso gigante",
+   "rett": [
+    640,
+    160,
+    1130,
+    460
+   ]
+  },
+  {
+   "nome": "Verso il bivio",
+   "rett": [
+    440,
+    0,
+    600,
+    200
+   ]
+  },
+  {
+   "nome": "La strada del masso",
+   "rett": [
+    0,
+    0,
+    1280,
+    720
+   ]
+  }
+ ]
+}
