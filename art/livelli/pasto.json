@@ -1,5 +1,5 @@
 {
- "_nota": "Il pasto del goblin, fatto da strumenti/livelli/pasto_goblin.py: la radura nel recinto di massi col goblin al centro, di spalle, che divora la preda; la strada di mattoni della pianura arriva da nord fino a un pezzo della piazza antica coperto d'erba; a sud, da dove si arriva, solo prato.",
+ "_nota": "Il pasto del goblin, nello standard nuovo (strumenti/livelli/zone_pianure.py).",
  "nome": "Il pasto del goblin",
  "mappa": "pasto.png",
  "scala": 1,
@@ -9,6 +9,95 @@
  "passi": "pasto_passi.png",
  "prato": "pasto_prato.png",
  "fiori": "pasto_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1296,
+  816
+ ],
+ "partenza": [
+  840,
+  808
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "stanze": [
+  {
+   "nome": "Il pasto del goblin",
+   "rett": [
+    384,
+    288,
+    816,
+    576
+   ]
+  },
+  {
+   "nome": "Dalla radura",
+   "rett": [
+    672,
+    680,
+    912,
+    816
+   ]
+  },
+  {
+   "nome": "Verso il ruscello",
+   "rett": [
+    384,
+    0,
+    624,
+    150
+   ]
+  },
+  {
+   "nome": "Il prato del goblin",
+   "rett": [
+    0,
+    0,
+    1296,
+    816
+   ]
+  }
+ ],
+ "uscite": [
+  {
+   "rett": [
+    432,
+    0,
+    576,
+    92
+   ],
+   "zona": "ruscello",
+   "entrata": [
+    null,
+    690
+   ],
+   "verso": [
+    0,
+    -1
+   ]
+  },
+  {
+   "rett": [
+    720,
+    806,
+    864,
+    816
+   ],
+   "zona": "guida",
+   "entrata": [
+    null,
+    100
+   ],
+   "verso": [
+    0,
+    1
+   ]
+  }
+ ],
+ "standard": true,
  "animati": {
   "pezzi/pasto/goblin.png": {
    "file": "pezzi/pasto/goblin_fotogrammi.png",
@@ -20,112 +109,5 @@
    "n": 6,
    "ms": 85
   }
- },
- "_animati": "Si muovono sempre (non solo con l'acqua), insieme: il goblin che divora e la preda che sobbalza.",
- "limiti": [
-  0,
-  0,
-  1280,
-  800
- ],
- "partenza": [
-  612,
-  776
- ],
- "verso": [
-  0,
-  -1
- ],
- "stanze": [
-  {
-   "nome": "Il pasto del goblin",
-   "rett": [
-    470,
-    290,
-    810,
-    510
-   ]
-  },
-  {
-   "nome": "Dalla radura",
-   "rett": [
-    500,
-    510,
-    760,
-    800
-   ]
-  },
-  {
-   "nome": "Verso la pianura",
-   "rett": [
-    560,
-    0,
-    720,
-    290
-   ]
-  },
-  {
-   "nome": "Il prato",
-   "rett": [
-    0,
-    0,
-    1280,
-    800
-   ]
-  }
- ],
- "giro": [
-  [
-   612,
-   776
-  ],
-  [
-   618,
-   700
-  ],
-  [
-   614,
-   620
-  ],
-  [
-   636,
-   548
-  ],
-  [
-   640,
-   500
-  ],
-  [
-   600,
-   470
-  ],
-  [
-   570,
-   430
-  ],
-  [
-   586,
-   370
-  ],
-  [
-   626,
-   330
-  ],
-  [
-   636,
-   290
-  ],
-  [
-   622,
-   200
-  ],
-  [
-   608,
-   120
-  ],
-  [
-   606,
-   84
-  ]
- ]
+ }
 }

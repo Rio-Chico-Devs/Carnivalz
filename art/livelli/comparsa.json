@@ -1,5 +1,5 @@
 {
- "_nota": "Il prato dove il proiettore lascia Lei, fatto da strumenti/livelli/arrivo.py: attorno al punto dove appare il prato e' torto, come se lo spazio li' si fosse avvitato; a nord la radura della Guida.",
+ "_nota": "Il prato dove il proiettore lascia Lei, nello standard nuovo (strumenti/livelli/zone_pianure.py).",
  "nome": "Il prato dell'arrivo",
  "mappa": "comparsa.png",
  "scala": 1,
@@ -12,12 +12,12 @@
  "limiti": [
   0,
   0,
-  1280,
+  1296,
   720
  ],
  "partenza": [
-  640,
-  440
+  648,
+  424
  ],
  "verso": [
   0,
@@ -27,18 +27,18 @@
   {
    "nome": "Dove appare Lei",
    "rett": [
-    500,
-    340,
-    780,
-    540
+    480,
+    300,
+    820,
+    520
    ]
   },
   {
    "nome": "Verso la radura",
    "rett": [
-    440,
+    528,
     0,
-    840,
+    768,
     200
    ]
   },
@@ -47,9 +47,29 @@
    "rett": [
     0,
     0,
-    1280,
+    1296,
     720
    ]
   }
- ]
+ ],
+ "uscite": [
+  {
+   "rett": [
+    576,
+    0,
+    720,
+    92
+   ],
+   "zona": "guida",
+   "entrata": [
+    null,
+    594
+   ],
+   "verso": [
+    0,
+    -1
+   ]
+  }
+ ],
+ "standard": true
 }

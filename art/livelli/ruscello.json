@@ -1,36 +1,23 @@
 {
- "_nota": "Il ruscello di Radenna, una pianura aperta fatta da strumenti/livelli/ruscello_radenna.py: il ruscello a S con lo stagno, la strada che passa la piazza antica e il ponte, i boschetti sui bordi. Non e' ancora un livello del gioco: per provarla.",
- "nome": "Il ruscello di Radenna",
+ "_nota": "Il ruscello, nello standard nuovo (strumenti/livelli/zone_pianure.py).",
+ "nome": "Il ruscello",
  "mappa": "ruscello.png",
  "scala": 1,
  "pixel": 1,
  "ingrandimento": 2,
- "_scala": "La mappa e' alla misura del mondo (un pixel, un pixel del mondo, come lei); la telecamera ingrandisce due volte.",
  "pezzi": "ruscello_pezzi.json",
  "passi": "ruscello_passi.png",
  "prato": "ruscello_prato.png",
  "fiori": "ruscello_fiori.json",
- "_prato": "Dove i piedi pestano l'erba (bianco): li' a ogni passo saltano i fili d'erba; sulla strada di mattoni, sulle lastre e sui ciottoli no.",
- "erba": {
-  "tinta": [
-   0.2,
-   0.47
-  ],
-  "saturazione": 0.42,
-  "luce": [
-   0.1,
-   0.85
-  ]
- },
  "limiti": [
   0,
   0,
-  1280,
+  1296,
   720
  ],
  "partenza": [
-  612,
-  700
+  552,
+  712
  ],
  "verso": [
   0,
@@ -38,108 +25,77 @@
  ],
  "stanze": [
   {
-   "nome": "L'arrivo",
-   "rett": [
-    480,
-    600,
-    800,
-    720
-   ]
-  },
-  {
-   "nome": "La piazza antica",
-   "rett": [
-    540,
-    400,
-    860,
-    600
-   ]
-  },
-  {
    "nome": "Il ponte",
    "rett": [
+    480,
+    300,
     620,
-    140,
-    780,
-    340
+    420
    ]
   },
   {
    "nome": "Lo stagno",
    "rett": [
-    250,
-    200,
-    520,
-    420
+    820,
+    240,
+    1296,
+    460
    ]
   },
   {
-   "nome": "La pianura",
+   "nome": "La piazza antica",
+   "rett": [
+    380,
+    430,
+    680,
+    600
+   ]
+  },
+  {
+   "nome": "Il ruscello",
    "rett": [
     0,
     0,
-    1280,
+    1296,
     720
    ]
   }
  ],
- "giro": [
-  [
-   612,
-   700
-  ],
-  [
-   650,
-   610
-  ],
-  [
-   650,
-   505
-  ],
-  [
-   650,
-   420
-  ],
-  [
-   672,
-   356
-  ],
-  [
-   700,
-   300
-  ],
-  [
-   700,
-   200
-  ],
-  [
-   700,
-   150
-  ],
-  [
-   600,
-   170
-  ],
-  [
-   430,
-   230
-  ],
-  [
-   600,
-   170
-  ],
-  [
-   690,
-   110
-  ],
-  [
-   656,
-   52
-  ],
-  [
-   608,
-   8
-  ]
+ "uscite": [
+  {
+   "rett": [
+    624,
+    0,
+    768,
+    92
+   ],
+   "zona": "albero",
+   "entrata": [
+    null,
+    1026
+   ],
+   "verso": [
+    0,
+    -1
+   ]
+  },
+  {
+   "rett": [
+    432,
+    710,
+    576,
+    720
+   ],
+   "zona": "pasto",
+   "entrata": [
+    null,
+    100
+   ],
+   "verso": [
+    0,
+    1
+   ]
+  }
  ],
- "_giro": "Dalla strada che arriva dal basso, attraverso la piazza antica, sul ponte, fino allo stagno e indietro, poi su per la strada."
+ "standard": true
 }
