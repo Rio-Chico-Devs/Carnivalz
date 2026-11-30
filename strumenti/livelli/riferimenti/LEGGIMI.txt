@@ -4,3 +4,11 @@ Pezzi dai riferimenti di Bru (immagini di pixel art ingrandite, anche JPG): stes
   2. ricolora.py repo ridotta.png cartella nomi    ogni oggetto separato, i toni sulle nostre rampe (chioma,
                                                   tronco, pietra) con la luce piu' vicina, il contorno scuro
 I pezzi fatti cosi' stanno in art/livelli/pezzi/bru/.
+
+I pezzi fatti da Gemini per lo standard nuovo (caselle da 48, dal riferimento 128 di Bru), anche JPG col fondo magenta:
+  1. riduci2.py immagine.jpg ridotta.png [passo_min passo_max]   la griglia dei pixel dallo spettro dei salti di colore;
+                                                  con min = max il passo e' deciso da noi (per portare il pezzo alla
+                                                  misura che vogliamo: l'albero grande alto 118, una volta e mezza Lei)
+  2. ricolora2.py ridotta.png uscita.png tipo     tipo: albero, terreno, erba_alta; i toni sulle rampe dello standard
+                                                  (foglie, legno, sabbia, erba) per luce, il contorno attorno
+I pezzi fatti cosi' stanno in art/livelli/pezzi/standard/.
