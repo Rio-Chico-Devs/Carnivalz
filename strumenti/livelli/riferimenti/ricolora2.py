@@ -1,7 +1,8 @@
 """i pezzi fatti da Gemini (gia' ridotti alla misura vera) coi colori dello standard nuovo: ogni pixel nel suo
 materiale (contorno, foglie, legno, sabbia, erba) dal colore; i toni di ogni materiale ritrovati (k-medie nella luce
 e nel colore) e messi sui gradini della sua rampa nello stesso ordine di luce; via i pixel soli; il contorno attorno.
-uso: ricolora2.py ridotta.png uscita.png tipo      (tipo: albero, terreno, erba_alta)"""
+uso: ricolora2.py ridotta.png uscita.png tipo [variante]   (tipo: albero, terreno, erba_alta, fiori;
+     variante dei fiori: bianco, rosa)"""
 import colorsys
 import sys
 
@@ -14,6 +15,12 @@ RAMPE = {
     'legno': [(46, 36, 60), (69, 62, 116), (110, 64, 100), (130, 66, 93), (172, 105, 88)],
     'sabbia': [(108, 82, 58), (150, 122, 80), (180, 150, 98), (226, 202, 140), (246, 230, 178)],
     'erba': [(30, 86, 58), (46, 128, 62), (80, 170, 72), (124, 206, 90), (182, 232, 120)],
+    'petali': [(120, 40, 34), (206, 82, 40), (240, 132, 52), (252, 186, 84), (255, 214, 110)],
+    'cuore': [(226, 170, 60), (255, 232, 120)],
+}
+VARIANTI = {   # i petali di un altro colore, stesse forme
+    'bianco': [(96, 96, 128), (176, 176, 204), (222, 222, 236), (244, 244, 250), (255, 255, 255)],
+    'rosa': [(122, 42, 90), (219, 95, 161), (254, 147, 164), (255, 190, 200), (255, 222, 228)],
 }
 
 
@@ -38,6 +45,11 @@ def materiale(rgb, tipo):
         mat[:] = 'sabbia'
         mat[verde] = 'erba'
         mat[(v < 0.14)] = 'contorno'
+    elif tipo == 'fiori':
+        mat[:] = 'erba'
+        mat[(h < 46) | (h > 340)] = 'petali'
+        mat[(h >= 46) & (h < 70) & (s > 0.45) & (v > 0.75)] = 'cuore'
+        mat[(v < 0.2)] = 'contorno'
     else:                                   # erba alta: tutto erba, il contorno scuro
         mat[:] = 'erba'
         mat[(v < 0.2)] = 'contorno'
@@ -94,6 +106,7 @@ def pulisci(idx, m, volte=3):
 
 if __name__ == '__main__':
     src, out, tipo = sys.argv[1:4]
+    variante = sys.argv[4] if len(sys.argv) > 4 else None
     a = np.asarray(Image.open(src).convert('RGBA')).copy()
     op = a[..., 3] > 0
     rgb = a[..., :3].astype(float)
@@ -117,13 +130,14 @@ if __name__ == '__main__':
         for pos, j in zip(ordine, dove):
             gradino[pos] = j
         base = len(tav)
-        tav += list(rampa)
+        # una variante dei fiori: stessi gradini (la stessa luce sui petali), colori dell'altra rampa
+        tav += list(VARIANTI[variante]) if (nome == 'petali' and variante) else list(rampa)
         ii = np.full(sel.sum(), 0)
         ii[:] = base + gradino[lab]
         idx[sel] = ii
     idx = pulisci(idx, op)
     # il contorno: dove il disegno tocca il trasparente, il gradino piu' scuro del suo materiale (o il contorno)
-    if tipo in ('albero', 'erba_alta'):
+    if tipo in ('albero', 'erba_alta', 'fiori'):
         p = np.pad(op, 1)
         bordo = op & (~p[:-2, 1:-1] | ~p[2:, 1:-1] | ~p[1:-1, :-2] | ~p[1:-1, 2:])
         idx[bordo] = 0
