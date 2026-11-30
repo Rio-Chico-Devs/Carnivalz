@@ -903,7 +903,7 @@ def prepara_albero():
     pt._radice = lambda *a_, **k_: None
     a, piede = pt.albero_esotico(430, 29, con_piede=True)
     pt._radice = radice
-    _salva_pezzo('albero_alto_gigante', rr.fondi(a.astype(float), True), piede)
+    _salva_pezzo('albero_alto_gigante_rifatto', rr.fondi(a.astype(float), True), piede)
     tronco_caduto()
     cespuglione()
     slime()
@@ -996,7 +996,7 @@ def config_albero():
                   ('masso_basso_4', 230, 560), ('sasso_2', 980, 700), ('sasso_4', 1150, 520), ('masso_basso_4', 640, 930),
                   ('sasso_5', 760, 900), ('sassolino_3', 776, 906)],
         'nuovi': [('cascatella', 1050, yc2 + 2, (0, 0)), ('cascatella_alta', 1094, yc1 + 2, (0, 0)),
-                  ('albero_alto_gigante', 880, 520, (44, 12)), ('cespuglione', 806, yb + 16, (40, 6)),
+                  ('albero_alto_gigante_rifatto', 880, 520, (44, 12)), ('cespuglione', 806, yb + 16, (40, 6)),
                   ('tronco_caduto', 470, 572, (150, 10)), ('ceppo_1', 1216, 664, (10, 4)),
                   ('slime', 762, 692, (11, 4)), ('coniglio_1', 812, 642, (0, 0)), ('coniglio_2', 842, 656, (0, 0))],
         'animati': [('cascatella', 6, 90), ('cascatella_alta', 6, 100), ('slime', 4, 190), ('coniglio_1', 2, 520),
@@ -1021,8 +1021,10 @@ def config_albero():
     }
 
 
-SCENE = {'albero': config_albero}
-PREPARA = {'albero': prepara_albero}
+# l'albero della demo e' quello di prima (art/livelli/albero.*, dal commit 0372a8b); questo e' il suo rifacimento,
+# lasciato a meta' dopo le critiche di Bru: scrive art/livelli/albero_rifatto.*, che la demo non usa
+SCENE = {'albero_rifatto': config_albero}
+PREPARA = {'albero_rifatto': prepara_albero}
 
 
 if __name__ == '__main__':

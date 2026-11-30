@@ -47,7 +47,11 @@ COLLEGAMENTI = {
     'ruscello': [{'rett': [570, 709, 650, 720], 'zona': 'pasto', 'entrata': [None, 104], 'verso': [0, 1]},
                  {'rett': [560, 0, 680, 10], 'zona': 'albero', 'entrata': [None, 696], 'verso': [0, -1]}],
     # le scene dopo il ruscello (strumenti/livelli/scene_pianure.py): la strada continua da una all'altra
-    'albero': [{'rett': [560, 712, 680, 720], 'zona': 'ruscello', 'entrata': [None, 24], 'verso': [0, 1]}],
+    'albero': [{'rett': [560, 712, 680, 720], 'zona': 'ruscello', 'entrata': [None, 24], 'verso': [0, 1]},
+               # la bocca della grotta nella parete dietro il grande albero (x 857-887): ci si entra camminando in su
+               {'rett': [856, 284, 889, 298], 'zona': 'caverna', 'entrata': [404, 676], 'verso': [0, -1]}],
+    # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
+    'caverna': [{'rett': [356, 708, 452, 720], 'zona': 'albero', 'entrata': [872, 312], 'verso': [0, 1]}],
 }
 
 
@@ -70,6 +74,7 @@ def zona(nome):
         'partenza': pianta['partenza'],
         'verso': pianta['verso'],
         'stanze': [{'nome': s['nome'], 'rett': s['rett']} for s in pianta['stanze']],
+        'grotta': bool(pianta.get('grotta')),             # sotto terra: niente nuvole e niente sole fra le foglie
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],

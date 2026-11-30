@@ -1,0 +1,65 @@
+{
+ "_nota": "La caverna segreta dietro il grande albero, fatta da strumenti/livelli/caverna.py: la prima stanza con la luce del giorno dalla bocca, il passaggio, la tana del goblin che stringe la Pietra Quieta.",
+ "nome": "La caverna segreta",
+ "mappa": "caverna.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "caverna_pezzi.json",
+ "passi": "caverna_passi.png",
+ "prato": "caverna_prato.png",
+ "fiori": "caverna_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  720
+ ],
+ "partenza": [
+  404,
+  690
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "grotta": true,
+ "stanze": [
+  {
+   "nome": "L'entrata",
+   "rett": [
+    120,
+    360,
+    660,
+    720
+   ]
+  },
+  {
+   "nome": "Il passaggio",
+   "rett": [
+    600,
+    330,
+    780,
+    500
+   ]
+  },
+  {
+   "nome": "La tana del goblin",
+   "rett": [
+    660,
+    80,
+    1260,
+    470
+   ]
+  },
+  {
+   "nome": "La caverna segreta",
+   "rett": [
+    0,
+    0,
+    1280,
+    720
+   ]
+  }
+ ]
+}

@@ -1544,7 +1544,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     if (PRATERIA.on) prateria(g, cx, cy);
     if (ERBA.on) impronte(g, cx, cy);
-    const luci = LUCI.on && IM.nuvole;
+    const luci = LUCI.on && IM.nuvole && !Z.grotta;      // sotto terra niente nuvole
     if (luci) macchieDiSole(g, cx, cy);
     // i pezzi che stanno in piedi e Lei, in ordine di piede: chi ha il piede piu' in basso e' davanti
     const lista = [];
