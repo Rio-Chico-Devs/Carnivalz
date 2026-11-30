@@ -72,12 +72,12 @@ def zona(nome):
         'stanze': [{'nome': s['nome'], 'rett': s['rett']} for s in pianta['stanze']],
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
-        'uscite': [u for u in pianta.get('uscite', COLLEGAMENTI.get(nome, [])) if u['zona'] in ZONE],
+        'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi))}
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
-    if nome == 'ruscello' and not pianta.get('standard'):
+    if nome == 'ruscello':
         with open(os.path.join(ACQUA, 'dati', 'acqua_info.json'), encoding='utf-8') as f:
             acqua = json.load(f)
         acqua.pop('conti', None)
@@ -141,23 +141,29 @@ dati['ferme'] = {'attese': {'giu': ferma('attesa', 'davanti_attesa', 40), 'su': 
 # i testi della pagina per le zone che non sono il ruscello (quelli del ruscello sono gia' nella pagina): messi nella
 # pagina qui, al posto di quelli del ruscello; e dove non c'e' acqua, i comandi dell'acqua nascosti
 TESTI = {
-    'comparsa': {'titolo': "Le pianure, nello standard nuovo",
-                 'sotto': "Le cinque zone delle pianure rifatte nello standard nuovo, in fila: il prato dove appare Lei "
-                          "(attorno ai suoi piedi le macchie dell'erba sono torte a spirale), la radura della Guida "
-                          "col salice, il pasto del goblin sulle lastre antiche, il ruscello col ponte e lo stagno, e "
-                          "il grande albero sotto la rupe con la cascatella. In cima a ogni zona si passa alla "
-                          "successiva, in fondo si torna indietro. L'acqua e' quella nuova: scura dove e' profonda, "
-                          "azzurra verso la riva. Le chiome si passano da dietro; se Lei resta ferma si annoia.",
-                 'aria': "Le pianure: clicca e usa le frecce per far correre Lei",
-                 'carico': "Carico le pianure…"},
+    'comparsa': {'titolo': "L'arrivo nelle pianure",
+                 'sotto': "Lei appare qui, dove la lascia il proiettore: attorno ai suoi piedi il prato e' torto, "
+                          "come se lo spazio li' si fosse avvitato (le macchie dell'erba girano a spirale e si "
+                          "stringono verso di lei). A nord la radura vuota dove Lei si ferma e la Guida le "
+                          "spiega la mappa, poi il pasto del goblin e, su per la strada di mattoni, il ruscello di "
+                          "Radenna: in cima a ogni zona si passa alla successiva, in fondo si torna indietro. Come "
+                          "altrove: le nuvole e le macchie di sole, i fiori e il prato al vento, l'erba che si muove "
+                          "ai passi; se Lei resta ferma si annoia.",
+                 'aria': "L'arrivo nelle pianure: clicca e usa le frecce per far correre Lei",
+                 'carico': "Carico il prato dell'arrivo…"},
     'guida': {'titolo': 'La radura della Guida',
-              'sotto': "Una radura calma col salice in mezzo: qui Lei si ferma e la Guida le spiega la mappa. Il "
-                       "sentiero si apre in due attorno al salice e si richiude a nord.",
+              'sotto': "Uno spazio vuoto, una radura di prato con gli alberi solo attorno: qui Lei si ferma e la "
+                       "Guida, dal data pad, le spiega le basi della mappa. A nord il pasto del goblin, a sud il prato "
+                       "dove Lei e' apparsa.",
               'aria': "La radura della Guida: clicca e usa le frecce per far correre Lei",
               'carico': "Carico la radura…"},
     'pasto': {'titolo': 'Il pasto del goblin',
-              'sotto': "In mezzo alla radura, sui resti della piazza antica mangiati dall'erba, il goblin divora la sua "
-                       "preda. Il sentiero sale a nord verso il ruscello.",
+              'sotto': "Lei arriva dal prato, da sud. In mezzo alla radura il goblin, di spalle, divora a morsi "
+                       "furiosi la preda che ha appena ucciso, un cinghiale, sui resti della piazza antica mangiati "
+                       "dall'erba. Dietro di lui la strada di mattoni sale a nord verso la pianura aperta: in cima la "
+                       "scena passa al ruscello di Radenna, e dalla strada in fondo al ruscello si torna qui. Come al "
+                       "ruscello: le nuvole e le macchie di sole, i fiori al vento, l'erba che si muove ai passi (sui "
+                       "mattoni e sulle lastre no); se Lei resta ferma si annoia.",
               'aria': "Il pasto del goblin: clicca e usa le frecce per far correre Lei",
               'carico': "Carico la radura del goblin…"},
 }
@@ -192,12 +198,6 @@ dati['fiori'] = {'img': uri(os.path.join(LIV, 'terreni', 'fiori.png')), 'w': _fj
 _P = TINTE['A']
 dati['erba'] = {'rampa': [_P[k] for k in ('profondo', 'scuro', 'medio', 'base', 'luce')],
                 'fiori': [_P['petalo'], _P['cuore']]}
-# le zone nello standard nuovo (strumenti/livelli/standard.py) hanno il prato nuovo: la sua rampa
-with open(os.path.join(LIV, ZONA + '.json'), encoding='utf-8') as f:
-    if json.load(f).get('standard'):
-        sys.path.insert(0, os.path.join(REPO, 'strumenti', 'livelli'))
-        import standard as _std
-        dati['erba'] = {'rampa': [list(c) for c in _std.ERBA], 'fiori': []}
 print('appoggi', dati['appoggi'])
 testo = json.dumps(dati, ensure_ascii=False, separators=(',', ':'))
 assert '</' not in testo

@@ -12,36 +12,12 @@ che dice dove si cammina.
     python3 strumenti/livelli/oggetti.py           rifà la libreria dei pezzi dai fogli di Bru
     python3 strumenti/livelli/compone.py           rifà le Pianure coi pezzi
     python3 strumenti/livelli/ricalca_livello.py   rifà il Panottico dal disegno di Bru
-    python3 strumenti/livelli/zone_pianure.py      rifà le cinque zone delle pianure nello standard nuovo
 
 | livello | cos'è |
 |---|---|
 | `pianure` | **Le Pianure di Redenna**, il primo livello. È **composto coi pezzi** della libreria (`oggetti/`), sul disegno di Bru e secondo la tabella di marcia del tutorial |
 | `panottico` | **Il Panottico silenzioso**: dietro la porta enorme oltre l'altare della bambola, nella Casa Gigante. È il disegno di Bru («THE SILENT PANOPTICON»), pulito |
 | `ruscello` | **Il ruscello di Radenna**, una sezione di prova: una pianura aperta di 1280x720 (due schermate per due). Prima il terreno (prato a macchie, ruscello a S con le sponde di ciottoli e lo stagno, la strada che curva e passa la piazza antica e il ponte), poi gli oggetti sopra (boschetti sui bordi, rovine, piante d'acqua). Materiali e pezzi dai fogli di Bru, a misura della lei chibi (74 px) |
-
-## Le pianure nello standard nuovo: `comparsa`, `guida`, `pasto`, `ruscello`, `albero`
-
-Bru: «adesso ricreiamo tutti i livelli». Le cinque zone della demo sono fatte
-da `strumenti/livelli/zone_pianure.py` col costruttore `standard.py`. Ogni
-zona è una **piantina a caselle da 48 pixel** (Lei è alta una casella e
-mezza), larga 27 caselle: una lettera per casella. Per esempio `.` è il prato,
-`=` il sentiero, `~` l'acqua, `#` il bosco, `T` una quercia, `^` l'altopiano e
-`|` la sua parete; la legenda intera è in `standard.LEGENDA`.
-
-Il costruttore disegna:
-- il prato coi segni a tre toni;
-- il sentiero col suo orlo;
-- l'acqua nuova (`acqua_standard.py`): scura al largo, azzurra verso la riva;
-- le cose in piedi, col piede in fondo alla casella;
-- la luce da in alto a sinistra, con le ombre a due toni.
-
-Si cammina casella per casella: tronchi, cespugli, sassi, bosco e acqua sono
-duri, le chiome si passano da dietro. I pezzi sono in `pezzi/standard/`:
-- quelli fatti da Gemini;
-- quelli che `pezzi_standard.py` fa coi pezzi dello standard: il grande albero,
-  il cespuglio fitto, il tronco caduto;
-- le copie all'ombra in `pezzi/standard/luce/`.
 
 ## I pezzi disegnati: `pezzi/`
 

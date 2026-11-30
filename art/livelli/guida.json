@@ -1,5 +1,5 @@
 {
- "_nota": "La radura della Guida, nello standard nuovo (strumenti/livelli/zone_pianure.py).",
+ "_nota": "La radura della Guida, fatta da strumenti/livelli/arrivo.py: uno spazio vuoto dove Lei si ferma e la Guida le spiega la mappa; a nord il pasto del goblin, a sud il prato dell'arrivo.",
  "nome": "La radura della Guida",
  "mappa": "guida.png",
  "scala": 1,
@@ -12,12 +12,12 @@
  "limiti": [
   0,
   0,
-  1296,
-  624
+  1280,
+  640
  ],
  "partenza": [
-  696,
-  616
+  640,
+  600
  ],
  "verso": [
   0,
@@ -27,75 +27,38 @@
   {
    "nome": "La Guida: le basi della mappa",
    "rett": [
-    528,
-    144,
-    912,
-    432
+    480,
+    210,
+    800,
+    450
    ]
   },
   {
    "nome": "Verso il pasto del goblin",
    "rett": [
-    672,
+    440,
     0,
-    912,
-    150
+    840,
+    180
    ]
   },
   {
    "nome": "Dal prato dell'arrivo",
    "rett": [
-    528,
-    500,
-    768,
-    624
+    440,
+    520,
+    840,
+    640
    ]
   },
   {
-   "nome": "La radura della Guida",
+   "nome": "La radura",
    "rett": [
     0,
     0,
-    1296,
-    624
+    1280,
+    640
    ]
   }
- ],
- "uscite": [
-  {
-   "rett": [
-    720,
-    0,
-    864,
-    92
-   ],
-   "zona": "pasto",
-   "entrata": [
-    null,
-    786
-   ],
-   "verso": [
-    0,
-    -1
-   ]
-  },
-  {
-   "rett": [
-    576,
-    614,
-    720,
-    624
-   ],
-   "zona": "comparsa",
-   "entrata": [
-    null,
-    100
-   ],
-   "verso": [
-    0,
-    1
-   ]
-  }
- ],
- "standard": true
+ ]
 }
