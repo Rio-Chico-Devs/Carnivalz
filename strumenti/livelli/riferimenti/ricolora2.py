@@ -12,7 +12,8 @@ from PIL import Image
 CONTORNO = (47, 41, 67)
 RAMPE = {
     'foglie': [(20, 38, 40), (30, 66, 58), (44, 98, 68), (70, 134, 76), (112, 170, 88), (166, 207, 114)],
-    'legno': [(46, 36, 60), (69, 62, 116), (110, 64, 100), (130, 66, 93), (172, 105, 88)],
+    # il legno: marrone caldo; le ombre appena piu' fredde (verso il viola), le luci verso il giallo
+    'legno': [(48, 36, 48), (74, 52, 58), (104, 72, 66), (138, 96, 76), (172, 128, 90), (206, 164, 114)],
     'sabbia': [(108, 82, 58), (150, 122, 80), (180, 150, 98), (226, 202, 140), (246, 230, 178)],
     'erba': [(30, 86, 58), (46, 128, 62), (80, 170, 72), (124, 206, 90), (182, 232, 120)],
     'petali': [(120, 40, 34), (206, 82, 40), (240, 132, 52), (252, 186, 84), (255, 214, 110)],
@@ -36,11 +37,16 @@ def materiale(rgb, tipo):
     hsv = np.array([colorsys.rgb_to_hsv(*p) for p in flat]).reshape(rgb.shape)
     h, s, v = hsv[..., 0] * 360, hsv[..., 1], hsv[..., 2]
     verde = (h > 62) & (h < 175) & (s > 0.12)
+    # i pixel scuri hanno la tinta poco sicura: sono foglie se il verde vince sul rosso (le ombre della chioma sono
+    # verde-azzurre), legno se vince il rosso (la corteccia scura e' bruna)
+    R, G, B = (rgb[..., k].astype(int) for k in range(3))
+    scuro = v < 0.36
+    verde = np.where(scuro, (G > R + 3) & (G >= B - 12), verde)
     mat = np.full(rgb.shape[:2], '', object)
     if tipo == 'albero':
         mat[:] = 'legno'
         mat[verde] = 'foglie'
-        mat[(v < 0.16)] = 'contorno'
+        mat[(v < 0.09)] = 'contorno'        # solo il nero vero: le ombre scure del tronco restano legno
     elif tipo == 'terreno':
         mat[:] = 'sabbia'
         mat[verde] = 'erba'
@@ -119,6 +125,18 @@ if __name__ == '__main__':
         if sel.sum() < 4:
             continue
         X = rgb[sel]
+        if nome == 'legno':
+            # il legno: la luce di ogni pixel stirata sulla luce della rampa e messa sul gradino piu' vicino (cosi'
+            # restano le venature, anche se Gemini ha fatto il tronco tutto scuro)
+            Lx = luce(X)
+            p0, p1 = np.percentile(Lx, [5, 95])
+            lr = np.array([luce(c) for c in rampa])
+            t = np.clip((Lx - p0) / max(1e-3, p1 - p0), 0, 1)
+            Lt = lr[0] + t * (lr[-2] - lr[0])            # il chiaro massimo sul penultimo: un tronco, non sabbia
+            base = len(tav)
+            tav += list(rampa)
+            idx[sel] = base + np.abs(Lt[:, None] - lr[None, :]).argmin(1)
+            continue
         X3 = np.c_[luce(X) * 3, X / 255.0]           # la luce conta di piu' del colore
         k = min(len(rampa) + 1, max(2, len(np.unique(X.astype(int), axis=0)) // 3))
         lab, cen = kmedie(X3, k)
