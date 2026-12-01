@@ -18,8 +18,8 @@ from PIL import Image
 
 # le tinte: base, medio, scuro, profondo (le macchie), luce, petalo e cuore (i fiori)
 TINTE = {
-    'A': {'base': (161, 220, 110), 'medio': (89, 160, 116), 'scuro': (74, 109, 111), 'profondo': (53, 62, 78),
-          'luce': (213, 252, 135), 'petalo': (252, 255, 232), 'cuore': (246, 228, 146)},
+    'A': {'base': (133, 194, 100), 'medio': (93, 155, 85), 'scuro': (59, 121, 67), 'profondo': (30, 84, 53),
+          'luce': (159, 228, 129), 'petalo': (252, 255, 232), 'cuore': (246, 228, 146)},
     'B': {'base': (128, 190, 88), 'medio': (70, 138, 98), 'scuro': (56, 92, 96), 'profondo': (42, 50, 68),
           'luce': (190, 232, 118), 'petalo': (244, 248, 226), 'cuore': (240, 214, 128)},
     'C': {'base': (44, 108, 46), 'medio': (26, 82, 56), 'scuro': (20, 60, 58), 'profondo': (17, 39, 48),
