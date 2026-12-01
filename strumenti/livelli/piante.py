@@ -228,6 +228,86 @@ def _fogliame(img, m, tono, rng, rampa=CHIOMA, minimo=1, passo=(8, 6), lobi=None
     return out
 
 
+def _foglie(img, m, tono, rc, rampa=CHIOMA, lobi=None, esce=True, scala=1.0):
+    """Le foglie disegnate una per una (Bru, col tutorial 136: "bisogna lavorare sodo sulle cime degli alberi e i
+    bush"), coi passi dei pixel artist:
+    1. la forma piena ('m');
+    2. la luce generale, gia' in 'tono': chiaro in alto a sinistra, scuro in basso a destra;
+    3. le foglie: a goccia, la base tonda verso il mezzo e la punta in fuori (un poco in giu'), su file sfalsate, dalla
+       fila di dietro (in alto) a quella davanti, che la copre; sul bordo le punte escono dalla sagoma;
+    4. l'ombra: la riga scura sotto ogni foglia, dalla parte dell'ombra, che la stacca da quella dietro;
+    5. la luce: sul filo di sopra delle foglie al sole, il giallo-verde.
+    Fra una foglia e l'altra, dove non arriva nessuna, il fondo, un gradino sotto. 'rc' e' un caso suo (cosi' il
+    resto della pianta resta com'era). Ritorna i livelli (-1 fuori)."""
+    h, w = m.shape
+    n = len(rampa)
+    out = np.full((h, w), -1)
+    fondo = np.clip(np.floor(tono + 0.5) - 1, 1, n - 3).astype(int)
+    out[m] = fondo[m]
+    ys, xs = np.nonzero(m)
+    if not len(ys):
+        return out
+    cy0, cx0 = ys.mean(), xs.mean() - (xs.max() - xs.min()) * 0.0
+    pad = np.pad(m, 3)
+    vicino = np.zeros((h, w), bool)
+    for dy in range(-3, 4):
+        for dx in range(-3, 4):
+            vicino |= pad[3 + dy:3 + dy + h, 3 + dx:3 + dx + w]
+    centri = []
+    py_, px_ = max(4, int(round(5 * scala))), max(6, int(round(9 * scala)))
+    for j, y in enumerate(range(ys.min() - 1, ys.max() + 3, py_)):
+        off = (px_ // 2 + (j % 3 == 2)) * (j % 2)
+        for x in range(xs.min() - 1 + off, xs.max() + 3, px_):
+            yy, xx = y + int(rc.integers(-1, 2)), x + int(rc.integers(-1, 2))
+            if 0 <= yy < h and 0 <= xx < w and m[yy, xx]:
+                centri.append((yy, xx))
+    for (cy, cx) in sorted(centri):
+        dx_, dy_ = cx - cx0, (cy - cy0) * 1.4
+        d = np.hypot(dx_, dy_) + 1e-6
+        ux, uy = dx_ / d * 0.75, dy_ / d * 0.75 + 0.6
+        nn = np.hypot(ux, uy)
+        ux, uy = ux / nn, uy / nn
+        r = (3.7 + rc.random() * 0.9) * scala
+        L = r + (5.0 + rc.random() * 2.0) * scala
+        k = int(np.clip(np.floor(tono[cy, cx] + 0.5), 2, n - 2))
+        for y in range(max(0, int(cy - L - 2)), min(h, int(cy + L + 3))):
+            for x in range(max(0, int(cx - L - 2)), min(w, int(cx + L + 3))):
+                a = (x - cx) * ux + (y - cy) * uy
+                b = -(x - cx) * uy + (y - cy) * ux
+                if a < -r or a > L:
+                    continue
+                meta = r * np.sqrt(max(0.0, 1 - (a / r) ** 2)) if a < 0 else r * (1 - a / L) ** 0.85
+                if abs(b) > meta + 0.3:
+                    continue
+                if not m[y, x] and not (esce and a > 0.4 * L and vicino[y, x]):
+                    continue
+                if lobi is not None and m[y, x] and lobi[y, x] != lobi[cy, cx]:
+                    continue
+                verso = (x - cx) * 0.6 + (y - cy) * 0.8          # >0 dalla parte dell'ombra
+                orlo = abs(b) > meta - 0.9 or a > L - 1.3
+                if orlo and verso > 0.4:
+                    liv = max(1, k - 2)                             # la riga scura sotto la foglia
+                elif orlo and verso < -0.6 and k >= n - 3 and a < 0.25 * L:
+                    liv = n - 1                                     # la luce: un tocco sul filo di sopra, al sole
+                elif verso < -0.2:
+                    liv = min(n - 2, k + 1)
+                else:
+                    liv = k
+                out[y, x] = liv
+    # via i pixel soli
+    for _ in range(2):
+        p = np.pad(out, 1, constant_values=-9)
+        vic = np.stack([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]])
+        solo = (out >= 0) & ~np.any(vic == out[None], axis=0)
+        for y, x in zip(*np.nonzero(solo)):
+            v = [int(t) for t in vic[:, y, x] if t >= 0]
+            if v:
+                out[y, x] = max(set(v), key=v.count)
+    for kk in range(n):
+        img[out == kk] = rampa[kk]
+    return out
+
+
 def _contorno(img, liv, rampa=CHIOMA):
     """il contorno selettivo, come si fa per le cose dell'ambiente: niente linea scura tutto attorno; i pixel del bordo
     diventano un gradino piu' scuri del loro colore dove guardano la luce (in alto e a sinistra), due dove guardano
@@ -428,7 +508,9 @@ def cespuglio(alto=80, seme=1):
     sagoma &= np.mgrid[0:h, 0:w][0] <= base
     tono[sagoma & (tono < 0)] = 2.6
     chioma = np.zeros_like(img)
-    liv = _fogliame(chioma, sagoma, tono, rng, lobi=_chioma.lobi)
+    liv = _fogliame(np.zeros_like(img), sagoma, tono, rng, lobi=_chioma.lobi)    # (per la sagoma e il caso di prima)
+    liv = _foglie(chioma, liv >= 0, np.where(tono < 0, 2.6, tono), np.random.default_rng(seme * 977 + 5),
+                  lobi=_chioma.lobi, esce=False, scala=1.35)
     liv[np.mgrid[0:h, 0:w][0] > base] = -1
     for x in range(w):                                       # il fondo, dove tocca il prato, nell'ombra
         ys = np.nonzero(liv[:, x] >= 0)[0]
@@ -687,7 +769,9 @@ def _gruppo(T, mx, my, rx, ryt, ryb, tono0, rng):
     sub = np.zeros_like(blocco)
     liv = _fogliame(sub, m, tono, rng)
     m = liv >= 0
-    _ciuffi_in_cima(sub, m, liv, mx, my)
+    sub[:] = 0
+    liv = _foglie(sub, m, tono, np.random.default_rng((int(mx) * 7919 + int(my) * 104729) & 0x7fffffff),
+                  esce=False)
     blocco[m] = sub[m]
     T.op[y0:y1, x0:x1] |= m
     dove = np.zeros((T.h, T.w), bool)
