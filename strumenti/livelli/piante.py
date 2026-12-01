@@ -25,8 +25,10 @@ import numpy as np
 # presa dagli esempi 116-118, che col prato non c'entrava)
 CHIOMA = [(47, 41, 67), (55, 60, 82), (63, 104, 106), (73, 141, 108), (117, 170, 103), (161, 195, 118),
           (199, 220, 138)]
-# i colori degli esempi di Bru (110): il tronco
-TRONCO = [(69, 62, 116), (110, 64, 100), (130, 66, 93), (172, 105, 88)]
+# il tronco (Bru: "dobbiamo migliorare i tronchi degli alberi a livello di colori"): prima i colori degli esempi 110,
+# viola, magenta e cremisi; ora un marrone caldo, con l'ombra appena fredda (bruno-viola, mai viola acceso) e la luce
+# che tira al nocciola
+TRONCO = [(64, 48, 64), (98, 66, 66), (134, 90, 72), (176, 126, 86)]
 # i pini: la rampa degli aghi (strumenti/tavolozza.py, 'pino'), piu' fredda, con gli stessi scuri
 PINO = [(47, 41, 67), (50, 54, 77), (45, 98, 104), (62, 132, 112), (112, 157, 118), (150, 182, 135)]
 LUCE = np.array([-0.62, -0.78])          # la luce viene da in alto a sinistra, come nella mappa
@@ -685,6 +687,7 @@ def _gruppo(T, mx, my, rx, ryt, ryb, tono0, rng):
     sub = np.zeros_like(blocco)
     liv = _fogliame(sub, m, tono, rng)
     m = liv >= 0
+    _ciuffi_in_cima(sub, m, liv, mx, my)
     blocco[m] = sub[m]
     T.op[y0:y1, x0:x1] |= m
     dove = np.zeros((T.h, T.w), bool)
@@ -704,6 +707,47 @@ def _gruppo(T, mx, my, rx, ryt, ryb, tono0, rng):
                     xg += 1 if rng.random() < 0.5 else -1
                 T.metti(xg, y0 + jb + k, CHIOMA[1] if k < lung else CHIOMA[2])
     return dove
+
+
+def _ciuffi_in_cima(img, m, liv, mx, my):
+    """In cima al gruppo, i ciuffi al sole (Bru: "le foglie in cima, per renderlo piu' bello"): ciuffi tondi uno
+    accanto all'altro lungo la cupola, ognuno con la falce chiara in alto a sinistra (sull'orlo qualche luccichio
+    giallo-verde), il corpo com'era e il bordo un gradino piu' scuro in basso a destra, che lo stacca dal vicino.
+    Con un caso suo (dal posto del gruppo): il resto dell'albero resta com'era, forma compresa."""
+    rc = np.random.default_rng((int(mx) * 7919 + int(my) * 104729) & 0x7fffffff)
+    h, w = m.shape
+    indice = {tuple(c): i for i, c in enumerate(CHIOMA)}
+    cima = np.where(m.any(0), m.argmax(0), -1)
+    x = int(rc.integers(0, 4))
+    while x < w:
+        rxc = int(rc.integers(7, 11))
+        ryc = max(5, int(round(rxc * 0.75)))
+        cx = x + rxc
+        if cx >= w:
+            break
+        if cima[cx] < 0:
+            x += rxc
+            continue
+        cy = cima[cx] + ryc - 1 + int(rc.integers(0, 2))
+        for yy in range(max(0, cy - ryc - 1), min(h, cy + ryc + 2)):
+            for xx in range(max(0, cx - rxc - 1), min(w, cx + rxc + 2)):
+                if not m[yy, xx]:
+                    continue
+                u, v = (xx + 0.5 - cx) / rxc, (yy + 0.5 - cy) / ryc
+                e = u * u + v * v
+                if e > 1:
+                    continue
+                i = indice.get(tuple(int(t) for t in img[yy, xx]))
+                if i is None:
+                    continue
+                l = -(u * 0.6 + v * 0.8)
+                if l > 0.5 and e > 0.3 and rc.random() < 0.8:
+                    img[yy, xx] = CHIOMA[6]               # il luccichio in alto a sinistra, al sole
+                elif l > 0.02:
+                    img[yy, xx] = CHIOMA[max(i, 5)]        # la falce chiara
+                elif e > 0.62 and l < -0.15:
+                    img[yy, xx] = CHIOMA[max(2, min(i, 4) - 2)]   # il bordo scuro che stacca il ciuffo
+        x += 2 * rxc - int(rc.integers(2, 5))
 
 
 def _contorno_chioma(T, chioma):
