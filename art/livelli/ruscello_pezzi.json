@@ -5,7 +5,7 @@
    "pezzi/ruscello/fusi/albero_alto_dritto_3.png",
    512,
    118,
-   124,
+   125,
    222
   ],
   [
@@ -13,7 +13,7 @@
    418,
    150,
    136,
-   247
+   248
   ],
   [
    "pezzi/ruscello/fusi/masso_muschio_3.png",
@@ -27,14 +27,14 @@
    160,
    172,
    122,
-   229
+   230
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_dritto_1.png",
    790,
    172,
    122,
-   229
+   230
   ],
   [
    "pezzi/ruscello/fusi/sassolino_2.png",
@@ -48,14 +48,14 @@
    1180,
    182,
    136,
-   247
+   248
   ],
   [
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    846,
    196,
-   44,
-   56
+   37,
+   51
   ],
   [
    "pezzi/ruscello/fusi/masso_muschio_8.png",
@@ -75,8 +75,8 @@
    "pezzi/ruscello/fusi/cespuglio_2.png",
    1118,
    232,
-   58,
-   74
+   61,
+   73
   ],
   [
    "pezzi/ruscello/fusi/sasso_5.png",
@@ -103,15 +103,15 @@
    "pezzi/ruscello/fusi/cespuglio_1.png",
    112,
    280,
-   67,
-   86
+   68,
+   87
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_3.png",
    1262,
    318,
-   138,
-   243
+   137,
+   242
   ],
   [
    "pezzi/ruscello/fusi/masso_basso_4.png",
@@ -124,7 +124,7 @@
    "pezzi/ruscello/fusi/albero_alto_4.png",
    32,
    336,
-   124,
+   127,
    224
   ],
   [
@@ -152,14 +152,14 @@
    "pezzi/ruscello/fusi/cespuglio_2.png",
    24,
    462,
-   58,
-   74
+   61,
+   73
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_2.png",
    962,
    470,
-   122,
+   126,
    238
   ],
   [
@@ -167,7 +167,7 @@
    1228,
    474,
    107,
-   220
+   221
   ],
   [
    "pezzi/ruscello/fusi/sassolino_1.png",
@@ -229,35 +229,35 @@
    "pezzi/ruscello/fusi/albero_alto_2.png",
    44,
    704,
-   122,
+   126,
    238
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_3.png",
    1006,
    706,
-   138,
-   243
+   137,
+   242
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_1.png",
    256,
    716,
-   67,
-   86
+   68,
+   87
   ],
   [
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    900,
    716,
-   44,
-   56
+   37,
+   51
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_4.png",
    1206,
    716,
-   124,
+   127,
    224
   ]
  ]

@@ -6,13 +6,13 @@
    330,
    132,
    136,
-   247
+   248
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_dritto_3.png",
    952,
    140,
-   124,
+   125,
    222
   ],
   [
@@ -20,28 +20,28 @@
    110,
    170,
    122,
-   229
+   230
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_dritto_1.png",
    1172,
    176,
    122,
-   229
+   230
   ],
   [
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    876,
    226,
-   44,
-   56
+   37,
+   51
   ],
   [
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    410,
    236,
-   44,
-   56
+   37,
+   51
   ],
   [
    "pezzi/pasto/fusi/sasso_5.png",
@@ -68,28 +68,28 @@
    "pezzi/ruscello/fusi/cespuglio_2.png",
    1040,
    300,
-   58,
-   74
+   61,
+   73
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_1.png",
    250,
    330,
-   67,
-   86
+   68,
+   87
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_3.png",
    1222,
    404,
-   138,
-   243
+   137,
+   242
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_2.png",
    66,
    430,
-   122,
+   126,
    238
   ],
   [
@@ -117,15 +117,15 @@
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    214,
    560,
-   44,
-   56
+   37,
+   51
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_2.png",
    1066,
    566,
-   58,
-   74
+   61,
+   73
   ],
   [
    "pezzi/pasto/fusi/masso_basso_4.png",
@@ -138,43 +138,43 @@
    "pezzi/ruscello/fusi/albero_alto_2.png",
    1140,
    700,
-   122,
+   126,
    238
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_4.png",
    150,
    704,
-   124,
+   127,
    224
   ],
   [
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    728,
    712,
-   44,
-   56
+   37,
+   51
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_3.png",
    940,
    714,
-   138,
-   243
+   137,
+   242
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_1.png",
    560,
    714,
-   67,
-   86
+   68,
+   87
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_1.png",
    340,
    716,
    107,
-   220
+   221
   ]
  ]
 }

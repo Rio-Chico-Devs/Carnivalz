@@ -6,13 +6,13 @@
    820,
    96,
    122,
-   229
+   230
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_dritto_3.png",
    300,
    110,
-   124,
+   125,
    222
   ],
   [
@@ -20,28 +20,28 @@
    1210,
    140,
    136,
-   247
+   248
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_dritto_1.png",
    96,
    150,
    122,
-   229
+   230
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_2.png",
    640,
    170,
-   58,
-   74
+   61,
+   73
   ],
   [
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    420,
    240,
-   44,
-   56
+   37,
+   51
   ],
   [
    "pezzi/pianure/fiala_1.png",
@@ -54,15 +54,15 @@
    "pezzi/ruscello/fusi/cespuglio_1.png",
    240,
    330,
-   67,
-   86
+   68,
+   87
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_2.png",
    1210,
    330,
-   58,
-   74
+   61,
+   73
   ],
   [
    "pezzi/pianure/cratere.png",
@@ -82,7 +82,7 @@
    "pezzi/ruscello/fusi/albero_alto_4.png",
    60,
    430,
-   124,
+   127,
    224
   ],
   [
@@ -124,15 +124,15 @@
    "pezzi/ruscello/fusi/albero_alto_3.png",
    1236,
    560,
-   138,
-   243
+   137,
+   242
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_2.png",
    330,
    600,
-   58,
-   74
+   61,
+   73
   ],
   [
    "pezzi/pasto/fusi/sasso_2.png",
@@ -145,35 +145,35 @@
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    760,
    640,
-   44,
-   56
+   37,
+   51
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_1.png",
    1100,
    640,
-   67,
-   86
+   68,
+   87
   ],
   [
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    980,
    650,
-   44,
-   56
+   37,
+   51
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_2.png",
    160,
    712,
-   122,
+   126,
    238
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_4.png",
    1180,
    712,
-   124,
+   127,
    224
   ],
   [
@@ -181,7 +181,7 @@
    380,
    716,
    107,
-   220
+   221
   ]
  ]
 }

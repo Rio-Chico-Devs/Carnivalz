@@ -13,7 +13,9 @@ piante che devono stare nel prato (il ciuffo-tipo ripetuto di Slynyrd, le rampe 
 selettivo invece della linea scura, niente pixel soli): prima la luce generale (chiaro in alto a sinistra, scuro in
 basso a destra e nelle fessure fra un lobo e l'altro), poi un solo ciuffo-tipo ripetuto su file sfalsate, ognuno coi
 suoi tre toni (luce, corpo, ombra) presi dalla luce generale, e i ciuffi di un lobo restano nel suo lobo; i colori sono
-la rampa 'chioma' della tavolozza del gioco, con gli scuri del prato (_fogliame, _contorno, _contorno_chioma).
+la rampa 'chioma' della tavolozza del gioco, con gli scuri del prato (_fogliame, _contorno).
+Le foglie di oggi (Bru, 1 dicembre, con l'esempio 137: "non e' uguale"): un mosaico di foglie a due toni
+(_mosaico), disegnato ai pixel dell'esempio e poi raddoppiato, nei cespugli e nelle chiome.
 
 modulo: albero(alto, seme), pino(alto, seme), cespuglio(alto, seme) -> RGBA uint8
 uso: piante.py cartella_lei_chibi cartella_pezzi uscita.png   (la fila: lei, le piante nuove, le vecchie)"""
@@ -230,173 +232,162 @@ def _fogliame(img, m, tono, rng, rampa=CHIOMA, minimo=1, passo=(8, 6), lobi=None
     return out
 
 
-def _foglie(img, m, tono, rc, rampa=CHIOMA, lobi=None, esce=True, scala=1.0):
-    """Le foglie disegnate una per una (Bru, col tutorial 136: "bisogna lavorare sodo sulle cime degli alberi e i
-    bush"), coi passi dei pixel artist:
-    1. la forma piena ('m');
-    2. la luce generale, gia' in 'tono': chiaro in alto a sinistra, scuro in basso a destra;
-    3. le foglie: a goccia, la base tonda verso il mezzo e la punta in fuori (un poco in giu'), su file sfalsate, dalla
-       fila di dietro (in alto) a quella davanti, che la copre; sul bordo le punte escono dalla sagoma;
-    4. l'ombra: la riga scura sotto ogni foglia, dalla parte dell'ombra, che la stacca da quella dietro;
-    5. la luce: sul filo di sopra delle foglie al sole, il giallo-verde.
-    Fra una foglia e l'altra, dove non arriva nessuna, il fondo, un gradino sotto. 'rc' e' un caso suo (cosi' il
-    resto della pianta resta com'era). Ritorna i livelli (-1 fuori)."""
-    h, w = m.shape
-    n = len(rampa)
+def _poisson(maschera, passo, rng):
+    """punti a caso dentro la maschera, mai piu' vicini di 'passo' (y, x)"""
+    h, w = maschera.shape
+    libero = maschera.copy()
+    r = int(np.ceil(passo))
+    punti = []
+    ys, xs = np.nonzero(maschera)
+    for i in rng.permutation(len(ys)):
+        y, x = ys[i], xs[i]
+        if not libero[y, x]:
+            continue
+        py, px = y + rng.uniform(-.5, .5), x + rng.uniform(-.5, .5)
+        punti.append((py, px))
+        y0, y1, x0, x1 = max(0, y - r), min(h, y + r + 1), max(0, x - r), min(w, x + r + 1)
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        libero[y0:y1, x0:x1] &= (yy - py) ** 2 + (xx - px) ** 2 >= passo ** 2
+    return punti
+
+
+def _erodi(m, n):
+    for _ in range(n):
+        p = np.pad(m, 1)
+        m = m & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
+    return m
+
+
+def _raddoppia(a):
+    return np.repeat(np.repeat(a, 2, 0), 2, 1)
+
+
+def _mosaico(sag, T, rng, passo=3.3, su=0.45, giu=0.6, linea=1.8, allunga=1.0, apre=35, quote=0.75, punta=2.8,
+             pulisci=0.5, punte_fino=0.75):
+    """Le foglie come l'esempio 137 di Bru ("non e' uguale": guardato a 16x, pixel per pixel, e misurato), ai pixel
+    dell'esempio (il chiamante poi li raddoppia):
+    - un mosaico di foglie di 3-6 pixel, un poco allungate in su e aperte verso il loro lato;
+    - ogni foglia ha due toni: il lato verso la luce (in alto a sinistra) e quello in ombra, un gradino sotto;
+    - fra una foglia e l'altra, solo dal lato in ombra e non sempre, la riga scura (due gradini sotto): le foglie si
+      leggono, ma restano masse (pochi pixel staccati);
+    - il tono di ogni foglia viene dalla luce 'T' (gradini di CHIOMA, nan fuori): niente lime a destra;
+    - il bordo a destra e sotto un gradino piu' scuro; in cima e ai lati le foglie del bordo escono a punta.
+    Ritorna i livelli (-1 fuori)."""
+    h, w = sag.shape
     out = np.full((h, w), -1)
-    fondo = np.clip(np.floor(tono + 0.5) - 1, 1, n - 3).astype(int)
-    out[m] = fondo[m]
-    ys, xs = np.nonzero(m)
-    if not len(ys):
+    if not sag.any():
         return out
-    cy0, cx0 = ys.mean(), xs.mean() - (xs.max() - xs.min()) * 0.0
-    pad = np.pad(m, 3)
-    vicino = np.zeros((h, w), bool)
-    for dy in range(-3, 4):
-        for dx in range(-3, 4):
-            vicino |= pad[3 + dy:3 + dy + h, 3 + dx:3 + dx + w]
-    centri = []
-    py_, px_ = max(4, int(round(5 * scala))), max(6, int(round(9 * scala)))
-    for j, y in enumerate(range(ys.min() - 1, ys.max() + 3, py_)):
-        off = (px_ // 2 + (j % 3 == 2)) * (j % 2)
-        for x in range(xs.min() - 1 + off, xs.max() + 3, px_):
-            yy, xx = y + int(rc.integers(-1, 2)), x + int(rc.integers(-1, 2))
-            if 0 <= yy < h and 0 <= xx < w and m[yy, xx]:
-                centri.append((yy, xx))
-    for (cy, cx) in sorted(centri):
-        dx_, dy_ = cx - cx0, (cy - cy0) * 1.4
-        d = np.hypot(dx_, dy_) + 1e-6
-        ux, uy = dx_ / d * 0.75, dy_ / d * 0.75 + 0.6
-        nn = np.hypot(ux, uy)
-        ux, uy = ux / nn, uy / nn
-        r = (3.7 + rc.random() * 0.9) * scala
-        L = r + (5.0 + rc.random() * 2.0) * scala
-        k = int(np.clip(np.floor(tono[cy, cx] + 0.5), 2, n - 2))
-        for y in range(max(0, int(cy - L - 2)), min(h, int(cy + L + 3))):
-            for x in range(max(0, int(cx - L - 2)), min(w, int(cx + L + 3))):
-                a = (x - cx) * ux + (y - cy) * uy
-                b = -(x - cx) * uy + (y - cy) * ux
-                if a < -r or a > L:
-                    continue
-                meta = r * np.sqrt(max(0.0, 1 - (a / r) ** 2)) if a < 0 else r * (1 - a / L) ** 0.85
-                if abs(b) > meta + 0.3:
-                    continue
-                if not m[y, x] and not (esce and a > 0.4 * L and vicino[y, x]):
-                    continue
-                if lobi is not None and m[y, x] and lobi[y, x] != lobi[cy, cx]:
-                    continue
-                verso = (x - cx) * 0.6 + (y - cy) * 0.8          # >0 dalla parte dell'ombra
-                orlo = abs(b) > meta - 0.9 or a > L - 1.3
-                if orlo and verso > 0.4:
-                    liv = max(1, k - 2)                             # la riga scura sotto la foglia
-                elif orlo and verso < -0.6 and k >= n - 3 and a < 0.25 * L:
-                    liv = n - 1                                     # la luce: un tocco sul filo di sopra, al sole
-                elif verso < -0.2:
-                    liv = min(n - 2, k + 1)
-                else:
-                    liv = k
-                out[y, x] = liv
-    # via i pixel soli
+    ys, xs = np.nonzero(sag)
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    yy, xx = np.mgrid[0:h, 0:w]
+    semi = np.array(_poisson(sag, passo, rng)).reshape(-1, 2)
+    if len(semi) < 2:
+        semi = np.array([[ys.mean(), xs.mean()], [ys.mean() + 1, xs.mean()]])
+    sy, sx = semi[:, 0], semi[:, 1]
+    n = len(sx)
+    cxm = (x0 + x1) / 2.0
+    ang = np.radians(np.clip((sx - cxm) / max(1.0, (x1 - x0) / 2.0) * apre + rng.uniform(-25, 25, n), -70, 70))
+    ux, uy = np.sin(ang), -np.cos(ang)
+    iy = np.clip(np.round(sy).astype(int), 0, h - 1)
+    ix = np.clip(np.round(sx).astype(int), 0, w - 1)
+    Tc = T[iy, ix]
+    Tc = np.where(np.isnan(Tc), np.nanmean(T[sag]), Tc) + rng.normal(0, 0.3, n)
+    con_linea = rng.random(n) < quote
+    dy_ = yy[..., None] - sy
+    dx_ = xx[..., None] - sx
+    a = dx_ * ux + dy_ * uy
+    d = np.sqrt((a / allunga) ** 2 + (dy_ * ux - dx_ * uy) ** 2)
+    o = np.argsort(d, -1)
+    j1, j2 = o[..., 0], o[..., 1]
+    d1 = np.take_along_axis(d, j1[..., None], -1)[..., 0]
+    d2 = np.take_along_axis(d, j2[..., None], -1)[..., 0]
+    d3 = np.take_along_axis(d, o[..., 2:3], -1)[..., 0] if n > 2 else d2 + 9
+    a1 = np.take_along_axis(a, j1[..., None], -1)[..., 0]
+    # il lato al sole di ogni foglia: verso la luce, girato a caso (le foglie non sono pettinate tutte uguali)
+    gira = np.radians(rng.uniform(-40, 40, n))
+    lx, ly = LUCE[0] * np.cos(gira) - LUCE[1] * np.sin(gira), LUCE[0] * np.sin(gira) + LUCE[1] * np.cos(gira)
+    verso = np.take_along_axis(dx_ * lx + dy_ * ly, j1[..., None], -1)[..., 0]     # >0 verso la luce
+    bordo = ~_erodi(sag, 2)[iy, ix]
+    alto = sy < y0 + (y1 - y0) * punte_fino
+    fig = sag | ((bordo & alto)[j1] & (a1 > 0.2) & (d1 < punta))
+    v = Tc[j1] + np.where(verso > -0.3, su, -giu)
+    v = np.where(((d2 - d1) < 0.75) & (verso < 0.2) & con_linea[j1], Tc[j1] - linea, v)
+    # dove si toccano tre foglie, dal lato in ombra, il pixel scuro (due gradini e mezzo sotto)
+    v = np.where(((d3 - d1) < 0.8) & (verso < 0) & (rng.random(n) < 0.6)[j1], Tc[j1] - 2.5, v)
+    p = np.pad(fig, 1)
+    v = np.where(fig & (~p[1:-1, 2:] | ~p[2:, 1:-1]) & (xx > cxm), v - 1.1, v)
+    out = np.where(fig, np.clip(np.floor(v + 0.5), 0, len(CHIOMA) - 1), -1).astype(int)
     for _ in range(2):
         p = np.pad(out, 1, constant_values=-9)
         vic = np.stack([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]])
         solo = (out >= 0) & ~np.any(vic == out[None], axis=0)
         for y, x in zip(*np.nonzero(solo)):
-            v = [int(t) for t in vic[:, y, x] if t >= 0]
-            if v:
-                out[y, x] = max(set(v), key=v.count)
-    for kk in range(n):
-        img[out == kk] = rampa[kk]
+            vv = [int(t) for t in vic[:, y, x] if t >= 0]
+            if vv and rng.random() < pulisci:
+                out[y, x] = max(set(vv), key=vv.count)
     return out
 
 
-def _cespo(img, m, tono, rc, scala=1.0, base_scura=True, esce=True):
-    """Il fogliame come l'esempio 137 di Bru, guardato pixel per pixel:
-    - le foglie sono tratti corti in diagonale (a goccia, appuntiti ai due capi), sparsi senza griglia, che vanno in su
-      verso destra o verso sinistra (quelli a sinistra pendono a sinistra, quelli a destra a destra);
-    - ogni tratto ha il lato verso la luce (in alto a sinistra) un gradino sopra e un pixel scuro al piede; quelli piu'
-      in basso coprono quelli piu' in alto; fra uno e l'altro resta il verde scuro;
-    - la luce generale ('tono'): lime in alto a sinistra, verde pieno nel mezzo, scuro a destra e in basso;
-    - in fondo la fascia scurissima, spessa (un terzo dell'altezza), col bordo di sopra frastagliato;
-    - in cima le punte escono dalla sagoma ('esce').
-    'rc' e' un caso suo. Ritorna i livelli (-1 fuori)."""
-    h, w = m.shape
-    n = len(CHIOMA)
-    out = np.full((h, w), -1)
-    ys, xs = np.nonzero(m)
-    if not len(ys):
-        return out
-    x0m, x1m = xs.min(), xs.max()
-    cxm, mezza = (x0m + x1m) / 2.0, max(1.0, (x1m - x0m) / 2.0)
-    # dietro le foglie: verde medio dove c'e' luce, scuro dove c'e' ombra (non un fondo scuro dappertutto)
-    fondo = np.clip(np.floor(tono - 1.0), 2, 4).astype(int)
-    out[m] = fondo[m]
-    pad = np.pad(m, 4)
-    vicino = np.zeros((h, w), bool)
-    for dy in range(-4, 5):
-        for dx in range(-3, 4):
-            vicino |= pad[4 + dy:4 + dy + h, 4 + dx:4 + dx + w]
-    # la fascia scurissima in fondo (prima delle foglie: quelle piu' in basso ci passano sopra, come nell'esempio)
-    cima_fascia = np.full(w, h)
-    if base_scura:
-        for x in range(w):
-            col = np.nonzero(m[:, x])[0]
-            if len(col) < 3:
-                continue
-            giu, su = col.max(), col.min()
-            fascia = int(round((giu - su) * 0.26)) + int(rc.integers(-1, 2))
-            cima_fascia[x] = giu - fascia
-            for y in range(max(su, giu - fascia), giu + 1):
-                dal_fondo = giu - y
-                out[y, x] = 0 if dal_fondo <= max(1, fascia // 3) else (1 if dal_fondo <= 2 * fascia // 3 else 2)
-    # le foglie: poche e grosse, si leggono una per una
-    quante = int(m.sum() / (2.25 * scala) ** 2)
-    scelti = rc.choice(len(ys), size=quante)
-    centri = sorted(zip(ys[scelti], xs[scelti]))
-    luce = np.array([-0.6, -0.8])
-    for (cy, cx) in centri:
-        if cy > cima_fascia[cx] + 2:
-            continue                                       # dentro la fascia scura non si vede niente
-        gradi = np.clip((cx - cxm) / mezza * 40 + rc.uniform(-38, 38), -75, 75)
-        ang = np.radians(gradi)
-        ux, uy = np.sin(ang), -np.cos(ang)                 # verso la punta (in su, inclinato)
-        nx, ny = -uy, ux                                   # di traverso
-        lato_luce = 1 if nx * luce[0] + ny * luce[1] > 0 else -1
-        L = (3.4 + rc.random() * 1.6) * scala
-        Wd = (1.15 + rc.random() * 0.35) * scala
-        k = int(np.clip(np.floor(tono[cy, cx] + 0.5), 2, n - 1))
-        if cy > cima_fascia[cx] - 3:
-            k = min(k, 3)                                  # le foglie sopra la fascia sono in ombra
-        r_ = int(L) + 2
-        for y in range(max(0, cy - r_), min(h, cy + r_ + 1)):
-            for x in range(max(0, cx - r_), min(w, cx + r_ + 1)):
-                a = (x - cx) * ux + (y - cy) * uy
-                b = (x - cx) * nx + (y - cy) * ny
-                if a < 0 or a > L:
-                    continue
-                t = 2 * a / L - 1
-                meta = Wd * (1 - abs(t) ** 1.6)
-                if abs(b) > meta + 0.35:
-                    continue
-                if not m[y, x] and not (esce and vicino[y, x] and a > L * 0.45):
-                    continue
-                if a < 1.0 or (b * lato_luce < -meta + 0.6 and a < L * 0.6):
-                    out[y, x] = max(1, k - 2)                 # il piede e il fianco in ombra: scuri
-                elif b * lato_luce > 0.1:
-                    out[y, x] = min(n - 1, k + 1)              # il lato al sole
-                else:
-                    out[y, x] = k
-    for _ in range(2):
-        p = np.pad(out, 1, constant_values=-9)
-        vic = np.stack([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]])
-        solo = (out >= 0) & ~np.any(vic == out[None], axis=0)
-        for y, x in zip(*np.nonzero(solo)):
-            v = [int(t) for t in vic[:, y, x] if t >= 0]
-            if v:
-                out[y, x] = max(set(v), key=v.count)
-    for kk in range(n):
-        img[out == kk] = CHIOMA[kk]
-    return out
+def _cespuglio_137(W, H, rng, r0=None, vb=4.85, amp=0.7, gx=1.2, gy=0.4, fascia=0.29):
+    """La sagoma e la luce di un cespuglio come l'esempio 137, ai suoi pixel (W x H): una cupola larga, col fondo
+    piatto appena mosso, fatta di masse tonde (la sagoma a gobbe in cima e ai lati); la luce di ogni massa (una palla
+    illuminata da in alto a sinistra) e quella generale (lime a sinistra, scuro a destra e in basso); in fondo la
+    fascia scurissima, un quarto dell'altezza. Ritorna (sagoma, luce)."""
+    P = 4
+    h, w = H + P, W + 2 * P
+    yy, xx = np.mgrid[0:h, 0:w]
+    base = P + H - 1
+    cy = P + 0.58 * H
+    r0 = 0.23 * H if r0 is None else r0              # le gobbe crescono col cespuglio
+    cup = (((xx - (w - 1) / 2) / (W / 2)) ** 2 + ((yy - cy) / (0.58 * H)) ** 2) <= 1.0
+    cup &= yy <= base
+    dentro = _erodi(cup, int(r0 * 0.7))
+    if not dentro.any():
+        dentro = cup
+    masse = [(a, b, r0 * rng.uniform(0.8, 1.15)) for (a, b) in _poisson(dentro, r0 * 1.1, rng)]
+    sag = np.zeros((h, w), bool)
+    dav = np.full((h, w), -1)
+    dav_y = np.full((h, w), -1e9)
+    for i, (my, mx, r) in enumerate(masse):
+        d = ((yy - my) ** 2 + ((xx - mx) * 0.9) ** 2) <= r ** 2
+        sag |= d
+        meglio = d & (my > dav_y)                        # davanti la massa piu' in basso
+        dav[meglio] = i
+        dav_y[meglio] = my
+    sag |= _erodi(cup, 1) & (yy > cy)                # sotto, la cupola piena: il fondo largo e piatto
+    sag &= yy <= base
+    for x in range(w):
+        col = np.nonzero(sag[:, x])[0]
+        if len(col) and rng.random() < 0.35:
+            sag[col.max(), x] = False
+    ys, xs = np.nonzero(sag)
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    T = np.full((h, w), np.nan)
+    L3 = np.array([LUCE[0] * 0.86, LUCE[1] * 0.86, 0.5])
+    L3 = L3 / np.linalg.norm(L3)
+    for i, (my, mx, r) in enumerate(masse):
+        sel = sag & (dav == i)
+        dx = (xx[sel] - mx) / r
+        dy = (yy[sel] - my) / r
+        nz = np.sqrt(1 - np.minimum(dx * dx + dy * dy, 1.0))
+        s = dx * L3[0] + dy * L3[1] + nz * L3[2]
+        T[sel] = (vb - gx * ((xx[sel] - x0) / (x1 - x0 + 1) - 0.35) - gy * ((yy[sel] - y0) / (y1 - y0 + 1) - 0.3)
+                  + amp * (s - 0.4))
+    resto = sag & np.isnan(T)
+    T[resto] = vb - gy * ((yy[resto] - y0) / (y1 - y0 + 1) - 0.3)
+    # la fascia: piu' alta a destra (in ombra), col bordo di sopra che sale e scende largo
+    fasi = rng.uniform(0, 2 * np.pi, 2)
+    for x in range(w):
+        col = np.nonzero(sag[:, x])[0]
+        if len(col) < 2:
+            continue
+        giu, su = col.max(), col.min()
+        xn = (x - x0) / (x1 - x0 + 1)
+        f = (giu - su) * fascia * (0.8 + 0.4 * xn) + 1.6 * np.sin(xn * 7.0 + fasi[0]) + np.sin(xn * 13.0 + fasi[1])
+        f = max(2.0, f + rng.uniform(-0.6, 0.6))
+        t = (col - (giu - f)) / f
+        T[col, x] -= np.where(t > 0, 1.4 + 3.6 * t, 0)
+    return sag, T
 
 
 def _contorno(img, liv, rampa=CHIOMA):
@@ -580,33 +571,15 @@ def pino(alto=255, seme=1):
 
 
 def cespuglio(alto=80, seme=1):
+    """Il cespuglio come l'esempio 137 di Bru ("non e' uguale"): disegnato ai pixel dell'esempio (alto/2) e poi
+    raddoppiato, cosi' foglie e cespuglio hanno le stesse proporzioni dell'esempio."""
     rng = np.random.default_rng(seme)
-    largo = int(alto * 1.45)
-    w, h = largo + 12, alto + 4
-    img = np.zeros((h, w, 3), np.uint8)
-    cx, base = w / 2, h - 2
-    R = largo / 2
-    cerchi = [(cx, base - alto * 0.48, alto * 0.5)]
-    for k in range(5):
-        a = np.pi * (1.0 + k / 4.0)
-        cerchi.append((cx + np.cos(a) * R * 0.55, base - alto * 0.42 + np.sin(a) * alto * 0.3,
-                       alto * rng.uniform(0.32, 0.4)))
-    for s in (-1, 1):
-        cerchi.append((cx + s * R * 0.62, base - alto * 0.28, alto * 0.3))
-    sagoma, tono = _chioma(img, cerchi, CHIOMA, rng, tono_base=3.0)
-    sagoma &= np.mgrid[0:h, 0:w][0] <= base                 # piatto in fondo, sul prato
-    sagoma = _bordo_a_punte(sagoma, rng, quante=0.22, lungo=(1, 2))
-    sagoma &= np.mgrid[0:h, 0:w][0] <= base
-    tono[sagoma & (tono < 0)] = 2.6
-    liv0 = _fogliame(np.zeros_like(img), sagoma, tono, rng, lobi=_chioma.lobi)    # (per la sagoma e il caso di prima)
-    m0 = (liv0 >= 0) & (np.mgrid[0:h, 0:w][0] <= base)
-    P = 6                                                    # il posto in cima e ai lati per le punte
-    m0 = np.pad(m0, ((P, 0), (P, P)))
-    t0 = np.pad(np.where(tono < 0, 2.6, tono), ((P, 0), (P, P)), mode='edge')
-    chioma = np.zeros(m0.shape + (3,), np.uint8)
-    liv = _cespo(chioma, m0, t0, np.random.default_rng(seme * 977 + 5), scala=1.6)
-    out = np.zeros(m0.shape + (4,), np.uint8)
-    out[..., :3] = chioma; out[..., 3] = (liv >= 0) * 255
+    sag, T = _cespuglio_137(int(round(alto * 0.725)), int(round(alto / 2)), rng)
+    liv = _raddoppia(_mosaico(sag, T, rng, punte_fino=0.6))
+    out = np.zeros(liv.shape + (4,), np.uint8)
+    for k, c in enumerate(CHIOMA):
+        out[liv == k, :3] = c
+    out[..., 3] = (liv >= 0) * 255
     return _taglia(out)
 
 
@@ -854,89 +827,51 @@ def _gruppo(T, mx, my, rx, ryt, ryb, tono0, rng):
     # il fogliame a ciuffi (la cupola: chiara sopra, scura sotto); la sagoma del gruppo e' quella dei ciuffi
     blocco = T.img[y0:y1, x0:x1]
     sub = np.zeros_like(blocco)
-    liv = _fogliame(sub, m, tono, rng)
+    liv = _fogliame(sub, m, tono, rng)      # (la sagoma del gruppo, e il caso di prima per il resto dell'albero)
     m = liv >= 0
-    sub[:] = 0
-    liv = _cespo(sub, m, tono, np.random.default_rng((int(mx) * 7919 + int(my) * 104729) & 0x7fffffff), scala=1.4,
-                 base_scura=False)
-    nuovo = liv >= 0
-    blocco[nuovo] = sub[nuovo]
-    T.op[y0:y1, x0:x1] |= nuovo
-    T.op[y0:y1, x0:x1] |= m
+    # le foglie come l'esempio 137 (Bru: "non e' uguale"): ai pixel dell'esempio, poi raddoppiate; i pixel doppi
+    # stanno sulla griglia pari della tela, cosi' i gruppi che si coprono combaciano. La luce: chiara nei due terzi di
+    # sopra (lime a sinistra), poi la fascia scura sotto. Un caso suo (dal posto del gruppo)
+    rc = np.random.default_rng((int(mx) * 7919 + int(my) * 104729) & 0x7fffffff)
+    ya, xa = y0 - y0 % 2, x0 - x0 % 2
+    hb, wb = (y1 - ya + 1) // 2 * 2, (x1 - xa + 1) // 2 * 2
+    M = np.zeros((hb, wb), bool)
+    M[y0 - ya:y1 - ya, x0 - xa:x1 - xa] = m
+    luce = tono0 + 0.2 - 2.7 * vt ** 1.4 - 0.6 * dx - np.where(vt > 0.72, 0.6 + 3.0 * (vt - 0.72) / 0.28, 0)
+    Tm = np.full((hb, wb), np.nan)
+    Tm[y0 - ya:y1 - ya, x0 - xa:x1 - xa] = np.where(m, luce, np.nan)
+    m2 = M.reshape(hb // 2, 2, wb // 2, 2).mean((1, 3)) >= 0.5
+    B = Tm.reshape(hb // 2, 2, wb // 2, 2).transpose(0, 2, 1, 3).reshape(hb // 2, wb // 2, 4)
+    quanti = (~np.isnan(B)).sum(-1)
+    T2 = np.where(quanti > 0, np.nansum(B, -1) / np.maximum(quanti, 1), np.nan)
+    liv2 = _raddoppia(_mosaico(m2, T2, rc, punte_fino=0.6))
+    yb, xb = min(T.h, ya + hb), min(T.w, xa + wb)
+    liv2 = liv2[:yb - ya, :xb - xa]
+    nuovo = liv2 >= 0
+    blocco = T.img[ya:yb, xa:xb]
+    for k, c in enumerate(CHIOMA):
+        blocco[liv2 == k] = c
+    T.op[ya:yb, xa:xb] |= nuovo
     dove = np.zeros((T.h, T.w), bool)
-    dove[y0:y1, x0:x1] = m
-    fondo = np.where(m.any(0), m.shape[0] - 1 - m[::-1].argmax(0), 0)
-    # sotto: l'indaco del fondo e le foglie che pendono, lunghe e corte, con la punta che gira
+    dove[ya:yb, xa:xb] = nuovo
+    # sotto: le foglie che pendono, a pixel doppi (lo stesso caso di prima, colonna per colonna)
     for i in range(x1 - x0):
         if not m[:, i].any():
             continue
-        jb = fondo[i]
-        T.metti(x0 + i, y0 + jb, CHIOMA[1])
+        X = x0 + i
+        col = np.nonzero(dove[:, X])[0]
+        disegna = X % 2 == 0 and len(col) > 0
         if rng.random() < 0.5:
             lung = int(rng.choice([1, 2, 3, 4, 6], p=[0.3, 0.3, 0.2, 0.12, 0.08]))
-            xg = x0 + i
-            for k in range(1, lung + 1):
-                if k == lung and lung > 2:
-                    xg += 1 if rng.random() < 0.5 else -1
-                T.metti(xg, y0 + jb + k, CHIOMA[1] if k < lung else CHIOMA[2])
+            gira = (1 if rng.random() < 0.5 else -1) if lung > 2 else 0
+            if disegna:
+                Yb, xg, n2 = col.max(), X, max(1, lung // 2)
+                for k in range(1, n2 + 1):
+                    if k == n2:
+                        xg += 2 * gira
+                    for (ex, ey) in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                        T.metti(xg + ex, Yb + 2 * k - 1 + ey, CHIOMA[1] if k < n2 else CHIOMA[2])
     return dove
-
-
-def _ciuffi_in_cima(img, m, liv, mx, my):
-    """In cima al gruppo, i ciuffi al sole (Bru: "le foglie in cima, per renderlo piu' bello"): ciuffi tondi uno
-    accanto all'altro lungo la cupola, ognuno con la falce chiara in alto a sinistra (sull'orlo qualche luccichio
-    giallo-verde), il corpo com'era e il bordo un gradino piu' scuro in basso a destra, che lo stacca dal vicino.
-    Con un caso suo (dal posto del gruppo): il resto dell'albero resta com'era, forma compresa."""
-    rc = np.random.default_rng((int(mx) * 7919 + int(my) * 104729) & 0x7fffffff)
-    h, w = m.shape
-    indice = {tuple(c): i for i, c in enumerate(CHIOMA)}
-    cima = np.where(m.any(0), m.argmax(0), -1)
-    x = int(rc.integers(0, 4))
-    while x < w:
-        rxc = int(rc.integers(7, 11))
-        ryc = max(5, int(round(rxc * 0.75)))
-        cx = x + rxc
-        if cx >= w:
-            break
-        if cima[cx] < 0:
-            x += rxc
-            continue
-        cy = cima[cx] + ryc - 1 + int(rc.integers(0, 2))
-        for yy in range(max(0, cy - ryc - 1), min(h, cy + ryc + 2)):
-            for xx in range(max(0, cx - rxc - 1), min(w, cx + rxc + 2)):
-                if not m[yy, xx]:
-                    continue
-                u, v = (xx + 0.5 - cx) / rxc, (yy + 0.5 - cy) / ryc
-                e = u * u + v * v
-                if e > 1:
-                    continue
-                i = indice.get(tuple(int(t) for t in img[yy, xx]))
-                if i is None:
-                    continue
-                l = -(u * 0.6 + v * 0.8)
-                if l > 0.5 and e > 0.3 and rc.random() < 0.8:
-                    img[yy, xx] = CHIOMA[6]               # il luccichio in alto a sinistra, al sole
-                elif l > 0.02:
-                    img[yy, xx] = CHIOMA[max(i, 5)]        # la falce chiara
-                elif e > 0.62 and l < -0.15:
-                    img[yy, xx] = CHIOMA[max(2, min(i, 4) - 2)]   # il bordo scuro che stacca il ciuffo
-        x += 2 * rxc - int(rc.integers(2, 5))
-
-
-def _contorno_chioma(T, chioma):
-    """il contorno selettivo della chioma (come _contorno): i pixel della chioma che toccano il vuoto (non il tronco o i
-    rami) diventano un gradino piu' scuri dove guardano la luce, due dove guardano l'ombra"""
-    sagoma = chioma & T.op
-    pad = np.pad(T.op, 1)
-    su, giu, sx, dx = ~pad[:-2, 1:-1], ~pad[2:, 1:-1], ~pad[1:-1, :-2], ~pad[1:-1, 2:]
-    bordo = sagoma & (su | giu | sx | dx)
-    indice = {tuple(c): i for i, c in enumerate(CHIOMA)}
-    for y, x in zip(*np.nonzero(bordo)):
-        i = indice.get(tuple(int(v) for v in T.img[y, x]))
-        if i is None:
-            continue
-        passi = 2 if (giu[y, x] or dx[y, x]) else 1
-        T.img[y, x] = CHIOMA[max(0 if passi == 2 else 1, i - passi)]
 
 
 def _felce(T, x, y, larga, rng):
@@ -1086,7 +1021,6 @@ def albero_esotico(alto=230, seme=1, con_piede=False):
     chioma = np.zeros((h, w), bool)
     for (mx, my, rx, ryt, ryb, tono) in gruppi:
         chioma |= _gruppo(T, mx, my, rx, ryt, ryb, tono, rng)
-    _contorno_chioma(T, chioma)
     # le liane che pendono dal fondo dei gruppi
     fondi = []
     for x in range(w):
@@ -1388,7 +1322,6 @@ def albero_serpente(alto=230, seme=1, con_piede=False):
     chioma = np.zeros((h, w), bool)
     for (mx, my, rx, ryt, ryb, tono) in gruppi:
         chioma |= _gruppo(T, mx, my, rx, ryt, ryb, tono, rng)
-    _contorno_chioma(T, chioma)
     fondi = [(x, np.nonzero(chioma[:, x])[0].max()) for x in range(w) if chioma[:, x].any()]
     for _ in range(int(Wc / 24)):
         x, yb = fondi[int(rng.integers(len(fondi)))]
