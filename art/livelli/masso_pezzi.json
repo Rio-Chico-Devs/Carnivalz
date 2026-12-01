@@ -2,46 +2,46 @@
  "_nota": "Scritto da strumenti/livelli/scene_pianure.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno].",
  "pezzi": [
   [
-   "pezzi/ruscello/fusi/albero_alto_dritto_1.png",
+   "pezzi/piante138/albero_alto_138.png",
    820,
    96,
-   122,
-   230
+   104,
+   225
   ],
   [
-   "pezzi/ruscello/fusi/albero_alto_dritto_3.png",
+   "pezzi/piante138/albero_alto_138.png",
    300,
    110,
-   125,
-   222
+   104,
+   225
   ],
   [
-   "pezzi/ruscello/fusi/albero_alto_dritto_2.png",
+   "pezzi/piante138/albero_alto_138.png",
    1210,
    140,
-   136,
-   248
+   104,
+   225
   ],
   [
-   "pezzi/ruscello/fusi/albero_alto_dritto_1.png",
+   "pezzi/piante138/albero_alto_138_specchio.png",
    96,
    150,
-   122,
-   230
+   92,
+   225
   ],
   [
-   "pezzi/ruscello/fusi/cespuglio_2.png",
+   "pezzi/piante138/cespuglio_138_7.png",
    640,
    170,
-   61,
-   73
+   30,
+   48
   ],
   [
-   "pezzi/ruscello/fusi/cespuglietto_1.png",
+   "pezzi/piante138/cespuglio_138_8.png",
    420,
    240,
-   37,
-   51
+   26,
+   37
   ],
   [
    "pezzi/pianure/fiala_1.png",
@@ -51,18 +51,18 @@
    14
   ],
   [
-   "pezzi/ruscello/fusi/cespuglio_1.png",
+   "pezzi/piante138/cespuglio_138_6.png",
    240,
    330,
-   68,
-   87
+   38,
+   55
   ],
   [
-   "pezzi/ruscello/fusi/cespuglio_2.png",
+   "pezzi/piante138/cespuglio_138_4.png",
    1210,
    330,
-   61,
-   73
+   32,
+   44
   ],
   [
    "pezzi/pianure/cratere.png",
@@ -79,11 +79,11 @@
    14
   ],
   [
-   "pezzi/ruscello/fusi/albero_alto_4.png",
+   "pezzi/piante138/albero_alto_138.png",
    60,
    430,
-   127,
-   224
+   104,
+   225
   ],
   [
    "pezzi/pasto/fusi/sasso_4.png",
@@ -121,18 +121,18 @@
    8
   ],
   [
-   "pezzi/ruscello/fusi/albero_alto_3.png",
+   "pezzi/piante138/albero_alto_138.png",
    1236,
    560,
-   137,
-   242
+   104,
+   225
   ],
   [
-   "pezzi/ruscello/fusi/cespuglio_2.png",
+   "pezzi/piante138/cespuglio_138_7.png",
    330,
    600,
-   61,
-   73
+   30,
+   48
   ],
   [
    "pezzi/pasto/fusi/sasso_2.png",
@@ -142,46 +142,46 @@
    12
   ],
   [
-   "pezzi/ruscello/fusi/cespuglietto_1.png",
+   "pezzi/piante138/cespuglio_138_2.png",
    760,
    640,
-   37,
-   51
+   22,
+   29
   ],
   [
-   "pezzi/ruscello/fusi/cespuglio_1.png",
+   "pezzi/piante138/cespuglio_138_6.png",
    1100,
    640,
-   68,
-   87
+   38,
+   55
   ],
   [
-   "pezzi/ruscello/fusi/cespuglietto_1.png",
+   "pezzi/piante138/cespuglio_138_5.png",
    980,
    650,
-   37,
-   51
+   24,
+   34
   ],
   [
-   "pezzi/ruscello/fusi/albero_alto_2.png",
+   "pezzi/piante138/albero_alto_138.png",
    160,
    712,
-   126,
-   238
+   104,
+   225
   ],
   [
-   "pezzi/ruscello/fusi/albero_alto_4.png",
+   "pezzi/piante138/albero_alto_138.png",
    1180,
    712,
-   127,
-   224
+   104,
+   225
   ],
   [
-   "pezzi/ruscello/fusi/albero_alto_1.png",
+   "pezzi/piante138/albero_alto_138_specchio.png",
    380,
    716,
-   107,
-   221
+   92,
+   225
   ]
  ]
 }
