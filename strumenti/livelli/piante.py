@@ -28,7 +28,10 @@ import numpy as np
 # Bru (esempio 137, "ecco un esempio piu' chiaro"; prima il tutorial 136, "devi concentrarti nell'ottenere il
 # risultato numero 5"): le foglie sono gialle-verdi accese, le ombre restano verdi (scure, verso il verde acqua), mai
 # indaco. Gli stessi sette gradini di prima (0 il piu' scuro, 6 la luce), coi colori dell'esempio
-CHIOMA = [(0, 34, 25), (0, 50, 33), (23, 74, 27), (47, 105, 12), (81, 136, 34), (125, 164, 45), (166, 204, 52)]
+# Bru (1 dicembre, con gli alberi ricalcati dall'immagine 138): "rendere la scala di verde degli alberi piu' simile
+# alla scala di verde terreno": i cinque verdi del prato (prato.TINTE['A']: l'ombra fonda, lo scuro, il medio, la
+# base, la luce) e sotto due scuri sulla stessa curva (la tinta che gira verso il verde acqua), per i contorni
+CHIOMA = [(6, 35, 25), (15, 57, 39), (30, 84, 53), (59, 121, 67), (93, 155, 85), (133, 194, 100), (159, 228, 129)]
 # il tronco (Bru: "dobbiamo migliorare i tronchi degli alberi a livello di colori"): prima i colori degli esempi 110,
 # viola, magenta e cremisi; ora un marrone caldo, con l'ombra appena fredda (bruno-viola, mai viola acceso) e la luce
 # che tira al nocciola
