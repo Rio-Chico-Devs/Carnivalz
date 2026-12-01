@@ -23,8 +23,10 @@ import numpy as np
 # (strumenti/tavolozza.py), che ha gli scuri del prato, passi di luce regolari e verdi meno saturi del prato: le piante
 # stanno nel prato invece di sembrare incollate (Bru: "non blendano bene con l'ambiente"; prima una rampa piu' satura,
 # presa dagli esempi 116-118, che col prato non c'entrava)
-CHIOMA = [(47, 41, 67), (55, 60, 82), (63, 104, 106), (73, 141, 108), (117, 170, 103), (161, 195, 118),
-          (199, 220, 138)]
+# Bru (esempio 137, "ecco un esempio piu' chiaro"; prima il tutorial 136, "devi concentrarti nell'ottenere il
+# risultato numero 5"): le foglie sono gialle-verdi accese, le ombre restano verdi (scure, verso il verde acqua), mai
+# indaco. Gli stessi sette gradini di prima (0 il piu' scuro, 6 la luce), coi colori dell'esempio
+CHIOMA = [(0, 34, 25), (0, 50, 33), (23, 74, 27), (47, 105, 12), (81, 136, 34), (125, 164, 45), (166, 204, 52)]
 # il tronco (Bru: "dobbiamo migliorare i tronchi degli alberi a livello di colori"): prima i colori degli esempi 110,
 # viola, magenta e cremisi; ora un marrone caldo, con l'ombra appena fredda (bruno-viola, mai viola acceso) e la luce
 # che tira al nocciola
@@ -308,6 +310,95 @@ def _foglie(img, m, tono, rc, rampa=CHIOMA, lobi=None, esce=True, scala=1.0):
     return out
 
 
+def _cespo(img, m, tono, rc, scala=1.0, base_scura=True, esce=True):
+    """Il fogliame come l'esempio 137 di Bru, guardato pixel per pixel:
+    - le foglie sono tratti corti in diagonale (a goccia, appuntiti ai due capi), sparsi senza griglia, che vanno in su
+      verso destra o verso sinistra (quelli a sinistra pendono a sinistra, quelli a destra a destra);
+    - ogni tratto ha il lato verso la luce (in alto a sinistra) un gradino sopra e un pixel scuro al piede; quelli piu'
+      in basso coprono quelli piu' in alto; fra uno e l'altro resta il verde scuro;
+    - la luce generale ('tono'): lime in alto a sinistra, verde pieno nel mezzo, scuro a destra e in basso;
+    - in fondo la fascia scurissima, spessa (un terzo dell'altezza), col bordo di sopra frastagliato;
+    - in cima le punte escono dalla sagoma ('esce').
+    'rc' e' un caso suo. Ritorna i livelli (-1 fuori)."""
+    h, w = m.shape
+    n = len(CHIOMA)
+    out = np.full((h, w), -1)
+    ys, xs = np.nonzero(m)
+    if not len(ys):
+        return out
+    x0m, x1m = xs.min(), xs.max()
+    cxm, mezza = (x0m + x1m) / 2.0, max(1.0, (x1m - x0m) / 2.0)
+    # dietro le foglie: verde medio dove c'e' luce, scuro dove c'e' ombra (non un fondo scuro dappertutto)
+    fondo = np.clip(np.floor(tono - 1.0), 2, 4).astype(int)
+    out[m] = fondo[m]
+    pad = np.pad(m, 4)
+    vicino = np.zeros((h, w), bool)
+    for dy in range(-4, 5):
+        for dx in range(-3, 4):
+            vicino |= pad[4 + dy:4 + dy + h, 4 + dx:4 + dx + w]
+    # la fascia scurissima in fondo (prima delle foglie: quelle piu' in basso ci passano sopra, come nell'esempio)
+    cima_fascia = np.full(w, h)
+    if base_scura:
+        for x in range(w):
+            col = np.nonzero(m[:, x])[0]
+            if len(col) < 3:
+                continue
+            giu, su = col.max(), col.min()
+            fascia = int(round((giu - su) * 0.26)) + int(rc.integers(-1, 2))
+            cima_fascia[x] = giu - fascia
+            for y in range(max(su, giu - fascia), giu + 1):
+                dal_fondo = giu - y
+                out[y, x] = 0 if dal_fondo <= max(1, fascia // 3) else (1 if dal_fondo <= 2 * fascia // 3 else 2)
+    # le foglie: poche e grosse, si leggono una per una
+    quante = int(m.sum() / (2.25 * scala) ** 2)
+    scelti = rc.choice(len(ys), size=quante)
+    centri = sorted(zip(ys[scelti], xs[scelti]))
+    luce = np.array([-0.6, -0.8])
+    for (cy, cx) in centri:
+        if cy > cima_fascia[cx] + 2:
+            continue                                       # dentro la fascia scura non si vede niente
+        gradi = np.clip((cx - cxm) / mezza * 40 + rc.uniform(-38, 38), -75, 75)
+        ang = np.radians(gradi)
+        ux, uy = np.sin(ang), -np.cos(ang)                 # verso la punta (in su, inclinato)
+        nx, ny = -uy, ux                                   # di traverso
+        lato_luce = 1 if nx * luce[0] + ny * luce[1] > 0 else -1
+        L = (3.4 + rc.random() * 1.6) * scala
+        Wd = (1.15 + rc.random() * 0.35) * scala
+        k = int(np.clip(np.floor(tono[cy, cx] + 0.5), 2, n - 1))
+        if cy > cima_fascia[cx] - 3:
+            k = min(k, 3)                                  # le foglie sopra la fascia sono in ombra
+        r_ = int(L) + 2
+        for y in range(max(0, cy - r_), min(h, cy + r_ + 1)):
+            for x in range(max(0, cx - r_), min(w, cx + r_ + 1)):
+                a = (x - cx) * ux + (y - cy) * uy
+                b = (x - cx) * nx + (y - cy) * ny
+                if a < 0 or a > L:
+                    continue
+                t = 2 * a / L - 1
+                meta = Wd * (1 - abs(t) ** 1.6)
+                if abs(b) > meta + 0.35:
+                    continue
+                if not m[y, x] and not (esce and vicino[y, x] and a > L * 0.45):
+                    continue
+                if a < 1.0 or (b * lato_luce < -meta + 0.6 and a < L * 0.6):
+                    out[y, x] = max(1, k - 2)                 # il piede e il fianco in ombra: scuri
+                elif b * lato_luce > 0.1:
+                    out[y, x] = min(n - 1, k + 1)              # il lato al sole
+                else:
+                    out[y, x] = k
+    for _ in range(2):
+        p = np.pad(out, 1, constant_values=-9)
+        vic = np.stack([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]])
+        solo = (out >= 0) & ~np.any(vic == out[None], axis=0)
+        for y, x in zip(*np.nonzero(solo)):
+            v = [int(t) for t in vic[:, y, x] if t >= 0]
+            if v:
+                out[y, x] = max(set(v), key=v.count)
+    for kk in range(n):
+        img[out == kk] = CHIOMA[kk]
+    return out
+
+
 def _contorno(img, liv, rampa=CHIOMA):
     """il contorno selettivo, come si fa per le cose dell'ambiente: niente linea scura tutto attorno; i pixel del bordo
     diventano un gradino piu' scuri del loro colore dove guardano la luce (in alto e a sinistra), due dove guardano
@@ -507,19 +598,15 @@ def cespuglio(alto=80, seme=1):
     sagoma = _bordo_a_punte(sagoma, rng, quante=0.22, lungo=(1, 2))
     sagoma &= np.mgrid[0:h, 0:w][0] <= base
     tono[sagoma & (tono < 0)] = 2.6
-    chioma = np.zeros_like(img)
-    liv = _fogliame(np.zeros_like(img), sagoma, tono, rng, lobi=_chioma.lobi)    # (per la sagoma e il caso di prima)
-    liv = _foglie(chioma, liv >= 0, np.where(tono < 0, 2.6, tono), np.random.default_rng(seme * 977 + 5),
-                  lobi=_chioma.lobi, esce=False, scala=1.35)
-    liv[np.mgrid[0:h, 0:w][0] > base] = -1
-    for x in range(w):                                       # il fondo, dove tocca il prato, nell'ombra
-        ys = np.nonzero(liv[:, x] >= 0)[0]
-        if len(ys):
-            liv[max(ys.min(), ys.max() - int(rng.integers(1, 3))):ys.max() + 1, x] = 1
-            chioma[liv[:, x] == 1, x] = CHIOMA[1]
-    sagoma = _contorno(chioma, liv)
-    out = np.zeros((h, w, 4), np.uint8)
-    out[..., :3] = chioma; out[..., 3] = sagoma * 255
+    liv0 = _fogliame(np.zeros_like(img), sagoma, tono, rng, lobi=_chioma.lobi)    # (per la sagoma e il caso di prima)
+    m0 = (liv0 >= 0) & (np.mgrid[0:h, 0:w][0] <= base)
+    P = 6                                                    # il posto in cima e ai lati per le punte
+    m0 = np.pad(m0, ((P, 0), (P, P)))
+    t0 = np.pad(np.where(tono < 0, 2.6, tono), ((P, 0), (P, P)), mode='edge')
+    chioma = np.zeros(m0.shape + (3,), np.uint8)
+    liv = _cespo(chioma, m0, t0, np.random.default_rng(seme * 977 + 5), scala=1.6)
+    out = np.zeros(m0.shape + (4,), np.uint8)
+    out[..., :3] = chioma; out[..., 3] = (liv >= 0) * 255
     return _taglia(out)
 
 
@@ -770,9 +857,11 @@ def _gruppo(T, mx, my, rx, ryt, ryb, tono0, rng):
     liv = _fogliame(sub, m, tono, rng)
     m = liv >= 0
     sub[:] = 0
-    liv = _foglie(sub, m, tono, np.random.default_rng((int(mx) * 7919 + int(my) * 104729) & 0x7fffffff),
-                  esce=False)
-    blocco[m] = sub[m]
+    liv = _cespo(sub, m, tono, np.random.default_rng((int(mx) * 7919 + int(my) * 104729) & 0x7fffffff), scala=1.4,
+                 base_scura=False)
+    nuovo = liv >= 0
+    blocco[nuovo] = sub[nuovo]
+    T.op[y0:y1, x0:x1] |= nuovo
     T.op[y0:y1, x0:x1] |= m
     dove = np.zeros((T.h, T.w), bool)
     dove[y0:y1, x0:x1] = m

@@ -6,42 +6,42 @@
    830,
    96,
    122,
-   225
+   229
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_dritto_3.png",
    300,
    118,
-   122,
-   218
+   124,
+   222
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_dritto_1.png",
    96,
    150,
    122,
-   225
+   229
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_dritto_2.png",
    1160,
    150,
    136,
-   243
+   247
   ],
   [
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    940,
    200,
-   42,
-   52
+   44,
+   56
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_2.png",
    704,
    300,
-   54,
-   70
+   58,
+   74
   ],
   [
    "pezzi/pianure/cascatella.png",
@@ -54,15 +54,15 @@
    "pezzi/ruscello/fusi/cespuglio_1.png",
    240,
    330,
-   63,
-   82
+   67,
+   86
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_2.png",
    1210,
    330,
-   54,
-   70
+   58,
+   74
   ],
   [
    "pezzi/pasto/fusi/sasso_4.png",
@@ -76,14 +76,14 @@
    846,
    372,
    177,
-   347
+   351
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_4.png",
    54,
    420,
-   122,
-   220
+   124,
+   224
   ],
   [
    "pezzi/pianure/coniglio_1.png",
@@ -117,8 +117,8 @@
    "pezzi/ruscello/fusi/albero_alto_3.png",
    1236,
    470,
-   135,
-   239
+   138,
+   243
   ],
   [
    "pezzi/pianure/slime.png",
@@ -138,8 +138,8 @@
    "pezzi/ruscello/fusi/cespuglio_2.png",
    330,
    560,
-   54,
-   70
+   58,
+   74
   ],
   [
    "pezzi/pasto/fusi/sasso_5.png",
@@ -166,43 +166,43 @@
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    700,
    640,
-   42,
-   52
+   44,
+   56
   ],
   [
    "pezzi/ruscello/fusi/cespuglio_1.png",
    1236,
    640,
-   63,
-   82
+   67,
+   86
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_2.png",
    150,
    700,
    122,
-   235
+   238
   ],
   [
    "pezzi/ruscello/fusi/cespuglietto_1.png",
    900,
    700,
-   42,
-   52
+   44,
+   56
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_1.png",
    380,
    712,
-   105,
-   216
+   107,
+   220
   ],
   [
    "pezzi/ruscello/fusi/albero_alto_4.png",
    1180,
    712,
-   122,
-   220
+   124,
+   224
   ]
  ]
 }
