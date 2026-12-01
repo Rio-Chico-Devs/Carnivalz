@@ -449,12 +449,14 @@ FIUME = [(1070, -80), (1046, 20), (984, 112), (872, 182), (748, 222), (626, 240)
          (408, 430), (326, 500), (200, 538), (74, 552), (-90, 556)]
 LARGHI = [38, 38, 40, 42, 44, 44, 46, 48, 46, 44, 42, 42, 42]
 STAGNO = (392, 318, 96, 58)          # lo stagno sulla curva di fuori: centro e raggi (si fonde col ruscello)
-# la strada: arriva dal basso (dall'atterraggio), attraversa la piazza dritta nel mezzo, passa il ponte (dritta
-# sull'acqua e sulle sponde) e sale in alto
-VIA = [(604, 800), (612, 700), (646, 622), (650, 600), (650, 505), (650, 410), (656, 380), (688, 334),
-       (700, 300), (700, 260), (700, 220), (700, 180), (700, 140), (690, 98), (656, 48), (612, 0), (590, -80)]
-RX = 686                              # il ponte: la strada dritta sull'acqua, x 686..714
-PIAZZA = (650, 505)                   # il centro della piazza antica (nove lastre del foglio di Bru)
+# la strada: la strada antica (strada_antica.py, Bru: larga, dritta, solo tratti dritti e angoli retti), larga 67;
+# arriva dal basso (dal pasto del goblin) dritta a x 640, attraversa la piazza nel mezzo, passa il ponte e sale dritta
+# in alto (verso l'albero)
+VIA = [(640, 800), (640, -80)]
+LARGO_PONTE = 67                      # il piano del ponte e' la strada intera
+RX = 640 - 33                         # il ponte: x 607..673, le spallette fuori
+PIAZZA = (640, 505)                   # il centro della piazza antica (nove lastre del foglio di Bru)
+RIGA_CIMA = 30                        # la riga del motivo sulla prima riga (continua il pasto sotto e l'albero sopra)
 
 
 def pianta():
@@ -479,9 +481,8 @@ def pianta():
     largo = 3 + 5 * liscio(hg, W, 29, 11)
     riva = (~acqua) & (dist <= largo)
     t.Z[acqua] = FONDO; t.M[acqua] = ACQUA; t.M[riva] = RIVA
-    vl, vu = curva(VIA)
-    DV, SV, VV = campo(vl, vu, 22, hg, b)
-    strada = DV < 14.5
+    import strada_antica as sa
+    strada = sa.impronta([(x, y + b) for (x, y) in VIA], hg, W)
     t.M[strada & ~acqua] = STRADA
     # sotto la piazza niente strada: fra le lastre c'e' l'erba
     pz = np.asarray(Image.open(os.path.join(TER, 'piazza_radenna.png')).convert('RGBA'))[..., 3] > 0
@@ -490,14 +491,14 @@ def pianta():
     sub[_chiudi(pz, 4) & (sub == STRADA)] = ERBA
     # il ponte: il piano al livello del prato sopra l'acqua e le sponde; le spallette (larghe 5, alte 7) col bordo
     # della vasca di Bru, che poggiano 3 righe oltre le sponde; i pilastrini alle quattro teste (alti 10)
-    righe = [g for g in range(hg) if (acqua | riva)[g, RX:RX + 29].any()]
+    righe = [g for g in range(hg) if (acqua | riva)[g, RX:RX + LARGO_PONTE].any()]
     g0, g1 = min(righe), max(righe) + 1
-    t.Z[g0:g1, RX:RX + 29] = 0; t.M[g0:g1, RX:RX + 29] = PONTE
-    for x0 in (RX - 5, RX + 29):
+    t.Z[g0:g1, RX:RX + LARGO_PONTE] = 0; t.M[g0:g1, RX:RX + LARGO_PONTE] = PONTE
+    for x0 in (RX - 5, RX + LARGO_PONTE):
         t.Z[g0 - 3:g1 + 3, x0:x0 + 5] = 7; t.M[g0 - 3:g1 + 3, x0:x0 + 5] = SPALLA
         for a in (g0 - 9, g1 + 3):
             t.Z[a:a + 6, x0:x0 + 5] = 10; t.M[a:a + 6, x0:x0 + 5] = PALO
-    return t, dict(S=S, V=V, D=D, w=w, SV=SV, VV=VV, dist=dist, largo=largo, acqua=acqua, lin=lin, u=u,
+    return t, dict(S=S, V=V, D=D, w=w, dist=dist, largo=largo, acqua=acqua, lin=lin, u=u,
                    wl=np.interp(u, uc, LARGHI))
 
 
@@ -537,7 +538,6 @@ def disegna(t, F, seme=3):
     acqua_t = np.asarray(Image.open(os.path.join(TER, TESSERA_ACQUA)).convert('RGB')).astype(float)
     sassi_t = np.asarray(Image.open(os.path.join(TER, 'ciottoli_radenna.png')).convert('RGB')).astype(float)
     muschio_t = _verde(sassi_t)
-    st = np.asarray(Image.open(os.path.join(TER, 'strade_radenna', 'strada_verticale.png')).convert('RGBA')).astype(float)
     erba = Erba(t.HG, seme)
     gyc = np.clip(GY, 0, t.HG - 1)
     X = np.repeat(np.arange(W)[None, :], H, 0)
@@ -548,14 +548,12 @@ def disegna(t, F, seme=3):
     G['fiori'] = erba.fiori
     G['fiori_segni'] = np.where(pav & (Mb == ERBA), erba.segno(X, gyc), -1)
     erba_m = pav & (Mb == ERBA)          # i pixel presi dal prato (per prato_vero: dove l'erba salta ai passi)
-    # la strada e il piano del ponte: il motivo del kit piegato lungo la curva
-    col = np.clip((F['VV'][gyc, X] + 14.5).astype(int), 0, 28); row = F['SV'][gyc, X].astype(int) % 55
-    tex = st[row, col]
-    m = pav & np.isin(Mb, [STRADA, PONTE]); pieno = tex[..., 3] > 0
-    img[m & pieno] = tex[m & pieno][:, :3]
-    img[m & ~pieno & (Mb == STRADA)] = prato[m & ~pieno & (Mb == STRADA)]
-    erba_m |= m & ~pieno & (Mb == STRADA)
-    img[m & ~pieno & (Mb == PONTE)] = P[3]
+    # la strada e il piano del ponte: la strada antica sul prato (strada_antica.py); sul ponte niente prato ne' buchi
+    import strada_antica as sa
+    m = pav & np.isin(Mb, [STRADA, PONTE])
+    col_s, pietra_s, _ = sa.strada(prato, VIA, seme=seme + 40, riga_cima=RIGA_CIMA, ponte=pav & (Mb == PONTE))
+    img[m] = col_s[m]
+    erba_m |= m & ~pietra_s & (Mb == STRADA)
     # le sponde: i ciottoli di Bru; verso il prato il muschio lascia il posto all'erba
     sh, sw = sassi_t.shape[:2]
     sas = sassi_t[gyc % sh, X % sw]; mus = muschio_t[gyc % sh, X % sw]
@@ -573,7 +571,7 @@ def disegna(t, F, seme=3):
     img[f & (FD >= FH - 1)] = P[0] * 0.8
     # le spallette, i pilastrini
     for y, x in zip(*np.nonzero(pav & (Mb == SPALLA))):
-        i = x - (RX - 5) if x < RX else RX + 33 - x
+        i = x - (RX - 5) if x < RX else RX + LARGO_PONTE + 4 - x
         img[y, x] = V_[53 + gyc[y, x] % 51, 4 + i, :3]
     for y, x in zip(*np.nonzero(pav & (Mb == PALO))):
         su = y == 0 or not (tipo[y - 1, x] == 1 and Mb[y - 1, x] == PALO)
@@ -738,7 +736,7 @@ PIANTE = [('albero_alto_1', 'albero_serpente', 205, 3), ('albero_alto_2', 'alber
           ('cespuglietto_1', 'cespuglio', 50, 8)]
 COSE = [
     # la piazza antica: due colonne in diagonale, la vasca di pietra accanto
-    ('colonna_rovina', 600, 452), ('colonna_rovina_s', 702, 576), ('vasca_pietra', 794, 522),
+    ('colonna_rovina', 590, 452), ('colonna_rovina_s', 692, 576), ('vasca_pietra', 784, 522),
     # le vasche a gradini sopra lo stagno: l'acqua scende verso lo stagno
     ('vasche_gradini', 292, 246),
     # i sassi: sulle curve di fuori del ruscello, ai piedi degli alberi, nel prato a gruppetti
@@ -750,7 +748,7 @@ COSE = [
 # le cose piatte: ninfee (solo sull'acqua ferma), la pozza coi sassi (una sorgente), i resti del lastricato
 NINFEE = [('ninfee_loto', 444, 346), ('ninfee_fiori', 340, 354), ('ninfee_fiori', 140, 588)]
 POZZE = [('sassi_pozza', 180, 436)]
-RUDERI = [('rovina_1', 548, 452), ('rovina_3', 728, 470), ('rovina_2', 556, 572)]
+RUDERI = [('rovina_1', 538, 452), ('rovina_3', 718, 470), ('rovina_2', 546, 572)]
 # i sassi nella corrente, con la schiuma attorno: (pezzo, x, y del piede sullo schermo)
 SASSI_ACQUA = [('sasso_4', 578, 264), ('sassolino_1', 596, 270), ('sasso_5', 186, 568), ('sasso_4', 1004, 92)]
 LUCI = [(0, 420, 120), (2, 444, 136), (3, 404, 146), (1, 880, 60), (3, 900, 74), (0, 760, 380), (2, 782, 396),
@@ -981,6 +979,13 @@ def ombre(out, G):
         pos[np.all(q == np.array(PRATO[k]), axis=-1)] = 4
     sul_prato = (pos >= 0) & (giu > 0)
     out[sul_prato] = PRATO_RAMPA[np.maximum(0, pos[sul_prato] - np.minimum(giu[sul_prato], 3))]
+    # sulla pietra della strada antica (gia' coi colori nuovi): scende di gradini lungo la sua rampa
+    pp = np.full((H, W), -1)
+    for i, c in enumerate(P_NUOVA.astype(int)):
+        pp[np.all(q == c, axis=-1)] = i
+    sulla_via = (pp >= 0) & (giu > 0)
+    out[sulla_via] = P_NUOVA[np.maximum(1, pp[sulla_via] - np.minimum(giu[sulla_via], 3))]
+    pos[pp >= 0] = 0
     resto = ~(pos >= 0) & (fatt < 1)
     out[resto] *= fatt[resto][:, None]
     return out
@@ -992,7 +997,7 @@ def riadatta(out):
     # contorni fusi) va sulla rampa del suo materiale, tenendo le sue luci e le sue ombre
     q = np.rint(np.clip(out, 0, 255)).astype(int)
     cols = np.unique(q.reshape(-1, 3), axis=0)
-    fissi = {tuple(c) for c in PRATO.values()}
+    fissi = {tuple(c) for c in PRATO.values()} | {tuple(int(v) for v in c) for c in P_NUOVA}   # la strada antica
     mappa, altri = {}, []
     aq = {tuple(int(v) for v in c): AQ_NUOVA[i] for i, c in enumerate(AQ)}
     pp = {tuple(int(v) for v in c): P_NUOVA[i] for i, c in enumerate(P)}
@@ -1096,16 +1101,16 @@ def passi(G):
     return m
 
 
-PARTENZA = [612, 700]
+PARTENZA = [640, 700]
 STANZE = [
     {"nome": "L'arrivo", "rett": [480, 600, 800, 720]},
     {"nome": "La piazza antica", "rett": [540, 400, 860, 600]},
-    {"nome": "Il ponte", "rett": [620, 140, 780, 340]},
+    {"nome": "Il ponte", "rett": [560, 140, 720, 340]},
     {"nome": "Lo stagno", "rett": [250, 200, 520, 420]},
     {"nome": "La pianura", "rett": [0, 0, W, H]},
 ]
-GIRO = [[612, 700], [650, 610], [650, 505], [650, 420], [672, 356], [700, 300], [700, 200], [700, 150],
-        [600, 170], [430, 230], [600, 170], [690, 110], [656, 52], [608, 8]]
+GIRO = [[640, 700], [640, 610], [640, 505], [640, 420], [640, 340], [640, 260], [640, 200], [640, 150],
+        [560, 160], [430, 230], [560, 160], [640, 110], [640, 52], [640, 8]]
 
 
 def main():
