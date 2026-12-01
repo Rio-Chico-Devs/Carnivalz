@@ -99,9 +99,11 @@ def boccone(x, y, lato):
 
 def fotogramma(testa, busto, sotto, dy, dx, su_sx, su_dx, morso):
     F = np.full((QH, QW), '.', dtype='<U1')
-    # le braccia: spalla, gomito fuori, la mano su verso la bocca (dietro la testa, che la copre)
-    sx = arto([(20, 52), (9, 57 - su_sx), (15, 47 - su_sx)], 2.3, -1)
-    dx_ = arto([(37, 52), (48, 57 - su_dx), (42, 47 - su_dx)], 2.3, 1)
+    # le braccia: spalla, gomito fuori, la mano su verso la bocca (dietro la testa, che la copre). Bru: "le braccia
+    # del goblin di spalle sono troppo lunghe": il gomito piu' vicino al fianco e l'avambraccio piu' corto (braccio e
+    # avambraccio da 12 a 8 pixel)
+    sx = arto([(20, 52), (13, 56 - su_sx), (17, 49 - su_sx)], 2.3, -1)
+    dx_ = arto([(37, 52), (44, 56 - su_dx), (40, 49 - su_dx)], 2.3, 1)
     for (x, y), ch in list(sx.items()) + list(dx_.items()):
         if 0 <= x < QW and 0 <= y < QH:
             F[y, x] = ch
@@ -111,8 +113,8 @@ def fotogramma(testa, busto, sotto, dy, dx, su_sx, su_dx, morso):
     m = busto != '.'
     F[m] = busto[m]
     # davanti a testa e spalle: la parte di sopra del braccio, dalla spalla al gomito
-    sx_su = arto([(20, 52), (9, 57 - su_sx)], 2.3, -1)
-    dx_su = arto([(37, 52), (48, 57 - su_dx)], 2.3, 1)
+    sx_su = arto([(20, 52), (13, 56 - su_sx)], 2.3, -1)
+    dx_su = arto([(37, 52), (44, 56 - su_dx)], 2.3, 1)
     for (x, y), ch in list(sx_su.items()) + list(dx_su.items()):
         if 0 <= x < QW and 0 <= y < QH and not (ch == 'k' and F[y, x] in 'gGdD' and busto[y, x] != '.'):
             F[y, x] = ch
