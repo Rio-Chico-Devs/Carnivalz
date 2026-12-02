@@ -13,7 +13,7 @@ import ruscello_radenna as R
 t0 = time.time()
 t, F = R.pianta()
 img, G = R.disegna(t, F)
-fin = R.riadatta(R.ombre(R.luce_turchese(R.decora(img.copy(), G), G), G))
+fin = R.riadatta(R.ombre(R.luce_turchese(R.decora(img.copy(), G), G), G), G)
 fin8 = np.clip(fin, 0, 255).astype(np.uint8)
 mappa = np.asarray(Image.open(os.path.join(REPO, 'art/livelli/ruscello.png')).convert('RGB'))
 print('rifatta in %.0f s; pixel diversi dalla mappa: %d' % (time.time() - t0, int((fin8 != mappa).any(2).sum())))

@@ -23,7 +23,7 @@ if __name__ == '__main__':
     terreno = rr.decora(terreno, G)
     terreno = rr.luce_turchese(terreno, G)
     terreno = rr.ombre(terreno, G)
-    nuovo = rr.riadatta(terreno)
+    nuovo = rr.riadatta(terreno, G)
     q = np.rint(np.clip(terreno, 0, 255)).astype(int)
     chiave = q[..., 0] * 65536 + q[..., 1] * 256 + q[..., 2]
     fl, nf = chiave.ravel(), np.rint(nuovo).astype(int).reshape(-1, 3)

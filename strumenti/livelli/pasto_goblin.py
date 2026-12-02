@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.join(QUI, '..'))
 import ruscello_radenna as rr     # noqa: E402  i pezzi, il prato, le ombre e i contorni fusi del ruscello
 import prato as _prato            # noqa: E402
 import tavolozza as _tav          # noqa: E402
+import sassi as _sassi            # noqa: E402  i sassi ridipinti
 import fiori as _fiori            # noqa: E402
 sys.path.insert(0, os.path.join(QUI, '..', 'nemici'))
 import goblin_tipico as _gt       # noqa: E402  l'ingrandimento di una volta e mezza, come il goblin
@@ -248,7 +249,7 @@ def prepara_pezzi():
         f, piede, misura = rr.pezzo(n)
         a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))
         a = _tav.ricolora(a, sostituisci=rr._fatto_di(n)).astype(float)
-        _salva(rr.fondi(a, True), os.path.join(LIV, FUSI + os.path.basename(f)))
+        _salva(_sassi.dipingi(rr.fondi(a, True), n), os.path.join(LIV, FUSI + os.path.basename(f)))
 
 
 def nuovo(n):

@@ -43,6 +43,7 @@ import prato as _prato           # noqa: E402  il prato con la tecnica degli ese
 import tavolozza as _tav         # noqa: E402  le tavolozze col segreto degli esempi di Bru
 import piante as _piante         # noqa: E402  alberi, pini e cespugli a misura di lei (109, 110)
 import fiori as _fiori           # noqa: E402  i fiori del prato in piedi, mossi dal vento
+import sassi as _sassi           # noqa: E402  i sassi ridipinti: facce piatte, crepe, muschio
 LIV = os.path.join(QUI, '..', '..', 'art', 'livelli')
 TER = os.path.join(LIV, 'terreni')
 PEZ = os.path.join(LIV, 'pezzi')
@@ -711,7 +712,7 @@ ALBERI = [
     ('albero_alto_dritto_1', 160, 172), ('cespuglio_1', 112, 280),
     # il bordo in alto, coi varchi della strada e del ruscello
     ('albero_alto_dritto_2', 418, 150), ('albero_alto_dritto_3', 512, 118), ('albero_alto_dritto_1', 790, 172),
-    ('cespuglietto_1', 846, 196),
+    # (Bru: via il cespuglietto a 846, 196: stava in mezzo al fiume)
     # in alto a destra, oltre il ruscello
     ('albero_alto_dritto_2', 1180, 182), ('cespuglio_2', 1118, 232),
     # il bordo a destra
@@ -829,8 +830,10 @@ def prepara_fusi():
         a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))
         if n not in {p[0] for p in PIANTE}:
             a = _tav.ricolora(a, sostituisci=_fatto_di(n))
-        a = a.astype(float)
-        _salva(fondi(a, any(k in n for k in NATURA)), os.path.join(LIV, FUSI + os.path.basename(f)))
+        a = fondi(a.astype(float), any(k in n for k in NATURA))
+        if n in _sassi.SASSI:
+            a = _sassi.dipingi(a, n)                   # i sassi ridipinti: facce piatte, crepe, muschio
+        _salva(a, os.path.join(LIV, FUSI + os.path.basename(f)))
 
 
 def _impiedi():
@@ -865,6 +868,7 @@ def decora(out, G):
         a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA')).astype(float)
         a[_e_acqua_del_pezzo_v(a), 3] = 0
         _posa_su(out, fondi(a, False), fx - px, fy - py, acq)
+    G['sassi_nuovi'] = np.zeros((H, W), bool)           # i sassi ridipinti: gia' sulle rampe nuove (riadatta)
     for (n, fx, fy) in SASSI_ACQUA:
         f, (px, py), (w, h) = pezzo(n)
         rx, ry = w * 0.62, max(2.5, h * 0.3)
@@ -874,8 +878,12 @@ def decora(out, G):
                     e = ((x - fx) / rx) ** 2 + ((y - fy) / ry) ** 2
                     if 0.7 <= e <= 1.25 and (x + 2 * y) % 3:
                         out[y, x] = AQ[9] if e < 1 else AQ[8]
-        a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA')).astype(float)
-        _posa_su(out, fondi(a, True), fx - px, fy - py, acq)
+        a = _sassi.dipingi(fondi(np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA')).astype(float), True), n)
+        _posa_su(out, a, fx - px, fy - py, acq)
+        for j, i in zip(*np.nonzero(a[..., 3] >= 255)):
+            y, x = fy - py + j, fx - px + i
+            if 0 <= y < H and 0 <= x < W and acq[y, x]:
+                G['sassi_nuovi'][y, x] = True
     return out
 
 
@@ -971,12 +979,15 @@ def ombre(out, G):
     return out
 
 
-def riadatta(out):
+def riadatta(out, G=None):
     # le tavolozze nuove su tutta la mappa: il prato e' gia' nuovo; l'acqua e la pietra disegnate coi colori a indice
     # passano alle rampe nuove allo stesso indice; il resto (strada, ciottoli, piazza, rovine, vasche, ninfee, i
-    # contorni fusi) va sulla rampa del suo materiale, tenendo le sue luci e le sue ombre
+    # contorni fusi) va sulla rampa del suo materiale, tenendo le sue luci e le sue ombre. I sassi nell'acqua ridipinti
+    # (G['sassi_nuovi'], da decora) sono gia' sulle rampe nuove: restano come sono, e i loro colori non contano (le
+    # luci delle altre pietre si stendono sulla rampa guardando i colori di tutta la mappa)
+    fermi = np.zeros(out.shape[:2], bool) if G is None or 'sassi_nuovi' not in G else G['sassi_nuovi']
     q = np.rint(np.clip(out, 0, 255)).astype(int)
-    cols = np.unique(q.reshape(-1, 3), axis=0)
+    cols = np.unique(q[~fermi].reshape(-1, 3), axis=0)
     fissi = {tuple(c) for c in PRATO.values()} | {tuple(int(v) for v in c) for c in P_NUOVA}   # la strada antica
     mappa, altri = {}, []
     aq = {tuple(int(v) for v in c): AQ_NUOVA[i] for i, c in enumerate(AQ)}
@@ -995,6 +1006,7 @@ def riadatta(out):
         mappa.update(_tav.ricolora_colori(altri))
     fl = q.reshape(-1, 3)
     chiavi = fl[:, 0] * 65536 + fl[:, 1] * 256 + fl[:, 2]
+    chiavi[fermi.reshape(-1)] = -1
     nuovo = fl.astype(float).copy()
     for t, c in mappa.items():
         nuovo[chiavi == t[0] * 65536 + t[1] * 256 + t[2]] = c
@@ -1105,7 +1117,7 @@ def main():
     senza_ombre = terreno.copy()
     terreno = ombre(terreno, G)
     ombra = np.any(np.abs(terreno - senza_ombre) > 0.5, -1)        # dove le ombre hanno scurito
-    terreno = riadatta(terreno)
+    terreno = riadatta(terreno, G)
     tessera_acqua()
     _salva(terreno, os.path.join(LIV, 'ruscello.png'))
     _salva(passi(G).astype(float), os.path.join(LIV, 'ruscello_passi.png'))
