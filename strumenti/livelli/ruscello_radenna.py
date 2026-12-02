@@ -950,9 +950,9 @@ def ombre(out, G):
     else:
         pezzi = [[c[1], c[2], c[3], c[4][0], c[4][1]] for c in _impiedi()]
     N = oc.campo_nuovo(pezzi, H)
-    giu = np.where(N >= 2, oc.GRADINI[2], np.where(N >= 1, oc.GRADINI[1], 0))
+    giu = oc.gradini(N)
     giu[~((tipo == 1) & (Mb != ACQUA))] = 0
-    fatt = np.where(giu >= 3, 0.55, np.where(giu >= 2, 0.68, 1.0))
+    fatt = np.choose(np.clip(giu, 0, 3), [1.0, 0.8, 0.66, 0.55])
     # sul prato: il colore scende di 'giu' gradini (i fiori all'ombra contano come la luce del prato)
     q = np.rint(out).astype(int)
     pos = np.full((H, W), -1)

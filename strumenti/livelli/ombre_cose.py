@@ -8,8 +8,9 @@ mostra davvero, <zona>_pezzi.json), con una luce sola da in alto a sinistra (doc
     destra, piu' l'impronta tonda sotto di loro;
   - dove la cosa tocca terra, un filo d'ombra piu' scuro: le radici, la base dei sassi;
   - le ombre che si sovrappongono non si sommano (un'ombra e' un'ombra); le cascatelle non fanno ombra.
-Sul prato due gradini giu' lungo la sua rampa (tre per il contatto): a un gradino l'ombra si perdeva fra le macchie del
-prato, col nucleo scuro e il bordo chiaro veniva l'ombra "a cuscino". Sulla pietra e sulle altre rampe lo stesso; mai
+L'ombra ha due toni (Bru: non un colore solo): il contorno un gradino giu' lungo la rampa del prato, il mezzo due, e il
+contatto tre. Il contorno e' largo uguale tutt'intorno sul terreno (un sesto della mezza larghezza dell'impronta,
+fino a 16 pixel), percio' sullo schermo e' meta' in su e in giu'. Sulla pietra e sulle altre rampe lo stesso; mai
 sull'acqua. Bordi netti, niente scacchiera.
 
 Sulle mappe di adesso (comparsa, guida, pasto, albero, masso; il ruscello le fa da se', ruscello_radenna.ombre) le ombre
@@ -41,8 +42,16 @@ W = 1280
 RAMPA = on.RAMPA
 LUCE = (0.20, 0.10)        # di quanto si sposta l'ombra per ogni pixel d'altezza: a destra e in giu'
 SCHIACCIA = 0.45           # l'impronta di una chioma a terra: alta 0.45 volte la sua larghezza
-GRADINI = {1: 2, 2: 3}     # quanto scurisce: l'ombra due gradini, il contatto tre (a un gradino si perdeva fra le
-                           # macchie del prato; col nucleo scuro e il bordo chiaro veniva l'ombra "a cuscino")
+# quanto scurisce (Bru: l'ombra non e' un colore solo, ne ha due: il mezzo piu' scuro e il contorno piu' chiaro):
+# il contorno un gradino, il mezzo due, il contatto dove la cosa tocca terra tre
+GRADINI = {1: 1, 2: 2, 3: 3}
+CONTORNO = 0.16            # quanto e' largo il contorno chiaro: questa parte della mezza larghezza dell'impronta
+CONTORNO_MAX = 16
+
+
+def gradini(N):
+    """dai livelli delle ombre (0 niente, 1 contorno, 2 mezzo, 3 contatto) ai gradini lungo la rampa"""
+    return np.choose(np.clip(N, 0, 3), [0, GRADINI[1], GRADINI[2], GRADINI[3]])
 
 
 SENZA_OMBRA = ('cascat',)  # le cascatelle sono acqua che scende dalla rupe: niente ombra
@@ -63,6 +72,19 @@ def _stringi(m, r):
     return ~_allarga(~m, r)
 
 
+def _stringi_ellisse(m, rx, ry):
+    """i pixel che hanno attorno tutta l'ellisse (rx, ry) dentro m"""
+    H_, W_ = m.shape
+    bx, by = int(np.ceil(rx)) + 1, int(np.ceil(ry)) + 1
+    p = np.pad(m, ((by, by), (bx, bx)))
+    out = m.copy()
+    for dy in range(-by + 1, by):
+        for dx in range(-bx + 1, bx):
+            if (dx / rx) ** 2 + (dy / ry) ** 2 <= 1:
+                out &= p[by + dy:by + dy + H_, bx + dx:bx + dx + W_]
+    return out
+
+
 def _sagoma(f):
     a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))
     return a[..., 3] > 0
@@ -81,6 +103,7 @@ def ombra_di(f, px, py):
     nome = os.path.basename(f)
     largo = op.sum(1)
     celle = {}
+    largo_impronta = 4.0
 
     def metti(x, y, g):
         k = (int(round(x)), int(round(y)))
@@ -106,6 +129,7 @@ def ombra_di(f, px, py):
         # nuvola: attorno all'ellisse i grappoli di foglie, lobi tondi schiacciati come lei, di misure un po' diverse
         x0c, x1c = int(xs.min()), int(xs.max())
         a = (x1c - x0c + 1) / 2.0
+        largo_impronta = a
         cx = (x0c + x1c) / 2.0 - px + hc * LUCE[0]
         cy = hc * LUCE[1]
         tondi = []
@@ -132,11 +156,11 @@ def ombra_di(f, px, py):
     for y, x in zip(*np.nonzero(alto)):
         h = py - y
         metti(x - px + h * LUCE[0], h * LUCE[1], 1)
-    # il contatto: sotto la base, due gradini
+    # il contatto: sotto la base, il piu' scuro
     for y, x in zip(*np.nonzero(op)):
         if py - y <= 2:
             for dx, dy in ((0, 1), (1, 1), (1, 2), (0, 2)):
-                metti(x - px + dx, dy, 2)
+                metti(x - px + dx, dy, 3)
     # il bordo dell'ombra liscio, coi lobi grandi della chioma ma senza le foglioline (sul prato a macchie un bordo
     # frastagliato si perde); niente buchi dentro, niente pixel soli
     if celle:
@@ -147,11 +171,15 @@ def ombra_di(f, px, py):
         g[k[:, 1] - y0, k[:, 0] - x0] = k[:, 2]
         r = 1                                   # i lobi restano: si chiudono solo i buchi di un pixel
         m = g >= 1
-        m = _stringi(_allarga(m, r), r) | (g >= 2)
+        m = _stringi(_allarga(m, r), r) | (g >= 3)
         for _ in range(2):
             n = on._vicini(m)
             m = (m | (n >= 3)) & ~(m & (n <= 1))
-        g = np.where(m, np.maximum(1, np.where(g >= 2, 2, 1)), 0)
+        # il mezzo piu' scuro: l'ombra ristretta del contorno (largo uguale tutt'intorno sul terreno: sullo schermo
+        # meta' in su e in giu', il terreno visto di sbieco)
+        w = float(np.clip(round(CONTORNO * largo_impronta), 1, CONTORNO_MAX))
+        mezzo = _stringi_ellisse(m, w, max(0.75, 0.5 * w))
+        g = np.where(g >= 3, 3, np.where(mezzo, 2, np.where(m, 1, 0)))
         ys2, xs2 = np.nonzero(g)
         celle = {(int(x + x0), int(y + y0)): int(g[y, x]) for y, x in zip(ys2, xs2)}
     _CACHE[chiave] = celle
@@ -159,7 +187,8 @@ def ombra_di(f, px, py):
 
 
 def campo_nuovo(pezzi, H, W_=W):
-    """le ombre nuove di tutte le cose della zona (lista come in <zona>_pezzi.json): 0, 1 (ombra), 2 (contatto)"""
+    """le ombre nuove di tutte le cose della zona (lista come in <zona>_pezzi.json): 0 niente, 1 il contorno, 2 il
+    mezzo, 3 il contatto (dove si sovrappongono vince il piu' scuro: non si sommano)"""
     giu = np.zeros((H, W_), int)
     for (f, fx, fy, px, py) in pezzi:
         if any(k in os.path.basename(f) for k in SENZA_OMBRA):
@@ -298,7 +327,7 @@ def rifai(zona, prima='f84115f'):
     E, O = campo_vecchio(tutte_vecchie(zona), H)
     pezzi = json.load(open(os.path.join(LIV, zona + '_pezzi.json'), encoding='utf-8'))['pezzi']
     N = campo_nuovo(pezzi, H)
-    N = np.where(N >= 2, GRADINI[2], np.where(N >= 1, GRADINI[1], 0))
+    N = gradini(N)
     import scene_pianure as sp
     acqua = np.zeros((H, W), bool)
     for c in [tuple(int(v) for v in c) for c in rr.AQ_NUOVA] + [tuple(c) for c in sp.ACQUA.values()]:
@@ -332,7 +361,8 @@ def rifai(zona, prima='f84115f'):
     out = np.where(altro[..., None], sposta(out, N, altro), out)
     altri = on.scacchi_via(out)
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(fm)
-    print(zona, 'ombre nuove', int((N > 0).sum()), 'px (contatto', int((N > GRADINI[1]).sum()), '); prato rifatto',
+    print(zona, 'ombre nuove', int((N > 0).sum()), 'px (mezzo', int((N >= GRADINI[2]).sum()), ', contatto',
+          int((N >= GRADINI[3]).sum()), '); prato rifatto',
           int(pul.sum()), '; altre rampe', int((altro & ((E > 0) | (N > 0))).sum()), '; scacchiere', altri)
     if zona in szn.ZONE:
         szn.posa(zona, giu=N)
