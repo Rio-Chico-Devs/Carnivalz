@@ -735,10 +735,7 @@ PIANTE = [('albero_alto_1', 'albero_serpente', 205, 3), ('albero_alto_2', 'alber
           ('cespuglio_2', 'cespuglio', 68, 19),
           ('cespuglietto_1', 'cespuglio', 50, 8)]
 COSE = [
-    # la piazza antica: due colonne in diagonale, la vasca di pietra accanto
-    ('colonna_rovina', 590, 452), ('colonna_rovina_s', 692, 576), ('vasca_pietra', 784, 522),
-    # le vasche a gradini sopra lo stagno: l'acqua scende verso lo stagno
-    ('vasche_gradini', 292, 246),
+    # (Bru: via le cose di troppo: le due colonne della piazza, la vasca di pietra e le vasche a gradini sopra lo stagno)
     # i sassi: sulle curve di fuori del ruscello, ai piedi degli alberi, nel prato a gruppetti
     ('masso_muschio_8', 470, 239), ('sasso_5', 488, 232), ('masso_muschio_3', 1008, 166), ('sassolino_2', 1024, 172),
     ('masso_muschio_9', 318, 566), ('sasso_2', 336, 570), ('masso_basso_4', 936, 494), ('sassolino_1', 990, 488),

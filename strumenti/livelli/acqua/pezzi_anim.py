@@ -1,5 +1,6 @@
 """L'acqua dei pezzi, a fotogrammi: le vasche a gradini (cascatelle che scendono, spruzzi, acqua che ondeggia),
-la vasca di pietra (acqua che ondeggia), la pozza coi sassi (ondeggia; presa dalla mappa finita).
+la vasca di pietra (acqua che ondeggia), se il ruscello le ha ancora; la pozza coi sassi (ondeggia; presa dalla mappa
+finita).
 uso: pezzi_anim.py acqua.npz uscita_cartella"""
 import sys, os, json
 import numpy as np
@@ -42,50 +43,64 @@ def striscia(fot):
     return s
 
 
+# solo i pezzi che il ruscello ha ancora (Bru ha tolto le vasche a gradini e la vasca di pietra)
+PRESENTI = {q[0] for q in json.load(open(os.path.join(LIV, 'ruscello_pezzi.json'), encoding='utf-8'))['pezzi']}
 info = {}
+
+
 # ------------------------------------------------------------ le vasche a gradini
-a = carica('vasche_gradini')
-r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
-acqua = (al > 0) & (g >= 110) & (g > r + 60)
-dentro = erodi(acqua)
-CADUTE = [(56, 63, 29, 38), (28, 35, 57, 66), (56, 63, 57, 71)]          # x0, x1, y0, y1 (compresi)
-SPRUZZI = [(50, 69, 39, 45), (26, 40, 67, 72), (53, 66, 72, 76)]
-fermi = np.zeros(acqua.shape, bool)
-for (x0, x1, y0, y1) in CADUTE + SPRUZZI:
-    fermi[y0:y1 + 1, x0:x1 + 1] = True
-N = 30
-fot = []
-for f in range(N):
-    o = a.copy()
-    ondeggia(a, o, dentro, f, N, lam=7, cicli=2, escludi=fermi)
-    for (x0, x1, y0, y1) in CADUTE:
-        h = y1 - y0 + 1
-        for y in range(y0, y1 + 1):
-            o[y, x0:x1 + 1] = a[y0 + ((y - y0 - f) % h), x0:x1 + 1]
-    f2 = f // 2
-    for (x0, x1, y0, y1) in SPRUZZI:
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
-                if acqua[y, x]:
-                    xs = x + ((x * 7 + y * 3 + f2) % 3) - 1
-                    if x0 <= xs <= x1 and acqua[y, xs]:
-                        o[y, x] = a[y, xs]
-    fot.append(o.astype(np.uint8))
-Image.fromarray(striscia(fot), 'RGBA').save(os.path.join(OUT, 'vasche_gradini_anim.png'), optimize=True)
-info[FUSI + 'vasche_gradini.png'] = {'file': 'vasche_gradini_anim.png', 'n': N, 'ms': 70}
+def vasche_gradini():
+    a = carica('vasche_gradini')
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    acqua = (al > 0) & (g >= 110) & (g > r + 60)
+    dentro = erodi(acqua)
+    CADUTE = [(56, 63, 29, 38), (28, 35, 57, 66), (56, 63, 57, 71)]          # x0, x1, y0, y1 (compresi)
+    SPRUZZI = [(50, 69, 39, 45), (26, 40, 67, 72), (53, 66, 72, 76)]
+    fermi = np.zeros(acqua.shape, bool)
+    for (x0, x1, y0, y1) in CADUTE + SPRUZZI:
+        fermi[y0:y1 + 1, x0:x1 + 1] = True
+    N = 30
+    fot = []
+    for f in range(N):
+        o = a.copy()
+        ondeggia(a, o, dentro, f, N, lam=7, cicli=2, escludi=fermi)
+        for (x0, x1, y0, y1) in CADUTE:
+            h = y1 - y0 + 1
+            for y in range(y0, y1 + 1):
+                o[y, x0:x1 + 1] = a[y0 + ((y - y0 - f) % h), x0:x1 + 1]
+        f2 = f // 2
+        for (x0, x1, y0, y1) in SPRUZZI:
+            for y in range(y0, y1 + 1):
+                for x in range(x0, x1 + 1):
+                    if acqua[y, x]:
+                        xs = x + ((x * 7 + y * 3 + f2) % 3) - 1
+                        if x0 <= xs <= x1 and acqua[y, xs]:
+                            o[y, x] = a[y, xs]
+        fot.append(o.astype(np.uint8))
+    Image.fromarray(striscia(fot), 'RGBA').save(os.path.join(OUT, 'vasche_gradini_anim.png'), optimize=True)
+    info[FUSI + 'vasche_gradini.png'] = {'file': 'vasche_gradini_anim.png', 'n': N, 'ms': 70}
+
+
 # ------------------------------------------------------------ la vasca di pietra
-a = carica('vasca_pietra')
-r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
-acqua = (al > 0) & (g >= 130) & (b >= 120) & (g > r + 80)
-dentro = erodi(acqua)
-N = 24
-fot = []
-for f in range(N):
-    o = a.copy()
-    ondeggia(a, o, dentro, f, N, lam=6, cicli=1)
-    fot.append(o.astype(np.uint8))
-Image.fromarray(striscia(fot), 'RGBA').save(os.path.join(OUT, 'vasca_pietra_anim.png'), optimize=True)
-info[FUSI + 'vasca_pietra.png'] = {'file': 'vasca_pietra_anim.png', 'n': N, 'ms': 100}
+def vasca_pietra():
+    a = carica('vasca_pietra')
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    acqua = (al > 0) & (g >= 130) & (b >= 120) & (g > r + 80)
+    dentro = erodi(acqua)
+    N = 24
+    fot = []
+    for f in range(N):
+        o = a.copy()
+        ondeggia(a, o, dentro, f, N, lam=6, cicli=1)
+        fot.append(o.astype(np.uint8))
+    Image.fromarray(striscia(fot), 'RGBA').save(os.path.join(OUT, 'vasca_pietra_anim.png'), optimize=True)
+    info[FUSI + 'vasca_pietra.png'] = {'file': 'vasca_pietra_anim.png', 'n': N, 'ms': 100}
+
+
+if FUSI + 'vasche_gradini.png' in PRESENTI:
+    vasche_gradini()
+if FUSI + 'vasca_pietra.png' in PRESENTI:
+    vasca_pietra()
 # ------------------------------------------------------------ la pozza coi sassi (e' dentro la mappa)
 d = np.load(NPZ)
 mappa = d['mappa'].astype(int)
