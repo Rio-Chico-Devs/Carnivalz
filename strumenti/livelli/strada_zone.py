@@ -96,18 +96,16 @@ def _ombre(mappa, prato, fonte, raggio=60):
     return giu.astype(int)
 
 
-def posa(nome):
-    z = ZONE[nome]
+def corridoio(nome, mappa):
+    """dove posa() rifa' tutto: la strada vecchia e la nuova, sul prato e sulla pietra (non la piazza del pasto)"""
+    return _corridoio(ZONE[nome], mappa)[0]
+
+
+def _corridoio(z, mappa):
     H = z['H']
-    mappa = np.asarray(Image.open(os.path.join(LIV, nome + '.png')).convert('RGB')).astype(int)
-    p4, _ = _prato.prato(H, W, seme=z['seme_prato'], tav=_prato.TINTE['A'], fiori=[])
-    prato = p4[3].astype(int)
     lin_v, u_v = rr.curva(z['vecchia'])
     Dv, _, _ = rr.campo(lin_v, u_v, 24, H, 0)
-    # quanti passi dalla strada nuova (0 sopra)
     Dn = rr._distanza(sa.impronta(z['nuova'], H, W), 8).astype(float)
-    # quello che si puo' toccare: prato (coi fiorellini) o pietra della strada; non la piazza del pasto (le sue lastre
-    # con le fughe, come in pasto_goblin.pavimento)
     tocca = (_indici(mappa, RAMPA + FIORELLINI) >= 0) | (_indici(mappa, PIETRA) >= 0)
     if 'piazza' in z:
         a = np.asarray(Image.open(os.path.join(LIV, 'terreni', 'piazza_radenna_tavolozza.png')).convert('RGBA'))
@@ -119,15 +117,28 @@ def posa(nome):
         lastra = np.zeros((H, W), bool)
         lastra[y0:y0 + ph, x0:x0 + pw] = piena
         tocca &= ~rr._chiudi(lastra, 6)
-    corridoio = ((Dv < 17.5) | (Dn <= 1)) & tocca
-    # le ombre: lette fuori dal corridoio, lontano dalla strada vecchia (che aveva la sua ombrina ai bordi) e dalle scie
-    # (l'erba pestata non e' ombra)
-    fonte = (Dv > 19) & (Dn > 2)
-    for punti, largo in z.get('scie', []) + z.get('scie_nuove', []):
-        ls, us = rr.curva(punti)
-        Ds, _, _ = rr.campo(ls, us, largo + 8, H, 0)
-        fonte &= ~(Ds < largo / 2.0 + 6)
-    giu = _ombre(mappa, prato, fonte)
+    return ((Dv < 17.5) | (Dn <= 1)) & tocca, Dv, Dn
+
+
+def posa(nome, giu=None):
+    """giu: i gradini d'ombra da usare (le ombre delle cose, ombre_cose.py); se manca si leggono dalla mappa attorno"""
+    z = ZONE[nome]
+    H = z['H']
+    mappa = np.asarray(Image.open(os.path.join(LIV, nome + '.png')).convert('RGB')).astype(int)
+    p4, _ = _prato.prato(H, W, seme=z['seme_prato'], tav=_prato.TINTE['A'], fiori=[])
+    prato = p4[3].astype(int)
+    # dove si rifa' tutto: la strada vecchia e la nuova (Dn: quanti passi dalla strada nuova), sul prato (coi
+    # fiorellini) e sulla pietra della strada; non la piazza del pasto (le sue lastre con le fughe)
+    corridoio, Dv, Dn = _corridoio(z, mappa)
+    if giu is None:
+        # le ombre: lette fuori dal corridoio, lontano dalla strada vecchia (che aveva la sua ombrina ai bordi) e
+        # dalle scie (l'erba pestata non e' ombra)
+        fonte = (Dv > 19) & (Dn > 2)
+        for punti, largo in z.get('scie', []) + z.get('scie_nuove', []):
+            ls, us = rr.curva(punti)
+            Ds, _, _ = rr.campo(ls, us, largo + 8, H, 0)
+            fonte &= ~(Ds < largo / 2.0 + 6)
+        giu = _ombre(mappa, prato, fonte)
     fondo = prato.copy()
     kp = _indici(prato, RAMPA)
     sc = kp >= 0

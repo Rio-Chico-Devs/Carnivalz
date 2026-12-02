@@ -935,39 +935,24 @@ def _luce_turchese_vecchia(out, G):
 
 
 def ombre(out, G):
-    # l'ombra ovale di ogni cosa in piedi (luce da in alto a sinistra: va un poco a destra); sotto le chiome il
-    # prato e' all'ombra, una macchia piena a un gradino
+    # le ombre delle cose in piedi.
     # Con le tavolozze nuove l'ombra sul prato non moltiplica i colori: scende di gradini lungo la rampa del prato
     # (chiaro -> medio -> scuro -> profondo), come negli esempi; sul resto (strada, sponde) scurisce e poi
     # riadatta() la riporta sulla rampa del suo materiale
+    # Ora (Bru: "ombre migliori") ogni cosa getta la sua ombra dalla sua sagoma, con la luce da in alto a sinistra
+    # (ombre_cose.py): la chioma col bordo a nuvola spostata in basso a destra, la striscia del tronco, il contatto piu'
+    # scuro; le cose sono quelle che la zona mostra (ruscello_pezzi.json, con le piante ricalcate)
     tipo, Mb = G['tipo'], G['m']
-    import pasto_goblin as pg
-    giu = np.zeros((H, W), int)
-    fatt = np.ones((H, W))
-    for (n, f, fx, fy, piede, imp) in _impiedi():
-        w = Image.open(os.path.join(LIV, f)).size[0]
-        if 'albero' in n or 'cespugli' in n or 'pino' in n:
-            rx = 0.56 * w; ry = 0.24 * w; cx, cy = fx + 5, fy - 3
-            for y in range(int(cy - ry - 1), int(cy + ry + 2)):
-                for x in range(int(cx - rx - 1), int(cx + rx + 2)):
-                    if 0 <= y < H and 0 <= x < W and tipo[y, x] == 1 and Mb[y, x] != ACQUA:
-                        e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                        # sotto la chioma: un gradino, un'ellisse piena (niente scacchiera: Bru)
-                        if e <= pg.OMBRA_CHIOMA:
-                            giu[y, x] += 1
-                            fatt[y, x] *= 0.8
-        rx = max(5.0, 0.32 * w); ry = max(2.5, rx * 0.32); cx, cy = fx + 3, fy - 1
-        if 'albero_alto' in n:
-            rx, ry = max(13.0, 0.13 * w), 6.0          # l'ombra sotto le radici a contrafforte
-        elif 'pino_alto' in n:
-            rx, ry = 13.0, 4.5                         # l'ombra dove il tronco tocca terra
-        for y in range(int(cy - ry - 1), int(cy + ry + 2)):
-            for x in range(int(cx - rx - 1), int(cx + rx + 2)):
-                if 0 <= y < H and 0 <= x < W and tipo[y, x] == 1 and Mb[y, x] != ACQUA:
-                    e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                    if e <= 1:
-                        giu[y, x] += 2 if e < 0.55 else 1          # l'ombra dove la cosa tocca terra
-                        fatt[y, x] *= 0.62 if e < 0.55 else 0.78
+    import ombre_cose as oc
+    fp = os.path.join(LIV, 'ruscello_pezzi.json')
+    if os.path.exists(fp):
+        pezzi = json.load(open(fp, encoding='utf-8'))['pezzi']
+    else:
+        pezzi = [[c[1], c[2], c[3], c[4][0], c[4][1]] for c in _impiedi()]
+    N = oc.campo_nuovo(pezzi, H)
+    giu = np.where(N >= 2, oc.GRADINI[2], np.where(N >= 1, oc.GRADINI[1], 0))
+    giu[~((tipo == 1) & (Mb != ACQUA))] = 0
+    fatt = np.where(giu >= 3, 0.55, np.where(giu >= 2, 0.68, 1.0))
     # sul prato: il colore scende di 'giu' gradini (i fiori all'ombra contano come la luce del prato)
     q = np.rint(out).astype(int)
     pos = np.full((H, W), -1)

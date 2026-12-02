@@ -1,0 +1,344 @@
+"""Le ombre delle cose in piedi, vere (Bru: "facciamo delle ombre migliori"). Prima erano ellissi tutte uguali attorno
+al piede, fatte sugli alberi vecchi; ora ogni cosa getta la sua ombra, calcolata dal suo disegno (i pezzi che la zona
+mostra davvero, <zona>_pezzi.json), con una luce sola da in alto a sinistra (docs/ambienti.md):
+  - la chioma: la sua impronta a terra, un'ellisse larga quanto lei e alta poco meno della meta' (il terreno si vede di
+    sbieco) col bordo a nuvola (i grappoli di foglie, lobi tondi di misure un po' diverse), spostata in basso a destra
+    di quanto la chioma e' alta;
+  - il tronco, e le cose posate (sassi, colonne, il goblin): la loro striscia, che parte dal piede e va in basso a
+    destra, piu' l'impronta tonda sotto di loro;
+  - dove la cosa tocca terra, un filo d'ombra piu' scuro: le radici, la base dei sassi;
+  - le ombre che si sovrappongono non si sommano (un'ombra e' un'ombra); le cascatelle non fanno ombra.
+Sul prato due gradini giu' lungo la sua rampa (tre per il contatto): a un gradino l'ombra si perdeva fra le macchie del
+prato, col nucleo scuro e il bordo chiaro veniva l'ombra "a cuscino". Sulla pietra e sulle altre rampe lo stesso; mai
+sull'acqua. Bordi netti, niente scacchiera.
+
+Sulle mappe di adesso (comparsa, guida, pasto, albero, masso; il ruscello le fa da se', ruscello_radenna.ombre) le ombre
+vecchie delle cose si tolgono con precisione: si rifanno dalla configurazione della zona (le ellissi di
+pasto_goblin.ombre sulle stesse cose) e dentro quelle il prato torna quello del seme della zona; le altre ombre (ai
+piedi delle rupi, le scie pestate) restano. Sulle rocce, la piazza, le sponde l'ombra vecchia si toglie risalendo la
+rampa di quanti gradini l'aveva scurita (dalla mappa del commit f84115f, che l'aveva ancora com'era stata fatta). La
+strada la rifa' strada_zone.py con le ombre nuove.
+
+  python3 strumenti/livelli/ombre_cose.py [zona ...]
+"""
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+sys.path.insert(0, os.path.join(QUI, '..'))
+import prato as _prato             # noqa: E402
+import ruscello_radenna as rr      # noqa: E402
+import pasto_goblin as pg          # noqa: E402
+import ombre_nette as on           # noqa: E402
+
+LIV = rr.LIV
+W = 1280
+RAMPA = on.RAMPA
+LUCE = (0.20, 0.10)        # di quanto si sposta l'ombra per ogni pixel d'altezza: a destra e in giu'
+SCHIACCIA = 0.45           # l'impronta di una chioma a terra: alta 0.45 volte la sua larghezza
+GRADINI = {1: 2, 2: 3}     # quanto scurisce: l'ombra due gradini, il contatto tre (a un gradino si perdeva fra le
+                           # macchie del prato; col nucleo scuro e il bordo chiaro veniva l'ombra "a cuscino")
+
+
+SENZA_OMBRA = ('cascat',)  # le cascatelle sono acqua che scende dalla rupe: niente ombra
+
+
+def _allarga(m, r):
+    """allarga di r pixel (a ottagono: a croce e in diagonale a passi alterni)"""
+    for k in range(r):
+        p = np.pad(m, 1)
+        n = m | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+        if k % 2:
+            n |= p[:-2, :-2] | p[:-2, 2:] | p[2:, :-2] | p[2:, 2:]
+        m = n
+    return m
+
+
+def _stringi(m, r):
+    return ~_allarga(~m, r)
+
+
+def _sagoma(f):
+    a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))
+    return a[..., 3] > 0
+
+
+_CACHE = {}
+
+
+def ombra_di(f, px, py):
+    """le celle d'ombra di un pezzo, rispetto al piede: (dx, dy, gradini)"""
+    chiave = (f, px, py)
+    if chiave in _CACHE:
+        return _CACHE[chiave]
+    op = _sagoma(f)
+    Hs, Ws = op.shape
+    nome = os.path.basename(f)
+    largo = op.sum(1)
+    celle = {}
+
+    def metti(x, y, g):
+        k = (int(round(x)), int(round(y)))
+        if celle.get(k, 0) < g:
+            celle[k] = g
+    # la parte che fa da chioma: negli alberi le righe in alto fin dove la sagoma si stringe (il tronco); nelle altre
+    # cose tutta la sagoma
+    if 'albero' in nome:
+        jmax = int(largo.argmax())
+        fine = jmax + int(np.argmax(largo[jmax:] < 0.5 * largo.max())) if (largo[jmax:] < 0.5 * largo.max()).any() \
+            else Hs
+        chioma = op.copy(); chioma[fine:] = False
+    else:
+        chioma = op.copy()
+    tronco = op & ~chioma
+    ys, xs = np.nonzero(chioma)
+    foglie = 'albero' in nome or 'cespugli' in nome
+    if len(ys):
+        jc = (ys.max() + ys.min()) / 2.0
+        hc = py - jc                         # l'impronta a terra, spostata di quanto la cosa e' alta (nel mezzo)
+        # l'impronta a terra di una chioma (o di una cosa posata) e' tonda: un'ellisse larga quanto lei e alta poco meno
+        # della meta' (il terreno visto di sbieco), centrata al piede sotto di lei. Le chiome e i cespugli col bordo a
+        # nuvola: attorno all'ellisse i grappoli di foglie, lobi tondi schiacciati come lei, di misure un po' diverse
+        x0c, x1c = int(xs.min()), int(xs.max())
+        a = (x1c - x0c + 1) / 2.0
+        cx = (x0c + x1c) / 2.0 - px + hc * LUCE[0]
+        cy = hc * LUCE[1]
+        tondi = []
+        if foglie and a >= 18:
+            rng = np.random.default_rng(int(Hs * 7919 + Ws * 104729 + px * 31 + py) % (2 ** 32))
+            r = 0.17 * a
+            ea, eb = 0.86 * a, 0.86 * SCHIACCIA * a
+            giro = np.pi * (3 * (ea + eb) - np.sqrt((3 * ea + eb) * (ea + 3 * eb)))
+            n = max(6, int(round(giro / (1.45 * r))))
+            for k in range(n):
+                t = 2 * np.pi * (k + rng.uniform(-0.2, 0.2)) / n
+                rk = r * rng.uniform(0.8, 1.2)
+                tondi.append((cx + ea * np.cos(t), cy + eb * np.sin(t), rk, rk * SCHIACCIA * 1.1))
+            tondi.append((cx, cy, ea, eb))
+        else:
+            tondi.append((cx, cy, a, max(1.5, SCHIACCIA * a)))
+        for (ux, uy, rx, ry) in tondi:
+            for yy in range(int(np.floor(uy - ry)), int(np.ceil(uy + ry)) + 1):
+                for xx in range(int(np.floor(ux - rx)), int(np.ceil(ux + rx)) + 1):
+                    if ((xx - ux) / rx) ** 2 + ((yy - uy) / ry) ** 2 <= 1:
+                        metti(xx, yy, 1)
+    # il tronco e le cose posate: la striscia (ogni pixel cade a terra spostato di quanto e' alto)
+    alto = tronco if 'albero' in nome else op
+    for y, x in zip(*np.nonzero(alto)):
+        h = py - y
+        metti(x - px + h * LUCE[0], h * LUCE[1], 1)
+    # il contatto: sotto la base, due gradini
+    for y, x in zip(*np.nonzero(op)):
+        if py - y <= 2:
+            for dx, dy in ((0, 1), (1, 1), (1, 2), (0, 2)):
+                metti(x - px + dx, dy, 2)
+    # il bordo dell'ombra liscio, coi lobi grandi della chioma ma senza le foglioline (sul prato a macchie un bordo
+    # frastagliato si perde); niente buchi dentro, niente pixel soli
+    if celle:
+        k = np.array([(x, y, g) for (x, y), g in celle.items()])
+        R = 4
+        x0, y0 = k[:, 0].min() - R, k[:, 1].min() - R
+        g = np.zeros((k[:, 1].max() - y0 + R + 1, k[:, 0].max() - x0 + R + 1), int)
+        g[k[:, 1] - y0, k[:, 0] - x0] = k[:, 2]
+        r = 1                                   # i lobi restano: si chiudono solo i buchi di un pixel
+        m = g >= 1
+        m = _stringi(_allarga(m, r), r) | (g >= 2)
+        for _ in range(2):
+            n = on._vicini(m)
+            m = (m | (n >= 3)) & ~(m & (n <= 1))
+        g = np.where(m, np.maximum(1, np.where(g >= 2, 2, 1)), 0)
+        ys2, xs2 = np.nonzero(g)
+        celle = {(int(x + x0), int(y + y0)): int(g[y, x]) for y, x in zip(ys2, xs2)}
+    _CACHE[chiave] = celle
+    return celle
+
+
+def campo_nuovo(pezzi, H, W_=W):
+    """le ombre nuove di tutte le cose della zona (lista come in <zona>_pezzi.json): 0, 1 (ombra), 2 (contatto)"""
+    giu = np.zeros((H, W_), int)
+    for (f, fx, fy, px, py) in pezzi:
+        if any(k in os.path.basename(f) for k in SENZA_OMBRA):
+            continue
+        for (dx, dy), g in ombra_di(f, px, py).items():
+            x, y = fx + dx, fy + dy
+            if 0 <= x < W_ and 0 <= y < H and giu[y, x] < g:
+                giu[y, x] = g
+    return giu
+
+
+# ---------------------------------------------------------------- le ombre vecchie
+# l'albero della demo e' quello del commit 0372a8b (scene_pianure di allora): le sue cose, per rifarne le ombre vecchie
+ALBERO_0372 = {
+    'alberi': [('albero_alto_dritto_1', 96, 150), ('albero_alto_dritto_3', 300, 118), ('albero_alto_4', 54, 420),
+               ('albero_alto_2', 150, 700), ('albero_alto_1', 380, 712), ('albero_alto_3', 1236, 470),
+               ('albero_alto_4', 1180, 712), ('albero_alto_dritto_2', 1160, 150), ('albero_alto_dritto_1', 830, 96),
+               ('cespuglio_1', 240, 330), ('cespuglio_2', 330, 560), ('cespuglietto_1', 700, 640),
+               ('cespuglio_2', 1210, 330), ('cespuglietto_1', 900, 700), ('cespuglio_1', 1236, 640),
+               ('cespuglietto_1', 940, 200), ('cespuglio_2', 704, 300)],
+    'sassi': [('sasso_4', 420, 450), ('sassolino_2', 436, 456), ('sasso_5', 1110, 560), ('sassolino_1', 1124, 566),
+              ('masso_basso_4', 210, 520), ('sasso_2', 950, 600), ('sasso_4', 1084, 344)],
+    'nuovi': [('cascatella', 1010, 314, (0, 0)), ('albero_alto_gigante', 846, 372, (30, 9)),
+              ('slime', 742, 486, (11, 4)), ('coniglio_1', 806, 432, (0, 0)), ('coniglio_2', 836, 446, (0, 0))],
+}
+
+
+def tutte_vecchie(zona):
+    """le cose come le aveva il costruttore della zona quando ha fatto le ombre della mappa"""
+    if zona in ('comparsa', 'guida'):
+        import arrivo
+        return arrivo.impiedi(arrivo.ZONE[zona])
+    if zona == 'pasto':
+        return pg.impiedi()
+    import scene_pianure as sp
+    return sp.impiedi(sp.config_masso() if zona == 'masso' else ALBERO_0372)
+
+
+def campo_vecchio(tutte, H, W_=W):
+    """le ombre vecchie come le faceva pasto_goblin.ombre (col nucleo, l'anello a scacchiera e il retino), e dove
+    potevano stare"""
+    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
+    E = np.zeros((H, W_), int)
+    O = np.zeros((H, W_), bool)
+
+    def ellisse(cx, cy, rx, ry):
+        x0, x1 = max(0, int(cx - rx - 2)), min(W_, int(cx + rx + 3))
+        y0, y1 = max(0, int(cy - ry - 2)), min(H, int(cy + ry + 3))
+        if x0 >= x1 or y0 >= y1:
+            return None
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        return (slice(y0, y1), slice(x0, x1)), ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2, yy, xx
+    for (n, f, fx, fy, piede, imp) in tutte:
+        w = Image.open(os.path.join(LIV, f)).size[0]
+        if 'albero' in n or 'cespugli' in n:
+            r = ellisse(fx + 5, fy - 3, 0.56 * w, 0.24 * w)
+            if r:
+                sl, e, yy, xx = r
+                dentro = e + bayer[yy % 4, xx % 4] * 0.3 < 0.55
+                E[sl] += (e <= 1) & (dentro | ((xx + yy) % 2 == 0))
+                O[sl] |= e <= 1.08
+        rx = max(5.0, 0.32 * w); ry = max(2.5, rx * 0.32); cx, cy = fx + 3, fy - 1
+        if 'albero_alto' in n:
+            rx, ry = max(13.0, 0.13 * w), 6.0
+        if n == 'goblin':
+            rx, ry = 13.0, 4.0
+        if n == 'preda':
+            rx, ry, cx, cy = 34.0, 6.0, fx + 2, fy - 6
+        r = ellisse(cx, cy, rx, ry)
+        if r:
+            sl, e, yy, xx = r
+            E[sl] += np.where(e < 0.55, 2, np.where(e <= 1, 1, 0))
+            O[sl] |= e <= 1.2
+    return E, O
+
+
+# ---------------------------------------------------------------- le rampe: su e giu'
+def _rampa_di(q):
+    """per ogni pixel: la rampa (numero), il gradino e il massimo di gradini, se il colore sta su una rampa"""
+    pg.scendi(np.zeros((1, 1, 3)), 0)
+    rampe, chiavi = [], {}
+    for col, (r, i, mx) in pg.RAMPE.items():
+        k = id(r)
+        if k not in chiavi:
+            chiavi[k] = len(rampe); rampe.append(r)
+    quale = np.full(q.shape[:2], -1); grad = np.zeros(q.shape[:2], int); mass = np.zeros(q.shape[:2], int)
+    for col, (r, i, mx) in pg.RAMPE.items():
+        m = np.all(q == np.array(col), -1)
+        quale[m] = chiavi[id(r)]; grad[m] = i; mass[m] = mx
+    return rampe, quale, grad, mass
+
+
+def sposta(img, passi, dove):
+    """i pixel di 'dove' salgono (passi < 0) o scendono (passi > 0) lungo la rampa del loro colore"""
+    q = np.rint(img).astype(int)
+    rampe, quale, grad, mass = _rampa_di(q)
+    m = dove & (quale >= 0) & (passi != 0)
+    out = q.copy()
+    for k, r in enumerate(rampe):
+        mk = m & (quale == k)
+        if mk.any():
+            p = np.clip(passi[mk], -mass[mk], mass[mk])
+            out[mk] = np.rint(r[np.clip(grad[mk] - p, 0, len(r) - 1)]).astype(int)
+    return out
+
+
+# ---------------------------------------------------------------- la zona
+def _fascia_rupi(prato, T, O, acqua, pietra):
+    """dentro le ombre vecchie delle cose: la fascia scura ai piedi delle rupi, com'e' fuori (per quante righe sotto la
+    parete, quanti gradini)"""
+    H, W_ = prato.shape
+    su = np.full((H, W_), 99)                      # quante righe sopra c'e' la parete (la pietra della rupe)
+    parete = ~prato & ~acqua & pietra
+    for y in range(1, H):
+        su[y] = np.where(parete[y - 1], 1, np.minimum(su[y - 1] + 1, 99))
+    su[~prato] = 99
+    out = np.zeros((H, W_), int)
+    for d in range(1, 7):
+        fuori = prato & ~O & (su == d)
+        if fuori.sum() > 30:
+            v = int(np.round(np.median(T[fuori])))
+            out[prato & O & (su == d)] = v
+    return out
+
+
+def rifai(zona, prima='f84115f'):
+    import strada_zone as szn
+    fm = os.path.join(LIV, zona + '.png')
+    C = np.asarray(Image.open(fm).convert('RGB')).astype(int)
+    H = C.shape[0]
+    R = on.prato_rifatto(zona, H)
+    kC, kR = on._indici(C), on._indici(R)
+    prato = (kC >= 0) & (kR >= 0)
+    # la strada: la rifa' strada_zone con le ombre nuove
+    K = szn.corridoio(zona, C) if zona in szn.ZONE else np.zeros((H, W), bool)
+    E, O = campo_vecchio(tutte_vecchie(zona), H)
+    pezzi = json.load(open(os.path.join(LIV, zona + '_pezzi.json'), encoding='utf-8'))['pezzi']
+    N = campo_nuovo(pezzi, H)
+    N = np.where(N >= 2, GRADINI[2], np.where(N >= 1, GRADINI[1], 0))
+    import scene_pianure as sp
+    acqua = np.zeros((H, W), bool)
+    for c in [tuple(int(v) for v in c) for c in rr.AQ_NUOVA] + [tuple(c) for c in sp.ACQUA.values()]:
+        acqua |= np.all(C == np.array(c), -1)
+    N[acqua] = 0
+    # le ombre che non sono delle cose (ai piedi delle rupi, le scie): fuori dalle ellissi vecchie restano; dentro, la
+    # fascia delle rupi si rifa' com'e' fuori
+    T = np.where(prato & ~O & (kR >= kC), kR - kC, 0)
+    rampe, quale, _, _ = _rampa_di(C)
+    pietra = np.zeros((H, W), bool)
+    import tavolozza as _tav
+    for c in _tav.tavolozze()['pietra']:
+        pietra |= np.all(C == np.rint(np.array(c)).astype(int), -1)
+    T = np.where(prato & O, _fascia_rupi(prato, T, O, acqua, pietra), T)
+    out = C.copy()
+    pul = prato & ~K & (kR >= kC)
+    out[pul] = RAMPA[np.clip(kR[pul] - np.maximum(T[pul], N[pul]), 0, 4)]
+    # i pixel del prato piu' chiari del prato rifatto (non sono il prato del seme): restano, con l'ombra nuova sopra
+    chiari = prato & ~K & (kR < kC)
+    out = np.where(chiari[..., None], sposta(out, N, chiari), out)
+    # le altre rampe (pietra, rocce, piazza, sponde): via l'ombra vecchia (dalla mappa di prima della pulizia, dove
+    # l'ombra vecchia c'era) e su quella nuova
+    altro = ~prato & ~K & ~acqua
+    if (E > 0).any():
+        import io, subprocess
+        P = np.asarray(Image.open(io.BytesIO(subprocess.run(
+            ['git', '-C', os.path.join(QUI, '..', '..'), 'show', '%s:art/livelli/%s.png' % (prima, zona)],
+            capture_output=True, check=True).stdout)).convert('RGB')).astype(int)
+        vecchia = altro & (E > 0)
+        out = np.where(vecchia[..., None], sposta(P, -E, vecchia), out)
+    out = np.where(altro[..., None], sposta(out, N, altro), out)
+    altri = on.scacchi_via(out)
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(fm)
+    print(zona, 'ombre nuove', int((N > 0).sum()), 'px (contatto', int((N > GRADINI[1]).sum()), '); prato rifatto',
+          int(pul.sum()), '; altre rampe', int((altro & ((E > 0) | (N > 0))).sum()), '; scacchiere', altri)
+    if zona in szn.ZONE:
+        szn.posa(zona, giu=N)
+    return N
+
+
+if __name__ == '__main__':
+    for z in (sys.argv[1:] or ['comparsa', 'guida', 'pasto', 'albero', 'masso']):
+        rifai(z)
