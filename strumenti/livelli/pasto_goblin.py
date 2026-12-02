@@ -249,7 +249,7 @@ def prepara_pezzi():
         f, piede, misura = rr.pezzo(n)
         a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))
         a = _tav.ricolora(a, sostituisci=rr._fatto_di(n)).astype(float)
-        _salva(_sassi.dipingi(rr.fondi(a, True), n), os.path.join(LIV, FUSI + os.path.basename(f)))
+        _salva(_sassi.dipingi(rr.fondi(a, False), n), os.path.join(LIV, FUSI + os.path.basename(f)))
 
 
 def nuovo(n):

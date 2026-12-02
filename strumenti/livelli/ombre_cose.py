@@ -7,6 +7,9 @@ mostra davvero, <zona>_pezzi.json), con una luce sola da in alto a sinistra (doc
   - il tronco, e le cose posate (sassi, colonne, il goblin): la loro striscia, che parte dal piede e va in basso a
     destra, piu' l'impronta tonda sotto di loro;
   - dove la cosa tocca terra, un filo d'ombra piu' scuro: le radici, la base dei sassi;
+  - i sassi (Bru: "sembrano sollevati da terra"): l'impronta e' un'ellisse bassa, un po' piu' stretta di loro e
+    spostata a destra, quasi tutta nascosta sotto: ne esce una falce in basso a destra; il contatto e' un filo
+    sotto la base (prima l'ombra era una lastra scura larga quanto il sasso, staccata dalla base);
   - le ombre che si sovrappongono non si sommano (un'ombra e' un'ombra); le cascatelle non fanno ombra.
 L'ombra ha due toni (Bru: non un colore solo): il contorno un gradino giu' lungo la rampa del prato, il mezzo due, e il
 contatto tre. Il contorno e' largo uguale tutt'intorno sul terreno (un sesto della mezza larghezza dell'impronta,
@@ -36,6 +39,7 @@ import prato as _prato             # noqa: E402
 import ruscello_radenna as rr      # noqa: E402
 import pasto_goblin as pg          # noqa: E402
 import ombre_nette as on           # noqa: E402
+import sassi as _sassi             # noqa: E402
 
 LIV = rr.LIV
 W = 1280
@@ -93,6 +97,38 @@ def _sagoma(f):
 _CACHE = {}
 
 
+def _ombra_sasso(op, px, py):
+    """un sasso posato: l'impronta a terra bassa (alta un quarto della larghezza), larga poco meno di lui e spostata a
+    destra (la luce viene da sinistra), quasi tutta sotto il sasso: ne esce una falce in basso a destra. Il contatto: il
+    filo subito sotto la base. Due toni: il contorno di un pixel tutt'intorno chiaro, il mezzo scuro"""
+    ys, xs = np.nonzero(op)
+    x0c, x1c = xs.min(), xs.max()
+    a = (x1c - x0c + 1) / 2.0
+    b = max(1.5, 0.26 * a)
+    cx = (x0c + x1c) / 2.0 - px + 0.28 * a
+    cy = -0.1 * b
+    rx = 0.95 * a
+    celle = {}
+    for yy in range(int(np.floor(cy - b)), int(np.ceil(cy + b)) + 1):
+        for xx in range(int(np.floor(cx - rx)), int(np.ceil(cx + rx)) + 1):
+            if ((xx - cx) / rx) ** 2 + ((yy - cy) / b) ** 2 <= 1:
+                celle[(xx, yy)] = 1
+    for x in range(op.shape[1]):
+        yv = np.nonzero(op[:, x])[0]
+        if len(yv) and py - yv.max() <= 1:
+            celle[(x - px, yv.max() - py + 1)] = 3
+    k = np.array([(x, y, g) for (x, y), g in celle.items()])
+    R = 3
+    x0, y0 = k[:, 0].min() - R, k[:, 1].min() - R
+    g = np.zeros((k[:, 1].max() - y0 + R + 1, k[:, 0].max() - x0 + R + 1), int)
+    g[k[:, 1] - y0, k[:, 0] - x0] = k[:, 2]
+    m = g >= 1
+    mezzo = _stringi_ellisse(m, 1, 1)
+    g = np.where(g >= 3, 3, np.where(mezzo, 2, np.where(m, 1, 0)))
+    ys2, xs2 = np.nonzero(g)
+    return {(int(x + x0), int(y + y0)): int(g[y, x]) for y, x in zip(ys2, xs2)}
+
+
 def ombra_di(f, px, py):
     """le celle d'ombra di un pezzo, rispetto al piede: (dx, dy, gradini)"""
     chiave = (f, px, py)
@@ -101,6 +137,9 @@ def ombra_di(f, px, py):
     op = _sagoma(f)
     Hs, Ws = op.shape
     nome = os.path.basename(f)
+    if os.path.splitext(nome)[0] in _sassi.SASSI:
+        _CACHE[chiave] = _ombra_sasso(op, px, py)
+        return _CACHE[chiave]
     largo = op.sum(1)
     celle = {}
     largo_impronta = 4.0

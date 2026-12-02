@@ -830,9 +830,11 @@ def prepara_fusi():
         a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))
         if n not in {p[0] for p in PIANTE}:
             a = _tav.ricolora(a, sostituisci=_fatto_di(n))
-        a = fondi(a.astype(float), any(k in n for k in NATURA))
         if n in _sassi.SASSI:
-            a = _sassi.dipingi(a, n)                   # i sassi ridipinti: facce piatte, crepe, muschio
+            # i sassi ridipinti: facce piatte, crepe, muschio; piantati nel prato coi ciuffi davanti alla base
+            a = _sassi.dipingi(fondi(a.astype(float), False), n)
+        else:
+            a = fondi(a.astype(float), any(k in n for k in NATURA))
         _salva(a, os.path.join(LIV, FUSI + os.path.basename(f)))
 
 
@@ -878,7 +880,8 @@ def decora(out, G):
                     e = ((x - fx) / rx) ** 2 + ((y - fy) / ry) ** 2
                     if 0.7 <= e <= 1.25 and (x + 2 * y) % 3:
                         out[y, x] = AQ[9] if e < 1 else AQ[8]
-        a = _sassi.dipingi(fondi(np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA')).astype(float), True), n)
+        a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA')).astype(float)
+        a = _sassi.dipingi(fondi(a, True), n, erba=False)     # nell'acqua: niente ciuffi
         _posa_su(out, a, fx - px, fy - py, acq)
         for j, i in zip(*np.nonzero(a[..., 3] >= 255)):
             y, x = fy - py + j, fx - px + i

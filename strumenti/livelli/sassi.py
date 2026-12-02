@@ -9,8 +9,12 @@ ombre nelle mappe e i passi non cambiano. Dentro, come dice lo studio (docs/ambi
 - sui sassi grandi le crepe: scure, col lato verso la luce (a destra) piu' chiaro;
 - il muschio sopra, verde, col bordo della roccia attorno schiarito, cosi' si stacca;
 - in fondo e a destra il bordo un tono piu' scuro: la roccia poggia sul prato.
+- piantati nel prato (Bru: "sembrano sollevati da terra"): niente buchi a pettine in fondo, davanti alla base i
+  ciuffi d'erba (fili di un pixel, alti uno-quattro, a gruppi irregolari); l'ombra a terra stretta attorno alla
+  base, che esce in basso a destra (ombre_cose.ombra_di).
 
-  python3 strumenti/livelli/sassi.py [cartella]   ridipinge le copie fuse (o le scrive in 'cartella', per provare)
+  python3 strumenti/livelli/sassi.py [cartella]   rifa' le copie fuse dai pezzi del catalogo (o le scrive in
+                                                  'cartella', per provare)
 """
 import os
 import sys
@@ -19,8 +23,10 @@ import numpy as np
 from PIL import Image
 
 QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
 sys.path.insert(0, os.path.join(QUI, '..'))
 import tavolozza as _tav    # noqa: E402
+import prato as _prato      # noqa: E402
 
 LIV = os.path.join(QUI, '..', '..', 'art', 'livelli')
 FUSI = ('pezzi/pasto/fusi', 'pezzi/ruscello/fusi')
@@ -28,6 +34,7 @@ _T = _tav.tavolozze()
 PIETRA = np.rint(np.array(_T['pietra'])).astype(int)       # 0 il piu' scuro .. 5 il piu' chiaro
 MUSCHIO = np.rint(np.array(_T['muschio'])).astype(int)     # 0 .. 4
 LUCE = np.array([-1.0, -1.0, 1.3]) / np.linalg.norm([-1.0, -1.0, 1.3])
+ERBA = {k: np.array(v) for k, v in _prato.TINTE['A'].items()}  # i verdi del prato (i ciuffi davanti alla base)
 
 # seme; quante facce attorno alla cima; quanto muschio (parte della cima); quante crepe; la cima a due falde;
 # quanti fili di muschio pendono sul fianco davanti
@@ -199,7 +206,55 @@ def _muschio(B, cima, q, rng):
     return col
 
 
-def dipingi(a, nome):
+# i ciuffi d'erba davanti alla base: fili (dx, dy dal piede del ciuffo, in su), dal piede alla punta
+CIUFFI = [
+    [[(0, 0), (0, -1)], [(1, 0), (1, -1), (1, -2)], [(2, 0)]],
+    [[(1, 0), (1, -1), (0, -2)], [(2, 0)], [(3, 0), (3, -1)]],
+    [[(0, 0), (0, -1), (-1, -2)], [(1, 0), (2, -1), (2, -2)]],
+    [[(0, 0), (0, -1), (0, -2), (-1, -3)], [(1, 0), (1, -1)], [(2, 0), (3, -1)]],
+    [[(0, 0), (0, -1)]],
+    [[(0, 0), (-1, -1)], [(1, 0), (1, -1), (1, -2)]],
+]
+
+
+def _ciuffi(a, rng):
+    """i ciuffi d'erba davanti alla base: fili di un pixel, alti uno-quattro, a gruppi irregolari; scuri al piede
+    (all'ombra del sasso), la punta chiara se il filo guarda la luce"""
+    S = a[..., 3] > 0
+    h, w = S.shape
+    fondo = np.full(w, -1)
+    for x in range(w):
+        ys = np.nonzero(S[:, x])[0]
+        if len(ys):
+            fondo[x] = ys.max()
+    xs = np.nonzero(fondo >= 0)[0]
+    x0, x1 = xs.min(), xs.max()
+    x = x0 + int(rng.integers(0, 3))
+    while x <= x1:
+        if rng.random() < 0.8:
+            forma = CIUFFI[int(rng.integers(len(CIUFFI)))]
+            for filo in forma:
+                xp = x + filo[0][0]
+                if not (0 <= xp < w) or fondo[xp] < 0:
+                    continue
+                for j, (dx, dy) in enumerate(filo):
+                    xx, y = x + dx, fondo[xp] + dy
+                    if not (x0 <= xx <= x1) or y < 0 or not S[y, xx]:
+                        break
+                    if j == 0:
+                        col = ERBA['scuro']
+                    elif j == len(filo) - 1 and dx <= 1:
+                        col = ERBA['base']
+                    else:
+                        col = ERBA['medio']
+                    a[y, xx, :3] = col
+                    a[y, xx, 3] = 255
+            x += 1 + max(d for filo in forma for (d, _) in filo)
+        x += int(rng.integers(2, 6))
+
+
+def dipingi(a, nome, erba=True):
+    """a: il pezzo col contorno fuso (rr.fondi); erba: i ciuffi davanti alla base (no per i sassi nell'acqua)"""
     q = SASSI[nome]
     rng = np.random.default_rng(q['seme'])
     a = np.array(a, dtype=float)
@@ -228,7 +283,18 @@ def dipingi(a, nome):
     out = a.copy()
     out[B, :3] = PIETRA[liv[B]]
     out[M, :3] = MUSCHIO[mc[M]]
+    if erba:
+        _ciuffi(out, np.random.default_rng(q['seme'] + 500))
     return out
+
+
+def dal_catalogo(nome):
+    """il sasso fatto dal pezzo del catalogo: i colori nuovi, il contorno fuso senza buchi in fondo, ridipinto"""
+    import ruscello_radenna as rr
+    f, piede, misura = rr.pezzo(nome)
+    a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))
+    a = _tav.ricolora(a, sostituisci=rr._fatto_di(nome)).astype(float)
+    return dipingi(rr.fondi(a, False), nome)
 
 
 if __name__ == '__main__':
@@ -238,8 +304,7 @@ if __name__ == '__main__':
             f = os.path.join(LIV, cartella, nome + '.png')
             if not os.path.exists(f):
                 continue
-            a = np.asarray(Image.open(f).convert('RGBA'))
-            n = dipingi(a, nome)
+            n = dal_catalogo(nome)
             dest = os.path.join(fuori, cartella.replace('/', '_') + '_' + nome + '.png') if fuori else f
-            Image.fromarray(np.clip(np.rint(n), 0, 255).astype(np.uint8), 'RGBA').save(dest)
+            Image.fromarray(np.clip(n, 0, 255).astype(np.uint8), 'RGBA').save(dest)
             print(cartella, nome)
