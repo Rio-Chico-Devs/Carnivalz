@@ -113,6 +113,8 @@ in parte ricoperti dall'erba sembrano meno finti (blog di RPG Maker, *Mapping Fo
 - L'ombra **a cuscino** è la forma peggiore delle bande: strisce concentriche che seguono il
   contorno invece della luce. Il rimedio è scegliere una direzione della luce e tenerla.
 - In pixel art si preferiscono passaggi netti fra luce e ombra.
+- Le ombre delle cose sul terreno invece hanno **due toni** (Bru): il mezzo più scuro, il contorno
+  più chiaro (`strumenti/livelli/ombre_cose.py`).
 
 ## Rupi e altezze
 
