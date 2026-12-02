@@ -139,6 +139,11 @@ in parte ricoperti dall'erba sembrano meno finti (blog di RPG Maker, *Mapping Fo
 - Le crepe: si buttano giù scure, poi si ombreggia dentro o si sfumano nella roccia.
 - Il muschio sta sopra e fra le rocce. Il bordo della roccia contro il muschio va schiarito, così il
   muschio si stacca.
+- Sassi a blocchi (studio di Bru, immagine 140; presi tecnica e colori, non i disegni): il sasso è
+  fatto di pezzi spaccati; le facce in su chiare e calde (grigio sabbia), i fianchi scuri e freddi
+  (ardesia); contorno quasi nero attorno, fra i pezzi e sullo spigolo cima-fianco; le cime
+  all'ombra di un altro pezzo in grigio sabbia scuro; macerie piccole alla base
+  (`strumenti/livelli/rocce_blocchi.py`).
 
 ## L'acqua
 
