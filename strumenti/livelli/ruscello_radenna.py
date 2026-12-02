@@ -936,12 +936,12 @@ def _luce_turchese_vecchia(out, G):
 
 def ombre(out, G):
     # l'ombra ovale di ogni cosa in piedi (luce da in alto a sinistra: va un poco a destra); sotto le chiome il
-    # prato e' all'ombra, una macchia larga a due gradini col retino
+    # prato e' all'ombra, una macchia piena a un gradino
     # Con le tavolozze nuove l'ombra sul prato non moltiplica i colori: scende di gradini lungo la rampa del prato
     # (chiaro -> medio -> scuro -> profondo), come negli esempi; sul resto (strada, sponde) scurisce e poi
     # riadatta() la riporta sulla rampa del suo materiale
     tipo, Mb = G['tipo'], G['m']
-    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
+    import pasto_goblin as pg
     giu = np.zeros((H, W), int)
     fatt = np.ones((H, W))
     for (n, f, fx, fy, piede, imp) in _impiedi():
@@ -952,12 +952,10 @@ def ombre(out, G):
                 for x in range(int(cx - rx - 1), int(cx + rx + 2)):
                     if 0 <= y < H and 0 <= x < W and tipo[y, x] == 1 and Mb[y, x] != ACQUA:
                         e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                        if e <= 1:
-                            dentro = e + bayer[y % 4, x % 4] * 0.3 < 0.55
-                            # sotto la chioma: un gradino; sul bordo un gradino a scacchi
-                            if dentro or (x + y) % 2 == 0:
-                                giu[y, x] += 1
-                            fatt[y, x] *= 0.8 if dentro else 0.9
+                        # sotto la chioma: un gradino, un'ellisse piena (niente scacchiera: Bru)
+                        if e <= pg.OMBRA_CHIOMA:
+                            giu[y, x] += 1
+                            fatt[y, x] *= 0.8
         rx = max(5.0, 0.32 * w); ry = max(2.5, rx * 0.32); cx, cy = fx + 3, fy - 1
         if 'albero_alto' in n:
             rx, ry = max(13.0, 0.13 * w), 6.0          # l'ombra sotto le radici a contrafforte

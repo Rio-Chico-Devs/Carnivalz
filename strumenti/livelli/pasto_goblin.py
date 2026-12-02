@@ -397,10 +397,14 @@ def scendi(out, quanto, maschera=None):
     return out
 
 
+# l'ombra della chioma: un'ellisse piena, un gradino (Bru: niente "pixel si' pixel no"; prima era un nucleo pieno con
+# attorno un anello a scacchiera fino al bordo dell'ellisse: ora l'ombra piena arriva a quattro quinti dell'anello)
+OMBRA_CHIOMA = 0.77
+
+
 def ombre(out, tutte):
     """le ombre delle cose in piedi: sul prato scendono di gradini lungo la sua rampa (come al ruscello), sui mattoni
     lungo quella della pietra"""
-    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
     H, W = out.shape[:2]                                  # la misura della mappa (anche di altre zone)
     giu = np.zeros((H, W), int)
     for (n, f, fx, fy, piede, imp) in tutte:
@@ -411,7 +415,7 @@ def ombre(out, tutte):
                 for x in range(int(cx - rx - 1), int(cx + rx + 2)):
                     if 0 <= y < H and 0 <= x < W:
                         e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                        if e <= 1 and (e + bayer[y % 4, x % 4] * 0.3 < 0.55 or (x + y) % 2 == 0):
+                        if e <= OMBRA_CHIOMA:
                             giu[y, x] += 1
         rx = max(5.0, 0.32 * w); ry = max(2.5, rx * 0.32); cx, cy = fx + 3, fy - 1
         if 'albero_alto' in n:

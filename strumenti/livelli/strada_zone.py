@@ -5,8 +5,8 @@ segue una logica quadrata"). Il ruscello invece la fa il suo costruttore (ruscel
 Per ogni zona: il tracciato nuovo, tratti dritti verticali e orizzontali, alla stessa colonna della zona accanto sui
 bordi; dentro il corridoio (la strada vecchia piu' la nuova) il prato rifatto col seme della zona (viene identico a
 quello della mappa) e le sue ombre (quante volte la mappa e' piu' scura del prato rifatto, lette attorno e portate
-dentro, lontano dai bordi della strada vecchia che avevano la loro ombrina; i bordi a scacchiera delle ombre delle
-chiome restano a scacchiera); sopra, la strada nuova, scurita dalle stesse ombre. Fuori dal corridoio e sulle cose che
+dentro, lontano dai bordi della strada vecchia che avevano la loro ombrina; ombre piene, senza scacchiera: Bru);
+sopra, la strada nuova, scurita dalle stesse ombre. Fuori dal corridoio e sulle cose che
 non sono ne' prato ne' strada (la piazza del pasto, le scie) niente cambia. Poi la maschera dell'erba (dove saltano i
 fili ai passi e scintilla il vento) e i fiori in piedi (via quelli sulla pietra).
 Va fatto sulle mappe uscite dai costruttori (scene_pianure.py, pasto_goblin.py), che hanno ancora la strada vecchia.
@@ -78,7 +78,7 @@ def _ombre(mappa, prato, fonte, raggio=60):
     def _box(m):
         q = np.pad(m, 1)
         return sum(q[1 + dy:1 + dy + H, 1 + dx:1 + dx + W] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
-    # le ombre fatte a scacchiera (il bordo delle ombre delle chiome) diventano mezzi gradini, poi si rifa' la scacchiera
+    # lette un po' sfumate (se ci fosse ancora una scacchiera diventa mezzo gradino), poi piene: niente pixel si' e no
     sp = _box(ok.astype(float))
     g = np.where(sp > 0, _box(giu * ok) / np.maximum(sp, 1e-9), 0.0)
     p = (sp > 0).astype(float)
@@ -92,10 +92,7 @@ def _ombre(mappa, prato, fonte, raggio=60):
         g = np.where(nuovi, sg / np.maximum(sp, 1e-9), g)
         p = np.where(nuovi, 1.0, p)
         g = np.where(p > 0, g, 0)
-    yy, xx = np.mgrid[0:H, 0:W]
-    soglia = np.where((xx + yy) % 2 == 0, 0.25, 0.75)
-    intero = np.floor(g)
-    giu = np.where(ok, giu, intero + (g - intero >= soglia))
+    giu = np.where(ok, giu, np.floor(g + 0.5))
     return giu.astype(int)
 
 
