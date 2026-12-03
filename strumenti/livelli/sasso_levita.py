@@ -3,7 +3,7 @@
 I pezzi sono quelli del disegno di Bru ricalcati pixel per pixel (sasso_volante.py -> art/livelli/pezzi/volante/): il
 masso col muschio e i fili d'erba, e i sette sassolini attorno, ognuno al suo posto nel disegno. Il masso sale e scende
 piano; i sassolini fluttuano ognuno per conto suo (altezza, ritmo e fase diversi, un po' a destra e a sinistra). A terra
-le ombre, spostate in basso a destra e piu' piccole quando le cose salgono; due toni, il mezzo piu' scuro e il contorno
+le ombre, centrate sotto il corpo e piu' piccole quando le cose salgono; due toni, il mezzo piu' scuro e il contorno
 piu' chiaro (docs/ambienti.md). Il giro dura 48 fotogrammi e ricomincia senza salti.
 
 Gli stessi moti fanno i sassi che levitano nelle zone della demo (sassi_volanti.py).
@@ -114,13 +114,16 @@ def posti(pezzi, f):
 
 def impronte(stato, terra):
     """le impronte a terra (ellissi cx, cy, rx, ry) dei pezzi messi come in 'stato', col prato alla riga 'terra': sotto
-    ognuno, spostata in basso a destra di quanto e' alto, piu' piccola piu' e' alto"""
+    ognuno, piu' piccola piu' e' alto. Centrata sotto il corpo (Bru: "alcune ombre dei sassi levitanti non sono
+    centrate bene col corpo e appaiono piu' a destra"): in mezzo ai suoi pixel, non spostata a destra di quanto e' alto;
+    giu' solo di poco"""
     out = []
     for (p, x, y) in stato:
-        h, w = p['spr'].shape[:2]
+        h = p['spr'].shape[0]
+        xs = np.nonzero(p['spr'][..., 3] > 0)[1]
         aria = terra - (y + h)                          # quanto e' alto il fondo del pezzo sul prato
-        rx = (0.45 if p['masso'] else 0.5) * w * (1 - 0.004 * aria)
-        out.append((x + w / 2.0 + aria * LUCE[0], terra + aria * LUCE[1], rx, max(1.0, rx * 0.4)))
+        rx = (0.45 if p['masso'] else 0.5) * (xs.max() - xs.min() + 1) * (1 - 0.004 * aria)
+        out.append((x + xs.mean(), terra + aria * LUCE[1], rx, max(1.0, rx * 0.4)))
     return out
 
 

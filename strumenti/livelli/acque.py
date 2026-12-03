@@ -17,11 +17,13 @@ sotto la sponda e sono troppe, i sassi devono avere un contorno verde acqua se s
     pixel che si spostano piano. Nella pagina le fa il disegno dell'acqua del ruscello (stessa formula: luci());
     nelle mappe non ci sono (l'acqua ferma dell'albero ha il letto e le fasce, senza luci).
   - le ninfee del ruscello: due gruppi invece di tre, ognuno ridotto (le foglie di dietro tolte: quelle davanti
-    restano intere), messi dove non toccano la riva.
+    restano intere), messi dove non toccano la riva. Non sono nella mappa: sono pezzi a parte (ninfee_cullate) che la
+    pagina disegna sopra l'acqua e culla piano, un pixel in qua e in la'.
 
   python3 strumenti/livelli/acque.py ninfee      le ninfee ridotte (pezzi/ruscello/ninfee_*_poche.png)
   python3 strumenti/livelli/acque.py ruscello    la mappa del ruscello con l'acqua nuova (dalla mappa del commit
-                                                 BASE_RUSCELLO), la sabbia, le ninfee; e il prato e i fiori della zona
+                                                 BASE_RUSCELLO), la sabbia, le ninfee cullate; e il prato e i fiori
+                                                 della zona (con le ombre nuove: ombre_ruscello.py)
   L'albero (acqua ferma): lo fa ombre_cose.py alla fine delle ombre (statica()).
 """
 import io
@@ -304,6 +306,50 @@ def ninfee_poche():
         print(nome, 'pixel', int(op.sum()), '->', int((a[..., 3] > 0).sum()))
 
 
+def cullate(strato, bordi):
+    """le foglie delle ninfee (strato: RGBA grande come la mappa) a pezzi, per la pagina che le culla: ogni foglia (e
+    ogni petalo del fiore) e' la zona dentro i suoi contorni scuri (bordi); i contorni e i pezzetti piccoli vanno alla
+    zona grande piu' vicina (a ondate, un pixel per volta). In art/livelli/pezzi/ruscello/ninfee_cullate.png i pezzi in
+    fila, nel .json [x, y nella mappa, largo, alto, x nella fila]"""
+    op = strato[..., 3] > 0
+    lab = _zone(op & ~bordi)
+    n = lab.max()
+    conti = np.bincount(lab.ravel(), minlength=n + 1)
+    grandi = [k for k in range(1, n + 1) if conti[k] >= 20]
+    lab = np.where(np.isin(lab, grandi), lab, 0)
+    while (op & (lab == 0)).any():
+        p = np.pad(lab, 1)
+        vicino = np.zeros_like(lab)
+        for v in (p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]):
+            vicino = np.where(vicino == 0, v, vicino)
+        nuovi = op & (lab == 0) & (vicino > 0)
+        if not nuovi.any():                       # pezzetti staccati: al pezzo grande col mezzo piu' vicino
+            centri = {k: np.argwhere(lab == k).mean(0) for k in grandi}
+            for y, x in np.argwhere(op & (lab == 0)):
+                lab[y, x] = min(grandi, key=lambda g: ((centri[g] - (y, x)) ** 2).sum())
+            break
+        lab[nuovi] = vicino[nuovi]
+    pezzi, fila, x = [], [], 0
+    for k in grandi:
+        ys, xs = np.nonzero(lab == k)
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        a = np.where((lab[y0:y1, x0:x1] == k)[..., None], strato[y0:y1, x0:x1], 0)
+        fila.append(a)
+        pezzi.append([int(x0), int(y0), int(x1 - x0), int(y1 - y0), x])
+        x += int(x1 - x0) + 1
+    tav = np.zeros((max(a.shape[0] for a in fila), x, 4))
+    for a, p in zip(fila, pezzi):
+        tav[:a.shape[0], p[4]:p[4] + a.shape[1]] = a
+    Image.fromarray(np.clip(np.rint(tav), 0, 255).astype(np.uint8), 'RGBA').save(
+        os.path.join(NUOVI, 'ninfee_cullate.png'))
+    with open(os.path.join(NUOVI, 'ninfee_cullate.json'), 'w', encoding='utf-8') as f:
+        json.dump({'_nota': "Scritto da strumenti/livelli/acque.py: le foglie delle ninfee del ruscello, a pezzi, che la "
+                            "pagina culla sull'acqua. Ogni pezzo: [x, y nella mappa, largo, alto, x in "
+                            "ninfee_cullate.png].", 'pezzi': pezzi}, f, ensure_ascii=False)
+        f.write('\n')
+    print('ninfee cullate: pezzi', len(pezzi))
+
+
 def posto_ninfea(nome, vicino_a, prof, margine=4):
     """dove mettere il gruppo vicino a vicino_a perche' tutte le foglie stiano nell'acqua, lontane dalla riva"""
     import ruscello_radenna as R
@@ -353,11 +399,14 @@ def sassi_in_acqua(acq):
     return m
 
 
-def ruscello():
+def ruscello(base=None):
+    """l'acqua nuova sulla mappa del ruscello; base: la mappa senza l'acqua nuova (se non si da', quella di
+    BASE_RUSCELLO; ombre_ruscello.py la da' con le ombre nuove)"""
     import ruscello_radenna as R
-    r = subprocess.run(['git', '-C', REPO, 'show', '%s:art/livelli/ruscello.png' % BASE_RUSCELLO], capture_output=True,
-                       check=True)
-    base = np.asarray(Image.open(io.BytesIO(r.stdout)).convert('RGB')).astype(int)
+    if base is None:
+        r = subprocess.run(['git', '-C', REPO, 'show', '%s:art/livelli/ruscello.png' % BASE_RUSCELLO],
+                           capture_output=True, check=True)
+        base = np.asarray(Image.open(io.BytesIO(r.stdout)).convert('RGB')).astype(int)
     acq, strada = _geometria_ruscello()
     H, W = acq.shape
     A = acqua(acq)
@@ -375,8 +424,12 @@ def ruscello():
                 tinte.setdefault(tuple(int(v) for v in a[j, i, :3]), tuple(int(v) for v in base[y, x]))
     out = base.copy()
     out[acq & ~sassi] = A['colore'][acq & ~sassi]
-    # le ninfee nuove (R.NINFEE), sull'acqua nuova; il contorno fuso (mezzo trasparente) sopra l'acqua nuova
+    # le ninfee nuove (R.NINFEE): non piu' nella mappa (Bru: "bisogna muovere leggermente le ninfee come cullate
+    # dall'acqua"): sotto c'e' l'acqua; le foglie, coi colori della mappa di prima e il contorno fuso (mezzo
+    # trasparente), sono pezzi a parte che la pagina disegna sopra l'acqua e culla (ninfee_cullate)
     ninfee = np.zeros((H, W), bool)
+    strato = np.zeros((H, W, 4))
+    bordi = np.zeros((H, W), bool)               # i contorni scuri (dai colori del pezzo): dividono le foglie
     for (n, fx, fy) in R.NINFEE:
         f, (px, py), _ = R.pezzo(n)
         a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA')).astype(float)
@@ -387,12 +440,13 @@ def ruscello():
             if not (0 <= y < H and 0 <= x < W and acq[y, x]):
                 continue
             ninfee[y, x] = True
+            bordi[y, x] = a[j, i, 3] < 255 or a[j, i, :3] @ np.array([0.3, 0.55, 0.15]) < 60
             if a[j, i, 3] >= 255:
                 c = tinte.get(tuple(int(v) for v in a[j, i, :3]))
-                out[y, x] = c if c is not None else a[j, i, :3]
+                strato[y, x] = tuple(c if c is not None else a[j, i, :3]) + (255,)
             else:
-                al = a[j, i, 3] / 255.0
-                out[y, x] = np.rint(out[y, x] * (1 - al) + a[j, i, :3] * al)
+                strato[y, x] = a[j, i]
+    cullate(strato, bordi)
     # la pozza coi sassi: la sua acqua (i colori della scala dell'acqua) sulle fasce nuove, chiara
     nuovi = [PAL[4, 3], PAL[3, 2], PAL[3, 1], PAL[2, 1], PAL[1, 1], PAL[1, 1], PAL[0, 1], PAL[0, 0], LUCI[1], LUCI[0]]
     for (n, fx, fy) in R.POZZE:

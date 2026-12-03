@@ -93,6 +93,10 @@ def zona(nome):
         acqua['frazioni'] = uri(os.path.join(ACQUA, 'dati', 'acqua_dati_frazioni.png'))
         acqua['luci'] = uri(os.path.join(ACQUA, 'dati', 'acqua_dati_luci.png'))       # le luci sul fondo
         acqua['tessera'] = uri(os.path.join(LIV, 'terreni', 'acqua_radenna_tavolozza.png'))   # coi colori nuovi
+        # le ninfee, a pezzi: non sono nella mappa, la pagina le culla sopra l'acqua (acque.py)
+        nf = os.path.join(LIV, 'pezzi', 'ruscello', 'ninfee_cullate.json')
+        with open(nf, encoding='utf-8') as f:
+            acqua['ninfee'] = {'img': uri(nf.replace('.json', '.png')), 'pezzi': json.load(f)['pezzi']}
         z['acqua'] = acqua
         with open(os.path.join(ACQUA, 'pezzi', 'pezzi_anim.json'), encoding='utf-8') as f:
             anim = json.load(f)

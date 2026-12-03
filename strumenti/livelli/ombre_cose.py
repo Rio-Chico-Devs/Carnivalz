@@ -1,17 +1,17 @@
 """Le ombre delle cose in piedi, vere (Bru: "facciamo delle ombre migliori"). Prima erano ellissi tutte uguali attorno
 al piede, fatte sugli alberi vecchi; ora ogni cosa getta la sua ombra, calcolata dal suo disegno (i pezzi che la zona
 mostra davvero, <zona>_pezzi.json), con una luce sola da in alto a sinistra (docs/ambienti.md):
-  - la chioma: la sua impronta a terra, un'ellisse larga quanto lei e alta poco meno della meta' (il terreno si vede di
-    sbieco) col bordo a nuvola (i grappoli di foglie, lobi tondi di misure un po' diverse), spostata in basso a destra
-    di quanto la chioma e' alta;
+  - la chioma: la sua impronta a terra, larga quanto lei e alta poco meno della meta' (il terreno si vede di sbieco),
+    spostata in basso a destra di quanto la chioma e' alta; col bordo della sua sagoma (Bru: "bordi coerenti con le
+    figure che le proiettano"): i lobi della cima, schiacciati, dietro e davanti (_impronta);
   - il tronco, e le cose posate (sassi, colonne, il goblin): la loro striscia, che parte dal piede e va in basso a
     destra, piu' l'impronta tonda sotto di loro;
   - dove la cosa tocca terra, un filo d'ombra piu' scuro: le radici, la base dei sassi;
-  - i sassi (Bru: "sembrano sollevati da terra"): l'impronta e' un'ellisse bassa, un po' piu' stretta di loro e
-    spostata a destra, quasi tutta nascosta sotto: ne esce una falce in basso a destra; il contatto e' un filo
+  - i sassi (Bru: "sembrano sollevati da terra"): l'impronta e' bassa, con la forma del sasso, un po' piu' stretta di
+    loro e spostata a destra, quasi tutta nascosta sotto: ne esce una falce in basso a destra; il contatto e' un filo
     sotto la base (prima l'ombra era una lastra scura larga quanto il sasso, staccata dalla base);
-  - i sassi che levitano (sassi_volanti.py): a terra le impronte del masso e dei sassolini, staccate da loro di quanto
-    sono alti, senza contatto (non toccano terra);
+  - i sassi che levitano (sassi_volanti.py): a terra le impronte del masso e dei sassolini, centrate sotto di loro,
+    senza contatto (non toccano terra);
   - le ombre che si sovrappongono non si sommano (un'ombra e' un'ombra); le cascatelle non fanno ombra.
 L'ombra ha due toni (Bru: non un colore solo): il contorno un gradino giu' lungo la rampa del prato, il mezzo due, e il
 contatto tre. Il contorno e' largo uguale tutt'intorno sul terreno (un sesto della mezza larghezza dell'impronta,
@@ -96,6 +96,37 @@ def _sagoma(f):
     return a[..., 3] > 0
 
 
+def _riduci(n, N):
+    """la matrice che porta N righe (o colonne) a n, ognuna la media dei pezzi che copre"""
+    M = np.zeros((n, N))
+    for i in range(n):
+        a0, a1 = i * N / n, (i + 1) * N / n
+        for j in range(int(np.floor(a0)), min(N, int(np.ceil(a1)))):
+            M[i, j] = max(0.0, min(a1, j + 1) - max(a0, j))
+        M[i] /= M[i].sum()
+    return M
+
+
+def _impronta(m, alta, larga, liscio):
+    """l'impronta a terra della sagoma m (Bru: "bordi coerenti con le figure che le proiettano"), alta x larga pixel:
+    la sagoma lisciata di 'liscio' pixel (via le foglioline, restano i lobi grandi); la sua meta' di sopra (la cima coi
+    suoi lobi, fino alla riga piu' larga) schiacciata a meta' altezza fa la meta' di dietro dell'impronta e, capovolta,
+    quella davanti: i lobi della chioma, del cespuglio, del sasso tutt'intorno all'ombra, niente bordi dritti"""
+    if liscio:
+        R = liscio + 1
+        m = np.pad(m, R)
+        m = _stringi(_allarga(m, liscio), liscio)
+        m = _allarga(_stringi(m, liscio), liscio)
+        m = m[R:-R, R:-R]
+    ys, xs = np.nonzero(m)
+    m = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    larghe = m.sum(1)
+    jm = int(np.nonzero(larghe >= larghe.max() - 1)[0].mean())
+    sopra = m[:jm + 1].astype(float)
+    meta = (_riduci(max(1, (alta + 1) // 2), sopra.shape[0]) @ sopra @ _riduci(larga, m.shape[1]).T) >= 0.5
+    return np.concatenate([meta, meta[::-1][alta % 2:]], 0)
+
+
 _CACHE = {}
 
 
@@ -110,11 +141,13 @@ def _ombra_sasso(op, px, py):
     cx = (x0c + x1c) / 2.0 - px + 0.28 * a
     cy = -0.1 * b
     rx = 0.95 * a
+    # l'impronta ha la forma del sasso (la sua cima, schiacciata): un sasso a blocchi fa un'ombra a blocchi
+    larga, alta = max(3, int(round(2 * rx))), max(3, int(round(2 * b)))
+    imp = _impronta(op, alta, larga, 1 if a >= 8 else 0)
+    ox, oy = cx - (larga - 1) / 2.0, cy - (alta - 1) / 2.0
     celle = {}
-    for yy in range(int(np.floor(cy - b)), int(np.ceil(cy + b)) + 1):
-        for xx in range(int(np.floor(cx - rx)), int(np.ceil(cx + rx)) + 1):
-            if ((xx - cx) / rx) ** 2 + ((yy - cy) / b) ** 2 <= 1:
-                celle[(xx, yy)] = 1
+    for y, x in zip(*np.nonzero(imp)):
+        celle[(int(round(ox + x)), int(round(oy + y)))] = 1
     for x in range(op.shape[1]):
         yv = np.nonzero(op[:, x])[0]
         if len(yv) and py - yv.max() <= 1:
@@ -134,9 +167,8 @@ def _ombra_sasso(op, px, py):
 def _ombra_volante(f, px, py):
     """un sasso che levita (sassi_volanti.py; la variante e' nel nome: volante_<variante>.png): il piede e' il punto del
     prato sotto il masso (py e' la riga del prato nel foglio). Sotto il masso e sotto ogni sassolino, fermi a meta' del
-    loro giro, l'impronta a terra di sasso_levita.impronte (spostata in basso a destra di quanto e' alto, piu' piccola
-    piu' e' alto); due toni come le altre cose (il contorno largo un sesto della mezza larghezza), niente contatto: non
-    tocca terra"""
+    loro giro, l'impronta a terra di sasso_levita.impronte (centrata sotto il corpo, piu' piccola piu' e' alto); due
+    toni come le altre cose (il contorno largo un sesto della mezza larghezza), niente contatto: non tocca terra"""
     import sasso_levita as sl
     variante = os.path.splitext(os.path.basename(f))[0].split('_', 1)[1]
     mx, my = sl.MARGINE
@@ -190,43 +222,35 @@ def ombra_di(f, px, py):
     if len(ys):
         jc = (ys.max() + ys.min()) / 2.0
         hc = py - jc                         # l'impronta a terra, spostata di quanto la cosa e' alta (nel mezzo)
-        # l'impronta a terra di una chioma (o di una cosa posata) e' tonda: un'ellisse larga quanto lei e alta poco meno
-        # della meta' (il terreno visto di sbieco), centrata al piede sotto di lei. Le chiome e i cespugli col bordo a
-        # nuvola: attorno all'ellisse i grappoli di foglie, lobi tondi schiacciati come lei, di misure un po' diverse
+        # l'impronta a terra di una chioma (o di una cosa posata): larga quanto lei e alta poco meno della meta' (il
+        # terreno visto di sbieco), con la forma della sua sagoma (_impronta: i lobi della chioma, del cespuglio)
         x0c, x1c = int(xs.min()), int(xs.max())
         a = (x1c - x0c + 1) / 2.0
         largo_impronta = a
         cx = (x0c + x1c) / 2.0 - px + hc * LUCE[0]
         cy = hc * LUCE[1]
-        tondi = []
-        if foglie and a >= 18:
-            rng = np.random.default_rng(int(Hs * 7919 + Ws * 104729 + px * 31 + py) % (2 ** 32))
-            r = 0.17 * a
-            ea, eb = 0.86 * a, 0.86 * SCHIACCIA * a
-            giro = np.pi * (3 * (ea + eb) - np.sqrt((3 * ea + eb) * (ea + 3 * eb)))
-            n = max(6, int(round(giro / (1.45 * r))))
-            for k in range(n):
-                t = 2 * np.pi * (k + rng.uniform(-0.2, 0.2)) / n
-                rk = r * rng.uniform(0.8, 1.2)
-                tondi.append((cx + ea * np.cos(t), cy + eb * np.sin(t), rk, rk * SCHIACCIA * 1.1))
-            tondi.append((cx, cy, ea, eb))
-        else:
-            tondi.append((cx, cy, a, max(1.5, SCHIACCIA * a)))
-        for (ux, uy, rx, ry) in tondi:
-            for yy in range(int(np.floor(uy - ry)), int(np.ceil(uy + ry)) + 1):
-                for xx in range(int(np.floor(ux - rx)), int(np.ceil(ux + rx)) + 1):
-                    if ((xx - ux) / rx) ** 2 + ((yy - uy) / ry) ** 2 <= 1:
-                        metti(xx, yy, 1)
+        larga, alta = x1c - x0c + 1, max(3, int(round(2 * SCHIACCIA * a)))
+        imp = _impronta(chioma, alta, larga, 2 if foglie and a >= 18 else 1)
+        ox, oy = cx - (larga - 1) / 2.0, cy - (alta - 1) / 2.0
+        for y, x in zip(*np.nonzero(imp)):
+            metti(ox + x, oy + y, 1)
     # il tronco e le cose posate: la striscia (ogni pixel cade a terra spostato di quanto e' alto)
     alto = tronco if 'albero' in nome else op
     for y, x in zip(*np.nonzero(alto)):
         h = py - y
         metti(x - px + h * LUCE[0], h * LUCE[1], 1)
-    # il contatto: sotto la base, il piu' scuro
-    for y, x in zip(*np.nonzero(op)):
-        if py - y <= 2:
-            for dx, dy in ((0, 1), (1, 1), (1, 2), (0, 2)):
-                metti(x - px + dx, dy, 3)
+    # il contatto: sotto la base, il piu' scuro. Sotto i cespugli una riga sola e solo dove le foglie toccano terra
+    # (la base e' piantata nell'erba a tratti, arbusti_fusi.py): niente riga scura dritta sotto tutto il cespuglio
+    if 'cespugli' in nome:
+        for x in range(Ws):
+            yv = np.nonzero(op[:, x])[0]
+            if len(yv) and yv.max() >= py:
+                metti(x - px, 1, 3)
+    else:
+        for y, x in zip(*np.nonzero(op)):
+            if py - y <= 2:
+                for dx, dy in ((0, 1), (1, 1), (1, 2), (0, 2)):
+                    metti(x - px + dx, dy, 3)
     # il bordo dell'ombra liscio, coi lobi grandi della chioma ma senza le foglioline (sul prato a macchie un bordo
     # frastagliato si perde); niente buchi dentro, niente pixel soli
     if celle:

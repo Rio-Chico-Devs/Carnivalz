@@ -226,7 +226,7 @@ kbd {
 <body>
 <main class="pagina">
   <h1>Prova corsa</h1>
-  <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, o si mette in posa JoJo con l'aura. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: il ruscello va a valle, nello stagno delle ninfee cadono gocce.<br>
+  <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, o si mette in posa JoJo con l'aura. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: le creste vanno a valle, il sole ci luccica sopra, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.<br>
     <span class="solo-tastiera"><kbd>frecce</kbd> o <kbd>WASD</kbd> per correre.</span>
     <span class="solo-tocco">Tieni premuti i tasti sul prato per correre.</span></p>
 
@@ -649,17 +649,58 @@ kbd {
   }
 
   // ---------------------------------------------------------------- l'acqua
-  // Il ruscello scorre: ogni pixel d'acqua prende il colore della tessera di Bru nel punto esatto che va a valle
-  // lungo il filo del ruscello (la tessera segue le curve), un pixel per passo; anche attorno alle ninfee, che
-  // restano ferme. Sopra: le increspature che nascono e vanno a valle, le scintille dove passa l'acqua chiara, la
-  // schiuma che gira attorno ai sassi e se ne stacca, i cerchi delle gocce nello stagno. Sponde, ninfee e sassi
-  // restano quelli della mappa. I dati (dove sta ogni pixel nella tessera, quanto e' scuro, che cosa ci puo' passare) li fa lo script
-  // dell'acqua dalla mappa del ruscello; la stessa logica in Python fa le anteprime.
+  // Il ruscello: il letto e l'acqua sopra, fermi, sono nella mappa (acque.py); qui le luci sul fondo che si muovono
+  // e, sopra, gli effetti fatti a mano a fotogrammi: le creste della corrente che vanno a valle, i luccichii del sole
+  // (punti, trattini, stelle), la schiuma che gira attorno ai sassi e se ne stacca, i cerchi delle gocce nello stagno,
+  // il pesciolino che ogni tanto salta. Le ninfee sono pezzi a parte, cullati dall'acqua. I dati (dove c'e' acqua,
+  // che cosa ci puo' passare, le luci) li fa lo script dell'acqua dalla mappa del ruscello.
   const ACQ = { ok: false, on: true, vel: 20, t: 0, tick: -1, S: 0, chiave: "", G: null, dtMedio: 1 / 60 };
   const PASSO_ACQUA = 0.05;                          // 20 passi al secondo
   const QS = new URLSearchParams(location.search);
   let ACQUA_FISSA = QS.has("acqua_t") ? +QS.get("acqua_t") : null;     // per le prove: l'acqua ferma a quel tempo
-  const INCRESPATURE = 130, SCINTILLE = 55;
+  // Gli effetti sopra l'acqua disegnati a mano, a fotogrammi (Bru: "un effetto piu' pixel animated artigianale,
+  // effetto sparkling river"; "le linee della corrente sono brutte"): ogni fotogramma e' una lista di pixel
+  // [dx, dy, colore]; i colori 10 e 11 si aggiungono alla scala dell'acqua (il bianco del sole e il suo alone)
+  const LUCE_SOLE = [[255, 255, 246], [226, 255, 244]];
+  const ONDE = 90, LAMPI = 600, PASSO_LAMPO = 0.1;
+  const PIU = (c, b) => [[0, 0, c], [-1, 0, b], [1, 0, b], [0, -1, b], [0, 1, b]];
+  // i luccichii del sole: il punto che si accende, il trattino che si allarga, la stella
+  const LAMPO = [
+    [[[0, 0, 9]], [[0, 0, 10]], [[0, 0, 10]], [[0, 0, 9]]],
+    [[[0, 0, 9]], [[-1, 0, 11], [0, 0, 10], [1, 0, 11]], [[-2, 0, 9], [-1, 0, 11], [0, 0, 10], [1, 0, 11], [2, 0, 9]],
+      [[-1, 0, 9], [0, 0, 11], [1, 0, 9]], [[0, 0, 9]]],
+    [[[0, 0, 9]], [[0, 0, 10]], PIU(10, 11), PIU(10, 11).concat([[-2, 0, 9], [2, 0, 9], [0, -2, 9], [0, 2, 9]]),
+      PIU(11, 9), [[0, 0, 9]]],
+  ];
+  // le creste della corrente al posto delle linee: [lungo la cresta, con la corrente (+ a valle), colore]; nascono da un
+  // punto, si aprono ad arco con le punte indietro, si rompono nel mezzo e se ne vanno
+  const CRESTA = [
+    [[0, 0, 7]],
+    [[-1, 0, 7], [0, 0, 8], [1, 0, 7]],
+    [[-2, -1, 7], [-1, 0, 8], [0, 0, 8], [1, 0, 8], [2, -1, 7]],
+    [[-3, -1, 7], [-2, -1, 7], [2, -1, 7], [3, -1, 7]],
+    [[-3, -2, 6], [3, -2, 6]],
+  ];
+  // la goccia nello stagno (e il pesce che entra ed esce): il cerchio che si allarga, intero e poi rotto ai lati
+  const ANELLO = (() => {
+    const out = [[[0, 0, 9]], [[-1, 0, 8], [1, 0, 8], [0, -1, 8], [0, 1, 8]]];
+    for (const [r, c, rotto] of [[2, 8, 0], [3, 7, 0], [4, 7, 1], [5, 6, 1]]) {
+      const ry = Math.max(1, Math.round(r * 0.55)), f = [];
+      for (let y = -ry - 1; y <= ry + 1; y++) {
+        for (let x = -r - 1; x <= r + 1; x++) {
+          const e = Math.hypot(x / r, y / ry);
+          if (Math.abs(e - 1) * r < 0.55 && (!rotto || Math.abs(x) >= r * 0.5)) f.push([x, y, c]);
+        }
+      }
+      out.push(f);
+    }
+    return out;
+  })();
+  // il pesciolino che salta (colori suoi, non dell'acqua): di fianco verso destra; in salita il muso su, in discesa giu'
+  // (ogni colonna spostata di mezzo pixel per pixel dal mezzo: il corpo resta intero)
+  const PESCE_COL = { D: "#3a5c7c", M: "#76a0b8", L: "#d4e6ea", W: "#ffffff", E: "#10141c", F: "#56809c" };
+  const PESCE_DIS = ["......FF...", "FF..DDDDDD.", ".FFDMMMMWED", "FF..LLLLLM.", ".....L....."];
+  const PESCE_SALTO = 0.8, PESCE_ALTO = 13, PESCE_VA = 11;
   function h32(a) {
     a = a >>> 0;
     a = ((a ^ 61) ^ (a >>> 16)) >>> 0;
@@ -776,12 +817,15 @@ kbd {
     const CAU = { P, vel: C.vel, CW, CH, CF, CJX, CJY, PX: new Float32Array(CW * CH), PY: new Float32Array(CW * CH),
       tl: NaN, c32: C.colori.map((c) => (255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]), col: C.colori, onda: C.onda };
     Object.assign(ACQ, { LC, LX, LY, CAU });
-    Object.assign(ACQ, { W, H, X, TX, BASE, FL, riga, mk, scint, anelli, schiuma, AQ, AQ32, COL32, IDX, L, N, tg,
-      wl: A.wl, sassi: A.sassi, fondo: A.fondo, wc, wg, vel: A.vel, fx0, fx1, mostrato: -1,
+    // le ninfee non sono nella mappa: pezzi a parte, cullati sopra l'acqua (acque.py, ninfee_cullate)
+    ACQ.ninfee = A.ninfee ? { img: await immagine(A.ninfee.img), pezzi: A.ninfee.pezzi } : null;
+    ACQ.pesce = { fot: fotogrammiPesce(), salto: null, prossimo: 4 };
+    Object.assign(ACQ, { W, H, X, TX, BASE, FL, riga, mk, scint, anelli, schiuma, AQ: AQ.concat(LUCE_SOLE), AQ32, COL32,
+      IDX, L, N, tg, wl: A.wl, sassi: A.sassi, fondo: A.fondo, wc, wg, vel: A.vel, fx0, fx1, mostrato: -1,
       // due fogli: quello del passo di adesso, e quello del passo dopo, che si prepara a pezzi
       cur: { wi: wiA, o32: new Int32Array(wiA.data.buffer), sh: -1, riga: 0, rett: null },
       pre: { wi: wiB, o32: new Int32Array(wiB.data.buffer), sh: -1, riga: 0, rett: null },
-      S0: new Float64Array(INCRESPATURE), M0: new Int32Array(INCRESPATURE).fill(-1), ok: true });
+      S0: new Float64Array(ONDE), M0: new Int32Array(ONDE).fill(-1), ok: true });
     if (QS.has("gl")) {
       try {
         ACQ.G = preparaGL(px, pf, pl);
@@ -790,7 +834,11 @@ kbd {
       }
     }
     avanzaAcqua(0);          // l'orologio dell'acqua parte subito: il primo disegno e' gia' al passo giusto
-    if (QS.has("prova")) window.provaAcqua = { ACQ, dipingi: dipingiAcqua, lei, fissa: (t) => { ACQUA_FISSA = t; } };
+    if (QS.has("prova")) {
+      window.provaAcqua = { ACQ, dipingi: dipingiAcqua, lei, fissa: (t) => { ACQUA_FISSA = t; },
+        // per le prove: il pesciolino salta adesso da x, y (verso 1 a destra, -1 a sinistra)
+        salta: (x, y, verso) => { ACQ.pesce.salto = { t0: ACQ.t, x, y, verso }; ACQ.pesce.prossimo = ACQ.t + 12.5; } };
+    }
   }
   function avanzaAcqua(dt) {
     if (dt > 0) ACQ.dtMedio = ACQ.dtMedio * 0.9 + Math.min(dt, 0.1) * 0.1;     // quanto dura un fotogramma
@@ -880,40 +928,40 @@ kbd {
       }
     }
   }
+  function disegno(x, y, px, dove) {
+    // un fotogramma fatto a mano (lista di [dx, dy, colore]) attorno a x, y, solo sull'acqua
+    for (const [dx, dy, c] of px) metti(x + dx, y + dy, c, dove);
+  }
   function effetti() {
-    // sopra il fondo del passo di adesso: increspature, scintille, schiuma, scia, gocce (con segna)
-    const { W, TX, BASE, FL, IDX, L, N, tg, wl } = ACQ;
-    const tq = ACQ.tick * PASSO_ACQUA, sh = Math.floor(ACQ.S) % 192;
-    // le increspature della corrente: nascono, si allungano, vanno a valle con l'acqua, si accorciano, spariscono
-    for (let k = 0; k < INCRESPATURE; k++) {
-      const T = 2.6 + 2.4 * rnd(k, 0, 1), ph = rnd(k, 0, 2) * T;
+    // sopra il fondo del passo di adesso: creste, luccichii, schiuma, scia, gocce, gli spruzzi del pesce (con segna)
+    const { W, FL, L, N, tg, wl } = ACQ;
+    const tq = ACQ.tick * PASSO_ACQUA;
+    // le creste della corrente: nascono, si aprono ad arco, si rompono e spariscono andando a valle con l'acqua; di
+    // traverso alla corrente, dritte o in piedi (in diagonale l'arco a pixel si sfascia)
+    for (let k = 0; k < ONDE; k++) {
+      const T = 2.2 + 2.0 * rnd(k, 0, 1), ph = rnd(k, 0, 2) * T;
       const m = Math.floor((tq + ph) / T), s = (tq + ph) % T, tau = s / T;
       if (ACQ.M0[k] !== m) { ACQ.M0[k] = m; ACQ.S0[k] = ACQ.S - ACQ.vel * s; }
       const i0 = 20 + Math.floor(rnd(k, m, 3) * (N - 60));
       const off = -0.7 + 1.4 * rnd(k, m, 4);
-      const lung = 5 + Math.floor(rnd(k, m, 5) * 8);
       const i = i0 + Math.floor((ACQ.S - ACQ.S0[k]) * (0.9 + 0.2 * rnd(k, 0, 6)));
       if (i >= N - 13) continue;
-      const lv = Math.max(1, Math.floor(lung * Math.min(1, tau / 0.2, (1 - tau) / 0.2) + 0.5));
-      const j0 = Math.floor((lung - lv) / 2);
-      const nx = -tg[i * 2 + 1], ny = tg[i * 2], w = wl[i];
-      for (let j = j0; j < j0 + lv; j++) {
-        const qq = Math.min(N - 1, i + j);
-        const x = Math.floor(L[qq * 2] + nx * off * w + 0.5);
-        const y = Math.floor(L[qq * 2 + 1] + ny * off * w + 0.5) - ACQ.fondo;
-        metti(x, y, (j > j0 && j < j0 + lv - 1) ? 7 : 6, 1);
-      }
+      const fx = tg[i * 2], fy = tg[i * 2 + 1], w = wl[i];
+      const x = Math.floor(L[i * 2] - fy * off * w + 0.5), y = Math.floor(L[i * 2 + 1] + fx * off * w + 0.5) - ACQ.fondo;
+      const su = Math.abs(fy) >= Math.abs(fx);
+      const bx = su ? 0 : Math.sign(fx), by = su ? Math.sign(fy) : 0, ax = su ? 1 : 0, ay = su ? 0 : 1;
+      const f = CRESTA[tau < 0.12 ? 0 : tau < 0.3 ? 1 : tau < 0.7 ? 2 : tau < 0.88 ? 3 : 4];
+      for (const [a, b, c] of f) metti(x + a * ax + b * bx, y + a * ay + b * by, c, 1);
     }
-    // le scintille: un lampo breve, solo dove l'acqua che passa e' chiara
-    for (let k = 0; k < SCINTILLE; k++) {
-      const T = 1.4 + 1.8 * rnd(k, 0, 11), ph = rnd(k, 0, 12) * T;
-      const m = Math.floor((tq + ph) / T), s = (tq + ph) % T;
-      if (s >= 0.35) continue;
-      const i = ACQ.scint[Math.floor(rnd(k, m, 13) * ACQ.scint.length)], kk = ACQ.mk[i];
-      let tx = TX[kk] + sh;
-      if (tx >= 192) tx -= 192;
-      if (IDX[BASE[kk] + tx] < 5) continue;
-      segna(i, (s >= 0.1 && s < 0.25) ? 9 : 8);
+    // i luccichii del sole sull'acqua aperta: punti, trattini e stelle che si accendono e si spengono a fotogrammi
+    for (let k = 0; k < LAMPI; k++) {
+      const T = 1.2 + 2.0 * rnd(k, 0, 11), ph = rnd(k, 0, 12) * T;
+      const m = Math.floor((tq + ph) / T), s = (tq + ph) - m * T;
+      const r = rnd(k, m, 14), lampo = LAMPO[r < 0.5 ? 0 : (r < 0.82 ? 1 : 2)];
+      const f = Math.floor(s / PASSO_LAMPO + 1e-6);
+      if (f >= lampo.length) continue;
+      const i = ACQ.scint[Math.floor(rnd(k, m, 13) * ACQ.scint.length)], x = i % W;
+      disegno(x, (i - x) / W, lampo[f], 0);
     }
     // la schiuma attorno ai sassi: l'anello a puntini che gira
     const fase = Math.floor(tq / 0.15) % 3;
@@ -933,20 +981,101 @@ kbd {
         metti(Math.floor(px + 0.5), Math.floor(py + 0.5), s < T * 0.35 ? 9 : (s < T * 0.7 ? 8 : 7), 0);
       }
     });
-    // i cerchi nello stagno: una goccia, un pesce; l'anello si allarga, si sfa e va piano con l'acqua
+    // le gocce nello stagno: il cerchio che si allarga a fotogrammi (fatto a mano, rotto ai lati alla fine)
     for (let k = 0; k < 3 && ACQ.anelli.length; k++) {
       const T = 2.4 + 1.6 * rnd(k, 0, 31), ph = rnd(k, 0, 32) * T;
-      const m = Math.floor((tq + ph) / T), s = (tq + ph) % T;
-      if (s >= 1.5) continue;
-      const [i, ii] = ACQ.anelli[Math.floor(rnd(k, m, 33) * ACQ.anelli.length)];
-      const cx0 = i % W, cy0 = (i - cx0) / W;
-      const cx = cx0 + tg[ii * 2] * ACQ.vel * s, cy = cy0 + tg[ii * 2 + 1] * ACQ.vel * s;
-      const tau = s / 1.5, r = 1.5 + 7 * tau, ry = r * 0.55;
-      for (let y = Math.floor(cy - ry - 2); y < Math.floor(cy + ry + 3); y++) {
-        for (let x = Math.floor(cx - r - 2); x < Math.floor(cx + r + 3); x++) {
-          const e = Math.hypot((x - cx) / r, (y - cy) / ry);
-          if (Math.abs(e - 1) * r < 0.55 && rnd(x, y, m) >= tau * 0.8) metti(x, y, tau < 0.45 ? 7 : 6, 2);
+      const m = Math.floor((tq + ph) / T), s = (tq + ph) - m * T, f = Math.floor(s / 0.12 + 1e-6);
+      if (f >= ANELLO.length) continue;
+      const [i] = ACQ.anelli[Math.floor(rnd(k, m, 33) * ACQ.anelli.length)], x = i % W;
+      disegno(x, (i - x) / W, ANELLO[f], 2);
+    }
+    // il pesciolino: i cerchi dove esce e dove rientra
+    const S = ACQ.pesce && ACQ.pesce.salto;
+    if (S) {
+      for (const [ta, xa] of [[S.t0, S.x], [S.t0 + PESCE_SALTO, S.x + S.verso * PESCE_VA]]) {
+        const f = Math.floor((tq - ta) / 0.1 + 1e-6);
+        if (f >= 0 && f < ANELLO.length) disegno(xa, S.y, ANELLO[f], 0);
+      }
+    }
+  }
+  // ---------------------------------------------------------------- le ninfee cullate e il pesciolino
+  function culla(k, x, y, t) {
+    // una ninfea cullata dall'acqua (Bru: "muovere leggermente le ninfee come cullate dall'acqua"): un pixel in qua e
+    // in la' e ogni tanto giu', piano; le vicine quasi insieme (passa la stessa onda), ognuna un po' a modo suo
+    const T = 4.2, f = x * 0.03 + y * 0.045 + rnd(k, 0, 41) * 0.5;
+    const sx = Math.sin(6.2832 * t / T - f), sy = Math.sin(6.2832 * t / (T * 1.37) - f * 1.3 + 1.1);
+    return [Math.round(sx), sy > 0.6 ? 1 : 0];
+  }
+  function disegnaNinfee(g, cx, cy, mosse) {
+    const N = ACQ.ninfee, t = ACQ.tick * PASSO_ACQUA;
+    N.pezzi.forEach(([x, y, w, h, ax], k) => {
+      if (LX0 + x - cx >= gw + 2 || LY0 + y - cy >= gh + 2 || LX0 + x + w - cx < -2 || LY0 + y + h - cy < -2) return;
+      const [dx, dy] = mosse ? culla(k, x + w / 2, y + h / 2, t) : [0, 0];
+      g.drawImage(N.img, ax, 0, w, h, LX0 + x + dx - cx, LY0 + y + dy - cy, w, h);
+    });
+  }
+  function fotogrammiPesce() {
+    // i tre disegni del pesciolino (muso su, dritto, muso giu'), verso destra e a specchio: [tela, dx, dy dal mezzo]
+    const out = {}, W = PESCE_DIS[0].length, H = PESCE_DIS.length, cx = (W - 1) >> 1;
+    for (const [nome, k] of [["su", 0.5], ["piatto", 0], ["giu", -0.5]]) {
+      for (const verso of [1, -1]) {
+        const px = [];
+        for (let x = 0; x < W; x++) {
+          const dy = -Math.floor((x - cx) * k + 0.5);
+          for (let y = 0; y < H; y++) {
+            if (PESCE_DIS[y][x] !== ".") px.push([verso * (x - cx), y - (H >> 1) + dy, PESCE_COL[PESCE_DIS[y][x]]]);
+          }
         }
+        const x0 = Math.min(...px.map((p) => p[0])), y0 = Math.min(...px.map((p) => p[1]));
+        const c = document.createElement("canvas");
+        c.width = Math.max(...px.map((p) => p[0])) - x0 + 1;
+        c.height = Math.max(...px.map((p) => p[1])) - y0 + 1;
+        const g = c.getContext("2d");
+        for (const [x, y, col] of px) { g.fillStyle = col; g.fillRect(x - x0, y - y0, 1, 1); }
+        out[nome + verso] = [c, x0, y0];
+      }
+    }
+    return out;
+  }
+  function scegliSalto(n, t) {
+    // dove salta il pesciolino: un punto dell'acqua aperta che si vede, e dove ricade c'e' ancora acqua aperta
+    const [vx0, vy0, vx1, vy1] = ACQ.vista, W = ACQ.W;
+    for (let c = 0; c < 80; c++) {
+      const i = ACQ.scint[Math.floor(rnd(n, c, 52) * ACQ.scint.length)], x = i % W, y = (i - x) / W;
+      if (x < vx0 + 24 || x > vx1 - 24 || y < vy0 + 30 || y > vy1 - 16) continue;
+      const verso = rnd(n, c, 54) < 0.5 ? -1 : 1, xe = x + verso * PESCE_VA, k = ACQ.mk[y * W + xe];
+      if (xe < 0 || xe >= W || k < 0 || !(ACQ.FL[k] & 32)) continue;
+      return { t0: t, x, y, verso };
+    }
+    return null;
+  }
+  function salto() {
+    // ogni tanto (6-12 secondi) il pesciolino salta fuori dall'acqua, dove si vede, e ci ricade un po' piu' in la'
+    const P = ACQ.pesce, t = ACQ.t;
+    if (P.salto && (t < P.salto.t0 || t > P.salto.t0 + PESCE_SALTO + 0.8)) P.salto = null;
+    if (P.prossimo > t + 13) P.prossimo = t + 2;                  // l'orologio e' tornato indietro (le prove)
+    if (!P.salto && t >= P.prossimo && ACQ.vista) {
+      P.n = (P.n || 0) + 1;
+      P.prossimo = t + PESCE_SALTO + 6 + 6 * rnd(P.n, 0, 53);
+      P.salto = scegliSalto(P.n, t);
+    }
+  }
+  function disegnaPesce(g, S, cx, cy) {
+    // il pesciolino in volo (a scatti, 15 fotogrammi al secondo; sotto il pelo dell'acqua non si vede) e le gocce
+    const s = Math.floor((ACQ.t - S.t0) * 15) / 15, tau = s / PESCE_SALTO;
+    if (tau >= 0 && tau <= 1) {
+      const x = S.x + S.verso * PESCE_VA * tau, y = S.y - 4 * PESCE_ALTO * tau * (1 - tau);
+      const [c, ox, oy] = ACQ.pesce.fot[(tau < 0.36 ? "su" : (tau < 0.64 ? "piatto" : "giu")) + S.verso];
+      const X = Math.round(x) + ox, Y = Math.round(y) + oy, h = Math.min(c.height, S.y - Y);
+      if (h > 0) g.drawImage(c, 0, 0, c.width, h, LX0 + X - cx, LY0 + Y - cy, c.width, h);
+    }
+    for (const [ta, xa] of [[S.t0, S.x], [S.t0 + PESCE_SALTO, S.x + S.verso * PESCE_VA]]) {
+      const u = (Math.floor((ACQ.t - ta) * 15) / 15) / 0.4;
+      if (u < 0 || u > 1) continue;
+      for (let j = 0; j < 3; j++) {
+        const x = xa + ((j - 1) * 3 + S.verso) * u, y = S.y - 4 * (4 + 2 * j) * u * (1 - u);
+        g.fillStyle = j === 1 ? "#ffffff" : "#e2fff4";
+        g.fillRect(LX0 + Math.round(x) - cx, LY0 + Math.round(y) - cy, 1, 1);
       }
     }
   }
@@ -1651,11 +1780,15 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const x0 = Math.max(0, Math.floor((cx - LX0 - M) / Q) * Q), y0 = Math.max(0, Math.floor((cy - LY0 - M) / Q) * Q);
       const x1 = Math.min(ACQ.W, Math.ceil((cx - LX0 + gw + M) / Q) * Q);
       const y1 = Math.min(ACQ.H, Math.ceil((cy - LY0 + gh + M) / Q) * Q);
+      ACQ.vista = [cx - LX0, cy - LY0, cx - LX0 + gw, cy - LY0 + gh];
+      salto();
       if (x1 > x0 && y1 > y0) {
         if (ACQ.G) dipingiGL(x0, y0, x1, y1); else lavoraAcqua(x0, y0, x1, y1);
         g.drawImage(ACQ.G ? ACQ.G.can : ACQ.wc, LX0 - cx, LY0 - cy);
       }
     }
+    // le ninfee sopra l'acqua: cullate se l'acqua si muove, ferme se no
+    if (Z.acqua && ACQ.ninfee) disegnaNinfee(g, cx, cy, acqua);
     if (acqua && IM.pozza) {
       const P = IM.pozza;
       g.drawImage(P.img, fotogramma(P) * P.w, 0, P.w, P.h, LX0 + P.x - cx, LY0 + P.y - cy, P.w, P.h);
@@ -1679,6 +1812,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       }
     });
     camera = [cx, cy];
+    // il pesciolino che salta: davanti o dietro alle cose come il punto dell'acqua da dove salta
+    const S = acqua && ACQ.pesce && ACQ.pesce.salto;
+    if (S) lista.push([LY0 + S.y, 0, -1, () => disegnaPesce(g, S, cx, cy)]);
     fiori(g, lista, cx, cy);
     lista.push([ly, 1, 0, () => disegnaLei(g, lx - cx, ly - cy)]);
     if (ERBA.on) {
