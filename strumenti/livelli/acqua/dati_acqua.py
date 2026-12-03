@@ -74,10 +74,15 @@ for (n, fx, fy) in R.SASSI_ACQUA:
             yy, xx = fy - py + j, fx - px + i
             if 0 <= yy < H and 0 <= xx < W and a[j, i, 3] > 0 and acq[yy, xx]:
                 sassi[yy, xx] = True
+# l'acqua trasparente (acque.py): dove si accendono le luci sul fondo e il rumore che le storce (la mappa ha il letto e
+# l'acqua sopra, fermi; la pagina ci mette le luci che si muovono)
+import acque
+AA = acque.acqua(acq)
 np.savez_compressed(OUT, mappa=mappa, fin=fin8, acq=acq, classe=classe, du=du, dd=dd, dl=dl, dr=dr,
                     U=Us, V=Vs, D=Ds, Wd=Ws, ninfee=ninfee, sassi=sassi, schiuma=schiuma,
                     sassi_info=np.array(sassi_info), lin=lin, u=u, wl=F['wl'], AQ=R.AQ,
-                    AQ_NUOVA=R.AQ_NUOVA)
+                    AQ_NUOVA=R.AQ_NUOVA, luci=AA['luci'].astype(np.uint8),
+                    wx=np.rint(AA['wx'] * 255).astype(np.uint8), wy=np.rint(AA['wy'] * 255).astype(np.uint8))
 print('acqua', int(acq.sum()), 'interno', int((classe >= 0).sum() - (classe >= 10).sum()), 'bordi', int((classe >= 10).sum()),
       'ninfee', int(ninfee.sum()), 'sassi', int(sassi.sum()), 'schiuma', int((schiuma > 0).sum()),
       'D max sull acqua', float(np.nanmax(np.where(acq, Ds, 0))), 'senza D', int((acq & ~np.isfinite(Ds)).sum()))

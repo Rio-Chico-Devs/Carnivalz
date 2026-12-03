@@ -744,7 +744,10 @@ COSE = [
     ('masso_muschio_3', 560, 640), ('sassolino_2', 576, 644), ('masso_basso_4', 846, 330),
 ]
 # le cose piatte: ninfee (solo sull'acqua ferma), la pozza coi sassi (una sorgente), i resti del lastricato
-NINFEE = [('ninfee_loto', 444, 346), ('ninfee_fiori', 340, 354), ('ninfee_fiori', 140, 588)]
+# le ninfee (Bru: "riduci il numero di ninfee, alcune finiscono sotto la sponda e sono troppe"): due gruppi ridotti
+# (acque.py, ninfee_poche: le foglie di dietro tolte) dove nessuna foglia tocca la riva (acque.posto_ninfea); prima
+# erano [('ninfee_loto', 444, 346), ('ninfee_fiori', 340, 354), ('ninfee_fiori', 140, 588)]
+NINFEE = [('ninfee_loto_poche', 430, 360), ('ninfee_fiori_poche', 378, 462)]
 POZZE = [('sassi_pozza', 180, 436)]
 RUDERI = [('rovina_1', 538, 452), ('rovina_3', 718, 470), ('rovina_2', 546, 572)]
 # i sassi nella corrente, con la schiuma attorno: (pezzo, x, y del piede sullo schermo)

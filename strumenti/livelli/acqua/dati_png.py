@@ -33,6 +33,15 @@ fr = np.zeros((H, W, 4), np.uint8)
 fr[ys, xs, 0] = A.fase
 fr[ys, xs, 3] = 255
 Image.fromarray(fr, 'RGBA').save(USCITA.replace('.png', '_frazioni.png'), optimize=True)
+# le luci sul fondo (acque.py): R = dove (1 fascia bassissima, 2 bassa, 0 niente), G, B = il rumore che le storce
+lu = np.zeros((H, W, 4), np.uint8)
+lu[ys, xs, 0] = d['luci'][ys, xs]
+lu[ys, xs, 1] = d['wx'][ys, xs]
+lu[ys, xs, 2] = d['wy'][ys, xs]
+lu[ys, xs, 3] = 255
+Image.fromarray(lu, 'RGBA').save(USCITA.replace('.png', '_luci.png'), optimize=True)
+sys.path.insert(0, os.path.join(QUI, '..'))
+import acque                                     # noqa: E402
 N = len(A.lin)
 sassi = []
 for (fx, fy, rx, ry) in A.sassi:
@@ -48,6 +57,9 @@ info = {
     'gocce': [[int(y) * W + int(x), int(np.clip(A.Uimg[y, x], 0, N - 1))] for y, x in A.anelli],
     'fondo': -10,
     'vel': A.vel,
+    # le luci sul fondo: i colori (fascia bassissima, bassa), le celle, quanto le storce il rumore, quanto vanno
+    'caustiche': {'colori': acque.LUCI.tolist(), 'passo': acque.PASSO_LUCI, 'onda': acque.ONDA_LUCI,
+                  'vel': acque.VEL_LUCI},
     'conti': {'animati': int(len(xs)), 'scorrono': int(A.scorre.sum()), 'increspature': int(cor.sum()),
               'gocce': int(len(A.anelli)), 'scintille': int(scint.sum())},
 }

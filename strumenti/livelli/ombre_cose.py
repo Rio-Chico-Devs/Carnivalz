@@ -432,6 +432,9 @@ def rifai(zona, prima='f84115f'):
           int(pul.sum()), '; altre rampe', int((altro & ((E > 0) | (N > 0))).sum()), '; scacchiere', altri)
     if zona in szn.ZONE:
         szn.posa(zona, giu=N)
+    # l'acqua ferma (l'albero): il letto visibile, le fasce, le sponde di sabbia (acque.py); dove non c'e' acqua niente
+    import acque
+    acque.statica(zona)
     return N
 
 

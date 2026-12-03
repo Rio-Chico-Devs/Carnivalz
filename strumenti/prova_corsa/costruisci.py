@@ -91,6 +91,7 @@ def zona(nome):
         acqua.pop('conti', None)
         acqua['dati'] = uri(os.path.join(ACQUA, 'dati', 'acqua_dati.png'))
         acqua['frazioni'] = uri(os.path.join(ACQUA, 'dati', 'acqua_dati_frazioni.png'))
+        acqua['luci'] = uri(os.path.join(ACQUA, 'dati', 'acqua_dati_luci.png'))       # le luci sul fondo
         acqua['tessera'] = uri(os.path.join(LIV, 'terreni', 'acqua_radenna_tavolozza.png'))   # coi colori nuovi
         z['acqua'] = acqua
         with open(os.path.join(ACQUA, 'pezzi', 'pezzi_anim.json'), encoding='utf-8') as f:
