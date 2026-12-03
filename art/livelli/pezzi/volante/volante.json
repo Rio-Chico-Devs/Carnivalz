@@ -1,0 +1,53 @@
+{
+ "_nota": "Scritto da strumenti/livelli/sasso_volante.py: il disegno 141 di Bru ricalcato. Ogni pezzo: [x, y dell'angolo in alto a sinistra nel disegno, largo, alto].",
+ "pezzi": {
+  "masso": [
+   13,
+   12,
+   33,
+   57
+  ],
+  "sassolino_1": [
+   0,
+   15,
+   10,
+   16
+  ],
+  "sassolino_2": [
+   46,
+   57,
+   8,
+   15
+  ],
+  "sassolino_3": [
+   6,
+   52,
+   8,
+   12
+  ],
+  "sassolino_4": [
+   58,
+   40,
+   8,
+   12
+  ],
+  "sassolino_5": [
+   19,
+   0,
+   6,
+   13
+  ],
+  "sassolino_6": [
+   50,
+   29,
+   7,
+   10
+  ],
+  "sassolino_7": [
+   38,
+   7,
+   6,
+   9
+  ]
+ }
+}
