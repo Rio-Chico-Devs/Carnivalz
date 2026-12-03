@@ -73,7 +73,7 @@ def posa(img, spr, x0, y0):
 
 def disegna_pezzo(piani, seme):
     d = rb.disegna([piani], terra=False, margine=1)
-    return rb.colora(d, seme, crepe=False), d['origine']
+    return rb.colora(d, seme, crepe=False, sottili=False), d['origine']   # piccole: la cima chiara resta
 
 
 def fotogrammi(seme=7):
@@ -85,11 +85,11 @@ def fotogrammi(seme=7):
     sasso = rb.colora(d, seme)
     sox, soy = d['origine']                             # dove sta il mezzo del sasso nel disegno: (-sox, -soy)
     # le macerie: dov'e' il loro punto a terra, quanto sono alte, come salgono e scendono, come girano
-    posti = [(34, 92, 44, 3.6), (100, 90, 50, 3.2), (46, 106, 22, 2.8), (92, 108, 26, 3.4), (58, 84, 62, 2.4),
-             (82, 82, 66, 2.6), (24, 104, 30, 2.2), (112, 104, 34, 2.4)]
+    posti = [(34, 92, 44, 4.2), (100, 90, 50, 3.8), (46, 106, 22, 3.4), (92, 108, 26, 4.0), (58, 84, 62, 3.0),
+             (82, 82, 66, 3.2), (24, 104, 30, 2.8), (112, 104, 34, 3.0)]
     macerie = []
     for (x, y, h, r) in posti:
-        piani = rb.pietra(rng, 0, 0, r, r * 0.8, r * 0.7, z0=-r * 0.7, fianchi=5, spalle=3)
+        piani = rb.pezzo(rng, 0, 0, r, r * 0.75, z0=-r * 0.75)
         asse = rng.normal(0, 1, 3)
         asse[2] = abs(asse[2]) + 0.5
         macerie.append(dict(x=x, y=y, h=h, piani=piani, asse=asse, giri=int(rng.choice([-1, 1])),

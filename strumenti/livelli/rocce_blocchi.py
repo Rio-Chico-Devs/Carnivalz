@@ -1,22 +1,23 @@
 """Sassi a blocchi, con la tecnica dello studio di Bru (immagine 140; dello studio si prendono solo la tecnica, le
 misure e i colori, i disegni no: sono di un altro autore).
 
-La tecnica:
-- un sasso e' fatto di blocchi spigolosi (anche un masso solo: una massa grande e qualche blocco appoggiato), e attorno
-  alla base le macerie, blocchetti piccoli fatti allo stesso modo;
-- le facce che guardano in su sono chiare e calde (grigio sabbia), i fianchi scuri e freddi (ardesia bluastra): il
-  salto fra le due e' grande, e' quello che fa leggere la forma; fra i fianchi, quelli a sinistra (verso la luce) un
-  po' piu' chiari, quelli a destra piu' scuri;
-- un contorno quasi nero attorno a tutto, fra un blocco e l'altro e sullo spigolo fra la cima e il fianco; lo spigolo
-  della cima davanti prende la luce;
-- qualche crepa scura sui fianchi.
+La tecnica (guardata da vicino e rimpicciolita alla misura del gioco):
+- un sasso e' fatto di pezzi spaccati, alti e spigolosi: un dente con accanto pezzi piu' bassi, una guglia di pezzi
+  impilati, un mucchio di lastre spesse; attorno alla base le macerie, sassolini scuri con la cima chiara;
+- ogni pezzo ha in cima un piano grande e chiaro, inclinato verso la luce (ovest) e verso chi guarda; le facce che
+  guardano in su sono chiare e calde (grigio sabbia), i fianchi scuri e freddi (ardesia bluastra), quelli verso la luce
+  un po' piu' chiari; qualche spigolo in alto smussato di sbieco (facce a meta' tono);
+- fra la cima e il fianco dello stesso pezzo solo il salto di colore, niente linea; il contorno quasi nero sta attorno
+  alla sagoma e nelle fessure fra un pezzo e l'altro;
+- le cime all'ombra di un altro pezzo in grigio sabbia scuro; qualche crepa sottile che scende dallo spigolo.
 
-Come si fa a pixel: ogni blocco e' un poliedro convesso (fianchi dritti, una o due facce in cima, qualche smusso sugli
-spigoli), in un mondo con X a est, Y a sud (verso chi guarda) e Z in su; si guarda da sud, dall'alto, come nelle mappe
-(il terreno schiacciato, le altezze quasi intere). Per ogni pixel si cerca il blocco piu' vicino e la sua faccia
-(raggio contro i semispazi del poliedro); il colore viene dalla faccia, poi i contorni.
+Come si fa a pixel: ogni pezzo e' un poliedro convesso (prisma dall'impronta irregolare, piani in cima, schegge), in un
+mondo con X a est, Y a sud (verso chi guarda) e Z in su; si guarda da sud, dall'alto, come nelle mappe (il terreno
+schiacciato, le altezze quasi intere). Ogni pixel si guarda in 4 x 4 punti (raggio contro i semispazi dei poliedri) e
+prende la faccia che ne copre di piu'; il colore viene dalla faccia e dalla luce, poi le ombre portate, i contorni e le
+crepe. I piani chiari visti di taglio (strisce di un pixel) diventano fianchi.
 
-  python3 strumenti/livelli/rocce_blocchi.py cartella     scrive un foglio di prova
+  python3 strumenti/livelli/rocce_blocchi.py cartella     scrive un foglio di prova (massi, guglie, mucchi, gocce)
 """
 import os
 import sys
@@ -32,7 +33,6 @@ FIANCO = [(56, 59, 63), (64, 69, 76), (71, 76, 84), (82, 86, 93)]          # dal
 CIMA = [(132, 129, 117), (148, 145, 129), (159, 155, 138), (170, 166, 148), (184, 179, 161)]
 CIMA_OMBRA = [(100, 98, 88), (117, 115, 104)]                              # le cime all'ombra di un altro pezzo
 FIANCO_OMBRA = (49, 52, 56)
-MUSCHIO = [(77, 121, 116), (109, 160, 103), (164, 189, 98)]
 LUCE = np.array([-0.55, -0.3, 0.78]) / np.linalg.norm([-0.55, -0.3, 0.78])   # da in alto a sinistra
 
 
@@ -57,72 +57,79 @@ def _inviluppo(p):
     return sotto[:-1] + sopra[:-1]
 
 
-def blocco(rng, cx, cy, rx, ry, z0, z1, lati=6, pendenza=0.25, cresta=0.5, smussi=2):
-    """un blocco: l'impronta un poligono convesso attorno a (cx, cy) largo rx, ry; da z0 a z1; la cima inclinata (a
-    volte due facce con una cresta); qualche spigolo in cima smussato. Torna i semispazi n.P <= c"""
-    t = np.sort(rng.uniform(0, 2 * np.pi, lati) + np.arange(lati) * 2 * np.pi / lati) % (2 * np.pi)
-    r = rng.uniform(0.85, 1.0, lati)
-    pts = _inviluppo(np.stack([cx + rx * r * np.cos(t), cy + ry * r * np.sin(t)], 1))
-    piani = []
-    n = len(pts)
-    for i in range(n):
-        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
+def pezzo(rng, cx, cy, r, h, z0=-1.0, lati=None, piani=None, schiaccia=0.8, pendenza=(18, 36)):
+    """un pezzo come quelli dello studio: un prisma alto con l'impronta irregolare (cinque-sei lati, i fianchi quasi
+    dritti) e la cima fatta di uno-tre piani. Il primo e' il piano grande che prende la luce: scende verso ovest (verso
+    la luce) e un po' verso chi guarda, cosi' si vede; gli altri tagliano la parte lontana dalla luce, piu' ripidi
+    (vengono piu' scuri)"""
+    lati = lati or int(rng.integers(5, 7))
+    t = (rng.uniform(0, 2 * np.pi) + (np.arange(lati) + rng.uniform(-0.3, 0.3, lati)) * 2 * np.pi / lati) % (2 * np.pi)
+    t = np.sort(t)
+    rr_ = r * rng.uniform(0.8, 1.05, lati)
+    pts = _inviluppo(np.stack([cx + rr_ * np.cos(t), cy + schiaccia * rr_ * np.sin(t)], 1))
+    out = []
+    n_ = len(pts)
+    for i in range(n_):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n_]
         nx, ny = by - ay, -(bx - ax)
         L = np.hypot(nx, ny)
         nx, ny = nx / L, ny / L
-        if nx * (cx - ax) + ny * (cy - ay) > 0:           # verso fuori
+        if nx * (cx - ax) + ny * (cy - ay) > 0:
             nx, ny = -nx, -ny
-        piani.append((np.array([nx, ny, 0.0]), nx * ax + ny * ay))
-    piani.append((np.array([0, 0, -1.0]), -z0))
-    # la cima: una faccia inclinata, o due con la cresta in mezzo
-    g = rng.uniform(-pendenza, pendenza, 2)
-    piani.append((np.array([-g[0], -g[1], 1.0]), z1 - g[0] * cx - g[1] * cy))
-    if rng.random() < cresta:
-        a = rng.uniform(0, 2 * np.pi)
-        k = rng.uniform(0.15, 0.35)
-        d = np.array([np.cos(a), np.sin(a)])
-        # dall'altra parte della cresta la cima scende
-        piani.append((np.array([k * d[0], k * d[1], 1.0]), z1 + k * (d[0] * cx + d[1] * cy) + rng.uniform(-0.5, 0.5)))
-    # gli smussi: spigoli fra la cima e un fianco tagliati di sbieco
-    for _ in range(smussi):
-        a = rng.uniform(0.2, np.pi - 0.2)                 # davanti (verso sud), dove si vede
-        d = np.array([np.cos(a), np.sin(a)])
-        raggio = np.hypot(rx * d[0], ry * d[1])
-        k = rng.uniform(1.3, 2.6)
-        sp = rng.uniform(0.7, 0.92)                       # dove comincia lo smusso, verso il bordo
-        piani.append((np.array([k * d[0], k * d[1], 1.0]), z1 + k * (d[0] * cx + d[1] * cy + sp * raggio)))
-    return piani
+        phi = np.radians(rng.uniform(0, 4))                # appena rastremati
+        n = np.array([nx * np.cos(phi), ny * np.cos(phi), np.sin(phi)])
+        out.append((n, n @ np.array([ax, ay, 0.0])))
+    out.append((np.array([0, 0, -1.0]), -z0))
+    piani = piani or (1 if r < 4.5 else 1 + int(rng.random() < 0.5) + int(rng.random() < 0.2))
+    # il piano grande, verso la luce
+    a = np.radians(rng.uniform(110, 190))                 # verso ovest e verso chi guarda
+    phi = np.radians(rng.uniform(*pendenza))
+    n = np.array([np.cos(a) * np.sin(phi), np.sin(a) * np.sin(phi), np.cos(phi)])
+    out.append((n, n @ np.array([cx, cy, h])))
+    # le schegge: gli spigoli in alto davanti smussati di sbieco (facce a meta' tono fra la cima e il fianco)
+    for _ in range(int(rng.integers(0, 3)) if r >= 4.5 else 0):
+        a3 = np.radians(rng.uniform(20, 160))
+        phi3 = np.radians(rng.uniform(50, 70))
+        n3 = np.array([np.cos(a3) * np.sin(phi3), np.sin(a3) * np.sin(phi3), np.cos(phi3)])
+        f = rng.uniform(0.75, 0.95)
+        q = np.array([cx + f * r * np.cos(a3), cy + f * r * schiaccia * np.sin(a3), z0 + (h - z0) * rng.uniform(0.6, 0.9)])
+        out.append((n3, n3 @ q))
+    # gli altri: tagliano la parte lontana dalla luce
+    for _ in range(piani - 1):
+        a2 = np.radians(rng.uniform(-70, 70) + (0 if rng.random() < 0.7 else 180) + rng.uniform(-20, 20))
+        phi2 = np.radians(rng.uniform(25, 45))
+        n2 = np.array([np.cos(a2) * np.sin(phi2), np.sin(a2) * np.sin(phi2), np.cos(phi2)])
+        f = rng.uniform(0.3, 0.6)
+        q = np.array([cx + f * r * np.cos(a2), cy + f * r * schiaccia * np.sin(a2), h])
+        out.append((n2, n2 @ q))
+    return out
 
 
-def pietra(rng, cx, cy, rx, ry, alto, z0=-1.0, fianchi=5, spalle=4, cima=True):
-    """una pietra come quelle dello studio: i fianchi quasi dritti tutt'intorno (appena rastremati verso l'alto), le
-    spalle (facce di sbieco fra i fianchi e la cima, prendono la luce), la cima quasi piana. Torna i semispazi n.P <= c"""
-    piani = []
-    t0 = rng.uniform(0, 2 * np.pi)
-    for i in range(fianchi):
-        t = t0 + 2 * np.pi * (i + rng.uniform(-0.35, 0.35)) / fianchi
-        j = rng.uniform(0.75, 1.0)
-        px_, py_ = cx + rx * j * np.cos(t), cy + ry * j * np.sin(t)
-        nx, ny = np.cos(t) / rx, np.sin(t) / ry
-        L = np.hypot(nx, ny)
-        phi = np.radians(rng.uniform(0, 3))                # quanto si rastrema verso l'alto
-        n = np.array([nx / L * np.cos(phi), ny / L * np.cos(phi), np.sin(phi)])
-        piani.append((n, n @ np.array([px_, py_, 0.0])))
-    t1 = rng.uniform(0, 2 * np.pi)
-    for i in range(spalle):
-        t = t1 + 2 * np.pi * (i + rng.uniform(-0.3, 0.3)) / spalle
-        phi = np.radians(rng.uniform(30, 50))              # la pendenza della spalla (dalla verticale della normale)
-        n = np.array([np.cos(t) * np.sin(phi), np.sin(t) * np.sin(phi), np.cos(phi)])
-        f = rng.uniform(0.5, 0.8)                           # dove comincia: verso il bordo
-        q = np.array([cx + f * rx * np.cos(t), cy + f * ry * np.sin(t), alto])
-        piani.append((n, n @ q))
-    if cima:
-        # la cima scende un po' verso chi guarda (come nello studio: la si vede di piu')
-        g = np.array([rng.uniform(-0.2, 0.2), rng.uniform(-0.35, -0.05)])
-        n = np.array([-g[0], -g[1], 1.0])
-        piani.append((n, n @ np.array([cx, cy, alto])))
-    piani.append((np.array([0, 0, -1.0]), -z0))
-    return piani
+# le macerie piccole, a pixel come nello studio: scure, la cima chiara in alto a sinistra, il contorno
+# (o contorno, L cima chiara, M cima, D fianco, d fianco scuro)
+SASSOLINI = [
+    [".ooo.", "oLLDo", "oDDdo", ".ooo."],
+    [".oooo.", "oLLMDo", "oDDDdo", ".oooo."],
+    [".oo.", "oLDo", "oDdo", ".oo."],
+    [".ooo.", "oLLDo", "oLDDo", "oDDdo", ".ooo."],
+    ["..ooo.", ".oLLDo", "oLMDDo", "oDDDdo", ".oooo."],
+    [".ooo..", "oLLMo.", "oDDDdo", ".oooo."],
+]
+
+
+def sassolino(rng, largo=None, alto=None):
+    """una maceria piccola (una delle SASSOLINI, a volte specchiata)"""
+    righe = SASSOLINI[int(rng.integers(len(SASSOLINI)))]
+    if rng.random() < 0.3:
+        righe = [r[::-1].replace('L', 'x').replace('D', 'L').replace('x', 'D') for r in righe]
+    col = {'o': CONTORNO, 'L': CIMA[2], 'M': CIMA[1], 'D': FIANCO[1], 'd': FIANCO[0]}
+    img = np.zeros((len(righe), len(righe[0]), 4))
+    for y, riga in enumerate(righe):
+        for x, ch in enumerate(riga):
+            if ch in col:
+                img[y, x, :3] = col[ch]
+                img[y, x, 3] = 255
+    return img
 
 
 # ---------------------------------------------------------------- il disegno
@@ -231,22 +238,31 @@ def _vertici(piani):
     return np.array(P) if P else np.zeros((1, 3))
 
 
-def colora(d, seme=0, crepe=True, muschio=0):
-    """i colori: le cime chiare e calde, i fianchi scuri e freddi (a sinistra piu' chiari); il contorno attorno, fra
-    i blocchi e sullo spigolo cima-fianco; la luce sullo spigolo davanti della cima; le crepe sui fianchi"""
+def colora(d, seme=0, crepe=True, sottili=True):
+    """i colori come nello studio: le facce in su chiare e calde, i fianchi scuri e freddi (quelli verso la luce un
+    po' piu' chiari); fra cima e fianco solo il salto di colore, niente linea; il contorno quasi nero attorno alla
+    sagoma e nelle fessure fra un pezzo e l'altro; le cime all'ombra di un altro pezzo piu' scure; qualche crepa
+    sottile che entra dal bordo"""
     rng = np.random.default_rng(seme)
-    quale, faccia, normale, prof = d['quale'], d['faccia'], d['normale'], d['prof']
+    quale, normale, prof = d['quale'], d['normale'], d['prof']
     H, W = quale.shape
     pieno = quale >= 0
     nz = normale[..., 2]
-    cima = pieno & (nz > 0.45)
+    cima = pieno & (nz > 0.5)
+    # i piani chiari visti di taglio (meno di quattro pixel, o larghi uno): sono fianchi
+    faccia = d['faccia']
+    for k in (np.unique(faccia[cima]) if sottili else []):
+        m = cima & (faccia == k)
+        p_ = np.pad(m, 1)
+        if m.sum() < 4 or (m & (p_[:-2, 1:-1] | p_[2:, 1:-1])).sum() < 0.5 * m.sum():
+            cima &= ~m
     b = normale @ LUCE
     img = np.zeros((H, W, 4))
-    tc = np.select([b > 0.97, b > 0.9, b > 0.8, b > 0.68], [4, 3, 2, 1], 0)
-    tf = np.select([b > 0.25, b > 0.02, b > -0.25], [3, 2, 1], 0)
-    img[cima, :3] = np.array(CIMA)[tc[cima]]
+    tc = np.select([b > 0.9, b > 0.8, b > 0.65, b > 0.45], [3, 2, 1, 0], -1)
+    tf = np.select([b > 0.3, b > 0.05, b > -0.2], [3, 2, 1], 0)
+    cime = np.array(CIMA[:4] + [CIMA_OMBRA[1]])
+    img[cima, :3] = cime[tc[cima]]
     img[pieno & ~cima, :3] = np.array(FIANCO)[tf[pieno & ~cima]]
-    # all'ombra di un altro pezzo: le cime grigio sabbia scuro, i fianchi piu' scuri
     om = d.get('ombra', np.zeros((H, W), bool))
     img[cima & om, :3] = np.array(CIMA_OMBRA)[(tc[cima & om] >= 2).astype(int)]
     img[pieno & ~cima & om, :3] = FIANCO_OMBRA
@@ -260,73 +276,102 @@ def colora(d, seme=0, crepe=True, muschio=0):
         q = vicino(quale, dy, dx, -1)
         qp = vicino(prof, dy, dx, -np.inf)
         linea |= pieno & (q < 0)                                         # il bordo della sagoma
-        linea |= pieno & (q >= 0) & (q != quale) & (qp > prof)           # dietro un altro blocco
-    # lo spigolo fra la cima e il fianco: la linea sul fianco, sotto la cima
-    su_cima = vicino(cima, -1, 0, False) & (vicino(quale, -1, 0, -1) == quale)
-    linea |= pieno & ~cima & su_cima
-    # lo spigolo davanti della cima prende la luce (il pixel di cima sopra la linea)
-    luce = cima & vicino(linea, 1, 0, False) & ~linea & ~om
-    img[luce, :3] = CIMA[4]
-    # le crepe sui fianchi: corte, quasi dritte in giu', col bordo a sinistra chiaro
+        linea |= pieno & (q >= 0) & (q != quale) & (qp > prof + 0.5)     # la fessura dietro un altro pezzo
+    # le crepe: linee sottili che scendono storte dallo spigolo fra la cima e il fianco (o salgono dal fondo)
     if crepe:
         fianchi = pieno & ~cima & ~linea
-        ys, xs = np.nonzero(fianchi)
-        for _ in range(max(0, int(len(ys) / 60))):
-            i = int(rng.integers(len(ys)))
-            y, x = ys[i], xs[i]
-            for _ in range(int(rng.integers(2, 5))):
-                if not (0 <= y < H and 0 <= x < W) or not fianchi[y, x]:
+        stesso_su = vicino(quale, -1, 0, -1) == quale
+        da_cima = fianchi & vicino(cima, -1, 0, False) & stesso_su
+        da_fondo = fianchi & vicino(linea, 1, 0, False)
+        for partenze, verso in ((da_cima, 1), (da_fondo, -1)):
+            ys, xs = np.nonzero(partenze)
+            quante = int(fianchi.sum() / (80 if verso == 1 else 160))
+            for _ in range(quante):
+                if not len(ys):
                     break
-                linea[y, x] = True
-                if x - 1 >= 0 and fianchi[y, x - 1]:
-                    img[y, x - 1, :3] = FIANCO[3]
-                y += 1
-                x += int(rng.choice([0, 0, 0, 1, -1]))
+                i = int(rng.integers(len(ys)))
+                y, x = ys[i], xs[i]
+                lato = int(rng.choice([-1, 1]))
+                for k in range(int(rng.integers(3, 7))):
+                    if not (0 <= y < H and 0 <= x < W) or not fianchi[y, x] or quale[y, x] != quale[ys[i], xs[i]]:
+                        break
+                    linea[y, x] = True
+                    y += verso
+                    if k % 2 == 1 and rng.random() < 0.6:
+                        x += lato
     img[linea, :3] = CONTORNO
     return img
 
 
 # ---------------------------------------------------------------- i sassi
-def masso(seme, largo=24, alto=None):
-    """un masso come nello studio: spaccato in due-tre pezzi in piedi, uno accanto all'altro, con le cime ad altezze
-    diverse; davanti un blocco caduto o due, e attorno alla base le macerie"""
+def masso(seme, largo=24):
+    """un masso come nello studio, un dente spaccato: il pezzo grande alto, accanto uno-due pezzi piu' bassi appoggiati;
+    alla base le macerie (si posano a parte, sassolino())"""
     rng = np.random.default_rng(seme)
-    alto = alto if alto is not None else largo * rng.uniform(0.45, 0.6)
-    n = 2 if largo < 20 else 3
-    a = rng.uniform(-0.35, 0.35)
-    d = np.array([np.cos(a), np.sin(a)])
-    blocchi = []
-    alti = rng.uniform(0.65, 0.85, n)
-    alti[int(rng.integers(n))] = 1.0
-    for i in range(n):
-        t = ((i + 0.5) / n * 2 - 1) * (largo / 2) * (1 - 1.0 / n)
-        cx, cy = t * d[0], t * d[1] + rng.uniform(-1.5, 1.5)
-        r = largo / (2 * n) * 1.35
-        h = alto * alti[i]
-        blocchi.append(pietra(rng, cx, cy, r, max(3.0, 0.42 * h), h))
-    for _ in range(int(rng.integers(1, 3))):              # i blocchi caduti davanti
-        t = rng.uniform(-0.45, 0.45) * largo
-        r = rng.uniform(0.14, 0.2) * largo + 1
-        h = r * rng.uniform(1.0, 1.4)
-        blocchi.append(pietra(rng, t, 0.42 * alto + r * 0.6, r, r * 0.75, h, spalle=3))
-    for _ in range(int(rng.integers(2, 4))):              # le macerie
-        t = rng.uniform(-0.6, 0.6) * largo
-        r = rng.uniform(1.8, 2.6)
-        blocchi.append(pietra(rng, t, 0.42 * alto + rng.uniform(2, 5), r, r * 0.8, r * rng.uniform(1.0, 1.4),
-                              fianchi=5, spalle=2))
+    r = largo * 0.3
+    h = r * rng.uniform(1.2, 1.7)
+    blocchi = [pezzo(rng, 0, 0, r, h)]
+    lati = rng.permutation([-1, 1])
+    for k in range(int(rng.integers(1, 3))):
+        r2 = r * rng.uniform(0.55, 0.75)
+        cx = lati[k % 2] * (r + r2 * 0.55)
+        cy = rng.uniform(-0.2, 0.6) * r
+        blocchi.append(pezzo(rng, cx, cy, r2, h * rng.uniform(0.45, 0.75)))
+    if rng.random() < 0.6:                                 # un pezzo caduto davanti
+        r3 = r * rng.uniform(0.35, 0.5)
+        blocchi.append(pezzo(rng, rng.uniform(-0.6, 0.6) * r, r * 0.95 + r3 * 0.4, r3, r3 * rng.uniform(0.9, 1.3)))
     return blocchi
 
 
-def zolla_volante(seme, largo=48, pezzi=26, facce=30):
+def guglia(seme, largo=26):
+    """una guglia: pezzi uno sopra l'altro, sempre piu' stretti, un po' storti; alla base due-tre pezzi"""
+    rng = np.random.default_rng(seme)
+    r = largo * 0.3
+    blocchi = []
+    z = -1.0
+    cx = cy = 0.0
+    for k in range(int(rng.integers(2, 4))):
+        h = r * rng.uniform(1.1, 1.6)
+        blocchi.append(pezzo(rng, cx, cy, r, z + h, z0=z))
+        z += h * rng.uniform(0.75, 0.9)
+        cx += rng.uniform(-0.25, 0.25) * r
+        cy += rng.uniform(-0.2, 0.1) * r
+        r *= rng.uniform(0.7, 0.85)
+    r0 = largo * 0.3
+    for k in range(int(rng.integers(2, 4))):
+        a = rng.uniform(0.2, np.pi - 0.2) if k else rng.uniform(np.pi, 2 * np.pi)
+        r2 = r0 * rng.uniform(0.45, 0.7)
+        blocchi.append(pezzo(rng, np.cos(a) * r0 * 1.05, np.sin(a) * r0 * 0.8, r2, r2 * rng.uniform(1.0, 1.6)))
+    return blocchi
+
+
+def mucchio(seme, largo=28):
+    """un mucchio di lastre come nello studio: tre-cinque lastre spesse con la cima quasi piana, una sopra l'altra quasi
+    in colonna, un po' spostate e girate; la piu' larga sotto"""
+    rng = np.random.default_rng(seme)
+    r = largo * 0.4
+    blocchi = []
+    z = -1.0
+    cx = cy = 0.0
+    for k in range(int(rng.integers(3, 6))):
+        h = r * rng.uniform(0.5, 0.75)
+        blocchi.append(pezzo(rng, cx, cy, r, z + h, z0=z, piani=1, pendenza=(4, 14)))
+        z += h * rng.uniform(0.85, 0.97)
+        cx += rng.uniform(-0.2, 0.2) * r
+        cy -= rng.uniform(0.2, 0.35) * r                   # quella sopra piu' indietro: si vede la cima di sotto
+        r *= rng.uniform(0.75, 0.9)
+    return blocchi
+
+
+def zolla_volante(seme, largo=48, pezzi=22, facce=30):
     """un sasso che levita come lo vuole Bru, "tutto maceria e geoidale": una goccia irregolare (un uovo con la parte di
     sopra corta e quella di sotto lunga: sopra quasi piana, sotto pende) fatta a facce, e incastrati sulla sua pelle i
-    pezzi spaccati di maceria, grandi sopra e piu' piccoli sotto. In aria: niente terreno"""
+    pezzi spaccati di maceria, grandi sopra e piu' piccoli sotto, qualcuno che pende. In aria: niente terreno"""
     rng = np.random.default_rng(seme)
     RX, RY = largo / 2.0, largo * 0.34
-    SU, GIU = largo * 0.26, largo * 0.55
+    SU, GIU = largo * 0.24, largo * 0.55
 
     def pelle(u):
-        """il punto della goccia nella direzione u, e la sua normale"""
         rz = SU if u[2] > 0 else GIU
         R = 1.0 / np.sqrt((u[0] / RX) ** 2 + (u[1] / RY) ** 2 + (u[2] / rz) ** 2)
         P = R * u
@@ -343,23 +388,22 @@ def zolla_volante(seme, largo=48, pezzi=26, facce=30):
     nucleo = []
     for u in direzioni(facce):
         P, n = pelle(u)
-        nucleo.append((n, n @ P - rng.uniform(0.3, 1.2)))   # appena dentro la pelle: i pezzi la coprono
+        nucleo.append((n, n @ P - rng.uniform(0.5, 1.5)))
     blocchi = [nucleo]
     for u in direzioni(pezzi):
         P, n = pelle(u)
-        su = (P[2] + GIU) / (SU + GIU)                     # 0 in fondo, 1 in cima
-        r = largo * rng.uniform(0.1, 0.15) * (0.65 + 0.5 * su)
-        h = r * rng.uniform(0.9, 1.4)
-        c = P - n * r * rng.uniform(0.0, 0.3)              # sporge: la sagoma a bozzi
-        blocchi.append(pietra(rng, c[0], c[1], r, r * 0.8, c[2] + h / 2, z0=c[2] - h / 2, fianchi=5, spalle=3))
-    # sotto, qualche pezzo che pende piu' giu' (la goccia non finisce liscia)
-    for _ in range(4):
-        x, y = rng.uniform(-0.35, 0.35) * RX, rng.uniform(-0.2, 0.5) * RY
-        r = largo * rng.uniform(0.06, 0.09)
+        su = (P[2] + GIU) / (SU + GIU)
+        r = largo * rng.uniform(0.12, 0.17) * (0.6 + 0.5 * su)
+        h = r * rng.uniform(1.0, 1.6)
+        c = P - n * r * rng.uniform(0.1, 0.4)
+        blocchi.append(pezzo(rng, c[0], c[1], r, c[2] + h / 2, z0=c[2] - h / 2))
+    for k_ in range(5):                                   # sotto, i pezzi che pendono, sparsi e lunghi diversi
+        x = (k_ / 4.0 - 0.5) * 0.9 * RX + rng.uniform(-0.08, 0.08) * RX
+        y = rng.uniform(-0.3, 0.6) * RY
+        r = largo * rng.uniform(0.05, 0.085)
         k = np.sqrt(max(0.0, 1 - (x / RX) ** 2 - (y / RY) ** 2))
-        fondo = -GIU * k
-        blocchi.append(pietra(rng, x, y, r, r * 0.8, fondo + r, z0=fondo - r * rng.uniform(1.0, 1.8), fianchi=5,
-                              spalle=2))
+        fondo = -GIU * k ** 1.3
+        blocchi.append(pezzo(rng, x, y, r, fondo + r * 1.5, z0=fondo - r * rng.uniform(0.6, 2.0)))
     return blocchi
 
 
@@ -369,19 +413,47 @@ def _posa(fondo, p, x, y):
     fondo[y:y + h, x:x + w] = fondo[y:y + h, x:x + w] * (1 - al) + p[..., :3] * al
 
 
+def sasso(blocchi, seme, macerie=0, terra=True):
+    """disegna i blocchi e posa davanti le macerie piccole; torna l'immagine e l'origine"""
+    rng = np.random.default_rng(seme + 1000)
+    d = disegna(blocchi, terra=terra, margine=4)
+    img = colora(d, seme)
+    if macerie:
+        H, W = img.shape[:2]
+        ys, xs = np.nonzero(img[..., 3] > 0)
+        fondo = ys.max()
+        for _ in range(macerie):
+            m = sassolino(rng)
+            x = int(rng.uniform(xs.min() - 2, xs.max() - m.shape[1] + 3))
+            y = int(fondo - m.shape[0] + 1 + rng.integers(-1, 2))
+            if x < 0 or y < 0 or x + m.shape[1] > W or y + m.shape[0] > H:
+                continue
+            sotto = img[y:y + m.shape[0], x:x + m.shape[1]]
+            vuoto = sotto[..., 3] == 0
+            dove = (m[..., 3] > 0) & vuoto
+            sotto[dove] = m[dove]
+    return img, d['origine']
+
+
 def foglio(uscita):
-    pezzi = [colora(disegna(masso(seme, largo)), seme) for seme, largo in
-             [(1, 14), (2, 18), (3, 22), (4, 26), (5, 30), (6, 34)]]
-    zv = colora(disegna(zolla_volante(7, 48), terra=False), 7)
-    Hm = max(max(p.shape[0] for p in pezzi), zv.shape[0]) + 8
-    Wt = sum(p.shape[1] + 8 for p in pezzi) + zv.shape[1] + 16
-    fondo = np.zeros((Hm, Wt, 3)) + np.array([133, 194, 100])
-    x = 8
-    for p in pezzi:
-        _posa(fondo, p, x, Hm - 4 - p.shape[0])
-        x += p.shape[1] + 8
-    _posa(fondo, zv, x + 4, 4)
-    Image.fromarray(np.clip(fondo, 0, 255).astype(np.uint8)).resize((Wt * 5, Hm * 5), Image.NEAREST).save(uscita)
+    righe = []
+    for fam, f, larghi in (('masso', masso, (16, 20, 24, 28, 32)), ('guglia', guglia, (18, 22, 26)),
+                           ('mucchio', mucchio, (20, 26, 30))):
+        righe += [sasso(f(seme, l), seme, macerie=int(2 + l / 12))[0] for seme, l in enumerate(larghi, start=len(righe))]
+    zv = [sasso(zolla_volante(s, 48), s, terra=False)[0] for s in (7, 8)]
+    Hm = max(p.shape[0] for p in righe) + 6
+    Wt = sum(p.shape[1] + 4 for p in righe) + 6
+    H2 = max(p.shape[0] for p in zv) + 6
+    W2 = sum(p.shape[1] + 6 for p in zv) + 6
+    W_ = max(Wt, W2)
+    fondo = np.zeros((Hm + H2, W_, 3)) + np.array([133, 194, 100])
+    x = 4
+    for p in righe:
+        _posa(fondo, p, x, Hm - 3 - p.shape[0]); x += p.shape[1] + 4
+    x = 6
+    for p in zv:
+        _posa(fondo, p, x, Hm + 3); x += p.shape[1] + 6
+    Image.fromarray(np.clip(fondo, 0, 255).astype(np.uint8)).resize((W_ * 4, (Hm + H2) * 4), Image.NEAREST).save(uscita)
 
 
 if __name__ == '__main__':
