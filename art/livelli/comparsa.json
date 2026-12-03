@@ -53,13 +53,13 @@
   }
  ],
  "animati": {
-  "pezzi/volante/volante_a.png": {
-   "file": "pezzi/volante/volante_a_fotogrammi.png",
+  "pezzi/volante/volante_lungo.png": {
+   "file": "pezzi/volante/volante_lungo_fotogrammi.png",
    "n": 48,
    "ms": 70
   },
-  "pezzi/volante/volante_b.png": {
-   "file": "pezzi/volante/volante_b_fotogrammi.png",
+  "pezzi/volante/volante_uno.png": {
+   "file": "pezzi/volante/volante_uno_fotogrammi.png",
    "n": 48,
    "ms": 70
   }

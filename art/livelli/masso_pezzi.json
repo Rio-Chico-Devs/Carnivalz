@@ -184,18 +184,18 @@
    225
   ],
   [
-   "pezzi/volante/volante_a.png",
+   "pezzi/volante/volante_uno.png",
    1060,
    280,
    30,
    99
   ],
   [
-   "pezzi/volante/volante_b.png",
+   "pezzi/volante/volante_tozzo.png",
    580,
    300,
-   30,
-   98
+   33,
+   86
   ]
  ]
 }

@@ -177,18 +177,18 @@
    225
   ],
   [
-   "pezzi/volante/volante_a.png",
+   "pezzi/volante/volante_uno.png",
    505,
    365,
    30,
    102
   ],
   [
-   "pezzi/volante/volante_b.png",
+   "pezzi/volante/volante_lungo.png",
    790,
    500,
-   30,
-   97
+   31,
+   116
   ]
  ]
 }

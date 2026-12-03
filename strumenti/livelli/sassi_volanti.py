@@ -10,15 +10,16 @@ Dove (POSTI): dove si vedono passando, accanto alla strada che si fa, mai sopra:
 La radura della Guida resta vuota (e' fatta per esserlo); il ruscello ha gia' l'acqua, lo stagno e il ponte.
 
 Ogni sasso e' un pezzo in piedi della zona (<zona>_pezzi.json) che si muove sempre (<zona>.json, 'animati'): i 48
-fotogrammi del masso che sale e scende coi sassolini attorno, come nella GIF. Il piede del pezzo e' il punto del prato
-sotto il masso: da li' l'ordine con Lei (chi ha il piede piu' in basso e' davanti) e l'ombra, che ombre_cose.py fa con
-quelle delle altre cose (le impronte del masso e dei sassolini, staccate da loro, a due toni). Lei non ci passa sotto
-(il masso e' piu' basso della sua testa): sotto il masso i passi sono chiusi da un ovale. Due fogli con le fasi diverse
-('a' e 'b', mezzo giro l'uno dall'altro), cosi' due sassi della stessa zona non vanno su e giu' insieme.
+fotogrammi del masso che sale e scende coi sassolini attorno, come nella GIF, col contorno di fuori fuso come i sassi
+per terra. Il piede del pezzo e' il punto del prato sotto il masso: da li' l'ordine con Lei (chi ha il piede piu' in
+basso e' davanti) e l'ombra, che ombre_cose.py fa con quelle delle altre cose (le impronte del masso e dei sassolini,
+staccate da loro, a due toni). Lei non ci passa sotto (il masso e' piu' basso della sua testa): sotto il masso i passi
+sono chiusi da un ovale. Tre varianti (sasso_levita.py: quella di Bru, 'tozzo' e 'lungo'), ognuna col suo foglio e la
+sua fase (un terzo di giro l'una dall'altra): nella stessa zona due sassi diversi, che non vanno su e giu' insieme.
 
   python3 strumenti/livelli/sassi_volanti.py
-      scrive i fogli in art/livelli/pezzi/volante/ (volante_a.png, volante_a_fotogrammi.png, ...), mette i sassi nelle
-      zone (pezzi, animati, passi) e rifa' le mappe delle zone con le ombre (ombre_cose.py, dalle mappe del commit
+      scrive i fogli in art/livelli/pezzi/volante/ (volante_uno.png, volante_uno_fotogrammi.png, ...), mette i sassi
+      nelle zone (pezzi, animati, passi) e rifa' le mappe delle zone con le ombre (ombre_cose.py, dalle mappe del commit
       b1fddd1, come tutte le ombre delle cose). Si puo' rifare: i sassi di prima si tolgono. Se un sasso si sposta,
       l'ovale chiuso dove stava resta: prima si rimettono i passi di prima (git) e poi si rifa'.
 """
@@ -38,42 +39,39 @@ import sasso_levita as sl          # noqa: E402
 REPO = os.path.abspath(os.path.join(QUI, '..', '..'))
 LIV = os.path.join(REPO, 'art', 'livelli')
 CARTELLA = 'pezzi/volante'
-FASI = {'a': 0, 'b': sl.N // 2}       # di quanti fotogrammi e' avanti il giro di ogni foglio
-# zona -> [(foglio, x, y del punto del prato sotto il masso, di quanti pixel e' alto da terra il fondo del masso)]
+FASI = {'uno': 0, 'tozzo': sl.N // 3, 'lungo': 2 * sl.N // 3}   # di quanti fotogrammi e' avanti il giro di ogni foglio
+# zona -> [(variante, x, y del punto del prato sotto il masso, di quanti pixel e' alto da terra il fondo del masso)]
 POSTI = {
-    'comparsa': [('a', 505, 365, 30), ('b', 790, 500, 25)],
-    'pasto': [('a', 760, 250, 27)],
-    'albero': [('a', 620, 250, 28)],
-    'masso': [('a', 1060, 280, 27), ('b', 580, 300, 26)],
+    'comparsa': [('uno', 505, 365, 30), ('lungo', 790, 500, 25)],
+    'pasto': [('tozzo', 760, 250, 27)],
+    'albero': [('lungo', 620, 250, 28)],
+    'masso': [('uno', 1060, 280, 27), ('tozzo', 580, 300, 26)],
 }
 SOTTO = (18, 8)                       # l'ovale dei passi chiusi sotto il masso: mezza larghezza, mezza altezza
 ZONE = ('comparsa', 'guida', 'pasto', 'albero', 'masso')    # quelle a cui ombre_cose.py rifa' le ombre
 OMBRE_DA = 'b1fddd1'                  # le mappe senza le ombre delle cose: ombre_cose.py le rifa' da li'
 
 
-def fogli():
-    """i fotogrammi di ogni foglio ({nome: [immagini RGBA]}) e il piede nel foglio: x sotto il mezzo del masso, y della
-    riga sotto il suo fondo (il prato e' piu' giu' dell'altezza di ogni posto)"""
-    pezzi = sl.moti()
+def foglio(variante):
+    """i fotogrammi della variante (immagini RGBA, il giro avanti della sua fase) e il piede nel foglio: x sotto il
+    mezzo del masso, y della riga sotto il suo fondo (il prato e' piu' giu' dell'altezza di ogni posto)"""
+    pezzi = sl.moti(variante=variante)
+    giro = [sl.fotogramma(pezzi, f) for f in range(sl.N)]
     mx, my = sl.MARGINE
-    W = max(p['x'] + p['spr'].shape[1] for p in pezzi) + 2 * mx
-    H = max(p['y'] + p['spr'].shape[0] for p in pezzi) + 2 * my
-    giro = []
-    for f in range(sl.N):
-        a = np.zeros((H, W, 4), np.uint8)
-        sl.disegna(a, sl.posti(pezzi, f), mx, my)
-        giro.append(a)
     m = pezzi[0]
     piede = (mx + m['x'] + m['spr'].shape[1] // 2, my + m['y'] + m['spr'].shape[0])
-    return {k: [giro[(f + d) % sl.N] for f in range(sl.N)] for k, d in FASI.items()}, piede
+    d = FASI[variante]
+    return [giro[(f + d) % sl.N] for f in range(sl.N)], piede
 
 
 def scrivi_fogli():
-    fr, piede = fogli()
-    for k, giro in fr.items():
-        Image.fromarray(giro[0], 'RGBA').save(os.path.join(LIV, CARTELLA, 'volante_%s.png' % k))
-        Image.fromarray(np.concatenate(giro, 1), 'RGBA').save(os.path.join(LIV, CARTELLA, 'volante_%s_fotogrammi.png' % k))
-    return piede
+    """i fogli delle varianti; torna il piede di ognuna"""
+    piedi = {}
+    for v in sl.VARIANTI:
+        giro, piedi[v] = foglio(v)
+        Image.fromarray(giro[0], 'RGBA').save(os.path.join(LIV, CARTELLA, 'volante_%s.png' % v))
+        Image.fromarray(np.concatenate(giro, 1), 'RGBA').save(os.path.join(LIV, CARTELLA, 'volante_%s_fotogrammi.png' % v))
+    return piedi
 
 
 def _scrivi(percorso, dati):
@@ -82,7 +80,7 @@ def _scrivi(percorso, dati):
         f.write('\n')
 
 
-def metti(zona, piede):
+def metti(zona, piedi):
     """i sassi della zona: i pezzi (via quelli di prima), gli animati, i passi chiusi sotto"""
     fz = os.path.join(LIV, zona + '.json')
     pianta = json.load(open(fz, encoding='utf-8'))
@@ -91,7 +89,7 @@ def metti(zona, piede):
     pj = json.load(open(fp, encoding='utf-8'))
     pj['pezzi'] = [p for p in pj['pezzi'] if not p[0].startswith(CARTELLA + '/')]
     for (k, x, y, alto) in posti:
-        pj['pezzi'].append(['%s/volante_%s.png' % (CARTELLA, k), x, y, piede[0], piede[1] + alto])
+        pj['pezzi'].append(['%s/volante_%s.png' % (CARTELLA, k), x, y, piedi[k][0], piedi[k][1] + alto])
     if posti and 'sassi_volanti' not in pj['_nota']:
         pj['_nota'] += ' I sassi che levitano li mette strumenti/livelli/sassi_volanti.py.'
     _scrivi(fp, pj)
@@ -127,7 +125,7 @@ def ombre():
 
 if __name__ == '__main__':
     assert set(POSTI) <= set(ZONE), set(POSTI) - set(ZONE)
-    piede = scrivi_fogli()
+    piedi = scrivi_fogli()
     for z in ZONE:
-        metti(z, piede)
+        metti(z, piedi)
     ombre()

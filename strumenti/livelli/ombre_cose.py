@@ -131,15 +131,17 @@ def _ombra_sasso(op, px, py):
     return {(int(x + x0), int(y + y0)): int(g[y, x]) for y, x in zip(ys2, xs2)}
 
 
-def _ombra_volante(px, py):
-    """un sasso che levita (sassi_volanti.py): il piede e' il punto del prato sotto il masso (py e' la riga del prato
-    nel foglio). Sotto il masso e sotto ogni sassolino, fermi a meta' del loro giro, l'impronta a terra di
-    sasso_levita.impronte (spostata in basso a destra di quanto e' alto, piu' piccola piu' e' alto); due toni come le
-    altre cose (il contorno largo un sesto della mezza larghezza), niente contatto: non tocca terra"""
+def _ombra_volante(f, px, py):
+    """un sasso che levita (sassi_volanti.py; la variante e' nel nome: volante_<variante>.png): il piede e' il punto del
+    prato sotto il masso (py e' la riga del prato nel foglio). Sotto il masso e sotto ogni sassolino, fermi a meta' del
+    loro giro, l'impronta a terra di sasso_levita.impronte (spostata in basso a destra di quanto e' alto, piu' piccola
+    piu' e' alto); due toni come le altre cose (il contorno largo un sesto della mezza larghezza), niente contatto: non
+    tocca terra"""
     import sasso_levita as sl
+    variante = os.path.splitext(os.path.basename(f))[0].split('_', 1)[1]
     mx, my = sl.MARGINE
     celle = {}
-    for (cx, cy, rx, ry) in sl.impronte([(p, p['x'] + mx, p['y'] + my) for p in sl.moti()], py):
+    for (cx, cy, rx, ry) in sl.impronte([(p, p['x'] + mx, p['y'] + my) for p in sl.moti(variante=variante)], py):
         x0, y0 = int(np.floor(cx - rx)) - 2, int(np.floor(cy - ry)) - 2
         yy, xx = np.mgrid[y0:int(np.ceil(cy + ry)) + 3, x0:int(np.ceil(cx + rx)) + 3]
         m = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
@@ -157,7 +159,7 @@ def ombra_di(f, px, py):
     if chiave in _CACHE:
         return _CACHE[chiave]
     if '/volante/' in f:
-        _CACHE[chiave] = _ombra_volante(px, py)
+        _CACHE[chiave] = _ombra_volante(f, px, py)
         return _CACHE[chiave]
     op = _sagoma(f)
     Hs, Ws = op.shape
