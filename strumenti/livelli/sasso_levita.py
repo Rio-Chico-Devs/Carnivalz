@@ -82,7 +82,7 @@ def fotogrammi(seme=7):
     kp = on._indici(prato)
     # il sasso: disegnato una volta, poi sale e scende
     d = rb.disegna(rb.zolla_volante(seme, 48), terra=False)
-    sasso = rb.colora(d, seme)
+    sasso = rb.colora(d, seme, fessure=0.3)           # le fessure fra i pezzi: si vede che e' tutto maceria
     sox, soy = d['origine']                             # dove sta il mezzo del sasso nel disegno: (-sox, -soy)
     # le macerie: dov'e' il loro punto a terra, quanto sono alte, come salgono e scendono, come girano
     posti = [(34, 92, 44, 4.2), (100, 90, 50, 3.8), (46, 106, 22, 3.4), (92, 108, 26, 4.0), (58, 84, 62, 3.0),

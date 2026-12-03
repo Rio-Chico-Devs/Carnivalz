@@ -139,12 +139,16 @@ in parte ricoperti dall'erba sembrano meno finti (blog di RPG Maker, *Mapping Fo
 - Le crepe: si buttano giù scure, poi si ombreggia dentro o si sfumano nella roccia.
 - Il muschio sta sopra e fra le rocce. Il bordo della roccia contro il muschio va schiarito, così il
   muschio si stacca.
-- Sassi a blocchi (studio di Bru, immagine 140; presi tecnica e colori, non i disegni): il sasso è
-  fatto di pezzi spaccati, alti e spigolosi; in cima a ogni pezzo un piano grande chiaro e caldo
-  (grigio sabbia) inclinato verso la luce, i fianchi scuri e freddi (ardesia); fra cima e fianco
-  solo il salto di colore, il contorno quasi nero attorno e nelle fessure fra i pezzi; le cime
-  all'ombra di un altro pezzo in grigio sabbia scuro; sassolini scuri con la cima chiara alla
-  base (`strumenti/livelli/rocce_blocchi.py`).
+- Sassi a blocchi (studio di Bru, immagine 140; presi tecnica, misure e colori, non i disegni):
+  - pezzi spaccati, alti e spigolosi: torri di colonne che salgono a gradini, massi tozzi, mucchi
+    di lastre; alla base pezzi caduti e sassolini sparsi;
+  - fianchi d'ardesia blu-grigia media divisi in facce verticali da linee sottili; su ogni pezzo e
+    ogni sporgenza un piano chiaro grigio sabbia;
+  - fra cima e fianco solo il salto di colore; contorno di fuori quasi nero, linee di dentro più
+    leggere e rade;
+  - quanto pesa ogni tono (misurato sullo studio): linee ~11%, fianchi ~65%, cime chiare ~15-20%,
+    mezzi toni pochi. Niente ombre portate sui fianchi
+    (`strumenti/livelli/rocce_blocchi.py`).
 
 ## L'acqua
 
