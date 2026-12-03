@@ -19,6 +19,11 @@
    "file": "pezzi/pasto/preda_fotogrammi.png",
    "n": 6,
    "ms": 85
+  },
+  "pezzi/volante/volante_a.png": {
+   "file": "pezzi/volante/volante_a_fotogrammi.png",
+   "n": 48,
+   "ms": 70
   }
  },
  "_animati": "Si muovono sempre (non solo con l'acqua), insieme: il goblin che divora e la preda che sobbalza.",

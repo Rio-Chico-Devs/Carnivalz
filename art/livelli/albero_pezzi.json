@@ -1,5 +1,5 @@
 {
- "_nota": "Scritto da strumenti/livelli/scene_pianure.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno].",
+ "_nota": "Scritto da strumenti/livelli/scene_pianure.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. I sassi che levitano li mette strumenti/livelli/sassi_volanti.py.",
  "pezzi": [
   [
    "pezzi/piante138/albero_alto_138_specchio.png",
@@ -203,6 +203,13 @@
    712,
    104,
    225
+  ],
+  [
+   "pezzi/volante/volante_a.png",
+   620,
+   250,
+   30,
+   100
   ]
  ]
 }

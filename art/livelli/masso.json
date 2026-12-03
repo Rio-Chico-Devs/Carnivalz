@@ -9,7 +9,18 @@
  "passi": "masso_passi.png",
  "prato": "masso_prato.png",
  "fiori": "masso_fiori.json",
- "animati": {},
+ "animati": {
+  "pezzi/volante/volante_a.png": {
+   "file": "pezzi/volante/volante_a_fotogrammi.png",
+   "n": 48,
+   "ms": 70
+  },
+  "pezzi/volante/volante_b.png": {
+   "file": "pezzi/volante/volante_b_fotogrammi.png",
+   "n": 48,
+   "ms": 70
+  }
+ },
  "limiti": [
   0,
   0,

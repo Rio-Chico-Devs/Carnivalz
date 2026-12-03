@@ -29,6 +29,11 @@
    "file": "pezzi/pianure/coniglio_2_fotogrammi.png",
    "n": 2,
    "ms": 680
+  },
+  "pezzi/volante/volante_a.png": {
+   "file": "pezzi/volante/volante_a_fotogrammi.png",
+   "n": 48,
+   "ms": 70
   }
  },
  "limiti": [

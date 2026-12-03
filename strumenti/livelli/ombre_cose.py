@@ -10,6 +10,8 @@ mostra davvero, <zona>_pezzi.json), con una luce sola da in alto a sinistra (doc
   - i sassi (Bru: "sembrano sollevati da terra"): l'impronta e' un'ellisse bassa, un po' piu' stretta di loro e
     spostata a destra, quasi tutta nascosta sotto: ne esce una falce in basso a destra; il contatto e' un filo
     sotto la base (prima l'ombra era una lastra scura larga quanto il sasso, staccata dalla base);
+  - i sassi che levitano (sassi_volanti.py): a terra le impronte del masso e dei sassolini, staccate da loro di quanto
+    sono alti, senza contatto (non toccano terra);
   - le ombre che si sovrappongono non si sommano (un'ombra e' un'ombra); le cascatelle non fanno ombra.
 L'ombra ha due toni (Bru: non un colore solo): il contorno un gradino giu' lungo la rampa del prato, il mezzo due, e il
 contatto tre. Il contorno e' largo uguale tutt'intorno sul terreno (un sesto della mezza larghezza dell'impronta,
@@ -129,10 +131,33 @@ def _ombra_sasso(op, px, py):
     return {(int(x + x0), int(y + y0)): int(g[y, x]) for y, x in zip(ys2, xs2)}
 
 
+def _ombra_volante(px, py):
+    """un sasso che levita (sassi_volanti.py): il piede e' il punto del prato sotto il masso (py e' la riga del prato
+    nel foglio). Sotto il masso e sotto ogni sassolino, fermi a meta' del loro giro, l'impronta a terra di
+    sasso_levita.impronte (spostata in basso a destra di quanto e' alto, piu' piccola piu' e' alto); due toni come le
+    altre cose (il contorno largo un sesto della mezza larghezza), niente contatto: non tocca terra"""
+    import sasso_levita as sl
+    mx, my = sl.MARGINE
+    celle = {}
+    for (cx, cy, rx, ry) in sl.impronte([(p, p['x'] + mx, p['y'] + my) for p in sl.moti()], py):
+        x0, y0 = int(np.floor(cx - rx)) - 2, int(np.floor(cy - ry)) - 2
+        yy, xx = np.mgrid[y0:int(np.ceil(cy + ry)) + 3, x0:int(np.ceil(cx + rx)) + 3]
+        m = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
+        w = float(np.clip(round(CONTORNO * rx), 1, CONTORNO_MAX))
+        g = np.where(_stringi_ellisse(m, w, max(0.75, 0.5 * w)), 2, np.where(m, 1, 0))
+        for y, x in zip(*np.nonzero(g)):
+            k = (int(xx[y, x]) - px, int(yy[y, x]) - py)
+            celle[k] = max(celle.get(k, 0), int(g[y, x]))
+    return celle
+
+
 def ombra_di(f, px, py):
     """le celle d'ombra di un pezzo, rispetto al piede: (dx, dy, gradini)"""
     chiave = (f, px, py)
     if chiave in _CACHE:
+        return _CACHE[chiave]
+    if '/volante/' in f:
+        _CACHE[chiave] = _ombra_volante(px, py)
         return _CACHE[chiave]
     op = _sagoma(f)
     Hs, Ws = op.shape
