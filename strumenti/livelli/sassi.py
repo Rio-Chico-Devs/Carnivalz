@@ -253,9 +253,10 @@ def _ciuffi(a, rng):
         x += int(rng.integers(2, 6))
 
 
-def dipingi(a, nome, erba=True):
-    """a: il pezzo col contorno fuso (rr.fondi); erba: i ciuffi davanti alla base (no per i sassi nell'acqua)"""
-    q = SASSI[nome]
+def dipingi(a, nome, erba=True, q=None):
+    """a: il pezzo col contorno fuso (rr.fondi); erba: i ciuffi davanti alla base (no per i sassi nell'acqua);
+    q: cambia qualcosa dei parametri del sasso (le facce, il muschio, le crepe...), il resto resta quello di SASSI"""
+    q = dict(SASSI[nome], **(q or {}))
     rng = np.random.default_rng(q['seme'])
     a = np.array(a, dtype=float)
     B = a[..., 3] >= 255                               # il corpo (il contorno fuso, mezzo trasparente, resta)
