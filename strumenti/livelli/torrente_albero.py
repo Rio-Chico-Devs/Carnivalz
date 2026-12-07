@@ -129,80 +129,116 @@ def _blob(a, cx, cy, rx, ry, c):
 
 def cascata(larga, alta, seme=0, sopra=SOPRA, schiuma=True):
     """i fotogrammi di una cascata larga 'larga', alta 'alta' (dal bordo al lago), con 'sopra' righe prima del bordo.
-    Come il riferimento 148 di Bru, quattro colori e forme larghe, niente linee sottili: il corpo BLU; dal labbro
-    bianco scendono poche strisce BIANCHE larghe 2-3 pixel che si allungano e si accorciano; poche macchie
-    BLU_SCURO lunghe che scorrono in giu' (la profondita'); l'ORLO solo ai fianchi, contro la roccia; in fondo la
-    nuvola di schiuma bianca a palle e l'onda che si allarga sul lago. Torna i fotogrammi e il piede"""
-    sotto = max(6, larga // 3 + 3) if schiuma else 3
+    Come il riferimento 148, quattro colori a forme larghe (niente fili):
+    - il labbro curvo e bianco, da cui pendono le strisce bianche lunghe (l'acqua che si gira sul bordo);
+    - il corpo BLU attraversato da trattini larghi 3-4 pixel, tondi in cima e in fondo, che SCORRONO in giu' (la
+      trama si sposta di 'pass' righe a fotogramma, e torna uguale dopo N): scuri in mezzo (la profondita'),
+      qualche bianco;
+    - la luce da in alto a sinistra: a destra la fascia d'ombra BLU_SCURO larga, a sinistra niente;
+    - in fondo la nuvola di schiuma: palle bianche grosse che salgono e si gonfiano, sotto l'ORLO dove tocca il lago,
+      e l'onda bianca che si allarga. Torna i fotogrammi e il piede"""
+    sotto = max(6, larga // 3 + 3) if schiuma else 4
     fuori = max(3, larga // 4)
     W_, H_ = larga + 2 * fuori, sopra + alta + sotto
     cx = (W_ - 1) / 2.0
     yb = sopra + alta
-    # le fasce di colonne (2-3 pixel): bianca, scura o niente
-    fasce, x, k = [], 1, 0
-    while x < larga - 1:
-        w = 3 + int(_h(seme, k, 1) * 3)
-        r = _h(seme, k, 2)
-        fasce.append((x, min(larga - 1, x + w), 'b' if r < 0.4 else ('s' if r < 0.7 and larga > 12 else ''), k))
+    pass_ = 3
+    P = N * pass_                                     # il periodo della trama
+    # la trama che scorre: per ogni fascia di colonne, i trattini lungo il periodo
+    trama = np.zeros((P, larga), int)
+    x, k = 0, 0
+    while x < larga:
+        w = 3 + int(_h(seme, k, 1) * 2)
+        y = int(_h(seme, k, 2) * P)
+        fatto = 0
+        while fatto < P:
+            l = 10 + int(_h(seme, k, fatto, 3) * 16)
+            r = _h(seme, k, fatto, 4)
+            t = 1 if r < 0.4 else (2 if r < 0.46 else 0)
+            for j in range(l):
+                yy = (y + j) % P
+                e = 1 if (j == 0 or j == l - 1) and w > 2 else 0     # tondo in cima e in fondo
+                for xx in range(x + e, min(larga, x + w - e)):
+                    trama[yy, xx] = t
+            gap = 6 + int(_h(seme, k, fatto, 5) * 10)
+            y += l + gap
+            fatto += l + gap
         x += w
         k += 1
+    lab, j = [0] * larga, 0                          # le strisce del labbro: a gruppi di 2-3 colonne, sfalsate
+    while j < larga:
+        w = 2 + int(_h(seme, j, 7) * 2)
+        l = 2 + int(_h(seme, j, 6) * max(3, alta * 0.28)) if _h(seme, j, 8) < 0.55 else 1
+        for q in range(j, min(larga, j + w)):
+            lab[q] = l
+        j += w
     fot = []
     for f in range(N):
         a = np.zeros((H_, W_, 4))
-        # prima del bordo: poche macchie bianche che corrono verso il labbro
-        for j in range(max(1, larga // 8)):
+        for j in range(max(1, larga // 8)):          # l'acqua che corre verso il labbro
             x = 2 + int(_h(seme, j, 4) * (larga - 5))
             y = (int(_h(seme, j, 5) * sopra) + f) % max(1, sopra)
             _blob(a, x + fuori + 0.5, y + 0.5, 1.2, 0.7, BIANCO)
-        corpo = np.zeros((alta, larga), int)              # 0 blu, 1 scuro, 2 bianco, 3 orlo
-        for (x0, x1, t, k) in fasce:
-            if t == 'b':
-                l = 3 + int(_h(seme, k, 6) * alta * 0.35) + int(round(1.5 * np.sin(2 * np.pi * f / N + k * 1.3)))
-                for y in range(min(alta, max(1, l))):
-                    # la coda si stringe: l'ultima riga solo il mezzo
-                    if y >= l - 2 and x1 - x0 > 1:
-                        corpo[y, x0 + 1:x1] = 2
-                    else:
-                        corpo[y, x0:x1] = 2
-            elif t == 's':
-                x1 = min(larga - 2, max(x1, x0 + 4))
-                lung = max(4, int(alta * (0.3 + 0.25 * _h(seme, k, 7))))
-                per = alta + lung
-                y0 = int(_h(seme, k, 8) * per + f * per / float(N)) % per - lung
-                for y in range(max(int(alta * 0.15), y0), min(alta, y0 + lung)):
-                    corpo[y, x0:x1] = 1
         for y in range(alta):
             v = y / float(max(1, alta))
             apre = int(round(v * v * 2))
             ms = int(_h(seme, y // 6, 9) < 0.3) - apre
             md = int(_h(seme, y // 7, 10) < 0.3) - apre
+            ombra = max(2, larga // 7)
             for x in range(ms, larga - md):
-                c = corpo[y, min(larga - 1, max(0, x))]
-                d = min(x - ms, larga - 1 - md - x)
-                if c != 2 and (d == 0 or (d == 1 and larga > 12)):
-                    c = 1                                  # i fianchi: una fascia scura, non un filo
+                xx = min(larga - 1, max(0, x))
+                c = trama[(y - f * pass_) % P, xx] if v > 0.12 else 0
+                if c == 2 and v > 0.45:
+                    c = 0
+                l = lab[xx] + int(round(1.2 * np.sin(2 * np.pi * f / N + xx * 0.7)))
+                if y < l:
+                    c = 2
+                d = larga - 1 - md - x
+                if c != 2 and (d < ombra or x - ms == 0):
+                    c = 1                              # l'ombra a destra, il filo a sinistra coperto dal blu
                 px_ = x + fuori
                 if 0 <= px_ < W_:
                     a[sopra + y, px_, :3] = (BLU, BLU_SCURO, BIANCO, ORLO)[c]
                     a[sopra + y, px_, 3] = 255
-        _blob(a, cx, sopra, larga / 2.0, 1.5, BIANCO)              # il labbro
+        # il labbro curvo: piu' alto in mezzo, sporge di un pixel
+        for x in range(-1, larga + 1):
+            e = (x - (larga - 1) / 2.0) / (larga / 2.0 + 1)
+            h = 1 + int(round(1.4 * (1 - e * e)))
+            for y in range(sopra - h + 1, sopra + 1):
+                a[y, x + fuori, :3] = BIANCO
+                a[y, x + fuori, 3] = 255
         if schiuma:
-            for j in range(2):                                    # l'onda sul lago
+            for xx in range(W_):                      # l'ORLO dove la schiuma tocca il lago
+                e = (xx - cx) / (larga / 2.0 + 2)
+                if abs(e) < 1:
+                    y = int(round(yb + 2 + 2 * np.sqrt(1 - e * e)))
+                    if y < H_:
+                        a[y, xx, :3] = ORLO
+                        a[y, xx, 3] = 255
+            for j in range(2):                        # l'onda sul lago
                 r = ((f + j * N // 2) % N) / float(N)
-                rx, ry = larga / 2.0 + 1 + r * fuori, 1.5 + r * (sotto - 4)
+                rx, ry = larga / 2.0 + 2 + r * fuori, 3 + r * (sotto - 5)
                 for xx in range(W_):
                     e = (xx - cx) / rx
-                    if abs(e) < 1 and (abs(e) > 0.3 or r > 0.4):
-                        y = int(round(yb + 1 + ry * np.sqrt(1 - e * e)))
+                    if abs(e) < 1 and (abs(e) > 0.35 or r > 0.5):
+                        y = int(round(yb + 2 + ry * np.sqrt(1 - e * e)))
                         for dy in (0, 1):
                             if y + dy < H_:
-                                a[y + dy, xx, :3] = BIANCO if r < 0.6 else BLU
+                                a[y + dy, xx, :3] = BIANCO if r < 0.55 else BLU
                                 a[y + dy, xx, 3] = 255
-        n = max(2, larga // 5)                                     # la schiuma a palle
+        # la nuvola di schiuma: palle che nascono in basso, salgono un poco e si gonfiano, poi spariscono
+        n = max(3, larga // 4)
         for j in range(n):
-            gx = cx - larga / 2.0 + (j + 0.5) * larga / float(n) + (_h(seme, j, 11) - 0.5) * 2
-            r_ = max(1.3, larga / 9.0) * (0.9 + 0.5 * abs(np.sin(np.pi * (f / float(N) + _h(seme, j, 12)))))
-            _blob(a, gx, yb - 1 - (j % 2), r_ * 1.1, r_, BIANCO)
+            for g in range(2):
+                fase = ((f / float(N)) + _h(seme, j, 12) + g * 0.5) % 1.0
+                gx = cx - larga / 2.0 + (j + 0.5) * larga / float(n) + (_h(seme, j, g, 11) - 0.5) * 3
+                r_ = max(1.2, larga / 10.0) * (0.5 + 0.6 * _h(seme, j, g, 13) + 0.5 * np.sin(np.pi * fase))
+                gy = yb + 1 - fase * max(3, alta * 0.12) + _h(seme, j, g, 14) * 2
+                _blob(a, gx, gy, r_ * 1.2, r_, BIANCO)
+        if not schiuma:
+            for j in range(2):
+                fase = ((f / float(N)) + j * 0.5) % 1.0
+                _blob(a, cx + (j - 0.5) * 3, yb - fase * 3, 1.5 + fase, 1.2 + fase * 0.6, BIANCO)
         fot.append(a)
     return fot, (W_ // 2, H_ - 1)
 
