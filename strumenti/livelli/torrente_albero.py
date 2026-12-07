@@ -129,12 +129,13 @@ def cascata(larga, alta):
     SCURO, LUCE_ROCCIA = (73, 106, 104), (191, 192, 186)
     cx = (W_ - 1) / 2.0
     yb = S0 + alta                                      # la riga dove il velo tocca il lago
-    fasce, x = [], 0
-    while x < larga:
-        w = 2 + int(_h(x, 11) * 3)
-        fasce.append((x, min(larga, x + w) - 1))
-        x += w
-    fili = [(x, int(_h(x, 27) * 32), 12 + int(_h(x, 28) * 13)) for x in range(2, larga - 2) if _h(x, 26) < 0.42]
+    # i tratti del velo: scuri (tanti) e chiari (pochi), lunghi, che scendono (giro di 32 righe)
+    tratti = []
+    for x in range(1, larga - 1):
+        if _h(x, 26) < 0.5:
+            tratti.append((x, int(_h(x, 27) * 32), 8 + int(_h(x, 28) * 16), 1))
+        if _h(x, 29) < 0.18:
+            tratti.append((x, int(_h(x, 30) * 32), 5 + int(_h(x, 31) * 8), 3))
     fot = []
     for f in range(N):
         a = np.zeros((H_, W_, 4))
@@ -143,98 +144,101 @@ def cascata(larga, alta):
             if 0 <= y < H_ and 0 <= x < W_:
                 a[y, x, :3] = c
                 a[y, x, 3] = 255
-        # prima del bordo: i riflessi che corrono verso il bordo (fili corti in giu', sempre piu' fitti; solo i
-        # pixel chiari: sotto resta il fiume)
+        # prima del bordo: puntini e fili bianchi sempre piu' fitti verso il labbro (solo i chiari: sotto il fiume)
         for x in range(2, larga - 2):
-            if _h(x, 72) > 0.45:
+            if _h(x, 72) > 0.5:
                 continue
-            i0, l = int(_h(x, 75) * 12), 2 + int(_h(x, 76) * 3)
+            i0, l = int(_h(x, 75) * 12), 1 + int(_h(x, 76) * 3)
             for y in range(S0):
                 s_ = (y - f - i0) % 12
-                if s_ < l and _h(x, (y - f - i0) // 12, 71) < 0.3 + 0.6 * (y + 1) / float(S0):
+                if s_ < l and _h(x, (y - f - i0) // 12, 71) < 0.2 + 0.7 * (y + 1) / float(S0):
                     px(y, x + fuori, RAMPA[7] if s_ == l - 1 else RAMPA[6])
         # la roccia bagnata ai fianchi
         for y in range(S0 + 3, yb - 3):
             px(y, fuori + larga, SCURO)
             if _h(y // 3, 31) < 0.6:
                 px(y, fuori + larga + 1, SCURO)
-            if _h(y // 2, 32) < 0.5:
-                px(y, fuori - 1, LUCE_ROCCIA)
-        # il velo
-        for k, (n0, n1) in enumerate(fasce):
+            px(y, fuori - 1, SCURO)
+            if _h(y // 2, 32) < 0.35:
+                px(y, fuori - 2, LUCE_ROCCIA)
+        # il velo: blu calmo, piu' scuro a destra e in basso; il filo chiaro sul fianco sinistro
+        for y in range(S0, yb):
+            v = (y - S0) / float(alta)
+            for x in range(larga):
+                d = min(x, larga - 1 - x)
+                t = 2
+                if x > larga * 0.62 or v > 0.6 + 0.15 * _h(x // 3, 64):
+                    t = 1
+                if x == 1:
+                    t = 4
+                elif x == 2:
+                    t = 3
+                if d == 0:
+                    t = 0
+                px(y, x + fuori, RAMPA[t])
+        for (x, i0, l, t) in tratti:
             for y in range(S0, yb):
-                v = (y - S0) / float(alta)
-                for x in range(n0, n1 + 1):
-                    d = min(x, larga - 1 - x)
-                    luce = x < larga * 0.42
-                    t = 4 if x == n0 else (3 if x < n1 else 2)          # la fascia: chiara a sinistra, scura a destra
-                    if luce and t < 4:
-                        t += 1
-                    if v < 0.14 + 0.14 * _h(x // 2, 63):          # in alto piu' chiaro (finisce a scalini)
-                        t = min(5, t + 1)
-                    elif v > 0.52 + 0.16 * _h(x // 2, 64):
-                        t = max(1, t - 1)
-                    if d == 0:
-                        t = 1
-                    elif d == 1:
-                        t = min(t, 2)
-                    px(y, x + fuori, RAMPA[t])
-        for (x, i0, l) in fili:
-            for y in range(S0, yb):
-                s_ = (y - S0 - 2 * f - i0) % 32
-                if s_ < l:
-                    px(y, x + fuori, RAMPA[7] if 1 <= s_ < l - 2 else RAMPA[6])
-        # il labbro: la fascia chiara ad arco (piu' bassa in mezzo) e la cresta bianca rotta
+                if (y - S0 - 2 * f - i0) % 32 < l:
+                    base = 1 if (x > larga * 0.62 or (y - S0) > alta * 0.6) else 2
+                    px(y, x + fuori, RAMPA[max(0, base - 1) if t == 1 else base + 1 + (1 if t == 3 else 0)])
+        # il labbro: la fascia bianca dove l'acqua passa il bordo, e i ghiaccioli bianchi che pendono, lunghi diversi
+        # (a gruppi), che si allungano e si accorciano; ogni tanto una goccia bianca si stacca e scende
         for x in range(larga):
             d = min(x, larga - 1 - x)
-            arco = int(round(1.5 * np.sin(np.pi * x / max(1, larga - 1))))
-            for j in range(3 + arco):
-                y = S0 - 1 + j
-                if d >= 1:
-                    px(y, x + fuori, RAMPA[7] if j == 0 and _h(x // 2, f // 4, 73) < 0.75 else RAMPA[6 if j < 2 else 5])
-        # l'acqua schiarita attorno a dove cade, e gli archi che si allargano (la meta' davanti)
+            if d == 0:
+                continue
+            gruppo = _h(x // 3, 81)
+            l = 1 + int(gruppo * 5) + int(_h(x, 82) * 3) + (int(_h(x // 3, 87) * 10) if gruppo > 0.7 else 0)
+            l = max(1, l + (1 if _h(x, f // 2, 83) < 0.3 else 0) - (1 if _h(x, f // 2, 84) < 0.3 else 0))
+            # il ghiacciolo: bianco, con l'ombra azzurra-grigia sulla destra dove il vicino e' piu' corto
+            lv = 1 + int(_h((x + 1) // 3, 81) * 5) + int(_h(x + 1, 82) * 3)
+            for j in range(-1, 2 + l):
+                y = S0 + j
+                c = RAMPA[7] if j < 1 + l else RAMPA[6]
+                if j == -1:
+                    c = RAMPA[6]
+                elif j > lv + 1 and j < 1 + l:
+                    c = RAMPA[6] if j < l else RAMPA[5]
+                px(y, x + fuori, c)
+            if _h(x, 85) < 0.25:                        # la goccia che si stacca
+                g = (f + int(_h(x, 86) * N)) % N
+                if g < 8:
+                    y = S0 + 3 + l + g * 3
+                    if y < yb - 4:
+                        px(y, x + fuori, RAMPA[6])
+                        px(y + 1, x + fuori, RAMPA[5])
+        # in fondo: l'acqua schiarita attorno e le onde chiare ad arco che si allargano
         for y in range(yb - 1, H_):
             for x in range(W_):
                 e = ((x - cx) / (larga / 2.0 + fuori - 1)) ** 2 + ((y - yb) / (sotto - 3.0)) ** 2
                 if e < 1 and y >= yb and _h(x // 3, y // 2, 74) < 1.15 - e:
-                    px(y, x, RAMPA[5] if e < 0.55 else RAMPA[4])
+                    px(y, x, RAMPA[4] if e < 0.55 else RAMPA[3])
         for j in range(3):
             r = ((f + j * N // 3) % N) / float(N)
-            rx, ry = larga / 2.0 + 2 + r * (fuori + 1), 2 + r * (sotto - 5)
+            rx, ry = larga / 2.0 + 1 + r * (fuori + 1), 2 + r * (sotto - 5)
             for x in range(W_):
                 e = (x - cx) / rx
                 if abs(e) < 1:
-                    y = int(round(yb + 1 + ry * np.sqrt(1 - e * e)))
+                    y = int(round(yb + 2 + ry * np.sqrt(1 - e * e)))
                     if y < H_ and _h(x // 2, j, f, 35) < 0.95 - r * 0.6:
-                        px(y, x, RAMPA[7] if r < 0.5 else RAMPA[6])
-        # la schiuma a palle col loro volume
-        palle = []
-        for j in range(15):
-            fila = j // 8
-            gx = cx - (larga + 4) / 2.0 + (j % 8) * (larga + 4) / 7.0 + (_h(j, 41) - 0.5) * 3 + fila * 3
-            gy = yb - 3 + fila * 4 + (_h(j, 42) - 0.5) * 2
-            r_ = 3.2 + 2.6 * abs(np.sin(np.pi * (f / float(N) + _h(j, 43))))
-            palle.append((gy, gx, r_))
-        for (gy, gx, r_) in sorted(palle):
-            for y in range(int(gy - r_) - 1, int(gy + r_) + 2):
-                for x in range(int(gx - r_) - 1, int(gx + r_) + 2):
-                    u, w_ = (x - gx) / r_, (y - gy) / r_
-                    dd = np.hypot(u, w_ * 1.15)
-                    if dd > 1:
-                        continue
-                    if dd > 0.82 and w_ > 0.2:
-                        c = RAMPA[5]                         # l'orlo in basso
-                    elif u + w_ > 0.55:
-                        c = RAMPA[6]                         # il lato in ombra, celeste
-                    else:
-                        c = RAMPA[7]
-                    px(y, x, c)
+                        px(y, x, RAMPA[6] if r < 0.5 else RAMPA[5])
+        # la schiuma dove cade: la fascia bianca, larga un po' piu' del velo, e le punte che salgono frastagliate
+        for x in range(-3, larga + 3):
+            for j in range(4):
+                y = yb - 1 + j
+                if (x < 0 or x >= larga) and (j == 0 or _h(x, j, 91) < 0.4):
+                    continue
+                px(y, x + fuori, RAMPA[7] if j < 2 or _h(x, j, f, 92) < 0.5 else RAMPA[6])
+            if 0 <= x < larga:
+                l = int(_h(x // 2, 93) * 5) + int(_h(x, f // 2, 94) * 3)
+                for k in range(l):
+                    px(yb - 2 - k, x + fuori, RAMPA[7] if k < l - 1 else RAMPA[6])
         for j in range(12):                                # gli spruzzi che salgono
             vita = (f + int(_h(j, 51) * N)) % N
             if vita > 7:
                 continue
             gx = int(round(cx + (_h(j, 52) - 0.5) * (larga + 10) + vita * (1 if _h(j, 53) < 0.5 else -1) * 0.5))
-            gy = int(round(yb - 5 - vita * 1.5 - _h(j, 54) * 3))
+            gy = int(round(yb - 7 - vita * 1.5 - _h(j, 54) * 3))
             px(gy, gx, RAMPA[7] if vita < 4 else RAMPA[6])
         fot.append(a)
     return fot, (W_ // 2, H_ - 1)
