@@ -39,8 +39,15 @@ PIETRA = [(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (7
 LUCI_LAGO = 'pezzi/pianure/lago_luci.png'
 # il fiume sul ripiano (Bru: la cascata "e' troppo attaccata alla riva, mettila piu' in la'"): entra dall'alto dove
 # entrava e curva verso il mezzo della rupe, dove cade nel lago lontano dalle rive
-FIUME = [(1057, -12), (1058, 50), (1076, 100), (1108, 135), (1126, 165), (1128, 200), (1128, 300)]
-LARGO_FIUME = 40
+# (Bru: "niente obliquo, tutto a percorsi squadrati"): il fiume scende dritto dall'alto fino al bordo, largo uguale
+FIUME = [(1128, -12), (1128, 300)]
+LARGO_FIUME = 50
+# la cima della rupe a tratti dritti, squadrati (Bru: "la parete della cascata deve essere lineare, seguire l'asse
+# x"): da ogni x in poi quella riga; il tratto della cascata dritto ben oltre il fiume, gli scalini lontani da lei;
+# il primo alla quota della rupe di prima, dove si attacca alla bocca della grotta
+CIMA_SQUADRATA = [(972, 246), (1030, 226), (1075, 208), (1200, 192)]
+# i pezzi da spostare per il fiume dritto: l'albero alto che stava sulla sua strada, piu' a destra
+SPOSTA = {'pezzi/piante138/albero_alto_138_specchio.png': (1212, 150)}
 N_LUCI, MS_LUCI = 8, 130
 
 
@@ -90,6 +97,8 @@ def maschere(C, altro=None):
     k = np.ones(7) / 7
     c = np.convolve(np.pad(c, 3, mode='edge'), k, 'valid')
     cima = np.rint(c).astype(int)
+    for (x0, y0) in CIMA_SQUADRATA:                  # a tratti dritti: niente obliquo
+        cima[x0:] = y0
     yy, xx = np.mgrid[0:H, 0:W]
     fondo = cima + FACCIA
     rupe = (xx >= RUPE_X0) & (yy >= cima[None, :]) & (yy < fondo[None, :])
@@ -125,7 +134,7 @@ def lago(C):
     import torrente_albero as ta
     import scene_pianure as sp
     H = C.shape[0]
-    fiume = sp.maschera_ruscello(H, FIUME, (LARGO_FIUME, LARGO_FIUME + 22))
+    fiume = sp.maschera_ruscello(H, FIUME, (LARGO_FIUME, LARGO_FIUME))
     rupe, lag, cima, fondo = maschere(C, fiume)
     acq = ta._acqua(C)
     cont = np.zeros(acq.shape, bool)
@@ -142,6 +151,12 @@ def lago(C):
     R = on.prato_rifatto('albero', H)
     C = C.copy()
     C[vecchio] = np.rint(R[vecchio]).astype(int)
+    # dove la cima nuova e' piu' bassa di quella di prima, la pietra di prima sopra la cima torna prato
+    roccia = np.zeros((H, W), bool)
+    for c in PIETRA:
+        roccia |= np.all(C == np.array(c), -1)
+    su = roccia & (yy < cima[None, :]) & (yy >= 140) & (xx >= RUPE_X0)
+    C[su] = np.rint(R[su]).astype(int)
     # il fiume nuovo fino al bordo della rupe
     C[fiume & (yy < cima[None, :])] = CORPO
     C = dipingi_rupe(C, cima)
@@ -219,8 +234,8 @@ def luci(img, n=N_LUCI):
 
 # ---------------------------------------------------------------- i pezzi e le luci
 NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
-RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1074, 210),
-        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1188, 198), ('pezzi/pianure/masso_bagnato.png', 1140, 214),
+RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1050, 214),
+        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1180, 200), ('pezzi/pianure/masso_bagnato.png', 1140, 214),
         ('pezzi/pianure/sporgenza_bagnata_1.png', 1104, 250),
         ('pezzi/pianure/sporgenza_bagnata_2.png', 1139, 264),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
@@ -315,6 +330,8 @@ def posa(C, via):
     pj = json.load(open(fp, encoding='utf-8'))
     tieni = []
     for p in pj['pezzi']:
+        if p[0] in SPOSTA:
+            p[1], p[2] = SPOSTA[p[0]]
         x, y = int(p[1]), int(p[2])
         if 'cascat' in p[0] or 'lago' in p[0]:
             continue

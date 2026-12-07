@@ -3,28 +3,28 @@
  "pezzi": [
   [
    "pezzi/piante138/albero_alto_138_specchio.png",
-   830,
-   96,
-   92,
-   225
-  ],
-  [
-   "pezzi/piante138/albero_alto_138_specchio.png",
-   300,
-   118,
-   92,
-   225
-  ],
-  [
-   "pezzi/piante138/albero_alto_138_specchio.png",
-   96,
+   1212,
    150,
    92,
    225
   ],
   [
    "pezzi/piante138/albero_alto_138_specchio.png",
-   1160,
+   1212,
+   150,
+   92,
+   225
+  ],
+  [
+   "pezzi/piante138/albero_alto_138_specchio.png",
+   1212,
+   150,
+   92,
+   225
+  ],
+  [
+   "pezzi/piante138/albero_alto_138_specchio.png",
+   1212,
    150,
    92,
    225
@@ -59,8 +59,8 @@
   ],
   [
    "pezzi/piante138/albero_alto_138_specchio.png",
-   54,
-   420,
+   1212,
+   150,
    92,
    225
   ],
@@ -94,8 +94,8 @@
   ],
   [
    "pezzi/piante138/albero_alto_138_specchio.png",
+   1212,
    150,
-   700,
    92,
    225
   ],
@@ -150,15 +150,15 @@
   ],
   [
    "pezzi/ruscello/fusi/masso_muschio_1.png",
-   1074,
-   210,
+   1050,
+   214,
    13,
    19
   ],
   [
    "pezzi/ruscello/fusi/masso_muschio_9.png",
-   1188,
-   198,
+   1180,
+   200,
    17,
    20
   ],
@@ -242,9 +242,9 @@
   [
    "pezzi/pianure/cascata_albero.png",
    1128,
-   301,
-   43,
-   110
+   292,
+   40,
+   99
   ],
   [
    "pezzi/pianure/cascata_albero_masso.png",
@@ -255,14 +255,14 @@
   ],
   [
    "pezzi/pianure/lago_luci.png",
-   985,
+   987,
    296,
    0,
    0
   ],
   [
    "pezzi/pianure/lago_luci_fiume.png",
-   1036,
+   1103,
    0,
    0,
    0
@@ -270,7 +270,7 @@
   [
    "pezzi/pianure/lago_luci_onde.png",
    1083,
-   278,
+   273,
    0,
    0
   ]
