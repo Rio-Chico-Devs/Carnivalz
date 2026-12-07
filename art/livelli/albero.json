@@ -69,6 +69,11 @@
    "file": "pezzi/pianure/cascata_albero_masso_fotogrammi.png",
    "n": 16,
    "ms": 70
+  },
+  "pezzi/pianure/lago_luci_onde.png": {
+   "file": "pezzi/pianure/lago_luci_onde_fotogrammi.png",
+   "n": 24,
+   "ms": 110
   }
  },
  "limiti": [
