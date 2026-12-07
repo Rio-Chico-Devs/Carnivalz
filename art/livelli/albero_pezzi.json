@@ -142,13 +142,6 @@
    77
   ],
   [
-   "pezzi/ruscello/fusi/masso_muschio_3.png",
-   976,
-   252,
-   14,
-   20
-  ],
-  [
    "pezzi/ruscello/fusi/masso_muschio_1.png",
    1050,
    214,
@@ -165,21 +158,21 @@
   [
    "pezzi/pianure/masso_bagnato.png",
    1140,
-   214,
+   232,
    8,
    12
   ],
   [
    "pezzi/pianure/sporgenza_bagnata_1.png",
    1104,
-   250,
+   268,
    6,
    11
   ],
   [
    "pezzi/pianure/sporgenza_bagnata_2.png",
    1139,
-   264,
+   282,
    7,
    10
   ],
@@ -220,8 +213,8 @@
   ],
   [
    "pezzi/pasto/fusi/sassolino_3.png",
-   1000,
-   460,
+   986,
+   466,
    6,
    11
   ],
@@ -242,20 +235,20 @@
   [
    "pezzi/pianure/cascata_albero.png",
    1128,
-   292,
+   310,
    40,
    99
   ],
   [
    "pezzi/pianure/cascata_albero_masso.png",
    1140,
-   213,
+   231,
    11,
    14
   ],
   [
    "pezzi/pianure/lago_luci.png",
-   987,
+   1000,
    296,
    0,
    0
@@ -270,7 +263,7 @@
   [
    "pezzi/pianure/lago_luci_onde.png",
    1083,
-   273,
+   291,
    0,
    0
   ]

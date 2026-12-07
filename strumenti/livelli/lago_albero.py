@@ -30,9 +30,16 @@ import ombre_nette as on           # noqa: E402
 
 LIV = rr.LIV
 W = 1280
-RUPE_X0 = 984                      # da qui a destra la rupe nuova (a sinistra resta: la bocca della grotta)
-FONDO_RUPE = 300                   # fin dove si cerca la cima della rupe di prima
-FACCIA = 64                        # quanto e' alta la parete nuova (da li' in giu' il lago)
+# la parete: una sola, dritta sull'asse x (Bru: "la parete della cascata deve essere lineare, seguire l'asse x ...
+# non ci devono essere cose oblique, fine"), da dove comincia il ripiano (a ponente finisce dritto) fino al bordo
+# della mappa; alta FACCIA, col piede dov'era davanti alla bocca della grotta (ci si entra da li')
+RUPE_X0 = 700                      # da qui a destra la parete
+CIMA = 226                         # la riga della cima: una sola
+FACCIA = 64                        # quanto e' alta: il piede a CIMA + FACCIA, dappertutto
+LAGO_X = 1000                      # da qui a destra, sotto la parete, il lago (la riva di sinistra dritta)
+RIVA_SOTTO = 628                   # la riva in basso del lago, dritta
+GROTTA = (872, 32, 30)             # la bocca della grotta nella parete: mezzo, larghezza, altezza
+FONDO_RUPE = 300                   # le luci del lago: da qui in giu'
 CORPO = (103, 196, 199)            # l'acqua nella mappa di base (acque.statica la riconosce e la rifa')
 # la pietra della rupe di prima (per trovarne la cima)
 PIETRA = [(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (73, 106, 104)]
@@ -42,10 +49,6 @@ LUCI_LAGO = 'pezzi/pianure/lago_luci.png'
 # (Bru: "niente obliquo, tutto a percorsi squadrati"): il fiume scende dritto dall'alto fino al bordo, largo uguale
 FIUME = [(1128, -12), (1128, 300)]
 LARGO_FIUME = 50
-# la cima della rupe a tratti dritti, squadrati (Bru: "la parete della cascata deve essere lineare, seguire l'asse
-# x"): da ogni x in poi quella riga; il tratto della cascata dritto ben oltre il fiume, gli scalini lontani da lei;
-# il primo alla quota della rupe di prima, dove si attacca alla bocca della grotta
-CIMA_SQUADRATA = [(972, 246), (1030, 226), (1075, 208), (1200, 192)]
 # i pezzi da spostare per il fiume dritto: l'albero alto che stava sulla sua strada, piu' a destra
 SPOSTA = {'pezzi/piante138/albero_alto_138_specchio.png': (1212, 150)}
 N_LUCI, MS_LUCI = 8, 130
@@ -73,47 +76,34 @@ def riva_sotto(x):
 
 
 def maschere(C, altro=None):
-    """la rupe nuova (dalla cima della rupe di prima, colonna per colonna, fino a FONDO_RUPE) e il lago"""
+    """la parete dritta (da RUPE_X0, dalla riga CIMA, alta FACCIA) e il lago sotto (da LAGO_X fino a RIVA_SOTTO, coi
+    bordi dritti); torna anche la bocca della grotta (per i passi: li' si entra)"""
     H = C.shape[0]
     import torrente_albero as ta
     acq = ta._acqua(C)
-    roccia = np.zeros(acq.shape, bool)              # solo la pietra della rupe (non il contorno del torrente)
-    for c in PIETRA:
-        roccia |= np.all(C == np.array(c), -1)
-    cima = np.zeros(W, int)
-    for x in range(W):
-        ys = np.nonzero(roccia[150:FONDO_RUPE, x])[0]
-        cima[x] = 150 + ys.min() if len(ys) else FONDO_RUPE
-    # la cima lisciata (niente denti di un pixel); dove passa il torrente quella dei vicini
-    c = cima.astype(float)
-    vicino = np.zeros(W, bool)
-    for x in range(RUPE_X0 - 8, W):
-        if acq[150:FONDO_RUPE, max(0, x - 6):x + 7].any() or \
-                (altro is not None and altro[150:FONDO_RUPE, max(0, x - 6):x + 7].any()):
-            vicino[x] = True
-    c[vicino] = np.nan
-    ok = ~np.isnan(c)
-    c = np.interp(np.arange(W), np.nonzero(ok)[0], c[ok])
-    k = np.ones(7) / 7
-    c = np.convolve(np.pad(c, 3, mode='edge'), k, 'valid')
-    cima = np.rint(c).astype(int)
-    for (x0, y0) in CIMA_SQUADRATA:                  # a tratti dritti: niente obliquo
-        cima[x0:] = y0
-    yy, xx = np.mgrid[0:H, 0:W]
+    cima = np.full(W, CIMA, int)
     fondo = cima + FACCIA
-    rupe = (xx >= RUPE_X0) & (yy >= cima[None, :]) & (yy < fondo[None, :])
-    sx = np.array([riva_sinistra(y) for y in range(H)])
-    sotto = np.array([riva_sotto(x) for x in range(W)])
-    lago = (xx >= sx[:, None]) & (yy >= fondo[None, :] + 1) & (yy <= sotto[None, :]) & (xx >= RUPE_X0)
+    yy, xx = np.mgrid[0:H, 0:W]
+    rupe = (xx >= RUPE_X0) & (yy >= CIMA) & (yy < CIMA + FACCIA)
+    lago = (xx >= LAGO_X) & (yy >= CIMA + FACCIA + 1) & (yy <= RIVA_SOTTO)
     # il ruscello che esce in basso: quello di prima, dove c'era, sotto il lago
     lago |= acq & (yy > 560) & (xx > 990)
     return rupe, lago, cima, fondo
 
 
+def bocca():
+    """dove si apre la bocca della grotta nella parete (come scene_pianure.rupe la disegna)"""
+    cx, larga, alta = GROTTA
+    yy, xx = np.mgrid[0:720, 0:W]
+    yb = CIMA + FACCIA - 1
+    dx = (xx - cx) / (larga / 2.0)
+    dy = (yb - yy) / float(alta)
+    return (yy >= CIMA) & (yy <= yb) & (dy >= 0) & (dx * dx + np.maximum(0, dy - 0.45) ** 2 / 0.55 ** 2 <= 1.0)
+
+
 def dipingi_rupe(C, cima):
-    """la parete nuova con la stessa roccia di tutte le nostre rupi (scene_pianure.rupe: le cenge chiare, le crepe
-    in verticale, chiara in cima e scura in fondo, l'erba che pende dal bordo), alta FACCIA; a sinistra di RUPE_X0
-    resta quella di prima (la bocca della grotta)"""
+    """la parete con la stessa roccia di tutte le nostre rupi (scene_pianure.rupe: le cenge chiare, le crepe in
+    verticale, chiara in cima e scura in fondo, l'erba che pende dal bordo, la bocca della grotta), dritta"""
     import scene_pianure as sp
     H = C.shape[0]
     M = 12                                          # colonne in piu' a destra: niente orlo scuro sul bordo della mappa
@@ -121,8 +111,8 @@ def dipingi_rupe(C, cima):
     c = np.concatenate([cima, np.repeat(cima[-1:], M)])
     yy = np.arange(H)[:, None]
     alto = yy < c[None, :]
-    alto[:, :RUPE_X0 - M] = yy < c[None, RUPE_X0 - M:RUPE_X0 - M + 1]
-    sp.rupe(out, alto, FACCIA, np.random.default_rng(71), seme=71)
+    alto[:, :RUPE_X0] = False                       # a ponente il ripiano finisce dritto
+    sp.rupe(out, alto, FACCIA, np.random.default_rng(71), caverne=[GROTTA], seme=71)
     C = C.copy()
     C[:, RUPE_X0:] = np.rint(out[:, RUPE_X0:W]).astype(int)
     return C
@@ -151,17 +141,18 @@ def lago(C):
     R = on.prato_rifatto('albero', H)
     C = C.copy()
     C[vecchio] = np.rint(R[vecchio]).astype(int)
-    # dove la cima nuova e' piu' bassa di quella di prima, la pietra di prima sopra la cima torna prato
+    # la pietra della rupe di prima (e la sua bocca scura) fuori dalla parete nuova torna prato: sopra la cima e,
+    # davanti alla grotta, sotto il piede
     roccia = np.zeros((H, W), bool)
-    for c in PIETRA:
+    for c in PIETRA + [(24, 22, 36)]:
         roccia |= np.all(C == np.array(c), -1)
-    su = roccia & (yy < cima[None, :]) & (yy >= 140) & (xx >= RUPE_X0)
+    su = roccia & ~rupe & ~lag & (yy >= 140) & (yy < 340) & (xx >= RUPE_X0 - 4)
     C[su] = np.rint(R[su]).astype(int)
     # il fiume nuovo fino al bordo della rupe
     C[fiume & (yy < cima[None, :])] = CORPO
     C = dipingi_rupe(C, cima)
     C[lag] = CORPO
-    return C, lag | rupe
+    return C, lag | (rupe & ~bocca())
 
 
 def _lumi(X, Y):
@@ -234,13 +225,13 @@ def luci(img, n=N_LUCI):
 
 # ---------------------------------------------------------------- i pezzi e le luci
 NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
-RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1050, 214),
-        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1180, 200), ('pezzi/pianure/masso_bagnato.png', 1140, 214),
-        ('pezzi/pianure/sporgenza_bagnata_1.png', 1104, 250),
-        ('pezzi/pianure/sporgenza_bagnata_2.png', 1139, 264),
+RIVA = [('pezzi/ruscello/fusi/masso_muschio_1.png', 1050, 214),
+        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1180, 200), ('pezzi/pianure/masso_bagnato.png', 1140, 232),
+        ('pezzi/pianure/sporgenza_bagnata_1.png', 1104, 268),
+        ('pezzi/pianure/sporgenza_bagnata_2.png', 1139, 282),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
         ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 968, 322), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
-        ('pezzi/pasto/fusi/sasso_5.png', 990, 452), ('pezzi/pasto/fusi/sassolino_3.png', 1000, 460),
+        ('pezzi/pasto/fusi/sasso_5.png', 990, 452), ('pezzi/pasto/fusi/sassolino_3.png', 986, 466),
         ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646), ('pezzi/pasto/fusi/sasso_4.png', 1104, 650)]
 
 

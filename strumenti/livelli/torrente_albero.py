@@ -255,10 +255,7 @@ def cascata(top, bot, fonte=None, seme=0, sopra=SOPRA, lago=(120, 200, 210)):
         """di quanto rientra il velo a sinistra e a destra (negativo: esce) alla riga Y, al fotogramma f"""
         out = []
         for xe, fi in ((0, fi_s), (larga - 1, fi_d)):
-            v = max(0.0, vcol(xe, Y))
-            apre = (3.5 if grande else 1.5) * v ** 1.6
-            A = (0.5 + 1.1 * v) if grande else (0.3 + 0.6 * v)
-            m = int(round(-apre + A * np.sin(2 * np.pi * (Y / (13.0 if xe == 0 else 11.0) - f / float(N)) + fi)))
+            m = 0                                              # i fianchi dritti (Bru: "niente obliquo")
             yl = Y - t[xe]
             if 0 <= yl < 3:                                    # le spalle tonde
                 m = max(m, (2, 1, 0)[yl])
