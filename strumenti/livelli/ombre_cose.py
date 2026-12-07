@@ -412,7 +412,10 @@ def rifai(zona, prima='f84115f'):
         # il torrente sopra la rupe largo come quello sotto (torrente_albero.py), prima delle ombre e dell'acqua
         import torrente_albero as ta
         C, nuova = ta.allarga(C)
-        ta.chiudi_passi(nuova)
+        # a destra la rupe di massi e il lago sotto la cascata (lago_albero.py)
+        import lago_albero as la
+        C, via = la.lago(C)
+        ta.chiudi_passi(nuova | via)
     H = C.shape[0]
     R = on.prato_rifatto(zona, H)
     kC, kR = on._indici(C), on._indici(R)
