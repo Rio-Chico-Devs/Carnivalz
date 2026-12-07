@@ -214,50 +214,65 @@ def trama_fontana(larga, P, seme, fasce=True):
     return T
 
 
-def cascata(larga, alta, seme=0, sopra=SOPRA, schiuma=True, lago=(120, 200, 210)):
-    """i fotogrammi di una cascata larga 'larga', alta 'alta' (dal bordo al lago), con 'sopra' righe prima del bordo.
-    Come le cadute della fontana di pietra (Bru: "prendi esempio dall'animazione che avevi fatto sulla fontana di
-    pietra"): la trama dei trattini verticali e delle fasce chiare SCORRE in giu' (le fasce scendono come ondate), il
-    contorno scuro della pietra ai fianchi, in fondo la fascia chiara piu' larga della caduta e gli spruzzi che
-    tremano di un pixel (ogni pixel prende quello accanto, a destra o a sinistra, e cambia ogni due fotogrammi).
-    La sagoma resta quella di prima (Bru: "troppo squadrata"): la lingua del fiume sul bordo, le spalle tonde, i
-    fianchi che ondeggiano e si aprono a ventaglio. Prima del bordo il fiume accelera; la roccia accanto e' bagnata;
-    sul lago la pozza rimescolata, la schiuma, la nebbiolina, l'onda e i pezzetti di schiuma. Torna fotogrammi e piede"""
-    sotto = max(6, larga // 3 + 3) if schiuma else 4
-    fuori = max(5, larga // 3)
-    W_, H_ = larga + 2 * fuori, sopra + alta + sotto
-    cx = (W_ - 1) / 2.0
-    yb = sopra + alta
-    P = N * PASSO_TRAMA
-    T = trama_fontana(larga, P, seme, fasce=False)
-    bocca = 3 if larga > 12 else 1
-    fi_s, fi_d = 2 * np.pi * _h(seme, 24), 2 * np.pi * _h(seme, 25)
+def cascata(top, bot, fonte=None, seme=0, sopra=SOPRA, lago=(120, 200, 210)):
+    """i fotogrammi della cascata, colonna per colonna (Bru: "la cascata e' piu' piccola in larghezza del fiume";
+    "i colori devono blendare bene con lago e fiume ... per ora sembra ancora un elemento separato"):
+    - top, bot: per ogni colonna, la riga della mappa dove finisce il fiume (il labbro: lo spigolo della rupe e' in
+      diagonale, la cascata lo segue) e quella dove comincia il lago; larga quanto il fiume;
+    - fonte: per ogni colonna, i colori del fiume appena sopra il labbro (righe x colonne, come indici di acque.PAL:
+      fascia, fondo): il corpo e' il fiume stesso che cade, stirato in giu' (ogni riga del fiume tre righe di velo) e
+      che scorre; scendendo si schiarisce (l'acqua prende aria: la fascia di acque.PAL va verso la riva), a destra un
+      gradino piu' scuro (l'ombra), ai fianchi un gradino piu' scuro e niente contorno;
+    - sopra il corpo come Slynyrd: la bocca coi riflessi e la cresta di schiuma, le fasce che scendono incurvandosi e
+      scurendosi e si rompono in fondo; gli spruzzi che tremano e quelli che saltano a tempo con le fasce;
+    - la sagoma: la lingua del fiume sul labbro, le spalle tonde, i fianchi che ondeggiano e si aprono a ventaglio.
+    Torna i fotogrammi, il piede, la riga della mappa della cima del pezzo e il margine a sinistra"""
+    import acque
+    PAL = acque.PAL
+    top, bot = np.asarray(top, int), np.asarray(bot, int)
+    larga = len(top)
     grande = larga > 12
+    fuori = max(5, larga // 3)
+    sotto = max(6, larga // 3 + 3)
+    Y0 = int(top.min()) - sopra
+    t, b = top - Y0, bot - Y0
+    W_, H_ = larga + 2 * fuori, int(b.max()) + sotto
+    cx = (W_ - 1) / 2.0
+    Ls = fonte.shape[0] if fonte is not None else 16
+    T = trama_fontana(larga, N * PASSO_TRAMA, seme, fasce=False)
+    bocca = 3 if grande else 1
+    fi_s, fi_d = 2 * np.pi * _h(seme, 24), 2 * np.pi * _h(seme, 25)
+    sfaso = [int(_h(seme, x, 36) * 3) for x in range(larga)]
 
-    def fianchi(y, f):
-        """di quanto rientra il velo a sinistra e a destra (negativo: esce) alla riga y, al fotogramma f"""
-        v = y / float(max(1, alta))
-        apre = (3.5 if grande else 1.5) * v ** 1.6
-        A = (0.5 + 1.1 * v) if grande else (0.3 + 0.6 * v)
-        ms = int(round(-apre + A * np.sin(2 * np.pi * (y / 13.0 - f / float(N)) + fi_s)))
-        md = int(round(-apre + A * np.sin(2 * np.pi * (y / 11.0 - f / float(N)) + fi_d)))
-        if y < 3:                                    # le spalle tonde
-            ms, md = max(ms, (2, 1, 0)[y]), max(md, (2, 1, 0)[y])
-        return ms, md
+    def col_(x):
+        return min(larga - 1, max(0, x))
+
+    def vcol(x, Y):
+        xx = col_(x)
+        return (Y - t[xx]) / float(max(1, b[xx] - t[xx]))
+
+    def fianchi(Y, f):
+        """di quanto rientra il velo a sinistra e a destra (negativo: esce) alla riga Y, al fotogramma f"""
+        out = []
+        for xe, fi in ((0, fi_s), (larga - 1, fi_d)):
+            v = max(0.0, vcol(xe, Y))
+            apre = (3.5 if grande else 1.5) * v ** 1.6
+            A = (0.5 + 1.1 * v) if grande else (0.3 + 0.6 * v)
+            m = int(round(-apre + A * np.sin(2 * np.pi * (Y / (13.0 if xe == 0 else 11.0) - f / float(N)) + fi)))
+            yl = Y - t[xe]
+            if 0 <= yl < 3:                                    # le spalle tonde
+                m = max(m, (2, 1, 0)[yl])
+            out.append(m)
+        return out
 
     def lingua(x):
-        """quante righe sotto lo spigolo arriva ancora la superficie del fiume (piu' in mezzo)"""
         e = (x - (larga - 1) / 2.0) / ((larga + 1) / 2.0)
         return int(round((2.6 if grande else 1.0) * max(0.0, 1 - e * e)))
 
-    def fascia(x, y, f):
-        """il tono della fascia che passa per (x, y) al fotogramma f, o None: si incurva di piu' scendendo (le punte
-        restano su), si scurisce (il riflesso, poi il chiaro) e in fondo si rompe a pezzi e poi a puntini; i pezzi
-        rotti restano gli stessi mentre la fascia scende (dipendono dalla fascia, non dalla riga)"""
-        v = y / float(max(1, alta))
+    def fascia(x, Y, v, f):
         e = (x - (larga - 1) / 2.0) / (larga / 2.0 + 1)
         sag = int(round(((1.4 + 4.2 * v) if grande else 0.4 + 1.0 * v) * (1 - e * e)))
-        q = (y - sag) - f * VEL_FASCE
+        q = (Y - sag) - f * VEL_FASCE
         p, idb = q % D_FASCE, q // D_FASCE
         if v < 0.3:
             return 0 if p == 0 else 1 if p == 1 else None
@@ -266,192 +281,210 @@ def cascata(larga, alta, seme=0, sopra=SOPRA, schiuma=True, lago=(120, 200, 210)
         if v < 0.82:
             return 1 if p == 0 and _h(seme, idb, x // 2, 29) < 0.75 else None
         return 1 if p == 0 and _h(seme, idb, x // 3, 30) < 0.3 else None
-    # gli spruzzi in fondo (la fontana: SPRUZZI): un disegno fermo di chiari, e ogni fotogramma ogni pixel prende il
-    # vicino a destra o a sinistra; piu' largo della caduta, piu' fitto di luce in mezzo
-    alto_s = (6 if grande else 3)
-    largo_s = larga + (2 * 4 + 4 if grande else 4)
+
+    def corpo(x, xx, Y, v, f, md, ms):
+        """il colore del fiume che cade in (x, Y)"""
+        if fonte is None:
+            tt = T[(Y - f * PASSO_TRAMA) % (N * PASSO_TRAMA), xx]
+            return TONI[tt]
+        fi, li = fonte[((Y + sfaso[xx]) // 3 - f) % Ls, xx]   # ogni colonna sfasata: scie, non blocchi in fila
+        fi2 = max(1, fi - int(round(1.6 * v)))              # l'acqua prende aria: verso il chiaro
+        if larga - 1 - md - x < max(2, larga // 10) or x == ms:
+            fi2 = min(4, fi2 + 1)                           # l'ombra a destra e i fianchi: un gradino piu' scuro
+        return tuple(int(q) for q in PAL[fi2][li])
+    # gli spruzzi in fondo (la fontana: SPRUZZI): un disegno fermo di chiari, posato colonna per colonna sul pelo
+    # dell'acqua; ogni fotogramma ogni pixel prende il vicino a destra o a sinistra
+    alto_s = 6 if grande else 3
+    largo_s = larga + (12 if grande else 4)
     sx0 = int(round(cx - largo_s / 2.0))
     spr = np.full((alto_s + 3, largo_s), -1, int)
     for yy in range(alto_s + 3):
         for xx in range(largo_s):
             e = abs((xx - (largo_s - 1) / 2.0) / (largo_s / 2.0))
-            q = yy / float(alto_s)                      # 0 in alto, 1 al pelo dell'acqua
+            q = yy / float(alto_s)
             if e > 0.55 + 0.45 * min(1.0, q) or (q > 1 and e > 0.95 - 0.15 * (q - 1) * 3):
                 continue
             r = _h(seme, xx, yy, 26)
             spr[yy, xx] = 0 if r < 0.35 + 0.3 * (1 - e) else 1 if r < 0.75 else 2
+
+    def pelo(xc):
+        """la riga del pelo dell'acqua sotto la colonna del pezzo xc"""
+        return int(b[col_(int(round(xc)) - fuori)])
     fot = []
     for f in range(N):
         a = np.zeros((H_, W_, 4))
-        # il fiume prima del bordo: l'acqua accelera verso il labbro
+        # il fiume prima del labbro: l'acqua accelera
         for j in range(larga // 2):
             x = int(_h(seme, j, 4) * (larga - 2))
-            y = (int(_h(seme, j, 5) * sopra * 2) + f * 2) % (sopra * 2) - sopra
-            if 0 <= y < sopra:
-                q = y / float(sopra)
+            yrel = (int(_h(seme, j, 5) * sopra * 2) + f * 2) % (sopra * 2) - sopra
+            if 0 <= yrel < sopra:
+                q = yrel / float(sopra)
                 if _h(seme, j, 15) < 0.3 + 0.7 * q:
                     w = 2 + int(_h(seme, j, 16) * 2)
                     for xx in range(x, min(larga, x + w)):
-                        _mischia(a, y, xx + fuori, BIANCO, 110 + 145 * q)
+                        _mischia(a, t[xx] - sopra + yrel, xx + fuori, BIANCO, 110 + 145 * q)
         for x in range(larga):
-            _mischia(a, sopra - 2, x + fuori, BIANCO, 70)
-            _mischia(a, sopra - 1, x + fuori, BIANCO, 120)
-        for y in range(alta):
-            v = y / float(max(1, alta))
-            ms, md = fianchi(y, f)
-            for dx, al in ((1, 90), (2, 45), (3, 18)):            # la roccia bagnata ai lati
-                for x in (ms - dx, larga - md - 1 + dx):
-                    _mischia(a, sopra + y, x + fuori, ORLO, al * (0.55 + 0.45 * v))
+            _mischia(a, t[x] - 2, x + fuori, BIANCO, 55)
+            _mischia(a, t[x] - 1, x + fuori, BIANCO, 100)
+        for Y in range(int(t.min()), int(b.max())):
+            ms, md = fianchi(Y, f)
+            for dx, al in ((1, 90), (2, 45), (3, 18)):          # la roccia bagnata ai lati
+                for x, xe in ((ms - dx, 0), (larga - md - 1 + dx, larga - 1)):
+                    v = vcol(xe, Y)
+                    if 0 <= v < 1:
+                        _mischia(a, Y, x + fuori, ORLO, al * (0.55 + 0.45 * v))
             for x in range(ms, larga - md):
-                xx = min(larga - 1, max(0, x))
+                xx = col_(x)
+                if Y < t[xx] or Y >= b[xx]:
+                    continue
+                yl = Y - t[xx]
+                v = yl / float(max(1, b[xx] - t[xx]))
                 lt = lingua(xx)
-                if y < lt:
-                    col = RIVA_COL                         # la superficie che si gonfia oltre lo spigolo
-                elif y == lt:
-                    col = BIANCO                           # il labbro, curvo
-                elif y == lt + 1:
+                if yl < lt:
+                    col = corpo(x, xx, Y, 0.0, f, md, ms)       # la superficie che si gonfia oltre lo spigolo
+                elif yl == lt:
+                    col = BIANCO                                # il labbro, curvo
+                elif yl == lt + 1:
                     col = LUCE
                 else:
-                    t = T[(y - f * PASSO_TRAMA) % P, xx]
-                    dd = larga - 1 - md - x
-                    if dd < max(2, larga // 10) and t in (0, 1, 2):
-                        t = 3                              # l'ombra a destra (la luce viene da sinistra)
-                    if y - lt - 2 < bocca:
-                        # la bocca (Slynyrd: "brighter with lots of reflections"): riflessi che brillano
-                        r = _h(seme, xx, y, f // 2, 28)
-                        t = 0 if r < 0.35 else 1 if r < 0.8 else t
+                    col = corpo(x, xx, Y, v, f, md, ms)
+                    if yl - lt - 2 < bocca:
+                        r = _h(seme, xx, yl, f // 2, 28)        # la bocca: riflessi che brillano
+                        col = LUCE if r < 0.35 else CHIARO if r < 0.8 else col
                     else:
-                        fb = fascia(xx, y, f)
+                        fb = fascia(xx, Y, v, f)
                         if fb is not None:
-                            t = fb
-                    col = TONI[t]
-                if (x == ms or x == larga - md - 1) and y > lt:
-                    col = CONTORNO                         # il contorno contro la pietra, come la fontana
+                            col = TONI[fb]
                 px_ = x + fuori
                 if 0 <= px_ < W_:
-                    a[sopra + y, px_, :3] = col
-                    a[sopra + y, px_, 3] = 255
-        # la cresta di schiuma sul labbro: piccoli ciuffi bianchi che si accendono e si spengono
+                    a[Y, px_, :3] = col
+                    a[Y, px_, 3] = 255
+        # la cresta di schiuma sul labbro
         for j in range(max(1, larga // 4)):
             x = int(_h(seme, j, f // 2, 32) * larga)
-            y = sopra + lingua(min(larga - 1, x)) - 1
             r_ = 0.7 + 0.6 * _h(seme, j, f // 2, 33)
-            _blob(a, x + fuori, y, r_ * 1.3, r_, BIANCO)
-        if schiuma:
-            # la pozza rimescolata, del colore del lago, coi veli bianchi che sfumano: nessun contorno
-            for yy in range(yb - 2, H_):
-                for xx in range(W_):
-                    e = ((xx - cx) / (W_ / 2.0)) ** 2 + ((yy - (yb + 1)) / float(sotto)) ** 2
-                    if e < 1:
-                        a[yy, xx, :3] = lago
-                        a[yy, xx, 3] = 255 if e < 0.55 else int(255 * (1 - e) / 0.45)
+            _blob(a, x + fuori, t[col_(x)] + lingua(col_(x)) - 1, r_ * 1.3, r_, BIANCO)
+        # la pozza rimescolata, del colore del lago, coi veli bianchi: solo sotto il pelo dell'acqua di ogni colonna
+        for xx in range(W_):
+            yp = pelo(xx)
+            for yy in range(yp - 1, H_):
+                e = ((xx - cx) / (W_ / 2.0)) ** 2 + ((yy - (yp + 1)) / float(sotto)) ** 2
+                if e < 1:
+                    al = 255 if e < 0.55 else int(255 * (1 - e) / 0.45)
+                    c_ = np.array(lago, float)
                     if e < 0.6:
-                        al = int(110 * (1 - e / 0.6))
-                        a[yy, xx, :3] = (np.array(lago) * (255 - al) + np.array(BIANCO) * al) / 255.0
-            for j in range(2):                        # l'onda sul lago: bianca, si allarga e svanisce
-                r = ((f + j * N // 2) % N) / float(N)
-                rx, ry = largo_s / 2.0 + r * fuori, 3 + r * (sotto - 5)
-                for xx in range(W_):
-                    e = (xx - cx) / rx
-                    if abs(e) < 1 and (abs(e) > 0.35 or r > 0.5):
-                        y = int(round(yb + 2 + ry * np.sqrt(1 - e * e)))
-                        if y < H_ and a[y, xx, 3] > 0:
-                            _mischia(a, y, xx, BIANCO, 220 * (1 - r))
-            for j in range(6):                        # i pezzetti di schiuma che se ne vanno sul lago
-                fase = ((f / float(N)) + _h(seme, j, 17)) % 1.0
-                ang = (_h(seme, j, 18) - 0.5) * 2.6
-                dx = np.sin(ang) * (largo_s / 2.0 + fase * fuori)
-                dy = np.cos(ang) * (2 + fase * (sotto - 3))
-                x, y = int(round(cx + dx)), int(round(yb + 1 + dy))
-                if 0 <= y < H_ and 0 <= x < W_ - 1 and fase < 0.8:
+                        w_ = 110 * (1 - e / 0.6) / 255.0
+                        c_ = c_ * (1 - w_) + np.array(BIANCO) * w_
+                    if a[yy, xx, 3] == 0:
+                        a[yy, xx, :3] = c_
+                        a[yy, xx, 3] = al
+        for j in range(2):                                      # l'onda sul lago: si allarga e svanisce
+            r = ((f + j * N // 2) % N) / float(N)
+            rx, ry = largo_s / 2.0 + r * fuori, 3 + r * (sotto - 5)
+            for xx in range(W_):
+                e = (xx - cx) / rx
+                if abs(e) < 1 and (abs(e) > 0.35 or r > 0.5):
+                    y = int(round(pelo(xx) + 2 + ry * np.sqrt(1 - e * e)))
+                    if y < H_ and a[y, xx, 3] > 0:
+                        _mischia(a, y, xx, BIANCO, 220 * (1 - r))
+        for j in range(6):                                      # i pezzetti di schiuma che vanno via
+            fase = ((f / float(N)) + _h(seme, j, 17)) % 1.0
+            ang = (_h(seme, j, 18) - 0.5) * 2.6
+            x = int(round(cx + np.sin(ang) * (largo_s / 2.0 + fase * fuori)))
+            if 0 <= x < W_ - 1 and fase < 0.8:
+                y = int(round(pelo(x) + 1 + np.cos(ang) * (2 + fase * (sotto - 3))))
+                if 0 <= y < H_:
                     for xx in (x, x + 1):
                         a[y, xx, :3] = BIANCO
                         a[y, xx, 3] = 255
-        # gli spruzzi che tremano (come la fontana): ogni pixel prende il vicino, a destra o a sinistra
-        f2 = f // 2
+        f2 = f // 2                                             # gli spruzzi che tremano
         for yy in range(spr.shape[0]):
             for xx in range(largo_s):
                 if spr[yy, xx] < 0:
                     continue
                 xs = xx + ((xx * 7 + yy * 3 + f2) % 3) - 1
-                t = spr[yy, xs] if 0 <= xs < largo_s and spr[yy, xs] >= 0 else spr[yy, xx]
-                y, x = yb - alto_s + yy, sx0 + xx
+                tt = spr[yy, xs] if 0 <= xs < largo_s and spr[yy, xs] >= 0 else spr[yy, xx]
+                x = sx0 + xx
+                y = pelo(x) - alto_s + yy
                 if 0 <= y < H_ and 0 <= x < W_:
-                    a[y, x, :3] = TONI[t]
+                    a[y, x, :3] = TONI[tt]
                     a[y, x, 3] = 255
-        # la fascia chiara al pelo dell'acqua, piu' larga della caduta (la fontana: la riga chiara sotto la caduta)
-        for xx in range(largo_s + 2):
+        for xx in range(largo_s + 2):                           # la fascia chiara al pelo dell'acqua
             e = abs((xx - (largo_s + 1) / 2.0) / ((largo_s + 2) / 2.0))
             if e < 0.95 and _h(seme, xx, 27) < 0.9 - 0.4 * e:
-                y, x = yb + 1, sx0 - 1 + xx
+                x = sx0 - 1 + xx
+                y = pelo(x) + 1
                 if 0 <= y < H_ and 0 <= x < W_:
                     a[y, x, :3] = LUCE
                     a[y, x, 3] = 255
-        # un po' di schiuma che sale dagli spruzzi: poche palle piccole che si gonfiano e spariscono
-        n = max(3, largo_s // 5) if schiuma else 1
+        n = max(3, largo_s // 5)                                # la schiuma che sale dagli spruzzi
         for j in range(n):
             u = (j + 0.5) / float(n)
             campana = 1 - (2 * u - 1) ** 2
             fase = ((f / float(N)) + _h(seme, j, 12)) % 1.0
             gx = sx0 + u * largo_s + (_h(seme, j, 11) - 0.5) * 2
             r_ = (1.0 + 1.2 * campana) * (0.6 + 0.5 * np.sin(np.pi * fase)) if grande else 0.9
-            gy = yb - alto_s + 1 - fase * (3 + 3 * campana)
+            gy = pelo(gx) - alto_s + 1 - fase * (3 + 3 * campana)
             _blob(a, gx, gy, r_ * 1.2, r_, BIANCO)
-        # la nebbiolina: sbuffi bianchi trasparenti che salgono dalla base, si allargano e svaniscono
-        for j in range(max(3, larga // 4)):
+        for j in range(max(3, larga // 4)):                     # la nebbiolina
             fase = ((f / float(N)) + _h(seme, j, 20)) % 1.0
             gx = cx + (_h(seme, j, 21) - 0.5) * (larga + fuori)
-            gy = yb - 2 - fase * max(4, alta * 0.3)
+            gy = pelo(gx) - 2 - fase * max(4, (b.mean() - t.mean()) * 0.3)
             r_ = 1.5 + fase * max(2.0, larga / 7.0)
             al = 70 * (1 - fase) * min(1.0, fase * 5)
             for y in range(int(gy - r_), int(gy + r_) + 1):
                 for x in range(int(gx - r_ * 1.3), int(gx + r_ * 1.3) + 1):
                     if ((x - gx) / (r_ * 1.3)) ** 2 + ((y - gy) / r_) ** 2 <= 1:
                         _mischia(a, y, x, BIANCO, al)
-        # gli spruzzi a tempo col flusso: ogni volta che una fascia arriva in fondo (ogni D_FASCE / VEL_FASCE
-        # fotogrammi) saltano su delle gocce, che volano di lato e ricadono
-        giro = D_FASCE // VEL_FASCE
+        giro = D_FASCE // VEL_FASCE                             # gli spruzzi a tempo col flusso
         b_, eta = f // giro, f % giro
-        for j in range(4 if schiuma else 2):
+        for j in range(4):
             lato = -1 if j % 2 == 0 else 1
             x0_ = cx + lato * (0.15 + 0.35 * _h(seme, b_, j, 31)) * largo_s
             x = int(round(x0_ + lato * (1 + eta * (1.0 + _h(seme, b_, j, 34)))))
-            alto_ = 3 + 3 * _h(seme, b_, j, 23) if schiuma else 2
-            y = int(round(yb - alto_s + 1 - alto_ * np.sin(np.pi * (eta + 0.5) / giro)))
-            if 0 <= y < H_ and 0 <= x < W_:
-                a[y, x, :3] = BIANCO
-                a[y, x, 3] = 255
-                if schiuma and eta < giro - 1 and x + 1 < W_:
-                    a[y, x + 1, :3] = LUCE
-                    a[y, x + 1, 3] = 255
+            alto_ = 3 + 3 * _h(seme, b_, j, 23)
+            if 0 <= x < W_:
+                y = int(round(pelo(x) - alto_s + 1 - alto_ * np.sin(np.pi * (eta + 0.5) / giro)))
+                if 0 <= y < H_:
+                    a[y, x, :3] = BIANCO
+                    a[y, x, 3] = 255
+                    if eta < giro - 1 and x + 1 < W_:
+                        a[y, x + 1, :3] = LUCE
+                        a[y, x + 1, 3] = 255
         fot.append(a)
-    return fot, (W_ // 2, H_ - 1)
+    return fot, (W_ // 2, H_ - 1), Y0, fuori
 
 
-def posa_cascata():
-    """la cascata nella zona: largo quanto il torrente al labbro, dal labbro alla pozza; al posto della cascatella"""
-    r = subprocess.run(['git', '-C', REPO, 'show', '%s:art/livelli/albero.png' % OMBRE_DA], capture_output=True,
-                       check=True)
-    import io
-    C = np.asarray(Image.open(io.BytesIO(r.stdout)).convert('RGB')).astype(int)
-    C, _ = allarga(C)
+def posa_cascata(finale=None):
+    """senza 'finale' (prima delle ombre): la mappa col lago e i pezzi della riva (lago_albero.posa). Con 'finale' (la
+    mappa finita, RGB): la cascata, larga quanto il fiume sul labbro, dal labbro (colonna per colonna) al lago, coi
+    colori del fiume finito; la schiuma attorno al masso che la divide in cima"""
     import lago_albero as la
-    C, via = la.lago(C)
-    la.posa(C, via)
-    acq = _acqua(C)
+    if finale is None:
+        r = subprocess.run(['git', '-C', REPO, 'show', '%s:art/livelli/albero.png' % OMBRE_DA], capture_output=True,
+                           check=True)
+        import io
+        C = np.asarray(Image.open(io.BytesIO(r.stdout)).convert('RGB')).astype(int)
+        C, _ = allarga(C)
+        C, via = la.lago(C)
+        la.posa(C, via)
+        return
+    import acque
+    img = np.asarray(finale).astype(int)
+    H = img.shape[0]
+    acq = np.zeros(img.shape[:2], bool)
+    for c in acque.PAL.reshape(-1, 3):
+        acq |= np.all(img == c, -1)
     pezzi, an_ = [], {}
 
     def salva(nome, fot, piede, x0, y0):
         f_ = os.path.join(LIV, nome)
         rr._salva(fot[0], f_)
         rr._salva(np.concatenate(fot, 1), f_.replace('.png', '_fotogrammi.png'))
-        pezzi.append([nome, x0 + piede[0], y0 + piede[1], piede[0], piede[1]])
+        pezzi.append([nome, int(x0 + piede[0]), int(y0 + piede[1]), int(piede[0]), int(piede[1])])
         an_[nome] = {'file': nome.replace('.png', '_fotogrammi.png'), 'n': N, 'ms': MS}
-    # la cascata grande in mezzo al fiume nuovo (lago_albero.FIUME), dove arriva al bordo della rupe; ai lati, divise
-    # da due spuntoni di roccia, due cascatelle piccole (Bru: "qualche altra piccola cascata vicina")
-    # i massi sul bordo e il sassolino in fondo (lago_albero.RIVA) stanno davanti alla cascata: dove sono pieni,
-    # la cascata non si vede (l'acqua esce da dietro i massi, come nel riferimento 147)
-    davanti = np.zeros(C.shape[:2], bool)
+    # i massi (lago_albero.RIVA) stanno davanti alla cascata: dove sono pieni, la cascata non si vede
+    davanti = np.zeros(img.shape[:2], bool)
     sasso = None
     for (f_, x_, y_) in la.RIVA:
         if 1060 <= x_ <= 1200 and 195 <= y_ <= 300:
@@ -461,23 +494,59 @@ def posa_cascata():
             davanti[Y0:Y0 + m.shape[0], X0:X0 + m.shape[1]] |= m
             if 'masso_bagnato' in f_:
                 sasso = (m, Y0, X0, y_)
+    # il fiume sul labbro: le sue colonne, dove finisce ognuna (il labbro) e dove comincia il lago sotto
+    xs = np.nonzero(acq[190, 1060:1200])[0] + 1060
+    x0, x1 = int(xs.min()), int(xs.max())
+    top = np.array([next(y for y in range(185, H) if not acq[y, x]) for x in range(x0, x1 + 1)])
+    bot = np.array([next(y for y in range(top[j] + 1, H) if acq[y, x]) for j, x in enumerate(range(x0, x1 + 1))])
+    larga = x1 - x0 + 1
+    # i colori del fiume appena sopra il labbro, colonna per colonna, come indici di acque.PAL (fascia, fondo); dove
+    # la riga non e' acqua (la sabbia della riva), il pixel d'acqua piu' vicino nella riga
+    PAL = acque.PAL.reshape(-1, 3)
+    Ls = 16
+    fonte = np.zeros((Ls, larga, 2), int)
+    for j, x in enumerate(range(x0, x1 + 1)):
+        for k in range(Ls):
+            y = top[j] - 18 - (Ls - 1 - k)         # piu' a monte del bordo: il fiume col suo fondo (scuro in mezzo)
+            if acq[y, x]:
+                c = img[y, x]
+            else:
+                riga = np.nonzero(acq[y, x0 - 6:x1 + 7])[0] + x0 - 6
+                c = img[y, riga[np.abs(riga - x).argmin()]] if len(riga) else acque.PAL[2][1]
+            i = int(((PAL - c) ** 2).sum(1).argmin())
+            fonte[k, j] = (i // 4, i % 4)
+    ym = int(np.median(bot))
+    zona = img[ym + 3:ym + 8, (x0 + x1) // 2 - 6:(x0 + x1) // 2 + 7].reshape(-1, 3)
+    v_, n_ = np.unique(zona, axis=0, return_counts=True)
+    lago_ = tuple(int(q) for q in v_[n_.argmax()])
+    fot, piede, Y0c, fuori = cascata(top, bot, fonte, 0, lago=lago_)
+    Xc = x0 - fuori
 
-    def taglia(fot, x0, y0):
-        """dove i sassi stanno davanti la cascata non si vede; sul velo (sotto il bordo) l'acqua che sbatte sulla cima
-        di un sasso schizza bianca (tremola), e appena sotto il sasso, dove l'acqua gli gira attorno, c'e' la sua ombra"""
+    def scurisci(c):
+        """il colore d'acqua un gradino piu' scuro (la fascia dopo in acque.PAL)"""
+        i = int(((PAL - np.asarray(c)) ** 2).sum(1).argmin())
+        return acque.PAL[min(4, i // 4 + 1)][i % 4]
+
+    def taglia(fot, x0_, y0_):
+        """dove i sassi stanno davanti la cascata non si vede; sul velo l'acqua che sbatte sulla cima di un sasso
+        schizza bianca (ciuffi che tremano), sotto il sasso c'e' la sua ombra; sotto il masso del labbro l'acqua che
+        gli e' girata attorno si richiude a V (dentro piu' scura, i bordi chiari)"""
         h_, w_ = fot[0].shape[:2]
         cut = np.zeros((h_, w_), bool)
-        c_ = davanti[y0:y0 + h_, x0:x0 + w_]
+        c_ = davanti[y0_:y0_ + h_, x0_:x0_ + w_]
         cut[:c_.shape[0], :c_.shape[1]] = c_
         sotto_ = np.zeros_like(cut)
         for d in (1, 2, 3):
             sotto_[d:] |= cut[:-d]
         velo = np.zeros_like(cut)
-        velo[SOPRA + 10:] = True                       # sotto il labbro e le spalle dei massi del bordo
+        velo[SOPRA + 10:] = True
+        vu = None
+        if sasso is not None:
+            m, Ys, Xs, _ = sasso
+            ys_, xs_ = np.nonzero(m)
+            vu = (Ys + ys_.max() - y0_, Xs + (xs_.min() + xs_.max()) / 2.0 - x0_, (xs_.max() - xs_.min()) / 2.0)
         for f, a in enumerate(fot):
             acqua = (a[..., 3] > 200) & ~cut & velo
-            # le cime dei sassi che l'acqua colpisce: a gruppi (un sasso per gruppo), e sopra ognuna un ciuffo di
-            # schiuma a palle che tremano, non un contorno
             cime = []
             for xx in range(w_):
                 col = np.nonzero(cut[:, xx] & velo[:, xx])[0]
@@ -492,39 +561,39 @@ def posa_cascata():
             for g_ in gruppi:
                 gx = (g_[0][0] + g_[-1][0]) / 2.0
                 gy = min(q[1] for q in g_)
-                b = np.zeros(a.shape)
+                bb = np.zeros(a.shape)
                 for k in range(3):
                     r_ = 0.9 + 0.5 * abs(np.sin(np.pi * (f / float(N) + 0.33 * k)))
-                    _blob(b, gx + (k - 1) * 1.8, gy - 1 - (k % 2), r_ * 1.2, r_, BIANCO)
-                m_ = (b[..., 3] > 0) & acqua
+                    _blob(bb, gx + (k - 1) * 1.8, gy - 1 - (k % 2), r_ * 1.2, r_, BIANCO)
+                m_ = (bb[..., 3] > 0) & acqua
                 a[m_, :3] = BIANCO
             for (yy, xx) in zip(*np.nonzero(acqua & sotto_)):
                 if not np.all(a[yy, xx, :3] == BIANCO):
                     a[yy, xx, :3] = BLU_SCURO
+            if vu is not None:
+                # la V: dentro un solo gradino piu' scuro del colore che c'e', i bordi chiari a tratti
+                yv, xv, wv = vu
+                lun = 8
+                for k in range(1, lun + 1):
+                    w = (wv - 1) * (1 - k / float(lun))
+                    y = int(yv + k)
+                    if not 0 <= y < h_:
+                        continue
+                    for xx in range(int(xv - w - 1), int(xv + w + 2)):
+                        if 0 <= xx < w_ and a[y, xx, 3] > 200 and not cut[y, xx]:
+                            d = abs(xx - xv)
+                            if d <= w - 1 and not np.all(a[y, xx, :3] == BIANCO):
+                                a[y, xx, :3] = scurisci(a[y, xx, :3])
+                            elif w - 1 < d <= w + 0.5 and _h(xx, y, f // 2, 35) < 0.45:
+                                a[y, xx, :3] = LUCE
             a[cut, 3] = 0
         return fot
-    xs = np.nonzero(acq[175, 1040:1240])[0] + 1040
-    x0, x1 = int(xs.min()), int(xs.max())
-    cxm = (x0 + x1) // 2
-    bordo = next(y for y in range(175, C.shape[0]) if not acq[y, cxm])
-    for k, (a_, b_) in enumerate([(x0 + 2, x1 - 20), (x1 - 9, x1 - 2)]):
-        xc = (a_ + b_) / 2.0
-        larga = b_ - a_ + 1
-        fine = next(y for y in range(175, C.shape[0]) if not acq[y, int(xc)])
-        pozza = next(y for y in range(fine, C.shape[0]) if acq[y, int(xc)])
-        alta = pozza + 1 - bordo
-        zona = C[pozza + 3:pozza + 8, int(xc) - 6:int(xc) + 7].reshape(-1, 3)
-        v_, n_ = np.unique(zona, axis=0, return_counts=True)
-        lago_ = tuple(int(q) for q in v_[n_.argmax()])
-        fot, piede = cascata(larga, alta, k, schiuma=(k == 0), lago=lago_)
-        nome = CASCATA if k == 0 else CASCATELLA % (k - 1)
-        X, Y = a_ - (fot[0].shape[1] - larga) // 2, bordo - SOPRA
-        salva(nome, taglia(fot, X, Y), piede, X, Y)
-        print(nome, larga, 'x', alta, 'a', xc, 'bordo', bordo, x0, x1)
-    # dove il fiume urta il masso che divide la cascata: la schiuma attorno (un anello bianco che tremola, sul fiume
-    # prima del bordo), sotto il masso (il piede un pixel sopra il suo)
+    salva(CASCATA, taglia(fot, Xc, Y0c), piede, Xc, Y0c)
+    print('cascata larga', larga, 'da', x0, 'a', x1, '- labbro', top.min(), '..', top.max(), '- lago', bot.min(), '..',
+          bot.max())
+    # dove il fiume urta il masso che divide la cascata in cima: ciuffi di schiuma a monte, sotto il masso
     if sasso is not None:
-        m, Y0, X0, yp = sasso
+        m, Ys, Xs, yp = sasso
         pad = 3
         M = np.pad(m, pad)
 
@@ -533,26 +602,25 @@ def posa_cascata():
                 z = np.pad(q, 1)
                 q = q | z[:-2, 1:-1] | z[2:, 1:-1] | z[1:-1, :-2] | z[1:-1, 2:]
             return q
-        # solo a monte (sopra il mezzo del masso) e a ciuffi: macchie 2x2 piene che nascono e spariscono, non un
-        # contorno; l'acqua si gonfia contro il masso
         cy_ = np.nonzero(M.any(1))[0].mean()
         anello = gonfia(M, 2) & ~M
+        cand = [(yy, xx) for (yy, xx) in zip(*np.nonzero(anello)) if yy < cy_]
         fot = []
         for f in range(N):
             a = np.zeros(M.shape + (4,))
             for k in range(7):
                 fase = ((f / float(N)) + _h(k, 32)) % 1.0
-                cand = [(yy, xx) for (yy, xx) in zip(*np.nonzero(anello)) if yy < cy_]
                 yy, xx = cand[int(_h(k, 33) * len(cand))]
-                Ym, Xm = Y0 - pad + yy, X0 - pad + xx
-                if fase > 0.75 or Ym >= bordo or not acq[Ym, Xm]:
+                Ym, Xm = Ys - pad + yy, Xs - pad + xx
+                lab = top[min(larga - 1, max(0, Xm - x0))] if x0 <= Xm <= x1 else 0
+                if fase > 0.75 or Ym >= lab or not acq[Ym, Xm]:
                     continue
                 r_ = 0.9 + 0.6 * np.sin(np.pi * fase / 0.75)
                 _blob(a, xx + 0.5, yy + 0.5 - fase * 1.5, r_ * 1.2, r_, BIANCO)
             a[M] = 0
             fot.append(a)
-        piede = (M.shape[1] // 2, yp - 1 - (Y0 - pad))
-        salva(CASCATA.replace('.png', '_masso.png'), fot, piede, X0 - pad, Y0 - pad)
+        piede = (M.shape[1] // 2, yp - 1 - (Ys - pad))
+        salva(CASCATA.replace('.png', '_masso.png'), fot, piede, Xs - pad, Ys - pad)
     fp = os.path.join(LIV, 'albero_pezzi.json')
     pj = json.load(open(fp, encoding='utf-8'))
     pj['pezzi'] = [p for p in pj['pezzi'] if 'cascat' not in p[0]] + pezzi
@@ -730,6 +798,7 @@ if __name__ == '__main__':
         f.write(r.stdout)
     oc.rifai('albero')
     import lago_albero as la
+    posa_cascata(Image.open(os.path.join(LIV, 'albero.png')).convert('RGB'))
     la.posa_luci()
     corrente()
     onde()
