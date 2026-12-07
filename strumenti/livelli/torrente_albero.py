@@ -187,12 +187,17 @@ def posa_cascata():
     import io
     C = np.asarray(Image.open(io.BytesIO(r.stdout)).convert('RGB')).astype(int)
     C, _ = allarga(C)
+    import lago_albero as la
+    C, via = la.lago(C)
+    la.posa(C, via)
     acq = _acqua(C)
-    fine = next(y for y in range(C.shape[0]) if not acq[y].any()) - 1
-    pozza = next(y for y in range(fine + 1, C.shape[0]) if acq[y].any())
+    fine = next(y for y in range(C.shape[0]) if not acq[y, 960:1060].any()) - 1
+    xs = np.nonzero(acq[fine - 10, 960:1060])[0] + 960
+    cx0 = int(round((xs.min() + xs.max()) / 2.0))
+    pozza = next(y for y in range(fine + 1, C.shape[0]) if acq[y, cx0])
     # il velo comincia dove il torrente si stringe per cadere: largo quanto lui li'
     y0 = fine - 10
-    xs = np.nonzero(acq[y0])[0]
+    xs = np.nonzero(acq[y0, 960:1060])[0] + 960
     cx = (xs.min() + xs.max()) / 2.0
     larga = int(np.clip(xs.max() - xs.min() + 1, 30, 44))
     alta = pozza + 2 - y0
@@ -227,3 +232,5 @@ if __name__ == '__main__':
     with open(os.path.join(LIV, 'albero.png'), 'wb') as f:
         f.write(r.stdout)
     oc.rifai('albero')
+    import lago_albero as la
+    la.posa_luci()

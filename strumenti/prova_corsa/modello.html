@@ -699,8 +699,9 @@ kbd {
   // il pesciolino che salta (colori suoi, non dell'acqua): di fianco verso destra; in salita il muso su, in discesa giu'
   // (ogni colonna spostata di mezzo pixel per pixel dal mezzo: il corpo resta intero)
   const PESCE_COL = { D: "#3a5c7c", M: "#76a0b8", L: "#d4e6ea", W: "#ffffff", E: "#10141c", F: "#56809c" };
-  const PESCE_DIS = ["......FF...", "FF..DDDDDD.", ".FFDMMMMWED", "FF..LLLLLM.", ".....L....."];
-  const PESCE_SALTO = 0.8, PESCE_ALTO = 13, PESCE_VA = 11;
+  const PESCE_DIS = ["........FFF....", "FF....DDDDDDD..", ".FF.DDMMMMMMWD.", "..FDMMMMMMMMWED",
+    ".FF.LLLLLLLLLD.", "FF....LLLLLL...", "........L......"];
+  const PESCE_SALTO = 0.9, PESCE_ALTO = 17, PESCE_VA = 15;
   function h32(a) {
     a = a >>> 0;
     a = ((a ^ 61) ^ (a >>> 16)) >>> 0;
@@ -1017,7 +1018,7 @@ kbd {
   function fotogrammiPesce() {
     // i tre disegni del pesciolino (muso su, dritto, muso giu'), verso destra e a specchio: [tela, dx, dy dal mezzo]
     const out = {}, W = PESCE_DIS[0].length, H = PESCE_DIS.length, cx = (W - 1) >> 1;
-    for (const [nome, k] of [["su", 0.5], ["piatto", 0], ["giu", -0.5]]) {
+    for (const [nome, k] of [["su", 0.4], ["piatto", 0], ["giu", -0.4]]) {
       for (const verso of [1, -1]) {
         const px = [];
         for (let x = 0; x < W; x++) {

@@ -60,7 +60,7 @@ def gradini(N):
     return np.choose(np.clip(N, 0, 3), [0, GRADINI[1], GRADINI[2], GRADINI[3]])
 
 
-SENZA_OMBRA = ('cascat',)  # le cascatelle sono acqua che scende dalla rupe: niente ombra
+SENZA_OMBRA = ('cascat', 'lago_luci')  # le cascatelle sono acqua che scende dalla rupe: niente ombra
 
 
 def _allarga(m, r):

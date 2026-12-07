@@ -51,20 +51,6 @@
    55
   ],
   [
-   "pezzi/piante138/cespuglio_138_4.png",
-   1210,
-   330,
-   32,
-   44
-  ],
-  [
-   "pezzi/pasto/fusi/sasso_4.png",
-   1084,
-   344,
-   9,
-   15
-  ],
-  [
    "pezzi/piante138/albero_alto_grande_138.png",
    836,
    433,
@@ -93,25 +79,11 @@
    11
   ],
   [
-   "pezzi/pasto/fusi/sasso_4.png",
-   420,
-   450,
-   9,
-   15
-  ],
-  [
    "pezzi/pasto/fusi/sassolino_2.png",
    436,
    456,
    7,
    10
-  ],
-  [
-   "pezzi/piante138/albero_alto_138.png",
-   1236,
-   470,
-   104,
-   225
   ],
   [
    "pezzi/pianure/slime.png",
@@ -121,13 +93,6 @@
    25
   ],
   [
-   "pezzi/pasto/fusi/masso_basso_4.png",
-   210,
-   520,
-   15,
-   15
-  ],
-  [
    "pezzi/piante138/cespuglio_138_1.png",
    330,
    560,
@@ -135,39 +100,11 @@
    36
   ],
   [
-   "pezzi/pasto/fusi/sasso_5.png",
-   1110,
-   560,
-   9,
-   15
-  ],
-  [
-   "pezzi/pasto/fusi/sassolino_1.png",
-   1124,
-   566,
-   5,
-   8
-  ],
-  [
    "pezzi/pasto/fusi/sasso_2.png",
    950,
    600,
    8,
    12
-  ],
-  [
-   "pezzi/piante138/cespuglio_138_2.png",
-   700,
-   640,
-   22,
-   29
-  ],
-  [
-   "pezzi/piante138/cespuglio_138_3.png",
-   1236,
-   640,
-   34,
-   50
   ],
   [
    "pezzi/piante138/albero_alto_138_specchio.png",
@@ -191,13 +128,6 @@
    225
   ],
   [
-   "pezzi/piante138/albero_alto_138.png",
-   1180,
-   712,
-   104,
-   225
-  ],
-  [
    "pezzi/volante/volante_lungo.png",
    620,
    250,
@@ -205,11 +135,81 @@
    119
   ],
   [
+   "pezzi/pianure/ninfee_lago_0.png",
+   1150,
+   420,
+   45,
+   81
+  ],
+  [
+   "pezzi/pianure/ninfee_lago_1.png",
+   1230,
+   560,
+   35,
+   77
+  ],
+  [
+   "pezzi/pianure/ninfee_lago_2.png",
+   1080,
+   520,
+   35,
+   77
+  ],
+  [
+   "pezzi/piante138/cespuglio_138_7.png",
+   978,
+   330,
+   30,
+   48
+  ],
+  [
+   "pezzi/piante138/cespuglio_138_2.png",
+   968,
+   600,
+   22,
+   29
+  ],
+  [
+   "pezzi/pasto/fusi/sasso_5.png",
+   990,
+   452,
+   9,
+   15
+  ],
+  [
+   "pezzi/pasto/fusi/sassolino_3.png",
+   1000,
+   460,
+   6,
+   11
+  ],
+  [
+   "pezzi/pasto/fusi/masso_basso_4.png",
+   1012,
+   646,
+   15,
+   15
+  ],
+  [
+   "pezzi/pasto/fusi/sasso_4.png",
+   1104,
+   650,
+   9,
+   15
+  ],
+  [
    "pezzi/pianure/cascata_albero.png",
-   1011,
-   297,
-   24,
-   59
+   1010,
+   316,
+   22,
+   81
+  ],
+  [
+   "pezzi/pianure/lago_luci.png",
+   985,
+   296,
+   0,
+   0
   ]
  ]
 }

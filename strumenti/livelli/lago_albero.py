@@ -2,16 +2,16 @@
 l'impostazione e la tecnica: "siccome a destra non si va, fai che tutta la parte a destra e' occupata da un lago ...
 il laghetto sotto la cascata"; "rifacciamo proprio il fiume e la cascata sopra").
 
-  - la rupe a destra (da x RUPE_X0 al bordo) rifatta piu' alta, di massi tondi accatastati: ogni masso la luce in
-    alto a sinistra, l'ombra in basso a destra, le crepe scure fra un masso e l'altro, il muschio sopra quelli in
-    cima; sul bordo in alto l'erba del ripiano che pende sulla roccia a ciuffi;
+  - la rupe a destra (da x RUPE_X0 al bordo) piu' alta (FACCIA), con la stessa roccia di tutte le nostre rupi
+    (scene_pianure.rupe), coerente col resto della scena;
   - sotto la rupe il lago: dalla riva di sinistra (mossa) fino al bordo della mappa a destra e giu' fino alla riva in
     basso, dove l'acqua esce nel ruscello che va al ruscello di Radenna (com'era). L'acqua, il letto, le fasce e la
     sabbia li fa acque.statica come per tutta l'acqua ferma; qui solo dove c'e' acqua (e il prato dove c'era il
     torrente vecchio fuori dal lago);
   - sul lago le luci del fondo che si muovono e i luccichii del sole: un pezzo a fotogrammi sopra la mappa (le linee
     delle celle, piu' chiare dove l'acqua e' bassa);
-  - i pezzi: via quelli che finiscono nell'acqua o nella roccia; sulle rive sassi e cespugli, sull'acqua ninfee.
+  - i pezzi: via quelli che finiscono nell'acqua o nella roccia (e l'albero in basso a destra, la chioma sul lago);
+    sulle rive sassi e cespugli, sull'acqua le ninfee del ruscello (gli stessi gruppi, coi loro colori).
 
 Lo chiama ombre_cose.rifai('albero') sulla mappa di base (lago()); i pezzi e le luci torrente_albero.py (posa()).
 """
@@ -31,12 +31,11 @@ import ombre_nette as on           # noqa: E402
 LIV = rr.LIV
 W = 1280
 RUPE_X0 = 984                      # da qui a destra la rupe nuova (a sinistra resta: la bocca della grotta)
-FONDO_RUPE = 300                   # la riga dove la rupe entra nel lago
+FONDO_RUPE = 300                   # fin dove si cerca la cima della rupe di prima
+FACCIA = 64                        # quanto e' alta la parete nuova (da li' in giu' il lago)
 CORPO = (103, 196, 199)            # l'acqua nella mappa di base (acque.statica la riconosce e la rifa')
-# la pietra dei massi (i colori della rupe di prima): luce .. ombra, e le crepe
+# la pietra della rupe di prima (per trovarne la cima)
 PIETRA = [(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (73, 106, 104)]
-CREPA = (55, 60, 82)
-MUSCHIO = [(159, 228, 129), (133, 194, 100), (93, 155, 85), (59, 121, 67)]
 LUCI_LAGO = 'pezzi/pianure/lago_luci.png'
 N_LUCI, MS_LUCI = 8, 130
 
@@ -87,7 +86,7 @@ def maschere(C):
     c = np.convolve(np.pad(c, 3, mode='edge'), k, 'valid')
     cima = np.rint(c).astype(int)
     yy, xx = np.mgrid[0:H, 0:W]
-    fondo = FONDO_RUPE + np.rint(3 * np.sin(np.arange(W) / 17.0)).astype(int)
+    fondo = cima + FACCIA
     rupe = (xx >= RUPE_X0) & (yy >= cima[None, :]) & (yy < fondo[None, :])
     sx = np.array([riva_sinistra(y) for y in range(H)])
     sotto = np.array([riva_sotto(x) for x in range(W)])
@@ -97,68 +96,22 @@ def maschere(C):
     return rupe, lago, cima, fondo
 
 
-def massi(H, rupe, cima, fondo):
-    """i massi della rupe: [(cx, cy, rx, ry, fila)] a file accatastate, sfalsate, di misure diverse (i piu' grossi in
-    basso)"""
-    out = []
-    y = int(cima[RUPE_X0:].min()) - 4
-    fila = 0
-    while y < FONDO_RUPE + 10:
-        x = RUPE_X0 - 16 + int(_h(fila, 1) * 18)
-        while x < W + 30:
-            g = 1.0 + 0.25 * (y - 200) / 100.0
-            rx = (13 + _h(x, fila, 2) * 12) * g
-            ry = (10 + _h(x, fila, 3) * 7) * g
-            out.append((x + rx, y + ry * 0.9 + (_h(x, fila, 4) - 0.5) * 6, rx, ry, fila))
-            x += int(rx * 1.75)
-        y += int(15 * (1.0 + 0.25 * (y - 200) / 100.0))
-        fila += 1
-    return out
-
-
-def dipingi_rupe(C, rupe, cima, fondo):
-    """la rupe di massi tondi: per ogni pixel il masso piu' vicino (distanza a ellisse); la crepa dove due massi si
-    toccano; dentro, i toni dalla luce (in alto a sinistra) all'ombra; il muschio sopra i massi della cima"""
+def dipingi_rupe(C, cima):
+    """la parete nuova con la stessa roccia di tutte le nostre rupi (scene_pianure.rupe: le cenge chiare, le crepe
+    in verticale, chiara in cima e scura in fondo, l'erba che pende dal bordo), alta FACCIA; a sinistra di RUPE_X0
+    resta quella di prima (la bocca della grotta)"""
+    import scene_pianure as sp
     H = C.shape[0]
-    M = massi(H, rupe, cima, fondo)
-    ys, xs = np.nonzero(rupe)
-    best = np.full(len(ys), 9e9)
-    sec = np.full(len(ys), 9e9)
-    idx = np.zeros(len(ys), int)
-    for i, (cx, cy, rx, ry, _) in enumerate(M):
-        d = np.sqrt(((xs - cx) / rx) ** 2 + ((ys - cy) / ry) ** 2)
-        nuovo = d < best
-        sec = np.where(nuovo, best, np.minimum(sec, d))
-        idx = np.where(nuovo, i, idx)
-        best = np.where(nuovo, d, best)
-    out = C.copy()
-    for k, (y, x) in enumerate(zip(ys, xs)):
-        cx, cy, rx, ry, fila = M[idx[k]]
-        u, v = (x - cx) / rx, (y - cy) / ry
-        if sec[k] - best[k] < 0.12 or best[k] > 1.1:
-            out[y, x] = CREPA if sec[k] - best[k] < 0.06 or best[k] > 1.18 else PIETRA[4]
-            continue
-        luce = -0.55 * u - 0.83 * v                     # verso in alto a sinistra
-        giu = (y - cima[x]) / max(1.0, fondo[x] - cima[x])     # verso il lago la rupe e' all'ombra
-        if best[k] > 0.84:
-            t = 0 if luce > 0.5 else (4 if luce < -0.15 else 3)
-        else:
-            t = 1 if luce > 0.35 else (2 if luce > -0.3 else 3)
-        if giu > 0.72 and t < 4:
-            t += 1
-        out[y, x] = PIETRA[t]
-        # il muschio sopra i massi (fitto in cima, a chiazze piu' giu')
-        if v < -0.45 and best[k] < 1.0 and (y - cima[x] < 22 or _h(idx[k], 5) < 0.35) and \
-                _h(x // 3, y // 2, 9) < 0.9:
-            out[y, x] = MUSCHIO[1] if luce > 0.55 else (MUSCHIO[2] if luce > 0.1 else MUSCHIO[3])
-    # l'erba del ripiano che pende sul bordo: ciuffi di 1-4 pixel sotto la cima
-    for x in range(RUPE_X0, W):
-        n = int(_h(x // 2, 21) * 5) - 1
-        for d in range(max(0, n)):
-            y = cima[x] + d
-            if rupe[y, x]:
-                out[y, x] = MUSCHIO[1] if d == 0 else (MUSCHIO[2] if d < n - 1 else MUSCHIO[3])
-    return out
+    M = 12                                          # colonne in piu' a destra: niente orlo scuro sul bordo della mappa
+    out = np.concatenate([C, np.repeat(C[:, -1:], M, 1)], 1).astype(float)
+    c = np.concatenate([cima, np.repeat(cima[-1:], M)])
+    yy = np.arange(H)[:, None]
+    alto = yy < c[None, :]
+    alto[:, :RUPE_X0 - M] = yy < c[None, RUPE_X0 - M:RUPE_X0 - M + 1]
+    sp.rupe(out, alto, FACCIA, np.random.default_rng(71), seme=71)
+    C = C.copy()
+    C[:, RUPE_X0:] = np.rint(out[:, RUPE_X0:W]).astype(int)
+    return C
 
 
 def lago(C):
@@ -175,16 +128,21 @@ def lago(C):
     # il torrente vecchio sotto la rupe, fuori dal lago (e i sassolini della sua riva), torna prato (il prato del
     # seme della zona)
     prato = on._indici(C) >= 0
-    vecchio = (acq | cont) & (yy >= FONDO_RUPE - 12) & ~lag & (xx > 960)
+    vecchio = (acq | cont) & (yy >= fondo[None, :] - 4) & ~lag & ~rupe & (xx > 960)
     for _ in range(2):
         q = np.pad(vecchio, 1)
         vecchio |= (q[:-2, 1:-1] | q[2:, 1:-1] | q[1:-1, :-2] | q[1:-1, 2:]) & ~prato & ~lag & ~rupe
     R = on.prato_rifatto('albero', H)
     C = C.copy()
     C[vecchio] = np.rint(R[vecchio]).astype(int)
-    C = dipingi_rupe(C, rupe, cima, fondo)
+    C = dipingi_rupe(C, cima)
     C[lag] = CORPO
     return C, lag | rupe
+
+
+def _lumi(X, Y):
+    """dove l'acqua fonda lascia vedere le luci: chiazze larghe (fisse)"""
+    return 0.5 + 0.25 * np.sin(X / 23.0 + 0.7) * np.sin(Y / 19.0) + 0.25 * np.sin((X + Y) / 41.0)
 
 
 def luci(img, n=N_LUCI):
@@ -223,10 +181,10 @@ def luci(img, n=N_LUCI):
                 d = np.hypot(xw - px, yw - py)
                 f2 = np.where(d < f1, f1, np.minimum(f2, d))
                 f1 = np.minimum(f1, d)
-        linea = (f2 - f1 < 0.9) & mm
+        linea = (f2 - f1 < 0.9) & mm & ((prof < 20) | (_lumi(X, Y) > 0.55))
         a = np.zeros((Hh, Ww, 4))
         col = np.where((prof < 9)[..., None], np.array([212, 255, 242]),
-                       np.where((prof < 20)[..., None], np.array([150, 222, 230]), np.array([92, 160, 204])))
+                       np.where((prof < 20)[..., None], np.array([150, 222, 230]), np.array([74, 138, 186])))
         a[linea, :3] = col[linea]
         a[linea, 3] = 255
         # i luccichii: punti, trattini e stelle (come nel ruscello), a fotogrammi
@@ -248,3 +206,87 @@ def luci(img, n=N_LUCI):
                     a[yv, xv, 3] = 255
         fot.append(a)
     return fot, (int(x0), int(y0))
+
+
+# ---------------------------------------------------------------- i pezzi e le luci
+NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
+RIVA = [('pezzi/piante138/cespuglio_138_7.png', 978, 330), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
+        ('pezzi/pasto/fusi/sasso_5.png', 990, 452), ('pezzi/pasto/fusi/sassolino_3.png', 1000, 460),
+        ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646), ('pezzi/pasto/fusi/sasso_4.png', 1104, 650)]
+
+
+def _piede(f):
+    j = os.path.join(LIV, f.replace('.png', '.json'))
+    if os.path.exists(j):
+        return json.load(open(j))['piede']
+    for z in ('comparsa', 'pasto', 'ruscello'):
+        for p in json.load(open(os.path.join(LIV, z + '_pezzi.json'), encoding='utf-8'))['pezzi']:
+            if p[0] == f:
+                return [p[3], p[4]]
+    raise KeyError(f)
+
+
+def posa(C, via):
+    """i pezzi della zona: via quelli nel lago o nella parete; le ninfee (fuse col contorno mezzo trasparente),
+    i sassi e i cespugli sulla riva. C: la mappa col lago (per sapere dove), via: lago e parete"""
+    R = rr
+    fp = os.path.join(LIV, 'albero_pezzi.json')
+    pj = json.load(open(fp, encoding='utf-8'))
+    tieni = []
+    for p in pj['pezzi']:
+        x, y = int(p[1]), int(p[2])
+        if 'cascat' in p[0] or 'lago' in p[0]:
+            continue
+        if 0 <= y < via.shape[0] and 0 <= x < W and via[min(via.shape[0] - 1, y), x] and 'volante' not in p[0]:
+            continue
+        if p[0] in [r[0] for r in RIVA] or (x > 1100 and y > 600):      # la chioma finirebbe sul lago
+            continue
+        tieni.append(p)
+    # le ninfee: gli stessi gruppi del ruscello, coi colori e il contorno fuso di la' (i pezzi di ninfee_cullate,
+    # ricomposti: il gruppo del loto e quello dei fiori)
+    tav = np.asarray(Image.open(os.path.join(LIV, 'pezzi', 'ruscello', 'ninfee_cullate.png')).convert('RGBA'))
+    cul = json.load(open(os.path.join(LIV, 'pezzi', 'ruscello', 'ninfee_cullate.json'), encoding='utf-8'))['pezzi']
+    gruppi = []
+    for scelta in (lambda q: q[1] < 370, lambda q: q[1] >= 370):
+        qq = [q for q in cul if scelta(q)]
+        gx0, gy0 = min(q[0] for q in qq), min(q[1] for q in qq)
+        gx1, gy1 = max(q[0] + q[2] for q in qq), max(q[1] + q[3] for q in qq)
+        a = np.zeros((gy1 - gy0, gx1 - gx0, 4), np.uint8)
+        for (x, y, w, h, ax) in qq:
+            sub = tav[:h, ax:ax + w]
+            m = sub[..., 3] > 0
+            a[y - gy0:y - gy0 + h, x - gx0:x - gx0 + w][m] = sub[m]
+        gruppi.append(a)
+    for k, (n, fx, fy) in enumerate(NINFEE_LAGO):
+        a = gruppi[0 if 'loto' in n else 1]
+        nome = 'pezzi/pianure/ninfee_lago_%d.png' % k
+        Image.fromarray(a, 'RGBA').save(os.path.join(LIV, nome))
+        tieni.append([nome, fx, fy, a.shape[1] // 2, a.shape[0] - 1])
+    for (f, x, y) in RIVA:
+        px, py = _piede(f)
+        tieni.append([f, x, y, px, py])
+    pj['pezzi'] = tieni
+    with open(fp, 'w', encoding='utf-8') as fo:
+        json.dump(pj, fo, indent=1, ensure_ascii=False)
+        fo.write('\n')
+
+
+def posa_luci():
+    """le luci del lago, dalla mappa fatta: un pezzo a fotogrammi, sotto tutti gli altri (il piede in cima)"""
+    img = np.asarray(Image.open(os.path.join(LIV, 'albero.png')).convert('RGB')).astype(int)
+    fot, (x0, y0) = luci(img)
+    nome = os.path.join(LIV, LUCI_LAGO)
+    rr._salva(fot[0], nome)
+    rr._salva(np.concatenate(fot, 1), nome.replace('.png', '_fotogrammi.png'))
+    fp = os.path.join(LIV, 'albero_pezzi.json')
+    pj = json.load(open(fp, encoding='utf-8'))
+    pj['pezzi'] = [p for p in pj['pezzi'] if p[0] != LUCI_LAGO] + [[LUCI_LAGO, x0, y0, 0, 0]]
+    with open(fp, 'w', encoding='utf-8') as fo:
+        json.dump(pj, fo, indent=1, ensure_ascii=False)
+        fo.write('\n')
+    fz = os.path.join(LIV, 'albero.json')
+    pz = json.load(open(fz, encoding='utf-8'))
+    pz['animati'][LUCI_LAGO] = {'file': LUCI_LAGO.replace('.png', '_fotogrammi.png'), 'n': N_LUCI, 'ms': MS_LUCI}
+    with open(fz, 'w', encoding='utf-8') as fo:
+        json.dump(pz, fo, indent=1, ensure_ascii=False)
+        fo.write('\n')
