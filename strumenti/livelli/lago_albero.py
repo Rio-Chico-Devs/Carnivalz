@@ -36,17 +36,19 @@ W = 1280
 RUPE_X0 = 700                      # da qui a destra la parete
 CIMA = 226                         # la riga della cima: una sola
 FACCIA = 64                        # quanto e' alta: il piede a CIMA + FACCIA, dappertutto
-# il lago tondeggiante ma fatto di quadretti (Bru: "creare figure rotondeggianti con altri quadrati come si fa coi
-# pixel ... che rispettino i quadranti della griglia"): una forma tonda (un'ellisse un po' squadrata: mezzo x, y,
-# mezza larghezza, mezza altezza, esponente) presa a celle di GRIGLIA pixel, intere: o tutta acqua o tutta riva; la
-# riva fa gli scalini delle celle, solo dritti. In alto lo taglia il piede della parete; a destra esce dalla mappa
+# il lago tondeggiante (Bru: "creare figure rotondeggianti ... che rispettino i quadranti della griglia"; poi:
+# "eliminiamo gli spigoli"): un rettangolo coi lati dritti sugli assi e gli angoli tondi, ogni angolo un quarto di
+# cerchio vero, a pixel (non piu' a scalini di celle), col centro su un nodo della GRIGLIA e il raggio in celle.
+# In alto lo taglia il piede della parete; a destra esce dalla mappa
 GRIGLIA = 16
 # il rettangolo del lago (sinistra, cima, destra fuori dalla mappa, fondo) e i raggi degli angoli tondi, in celle: in
-# alto a sinistra contro la parete piccolo, in basso a sinistra grande (verso il ruscello che esce); ogni angolo e' un
-# quarto di cerchio fatto a celle, come i cerchi in pixel art (gli scalini lunghi dove la riva e' quasi dritta, corti
-# dove gira)
+# alto a sinistra contro la parete piccolo, in basso a sinistra grande (verso il ruscello che esce)
 LAGO_RETT = (960, 288, 1296, 624)
 LAGO_RAGGI = (4, 8)
+# il ruscello che esce in basso: dritto, fra queste colonne (da, a esclusa); dove si attacca al lago, e dove il lago
+# tocca il piede della parete, gli spigoli rimasti si arrotondano con un raccordo di RACCORDO pixel
+USCITA = (1028, 1083)
+RACCORDO = 16
 GROTTA = (872, 32, 30)             # la bocca della grotta nella parete: mezzo, larghezza, altezza
 FONDO_RUPE = 300                   # le luci del lago: da qui in giu'
 CORPO = (103, 196, 199)            # l'acqua nella mappa di base (acque.statica la riconosce e la rifa')
@@ -87,10 +89,9 @@ def riva_sotto(x):
 
 
 def maschere(C, altro=None):
-    """la parete dritta (da RUPE_X0, dalla riga CIMA, alta FACCIA) e il lago sotto (LAGO_FORMA a celle di GRIGLIA)"""
+    """la parete dritta (da RUPE_X0, dalla riga CIMA, alta FACCIA) e il lago sotto (LAGO_RETT con gli angoli tondi,
+    il ruscello d'uscita dritto, i raccordi tondi)"""
     H = C.shape[0]
-    import torrente_albero as ta
-    acq = ta._acqua(C)
     cima = np.full(W, CIMA, int)
     fondo = cima + FACCIA
     yy, xx = np.mgrid[0:H, 0:W]
@@ -98,16 +99,25 @@ def maschere(C, altro=None):
     G = GRIGLIA
     x0, y0, x1, y1 = LAGO_RETT
     rt, rb = LAGO_RAGGI[0] * G, LAGO_RAGGI[1] * G
-    jj, ii = np.mgrid[0:(H + G - 1) // G, 0:(W + G - 1) // G]
-    mx, my = ii * G + G / 2.0, jj * G + G / 2.0
-    celle = (mx >= x0) & (mx < x1) & (my >= y0) & (my < y1)
+    px, py = xx + 0.5, yy + 0.5                     # il mezzo dei pixel
+    lago = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
     for (ax_, ay_, r_, su) in ((x0 + rt, y0 + rt, rt, True), (x0 + rb, y1 - rb, rb, False)):
-        angolo = (mx < ax_) & ((my < ay_) if su else (my > ay_))
-        celle &= ~angolo | ((mx - ax_) ** 2 + (my - ay_) ** 2 <= r_ * r_)
-    lago = np.kron(celle, np.ones((G, G), bool))[:H, :W] & (yy >= CIMA + FACCIA + 1)
-    # il ruscello che esce in basso: quello di prima, dove c'era, sotto il lago
-    lago |= acq & (yy > 560) & (xx > 990)
-    return rupe, lago, cima, fondo
+        angolo = (px < ax_) & ((py < ay_) if su else (py > ay_))
+        lago &= ~angolo | ((px - ax_) ** 2 + (py - ay_) ** 2 <= r_ * r_)
+    lago &= yy >= CIMA + FACCIA + 1
+    lago |= (xx >= USCITA[0]) & (xx < USCITA[1]) & (yy >= y1 - rb)      # il ruscello che esce in basso, dritto
+    return rupe, tondo(lago, RACCORDO), cima, fondo
+
+
+def tondo(m, r):
+    """gli spigoli di m arrotondati col raggio r: chiusa (le punte di terra fra l'acqua) e aperta (le punte d'acqua);
+    ai bordi della mappa niente (la forma continua di la')"""
+    import acque
+    k = 4 * r + 4
+    p = np.pad(m, k, mode='edge')
+    p = ~acque._entro(~acque._entro(p, r), r)
+    p = acque._entro(~acque._entro(~p, r), r)
+    return p[k:-k, k:-k]
 
 
 def bocca():
