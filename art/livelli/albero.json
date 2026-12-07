@@ -40,6 +40,21 @@
    "n": 20,
    "ms": 90
   },
+  "pezzi/pianure/ninfee_lago_0.png": {
+   "file": "pezzi/pianure/ninfee_lago_0_fotogrammi.png",
+   "n": 40,
+   "ms": 210
+  },
+  "pezzi/pianure/ninfee_lago_1.png": {
+   "file": "pezzi/pianure/ninfee_lago_1_fotogrammi.png",
+   "n": 40,
+   "ms": 210
+  },
+  "pezzi/pianure/ninfee_lago_2.png": {
+   "file": "pezzi/pianure/ninfee_lago_2_fotogrammi.png",
+   "n": 40,
+   "ms": 210
+  },
   "pezzi/pianure/cascata_albero.png": {
    "file": "pezzi/pianure/cascata_albero_fotogrammi.png",
    "n": 16,

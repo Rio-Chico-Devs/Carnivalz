@@ -219,8 +219,8 @@ def luci(img, n=N_LUCI):
 
 # ---------------------------------------------------------------- i pezzi e le luci
 NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
-RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1092, 226),
-        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1168, 226), ('pezzi/pianure/masso_bagnato.png', 1140, 214),
+RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1074, 210),
+        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1188, 198), ('pezzi/pianure/masso_bagnato.png', 1140, 214),
         ('pezzi/pianure/sporgenza_bagnata_1.png', 1104, 250),
         ('pezzi/pianure/sporgenza_bagnata_2.png', 1139, 264),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
@@ -294,6 +294,18 @@ def _piede(f):
     raise KeyError(f)
 
 
+N_CULLA, MS_CULLA = 40, 210
+
+
+def culla(k, x, y, t):
+    """come culla() della pagina: lo spostamento (dx, dy) della foglia k col mezzo in x, y, al tempo t (secondi)"""
+    T = 4.2
+    f = x * 0.03 + y * 0.045 + _h(k, 41) * 0.5
+    sx = np.sin(2 * np.pi * t / T - f)
+    sy = np.sin(2 * np.pi * t / (2 * T) - f * 1.3 + 1.1)
+    return int(round(sx)), (1 if sy > 0.6 else 0)
+
+
 def posa(C, via):
     """i pezzi della zona: via quelli nel lago o nella parete; le ninfee (fuse col contorno mezzo trasparente),
     i sassi e i cespugli sulla riva. C: la mappa col lago (per sapere dove), via: lago e parete"""
@@ -320,17 +332,37 @@ def posa(C, via):
         qq = [q for q in cul if scelta(q)]
         gx0, gy0 = min(q[0] for q in qq), min(q[1] for q in qq)
         gx1, gy1 = max(q[0] + q[2] for q in qq), max(q[1] + q[3] for q in qq)
-        a = np.zeros((gy1 - gy0, gx1 - gx0, 4), np.uint8)
-        for (x, y, w, h, ax) in qq:
-            sub = tav[:h, ax:ax + w]
-            m = sub[..., 3] > 0
-            a[y - gy0:y - gy0 + h, x - gx0:x - gx0 + w][m] = sub[m]
-        gruppi.append(a)
+        gruppi.append((qq, gx0, gy0, gx1 - gx0, gy1 - gy0))
+    # cullate come nel ruscello (Bru: "fai muovere le ninfee cosi' come abbiamo fatto sotto"): ogni foglia e ogni
+    # fiore del gruppo un pixel in qua e in la' e ogni tanto giu', piano, le vicine quasi insieme; la stessa culla
+    # della pagina (culla(): un giro ogni 4,2 secondi), qui a fotogrammi (il giro in giu' lungo il doppio, cosi' i
+    # fotogrammi tornano uguali)
+    an = {}
     for k, (n, fx, fy) in enumerate(NINFEE_LAGO):
-        a = gruppi[0 if 'loto' in n else 1]
+        qq, gx0, gy0, Wg, Hg = gruppi[0 if 'loto' in n else 1]
         nome = 'pezzi/pianure/ninfee_lago_%d.png' % k
-        Image.fromarray(a, 'RGBA').save(os.path.join(LIV, nome))
-        tieni.append([nome, fx, fy, a.shape[1] // 2, a.shape[0] - 1])
+        X0, Y0 = fx - Wg // 2, fy - (Hg - 1)           # dove sta il gruppo nella mappa
+        fot = []
+        for f in range(N_CULLA):
+            t = f * MS_CULLA / 1000.0
+            a = np.zeros((Hg + 1, Wg + 2, 4), np.uint8)
+            for j, (x, y, w, h, ax) in enumerate(qq):
+                dx, dy = culla(k * 100 + j, X0 + x - gx0 + w / 2.0, Y0 + y - gy0 + h / 2.0, t)
+                sub = tav[:h, ax:ax + w]
+                m = sub[..., 3] > 0
+                a[y - gy0 + dy:y - gy0 + dy + h, x - gx0 + 1 + dx:x - gx0 + 1 + dx + w][m] = sub[m]
+            fot.append(a)
+        Image.fromarray(fot[0], 'RGBA').save(os.path.join(LIV, nome))
+        Image.fromarray(np.concatenate(fot, 1), 'RGBA').save(os.path.join(LIV, nome.replace('.png', '_fotogrammi.png')))
+        tieni.append([nome, fx, fy, Wg // 2 + 1, Hg - 1])
+        an[nome] = {'file': nome.replace('.png', '_fotogrammi.png'), 'n': N_CULLA, 'ms': MS_CULLA}
+    fz = os.path.join(LIV, 'albero.json')
+    pz = json.load(open(fz, encoding='utf-8'))
+    pz['animati'] = {kk: v for kk, v in pz['animati'].items() if 'ninfee_lago' not in kk}
+    pz['animati'].update(an)
+    with open(fz, 'w', encoding='utf-8') as fo:
+        json.dump(pz, fo, indent=1, ensure_ascii=False)
+        fo.write('\n')
     for (f, x, y) in RIVA:
         px, py = _piede(f)
         tieni.append([f, x, y, px, py])
