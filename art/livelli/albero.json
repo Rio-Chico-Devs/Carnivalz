@@ -39,6 +39,16 @@
    "file": "pezzi/pianure/cascata_albero_fotogrammi.png",
    "n": 16,
    "ms": 70
+  },
+  "pezzi/pianure/cascatella_albero_0.png": {
+   "file": "pezzi/pianure/cascatella_albero_0_fotogrammi.png",
+   "n": 16,
+   "ms": 70
+  },
+  "pezzi/pianure/cascatella_albero_1.png": {
+   "file": "pezzi/pianure/cascatella_albero_1_fotogrammi.png",
+   "n": 16,
+   "ms": 70
   }
  },
  "limiti": [

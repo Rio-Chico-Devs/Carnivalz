@@ -79,13 +79,6 @@
    11
   ],
   [
-   "pezzi/pasto/fusi/sassolino_2.png",
-   436,
-   456,
-   7,
-   10
-  ],
-  [
    "pezzi/pianure/slime.png",
    742,
    486,
@@ -164,10 +157,17 @@
   ],
   [
    "pezzi/ruscello/fusi/masso_muschio_1.png",
-   1064,
-   228,
+   1092,
+   226,
    13,
    19
+  ],
+  [
+   "pezzi/ruscello/fusi/masso_muschio_9.png",
+   1168,
+   226,
+   17,
+   20
   ],
   [
    "pezzi/ruscello/fusi/masso_muschio_8.png",
@@ -227,10 +227,24 @@
   ],
   [
    "pezzi/pianure/cascata_albero.png",
-   1013,
-   318,
-   31,
-   95
+   1128,
+   285,
+   16,
+   83
+  ],
+  [
+   "pezzi/pianure/cascatella_albero_0.png",
+   1108,
+   283,
+   6,
+   81
+  ],
+  [
+   "pezzi/pianure/cascatella_albero_1.png",
+   1148,
+   274,
+   6,
+   72
   ],
   [
    "pezzi/pianure/lago_luci.png",

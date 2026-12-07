@@ -37,6 +37,10 @@ CORPO = (103, 196, 199)            # l'acqua nella mappa di base (acque.statica 
 # la pietra della rupe di prima (per trovarne la cima)
 PIETRA = [(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (73, 106, 104)]
 LUCI_LAGO = 'pezzi/pianure/lago_luci.png'
+# il fiume sul ripiano (Bru: la cascata "e' troppo attaccata alla riva, mettila piu' in la'"): entra dall'alto dove
+# entrava e curva verso il mezzo della rupe, dove cade nel lago lontano dalle rive
+FIUME = [(1057, -12), (1058, 50), (1076, 100), (1108, 135), (1126, 165), (1128, 200), (1128, 300)]
+LARGO_FIUME = 40
 N_LUCI, MS_LUCI = 8, 130
 
 
@@ -61,7 +65,7 @@ def riva_sotto(x):
     return 628 + 9 * np.sin(x / 31.0) + 4 * np.sin(x / 11.0 + 2.0)
 
 
-def maschere(C):
+def maschere(C, altro=None):
     """la rupe nuova (dalla cima della rupe di prima, colonna per colonna, fino a FONDO_RUPE) e il lago"""
     H = C.shape[0]
     import torrente_albero as ta
@@ -77,7 +81,8 @@ def maschere(C):
     c = cima.astype(float)
     vicino = np.zeros(W, bool)
     for x in range(RUPE_X0 - 8, W):
-        if acq[150:FONDO_RUPE, max(0, x - 6):x + 7].any():
+        if acq[150:FONDO_RUPE, max(0, x - 6):x + 7].any() or \
+                (altro is not None and altro[150:FONDO_RUPE, max(0, x - 6):x + 7].any()):
             vicino[x] = True
     c[vicino] = np.nan
     ok = ~np.isnan(c)
@@ -89,12 +94,6 @@ def maschere(C):
     fondo = cima + FACCIA
     rupe = (xx >= RUPE_X0) & (yy >= cima[None, :]) & (yy < fondo[None, :])
     sx = np.array([riva_sinistra(y) for y in range(H)])
-    # la conca dove cade la cascata: sotto il fiume la riva va a sinistra fino alla rupe di prima (RUPE_X0)
-    fiume = np.nonzero(acq[200, 960:1080])[0] + 960
-    f0 = int(fondo[int(fiume.mean())]) if len(fiume) else FONDO_RUPE
-    for y in range(f0, min(H, f0 + 56)):
-        t = (y - f0) / 56.0
-        sx[y] = min(sx[y], RUPE_X0 + (sx[y] - RUPE_X0) * t ** 2)
     sotto = np.array([riva_sotto(x) for x in range(W)])
     lago = (xx >= sx[:, None]) & (yy >= fondo[None, :] + 1) & (yy <= sotto[None, :]) & (xx >= RUPE_X0)
     # il ruscello che esce in basso: quello di prima, dove c'era, sotto il lago
@@ -124,29 +123,28 @@ def lago(C):
     """sulla mappa di base (RGB int): la rupe nuova e il lago; il prato dove c'era il torrente vecchio fuori dal lago.
     Torna la mappa e il lago (per i passi)"""
     import torrente_albero as ta
+    import scene_pianure as sp
     H = C.shape[0]
-    rupe, lag, cima, fondo = maschere(C)
+    fiume = sp.maschera_ruscello(H, FIUME, (LARGO_FIUME, LARGO_FIUME + 22))
+    rupe, lag, cima, fondo = maschere(C, fiume)
     acq = ta._acqua(C)
     cont = np.zeros(acq.shape, bool)
     for c in ta.CONTORNI:
         cont |= np.all(C == np.array(c), -1)
     yy, xx = np.mgrid[0:H, 0:W]
-    # il torrente vecchio sotto la rupe, fuori dal lago (e i sassolini della sua riva), torna prato (il prato del
-    # seme della zona)
+    # il torrente vecchio (sul ripiano e sotto la rupe, fuori dal lago e dal fiume nuovo), coi sassolini della sua
+    # riva, torna prato (il prato del seme della zona)
     prato = on._indici(C) >= 0
-    vecchio = (acq | cont) & (yy >= fondo[None, :] - 4) & ~lag & ~rupe & (xx > 960)
+    vecchio = (acq | cont) & ~lag & ~rupe & ~fiume & (xx > 960)
     for _ in range(2):
         q = np.pad(vecchio, 1)
-        vecchio |= (q[:-2, 1:-1] | q[2:, 1:-1] | q[1:-1, :-2] | q[1:-1, 2:]) & ~prato & ~lag & ~rupe
+        vecchio |= (q[:-2, 1:-1] | q[2:, 1:-1] | q[1:-1, :-2] | q[1:-1, 2:]) & ~prato & ~lag & ~rupe & ~fiume
     R = on.prato_rifatto('albero', H)
     C = C.copy()
     C[vecchio] = np.rint(R[vecchio]).astype(int)
+    # il fiume nuovo fino al bordo della rupe
+    C[fiume & (yy < cima[None, :])] = CORPO
     C = dipingi_rupe(C, cima)
-    # il fiume arriva dritto al bordo della rupe, largo com'e' (niente punta a V): le sue colonne fino alla cima
-    for x in range(960, 1080):
-        y1 = int(cima[x])
-        if acq[y1 - 16, x] or cont[y1 - 16, x]:
-            C[y1 - 16:y1, x] = CORPO if acq[y1 - 16, x] else C[y1 - 16, x]
     C[lag] = CORPO
     return C, lag | rupe
 
@@ -221,7 +219,8 @@ def luci(img, n=N_LUCI):
 
 # ---------------------------------------------------------------- i pezzi e le luci
 NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
-RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1064, 228),
+RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1092, 226),
+        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1168, 226),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
         ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 968, 322), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
         ('pezzi/pasto/fusi/sasso_5.png', 990, 452), ('pezzi/pasto/fusi/sassolino_3.png', 1000, 460),
