@@ -93,13 +93,6 @@
    36
   ],
   [
-   "pezzi/pasto/fusi/sasso_2.png",
-   950,
-   600,
-   8,
-   12
-  ],
-  [
    "pezzi/piante138/albero_alto_138_specchio.png",
    150,
    700,
@@ -170,6 +163,20 @@
    20
   ],
   [
+   "pezzi/pasto/fusi/sasso_2.png",
+   1140,
+   214,
+   8,
+   12
+  ],
+  [
+   "pezzi/pasto/fusi/sassolino_1.png",
+   1141,
+   282,
+   5,
+   8
+  ],
+  [
    "pezzi/ruscello/fusi/masso_muschio_8.png",
    1056,
    324,
@@ -227,23 +234,16 @@
   ],
   [
    "pezzi/pianure/cascata_albero.png",
-   1128,
-   285,
-   16,
-   83
+   1119,
+   290,
+   22,
+   88
   ],
   [
    "pezzi/pianure/cascatella_albero_0.png",
-   1108,
-   283,
-   6,
-   81
-  ],
-  [
-   "pezzi/pianure/cascatella_albero_1.png",
-   1148,
+   1149,
    274,
-   6,
+   7,
    72
   ],
   [

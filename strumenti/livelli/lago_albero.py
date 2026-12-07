@@ -220,7 +220,8 @@ def luci(img, n=N_LUCI):
 # ---------------------------------------------------------------- i pezzi e le luci
 NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
 RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1092, 226),
-        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1168, 226),
+        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1168, 226), ('pezzi/pasto/fusi/sasso_2.png', 1140, 214),
+        ('pezzi/pasto/fusi/sassolino_1.png', 1141, 282),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
         ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 968, 322), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
         ('pezzi/pasto/fusi/sasso_5.png', 990, 452), ('pezzi/pasto/fusi/sassolino_3.png', 1000, 460),

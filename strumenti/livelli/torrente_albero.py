@@ -232,7 +232,7 @@ def posa_cascata():
     x0, x1 = int(xs.min()), int(xs.max())
     cxm = (x0 + x1) // 2
     bordo = next(y for y in range(175, C.shape[0]) if not acq[y, cxm])
-    for k, (a_, b_) in enumerate([(x0 + 15, x1 - 15), (x0 + 3, x0 + 9), (x1 - 9, x1 - 3)]):
+    for k, (a_, b_) in enumerate([(x0 + 2, x1 - 20), (x1 - 9, x1 - 2)]):
         xc = (a_ + b_) / 2.0
         larga = b_ - a_ + 1
         fine = next(y for y in range(175, C.shape[0]) if not acq[y, int(xc)])
