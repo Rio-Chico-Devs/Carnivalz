@@ -96,7 +96,8 @@ def zona(nome):
         # le ninfee, a pezzi: non sono nella mappa, la pagina le culla sopra l'acqua (acque.py)
         nf = os.path.join(LIV, 'pezzi', 'ruscello', 'ninfee_cullate.json')
         with open(nf, encoding='utf-8') as f:
-            acqua['ninfee'] = {'img': uri(nf.replace('.json', '.png')), 'pezzi': json.load(f)['pezzi']}
+            nj = json.load(f)
+        acqua['ninfee'] = {'img': uri(nf.replace('.json', '.png')), 'pezzi': nj['pezzi'], 'pesce': nj['pesce']}
         z['acqua'] = acqua
         with open(os.path.join(ACQUA, 'pezzi', 'pezzi_anim.json'), encoding='utf-8') as f:
             anim = json.load(f)

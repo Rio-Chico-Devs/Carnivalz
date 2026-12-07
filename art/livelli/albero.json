@@ -10,11 +10,6 @@
  "prato": "albero_prato.png",
  "fiori": "albero_fiori.json",
  "animati": {
-  "pezzi/pianure/cascatella.png": {
-   "file": "pezzi/pianure/cascatella_fotogrammi.png",
-   "n": 6,
-   "ms": 90
-  },
   "pezzi/pianure/slime.png": {
    "file": "pezzi/pianure/slime_fotogrammi.png",
    "n": 4,
@@ -34,6 +29,11 @@
    "file": "pezzi/volante/volante_lungo_fotogrammi.png",
    "n": 48,
    "ms": 70
+  },
+  "pezzi/pianure/cascata_albero.png": {
+   "file": "pezzi/pianure/cascata_albero_fotogrammi.png",
+   "n": 8,
+   "ms": 80
   }
  },
  "limiti": [

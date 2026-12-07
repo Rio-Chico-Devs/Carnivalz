@@ -408,6 +408,11 @@ def rifai(zona, prima='f84115f'):
     import strada_zone as szn
     fm = os.path.join(LIV, zona + '.png')
     C = np.asarray(Image.open(fm).convert('RGB')).astype(int)
+    if zona == 'albero':
+        # il torrente sopra la rupe largo come quello sotto (torrente_albero.py), prima delle ombre e dell'acqua
+        import torrente_albero as ta
+        C, nuova = ta.allarga(C)
+        ta.chiudi_passi(nuova)
     H = C.shape[0]
     R = on.prato_rifatto(zona, H)
     kC, kR = on._indici(C), on._indici(R)

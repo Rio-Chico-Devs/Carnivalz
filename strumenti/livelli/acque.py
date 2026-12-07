@@ -56,6 +56,9 @@ LUCI = np.array([(212, 255, 242), (184, 246, 236)])              # le luci sul f
 SCHIUMA = np.array((200, 246, 236))
 VERDE_ACQUA = np.array((104, 210, 182))                          # il contorno dei sassi dove toccano l'acqua
 SABBIA = np.array([(92, 88, 92), (140, 126, 108), (186, 164, 124), (218, 198, 146), (236, 222, 170)])  # come il prato
+# dove salta il pesciolino (Bru, foto 143: "perfettamente centrale nella conca d'acqua di fianco alle ninfee"): il
+# mezzo dello stagno a sinistra delle ninfee, a 35 pixel dalla riva
+PESCE = (366, 312)
 SOGLIE = (4, 9, 16, 26)            # i bordi delle fasce (pixel dalla riva)
 PASSO_LUCI, ONDA_LUCI, VEL_LUCI = 15, 9, 0.8      # le celle delle luci, quanto le storce il rumore, quanto vanno
 # le ninfee
@@ -345,7 +348,8 @@ def cullate(strato, bordi):
     with open(os.path.join(NUOVI, 'ninfee_cullate.json'), 'w', encoding='utf-8') as f:
         json.dump({'_nota': "Scritto da strumenti/livelli/acque.py: le foglie delle ninfee del ruscello, a pezzi, che la "
                             "pagina culla sull'acqua. Ogni pezzo: [x, y nella mappa, largo, alto, x in "
-                            "ninfee_cullate.png].", 'pezzi': pezzi}, f, ensure_ascii=False)
+                            "ninfee_cullate.png]. pesce: dove salta il pesciolino.", 'pezzi': pezzi,
+                   'pesce': list(PESCE)}, f, ensure_ascii=False)
         f.write('\n')
     print('ninfee cullate: pezzi', len(pezzi))
 

@@ -44,13 +44,6 @@
    36
   ],
   [
-   "pezzi/pianure/cascatella.png",
-   1010,
-   314,
-   14,
-   45
-  ],
-  [
    "pezzi/piante138/cespuglio_138_6.png",
    240,
    330,
@@ -210,6 +203,13 @@
    250,
    31,
    119
+  ],
+  [
+   "pezzi/pianure/cascata_albero.png",
+   1011,
+   297,
+   24,
+   59
   ]
  ]
 }

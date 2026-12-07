@@ -819,7 +819,7 @@ kbd {
     Object.assign(ACQ, { LC, LX, LY, CAU });
     // le ninfee non sono nella mappa: pezzi a parte, cullati sopra l'acqua (acque.py, ninfee_cullate)
     ACQ.ninfee = A.ninfee ? { img: await immagine(A.ninfee.img), pezzi: A.ninfee.pezzi } : null;
-    ACQ.pesce = { fot: fotogrammiPesce(), salto: null, prossimo: 4 };
+    ACQ.pesce = { fot: fotogrammiPesce(), salto: null, prossimo: 4, posto: A.ninfee ? A.ninfee.pesce : null };
     Object.assign(ACQ, { W, H, X, TX, BASE, FL, riga, mk, scint, anelli, schiuma, AQ: AQ.concat(LUCE_SOLE), AQ32, COL32,
       IDX, L, N, tg, wl: A.wl, sassi: A.sassi, fondo: A.fondo, wc, wg, vel: A.vel, fx0, fx1, mostrato: -1,
       // due fogli: quello del passo di adesso, e quello del passo dopo, che si prepara a pezzi
@@ -1038,16 +1038,12 @@ kbd {
     return out;
   }
   function scegliSalto(n, t) {
-    // dove salta il pesciolino: un punto dell'acqua aperta che si vede, e dove ricade c'e' ancora acqua aperta
-    const [vx0, vy0, vx1, vy1] = ACQ.vista, W = ACQ.W;
-    for (let c = 0; c < 80; c++) {
-      const i = ACQ.scint[Math.floor(rnd(n, c, 52) * ACQ.scint.length)], x = i % W, y = (i - x) / W;
-      if (x < vx0 + 24 || x > vx1 - 24 || y < vy0 + 30 || y > vy1 - 16) continue;
-      const verso = rnd(n, c, 54) < 0.5 ? -1 : 1, xe = x + verso * PESCE_VA, k = ACQ.mk[y * W + xe];
-      if (xe < 0 || xe >= W || k < 0 || !(ACQ.FL[k] & 32)) continue;
-      return { t0: t, x, y, verso };
-    }
-    return null;
+    // dove salta il pesciolino (Bru: "perfettamente centrale nella conca d'acqua di fianco alle ninfee"): sempre li',
+    // l'arco col mezzo sul posto, una volta verso destra e una verso sinistra; solo se si vede
+    const P = ACQ.pesce.posto, [vx0, vy0, vx1, vy1] = ACQ.vista;
+    if (!P || P[0] < vx0 + 16 || P[0] > vx1 - 16 || P[1] < vy0 + 24 || P[1] > vy1 - 8) return null;
+    const verso = n % 2 ? 1 : -1;
+    return { t0: t, x: P[0] - verso * Math.round(PESCE_VA / 2), y: P[1], verso };
   }
   function salto() {
     // ogni tanto (6-12 secondi) il pesciolino salta fuori dall'acqua, dove si vede, e ci ricade un po' piu' in la'
