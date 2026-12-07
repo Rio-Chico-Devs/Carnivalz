@@ -147,9 +147,14 @@ LUCE, CHIARO = (212, 255, 242), (130, 210, 201)
 TONI = [LUCE, CHIARO, BLU, BLU_SCURO, ORLO]
 CONTORNO = (73, 106, 104)            # lo scuro della rupe: il contorno dell'acqua contro la pietra (come la fontana)
 PASSO_TRAMA = 2                      # quanto scende la trama a fotogramma (la fontana: 1, ma era alta 10 pixel)
+# le fasce del flusso (Slynyrd, "Pixelblog 10 - Water in Motion": "bands that sag and darken as they move downward.
+# Eventually the bands break apart as they reach the bottom"): una ogni D_FASCE righe, scendono di VEL_FASCE pixel a
+# fotogramma (N * VEL_FASCE e' un multiplo di D_FASCE: il giro torna); ogni volta che una fascia arriva in fondo, lo
+# spruzzo salta ("make sure it loops in sync with the flow")
+D_FASCE, VEL_FASCE = 12, 3
 
 
-def trama_fontana(larga, P, seme):
+def trama_fontana(larga, P, seme, fasce=True):
     """la trama della caduta, alta P righe (si ripete): i trattini verticali chiari, scuri e piu' scuri uno accanto
     all'altro, spezzati (come la caduta della fontana), piu' scuri a destra (l'ombra) e piu' chiari a sinistra (la luce);
     una fascia chiara di due righe, mossa di un pixel, con le schegge chiare sopra e sotto (l'acqua che si rompe e
@@ -158,9 +163,15 @@ def trama_fontana(larga, P, seme):
     x, k = 0, 0
     while x < larga:
         u = x / float(max(1, larga - 1))
-        w = 1 if _h(seme, k, 1) < 0.55 else 2
-        r = _h(seme, k, 2)
-        pl, pd, px = max(0.0, 0.34 - 0.4 * u), 0.22 + 0.33 * u, 0.06 + 0.2 * u
+        if fasce:
+            w = 1 if _h(seme, k, 1) < 0.55 else 2
+            r = _h(seme, k, 2)
+            pl, pd, px = max(0.0, 0.34 - 0.4 * u), 0.22 + 0.33 * u, 0.06 + 0.2 * u
+        else:
+            # sotto le fasce di Slynyrd il corpo e' calmo: niente trattini chiari, scuri radi e larghi due pixel
+            w = 2
+            r = _h(seme, k, 2)
+            pl, pd, px = 0.0, 0.16 + 0.3 * u, 0.03 + 0.1 * u
         t = 1 if r < pl else 3 if r < pl + pd else 4 if r < pl + pd + px else 2
         if t != 2:
             y, fatto = int(_h(seme, k, 3) * P), 0
@@ -173,6 +184,8 @@ def trama_fontana(larga, P, seme):
                 fatto += l + g
         x += w + (1 if _h(seme, k, 6) < 0.45 else 0)
         k += 1
+    if not fasce:
+        return T
     # le fasce non sono righe dritte: un po' curve (in mezzo l'acqua scende prima) e spezzate a gruppi di colonne,
     # ogni gruppo un pixel piu' su o piu' giu'
     gruppi, x, k = [], 0, 0
@@ -216,7 +229,8 @@ def cascata(larga, alta, seme=0, sopra=SOPRA, schiuma=True, lago=(120, 200, 210)
     cx = (W_ - 1) / 2.0
     yb = sopra + alta
     P = N * PASSO_TRAMA
-    T = trama_fontana(larga, P, seme)
+    T = trama_fontana(larga, P, seme, fasce=False)
+    bocca = 3 if larga > 12 else 1
     fi_s, fi_d = 2 * np.pi * _h(seme, 24), 2 * np.pi * _h(seme, 25)
     grande = larga > 12
 
@@ -235,6 +249,23 @@ def cascata(larga, alta, seme=0, sopra=SOPRA, schiuma=True, lago=(120, 200, 210)
         """quante righe sotto lo spigolo arriva ancora la superficie del fiume (piu' in mezzo)"""
         e = (x - (larga - 1) / 2.0) / ((larga + 1) / 2.0)
         return int(round((2.6 if grande else 1.0) * max(0.0, 1 - e * e)))
+
+    def fascia(x, y, f):
+        """il tono della fascia che passa per (x, y) al fotogramma f, o None: si incurva di piu' scendendo (le punte
+        restano su), si scurisce (il riflesso, poi il chiaro) e in fondo si rompe a pezzi e poi a puntini; i pezzi
+        rotti restano gli stessi mentre la fascia scende (dipendono dalla fascia, non dalla riga)"""
+        v = y / float(max(1, alta))
+        e = (x - (larga - 1) / 2.0) / (larga / 2.0 + 1)
+        sag = int(round(((1.4 + 4.2 * v) if grande else 0.4 + 1.0 * v) * (1 - e * e)))
+        q = (y - sag) - f * VEL_FASCE
+        p, idb = q % D_FASCE, q // D_FASCE
+        if v < 0.3:
+            return 0 if p == 0 else 1 if p == 1 else None
+        if v < 0.6:
+            return 1 if p == 0 else None
+        if v < 0.82:
+            return 1 if p == 0 and _h(seme, idb, x // 2, 29) < 0.75 else None
+        return 1 if p == 0 and _h(seme, idb, x // 3, 30) < 0.3 else None
     # gli spruzzi in fondo (la fontana: SPRUZZI): un disegno fermo di chiari, e ogni fotogramma ogni pixel prende il
     # vicino a destra o a sinistra; piu' largo della caduta, piu' fitto di luce in mezzo
     alto_s = (6 if grande else 3)
@@ -285,6 +316,14 @@ def cascata(larga, alta, seme=0, sopra=SOPRA, schiuma=True, lago=(120, 200, 210)
                     dd = larga - 1 - md - x
                     if dd < max(2, larga // 10) and t in (0, 1, 2):
                         t = 3                              # l'ombra a destra (la luce viene da sinistra)
+                    if y - lt - 2 < bocca:
+                        # la bocca (Slynyrd: "brighter with lots of reflections"): riflessi che brillano
+                        r = _h(seme, xx, y, f // 2, 28)
+                        t = 0 if r < 0.35 else 1 if r < 0.8 else t
+                    else:
+                        fb = fascia(xx, y, f)
+                        if fb is not None:
+                            t = fb
                     col = TONI[t]
                 if (x == ms or x == larga - md - 1) and y > lt:
                     col = CONTORNO                         # il contorno contro la pietra, come la fontana
@@ -292,6 +331,12 @@ def cascata(larga, alta, seme=0, sopra=SOPRA, schiuma=True, lago=(120, 200, 210)
                 if 0 <= px_ < W_:
                     a[sopra + y, px_, :3] = col
                     a[sopra + y, px_, 3] = 255
+        # la cresta di schiuma sul labbro: piccoli ciuffi bianchi che si accendono e si spengono
+        for j in range(max(1, larga // 4)):
+            x = int(_h(seme, j, f // 2, 32) * larga)
+            y = sopra + lingua(min(larga - 1, x)) - 1
+            r_ = 0.7 + 0.6 * _h(seme, j, f // 2, 33)
+            _blob(a, x + fuori, y, r_ * 1.3, r_, BIANCO)
         if schiuma:
             # la pozza rimescolata, del colore del lago, coi veli bianchi che sfumano: nessun contorno
             for yy in range(yb - 2, H_):
@@ -363,15 +408,22 @@ def cascata(larga, alta, seme=0, sopra=SOPRA, schiuma=True, lago=(120, 200, 210)
                 for x in range(int(gx - r_ * 1.3), int(gx + r_ * 1.3) + 1):
                     if ((x - gx) / (r_ * 1.3)) ** 2 + ((y - gy) / r_) ** 2 <= 1:
                         _mischia(a, y, x, BIANCO, al)
-        # gli spruzzi: gocce che saltano fuori dalla base
+        # gli spruzzi a tempo col flusso: ogni volta che una fascia arriva in fondo (ogni D_FASCE / VEL_FASCE
+        # fotogrammi) saltano su delle gocce, che volano di lato e ricadono
+        giro = D_FASCE // VEL_FASCE
+        b_, eta = f // giro, f % giro
         for j in range(4 if schiuma else 2):
-            fase = ((f / float(N)) + _h(seme, j, 22)) % 1.0
             lato = -1 if j % 2 == 0 else 1
-            x = int(round(cx + lato * (largo_s / 2.0 + fase * (fuori - 3))))
-            y = int(round(yb - 3 - np.sin(np.pi * fase) * (3 + 3 * _h(seme, j, 23))))
-            if fase < 0.85 and 0 <= y < H_ and 0 <= x < W_:
+            x0_ = cx + lato * (0.15 + 0.35 * _h(seme, b_, j, 31)) * largo_s
+            x = int(round(x0_ + lato * (1 + eta * (1.0 + _h(seme, b_, j, 34)))))
+            alto_ = 3 + 3 * _h(seme, b_, j, 23) if schiuma else 2
+            y = int(round(yb - alto_s + 1 - alto_ * np.sin(np.pi * (eta + 0.5) / giro)))
+            if 0 <= y < H_ and 0 <= x < W_:
                 a[y, x, :3] = BIANCO
                 a[y, x, 3] = 255
+                if schiuma and eta < giro - 1 and x + 1 < W_:
+                    a[y, x + 1, :3] = LUCE
+                    a[y, x + 1, 3] = 255
         fot.append(a)
     return fot, (W_ // 2, H_ - 1)
 

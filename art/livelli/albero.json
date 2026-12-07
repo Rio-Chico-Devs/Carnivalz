@@ -40,6 +40,11 @@
    "n": 20,
    "ms": 90
   },
+  "pezzi/pianure/lago_luci_onde.png": {
+   "file": "pezzi/pianure/lago_luci_onde_fotogrammi.png",
+   "n": 24,
+   "ms": 110
+  },
   "pezzi/pianure/ninfee_lago_0.png": {
    "file": "pezzi/pianure/ninfee_lago_0_fotogrammi.png",
    "n": 40,
@@ -69,11 +74,6 @@
    "file": "pezzi/pianure/cascata_albero_masso_fotogrammi.png",
    "n": 16,
    "ms": 70
-  },
-  "pezzi/pianure/lago_luci_onde.png": {
-   "file": "pezzi/pianure/lago_luci_onde_fotogrammi.png",
-   "n": 24,
-   "ms": 110
   }
  },
  "limiti": [
