@@ -60,7 +60,9 @@ FIUME = [(1128, -12), (1128, 300)]
 LARGO_FIUME = 50
 # i pezzi da spostare per il fiume dritto: l'albero alto che stava sulla sua strada, piu' a destra
 SPOSTA = {'pezzi/piante138/albero_alto_138_specchio.png': (1212, 150)}
-N_LUCI, MS_LUCI = 8, 130
+N_LUCI, MS_LUCI = 16, 130     # le linee girano due volte per giro; la schiuma sulle spiaggette una
+GIRI_LUCI = 2
+TRATTO_RIVA = 12             # la schiuma che lambisce le spiaggette: a tratti di tanti pixel, ognuno col suo tempo
 
 
 def _h(*k):
@@ -193,9 +195,19 @@ def luci(img, n=N_LUCI):
     Y, X = np.mgrid[0:Hh, 0:Ww].astype(float)
     P = 16.0
     rw = (np.asarray(__import__('prato').liscio(Hh, Ww, 20, 20, 61)) - 0.5) * 10
+    # la schiuma che lambisce le spiaggette: gli anelli d'acqua (anche la schiuma ferma) a 1, 2, 3 pixel dalla sabbia
+    sab = np.zeros(img.shape[:2], bool)
+    for c in acque.SABBIA[2:]:
+        sab |= np.all(img == c, -1)
+    bagna = (m | np.all(img == acque.SCHIUMA, -1)) & (xx >= RUPE_X0) & (yy >= FONDO_RUPE - 4) & (yy < 640)
+    e1, e2, e3 = (acque._entro(sab, r)[y0:y1, x0:x1] & bagna[y0:y1, x0:x1] for r in (1, 2, 3))
+    r1, r2, r3 = e1, e2 & ~e1, e3 & ~e2
+    cy, cx = np.arange(y0, y1) // TRATTO_RIVA, np.arange(x0, x1) // TRATTO_RIVA
+    tc = {(a, b): int(_h(a, b, 77) * n) for a in set(cy.tolist()) for b in set(cx.tolist())}
+    tempo = np.array([[tc[(a, b)] for b in cx] for a in cy])
     fot = []
     for f in range(n):
-        tt = 2 * np.pi * f / n
+        tt = 2 * np.pi * GIRI_LUCI * f / n
         xw = X + rw + 2.0 * np.cos(tt + Y / 19.0)
         yw = Y - rw + 2.0 * np.sin(tt + X / 23.0)
         cx0, cy0 = np.floor(xw / P).astype(int), np.floor(yw / P).astype(int)
@@ -219,6 +231,12 @@ def luci(img, n=N_LUCI):
                        np.where((prof < 20)[..., None], np.array([150, 222, 230]), np.array([74, 138, 186])))
         a[linea, :3] = col[linea]
         a[linea, 3] = 255
+        # l'onda sale sulla sabbia (due pixel bianchi, poi il bordo chiaro piu' in la') e torna giu'
+        fase = (f + tempo) % n
+        bianca = (r1 & (fase <= 2)) | (r2 & (fase == 0))
+        chiara = (r2 | r3) & (fase == 1)
+        a[chiara, :3], a[chiara, 3] = (176, 236, 230), 255
+        a[bianca, :3], a[bianca, 3] = acque.SCHIUMA, 255
         # i luccichii: punti, trattini e stelle (come nel ruscello), a fotogrammi
         for k in range(70):
             T = 3 + int(_h(k, 1) * 5)

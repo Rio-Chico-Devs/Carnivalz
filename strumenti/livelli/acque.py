@@ -12,7 +12,9 @@ sotto la sponda e sono troppe, i sassi devono avere un contorno verde acqua se s
     Sotto la riva di la' (quella in alto) una fascia piu' scura: la sua ombra;
   - alla riva una riga di schiuma rotta; i sassi che toccano l'acqua col contorno verde acqua dove la toccano;
   - le sponde di sabbia: il prato vicino alla riva (5-11 pixel, a bordo mosso; anche dietro i sassi della sponda),
-    coi suoi gradini d'ombra; sul filo la sabbia bagnata, piu' scura. Sulla sabbia niente fiori e niente erba ai passi;
+    coi suoi gradini d'ombra; sul filo la sabbia bagnata, piu' scura. Sulla sabbia niente fiori e niente erba ai passi.
+    Nell'acqua ferma (l'albero) invece le sponde nuove (sponda()): spiagge a tratti coi capi tondi a quadretti, in
+    mezzo l'erba fino all'acqua, coi fili che sporgono, le ombre in basso a destra e il filo bagnato chiaro;
   - le luci sul fondo (caustiche): sull'acqua bassa i bordi delle celle di Worley, mossi dal rumore, linee chiare di un
     pixel che si spostano piano. Nella pagina le fa il disegno dell'acqua del ruscello (stessa formula: luci());
     nelle mappe non ci sono (l'acqua ferma dell'albero ha il letto e le fasce, senza luci).
@@ -235,6 +237,191 @@ def verde_acqua(img, acq, sassi, posato=None, escludi=None):
         dove &= ~escludi
     img[dove] = VERDE_ACQUA
     return dove
+
+
+# ---------------------------------------------------------------- le sponde dell'acqua ferma (l'albero)
+# Bru: "lavorare sulle sponde per farle blendare meglio con il resto". La striscia di sabbia tutta uguale attorno
+# all'acqua faceva da cornice: ora le spiagge sono a tratti (dritti, di PASSO pixel lungo la riva, coi capi tondi a
+# quadretti come i cerchi in pixel art) e in mezzo l'erba arriva all'acqua. Il bordo dell'erba ha le gobbe dei fili
+# che sporgono (basse, a file dritte); i lati che guardano giu' e a destra sono in ombra e la buttano sulla sabbia e
+# sull'acqua (la luce viene da in alto a sinistra), quelli che guardano su e a sinistra sull'acqua prendono la luce.
+# Sul filo dell'acqua la sabbia bagnata luccica (chiara, come la schiuma accanto), e qualche sassolino.
+SPONDA = dict(passo=8, scala=3, larga=(6, 14), soglia=0.30, bordo=24, sassi=0.006)
+GOBBE = [(1, 1), (1, 2, 1), (1, 1, 1), (1, 2, 2, 1), (1, 1, 2, 1), (1, 2, 1, 1), (1, 1, 1, 1)]   # quanto sporgono
+SENZA_GOBBE = {'albero': [(1080, 150, 1180, 300)]}   # il labbro della cascata: il fiume resta largo quanto e'
+
+
+def _sposta(m, dy, dx):
+    """m spostata di (dy, dx): il pixel (y, x) prende m[y - dy, x - dx]"""
+    out = np.zeros_like(m)
+    H, W = m.shape
+    out[max(0, dy):H + min(0, dy), max(0, dx):W + min(0, dx)] = \
+        m[max(0, -dy):H - max(0, dy), max(0, -dx):W - max(0, dx)]
+    return out
+
+
+def _entro(m, r):
+    """i pixel a distanza (vera, tonda) non piu' di r da m"""
+    k = int(r)
+    out = m.copy()
+    for dy in range(-k, k + 1):
+        for dx in range(-k, k + 1):
+            if 0 < dy * dy + dx * dx <= r * r:
+                out |= _sposta(m, dy, dx)
+    return out
+
+
+def _apri(m):
+    """via i pezzetti dove non sta un quadrato di 3 (apertura)"""
+    stretto = m.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            stretto &= _sposta(m, dy, dx)
+    return _entro(stretto, 1.5) & m
+
+
+def _ricostruisci(seme, m):
+    """le parti di m che toccano il seme, intere"""
+    r = seme & m
+    while True:
+        r2 = _entro(r, 1) & m
+        if (r2 == r).all():
+            return r
+        r = r2
+
+
+def _corse(M, verticale):
+    """le file dritte di pixel veri di M: (colonna, da, a) lungo y se verticale, (riga, da, a) lungo x se no"""
+    out = []
+    A = M if verticale else M.T
+    for f in np.nonzero(A.any(0))[0]:
+        idx = np.nonzero(A[:, f])[0]
+        rotte = np.nonzero(np.diff(idx) > 1)[0]
+        for a, b in zip(np.r_[0, rotte + 1], np.r_[rotte, len(idx) - 1]):
+            out.append((int(f), int(idx[a]), int(idx[b]) + 1))
+    return out
+
+
+def _dischi(semi, raggi, rmax):
+    """l'unione dei dischi (a pixel) coi centri nei semi, ognuno col suo raggio"""
+    ys, xs = np.nonzero(semi)
+    H, W = semi.shape
+    y0, y1, x0, x1 = max(0, ys.min() - rmax), min(H, ys.max() + rmax + 1), max(0, xs.min() - rmax), min(W, xs.max() + rmax + 1)
+    s, r2 = semi[y0:y1, x0:x1], raggi[y0:y1, x0:x1] ** 2
+    acc = np.zeros(s.shape, bool)
+    for dy in range(-rmax, rmax + 1):
+        for dx in range(-rmax, rmax + 1):
+            q = dy * dy + dx * dx
+            if q <= rmax * rmax:
+                acc |= _sposta(s & (r2 > q + 0.3), dy, dx)
+    out = np.zeros((H, W), bool)
+    out[y0:y1, x0:x1] = acc
+    return out
+
+
+def sponda(img, acq, zona, A, escludi=None, seme=143):
+    """le sponde dell'acqua ferma (sopra): spiagge a tratti, il bordo dell'erba con le gobbe e le ombre, l'ombra della
+    riva sull'acqua; A e' l'acqua (acqua()); torna dove e' sabbia"""
+    H, W = acq.shape
+    P, (lmin, lmax), so = SPONDA['passo'], SPONDA['larga'], SPONDA['soglia']
+    R = on.prato_rifatto(zona, H)
+    kC, kR = on._indici(img), on._indici(R)
+    # i puntini che non sono erba (fiorellini, scaglie) contano come prato, non come sassi della riva
+    altro = (kC < 0) & ~acq
+    grossi = _ricostruisci(_apri(altro), altro)
+    puntini = altro & ~grossi
+    prato = (kC >= 0) | puntini
+    k0 = np.where(puntini, np.maximum(kR, 0), kC)
+    per_riva = grossi if escludi is None else grossi & ~escludi
+    riva = acq.copy()
+    for k in range(1, 15):
+        riva |= _passo(riva, k) & per_riva
+    terra = prato & ~riva
+    # le spiagge: la larghezza a tratti di P pixel lungo la riva (a gradini di 2); dove il rumore e' basso niente
+    lw = _prato.liscio(H // P + 2, W // P + 2, SPONDA['scala'], SPONDA['scala'], seme)
+    lw = (lw - lw.min()) / max(1e-6, lw.max() - lw.min())
+    Bc = np.where(lw < so, 0, lmin + 2 * np.floor((lw - so) / (1 - so) * ((lmax - lmin) / 2.0 + 0.999)))
+    semi = terra & _entro(riva, 1.5)
+    ys, xs = np.nonzero(semi)
+    rs = np.zeros((H, W))
+    rs[ys, xs] = Bc[ys // P, xs // P]
+    # ai bordi della mappa sempre la spiaggia: la riva continua nella scena accanto
+    b = SPONDA['bordo']
+    yy, xx = np.mgrid[0:H, 0:W]
+    ai_bordi = semi & ((yy < b) | (yy >= H - b) | (xx < b) | (xx >= W - b)) & (rs == 0)
+    rs[ai_bordi] = lmin + 2
+    sab = _dischi(semi, rs, int(lmax)) & terra
+    lontano = ~_entro(riva, 2.5)
+    # --- le gobbe dei fili d'erba sul bordo: sulla sabbia e sull'acqua (non sotto: li' la riva e' alta)
+    erba = prato & ~sab
+    niente = np.zeros((H, W), bool)
+    for (a0, b0, a1, b1) in SENZA_GOBBE.get(zona, []):
+        niente[b0:b1, a0:a1] = True
+    gobba, punta = np.zeros((H, W), bool), np.zeros((H, W), bool)
+    gk = np.full((H, W), -1)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        for su_acqua in (False, True):
+            if su_acqua and dy == 1:
+                continue
+            T = (acq & ~niente) if su_acqua else (sab & lontano)
+            for f, a, b_ in _corse(erba & _sposta(T, -dy, -dx), dy == 0):
+                rng = np.random.default_rng(seme * 7 + f * 7919 + a * 104729 + (dy + 2) * 13 + dx)
+                v = a + int(rng.integers(0, 3))
+                while v < b_:
+                    v += int(rng.integers(2, 6))
+                    t = GOBBE[int(rng.integers(len(GOBBE)))]
+                    if v + len(t) > b_:
+                        break
+                    celle = []
+                    for i, dep in enumerate(t):
+                        y, x = (v + i, f) if dy == 0 else (f, v + i)
+                        celle += [(y + dy * u, x + dx * u, u == dep, k0[y, x]) for u in range(1, dep + 1)]
+                    if all(0 <= cy < H and 0 <= cx < W and T[cy, cx] for cy, cx, _, _ in celle):
+                        for cy, cx, pu, kb in celle:
+                            gobba[cy, cx], punta[cy, cx], gk[cy, cx] = True, pu, kb
+                    v += len(t)
+    sab &= ~gobba
+    out = img.copy()
+    # --- l'erba: i lati che guardano giu' e a destra in ombra, le punte e i lati sull'acqua in alto e a sinistra chiari
+    libera = acq & ~gobba
+    tutta = (prato & ~sab) | gobba
+    k = np.where(gobba, gk, k0)
+    giu = sab | libera
+    scuro = tutta & (_sposta(giu, -1, 0) | _sposta(giu, 0, -1))
+    chiaro = tutta & ~scuro & (punta | _sposta(libera, 1, 0) | _sposta(libera, 0, 1))
+    kk = np.where(scuro, np.maximum(k - 1, 0), np.where(chiaro, np.minimum(k + 1, 4), k))
+    m = tutta & (kk >= 0)
+    out[m] = on.RAMPA[kk[m]]
+    # l'ombra della riva d'erba sull'acqua: a destra e sotto, la fascia dopo
+    om_acq = libera & (_sposta(tutta, 0, 1) | _sposta(tutta, 1, 0) | _sposta(tutta, 1, 1))
+    out[om_acq] = PAL[np.minimum(A['fascia'] + 1, 4)[om_acq], A['liv'][om_acq]]
+    # --- la sabbia: le ombre larghe del prato (un gradino), il filo bagnato chiaro, l'ombra dell'erba
+    om = np.where(prato & (kR >= k0), kR - k0, 0)
+    om = np.minimum(np.where(_apri(om > 0), om, 0), 1)
+    gs = _prato.liscio(H, W, 3, 2, seme + 1)
+    s = np.where(gs > 0.86, 4, np.where(gs < 0.08, 2, 3))
+    s = np.where(_entro(riva, 1), 4, s)
+    ombra = sab & (_sposta(tutta, 0, 1) | _sposta(tutta, 1, 0) | _sposta(tutta, 1, 1))
+    s = np.clip(np.where(ombra, np.minimum(s, 3) - 1, s) - om, 1, 4)
+    out[sab] = SABBIA[s[sab]]
+    # i sassolini: pochi, sulla sabbia asciutta, chiari in alto a sinistra e con l'ombra in basso a destra
+    preso = np.zeros((H, W), bool)
+    for y, x in zip(*np.nonzero(sab & lontano)):
+        if rnd(x, y, 31 + seme) > SPONDA['sassi'] or preso[max(0, y - 4):y + 5, max(0, x - 4):x + 5].any():
+            continue
+        forma = [(0, 0), (0, 1)] if rnd(x, y, 32) < 0.55 else [(0, 0), (0, 1), (1, 0), (1, 1)]
+        dietro = [(a + 1, c + 1) for a, c in forma if (a + 1, c + 1) not in forma]
+        if not all(0 <= y + a < H and 0 <= x + c < W and sab[y + a, x + c] and lontano[y + a, x + c]
+                   for a, c in forma + dietro):
+            continue
+        for a, c in forma:
+            out[y + a, x + c] = SABBIA[1]
+        out[y, x] = SABBIA[2]
+        for a, c in dietro:
+            out[y + a, x + c] = SABBIA[max(1, s[y + a, x + c] - 1)]
+        preso[y, x] = True
+    img[...] = out
+    return sab
 
 
 def _prato_e_fiori(zona, via):
@@ -490,7 +677,7 @@ def statica(zona):
     import strada_zone as szn
     if zona in szn.ZONE:
         escludi = szn.corridoio(zona, img)
-    via = sabbia(img, acq, zona, escludi=escludi)
+    via = sponda(img, acq, zona, A, escludi=escludi)
     verde_acqua(img, acq, np.zeros(acq.shape, bool), escludi=escludi)
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(fm)
     tolti = _prato_e_fiori(zona, via | acq)
