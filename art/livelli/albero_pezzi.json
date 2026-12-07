@@ -163,14 +163,14 @@
    20
   ],
   [
-   "pezzi/pasto/fusi/sasso_2.png",
+   "pezzi/pianure/masso_bagnato.png",
    1140,
    214,
    8,
    12
   ],
   [
-   "pezzi/pasto/fusi/sassolino_1.png",
+   "pezzi/pianure/sassolino_bagnato.png",
    1141,
    282,
    5,
@@ -236,20 +236,34 @@
    "pezzi/pianure/cascata_albero.png",
    1119,
    290,
-   22,
+   25,
    94
   ],
   [
    "pezzi/pianure/cascatella_albero_0.png",
    1149,
    275,
-   7,
+   8,
    79
+  ],
+  [
+   "pezzi/pianure/cascata_albero_masso.png",
+   1140,
+   213,
+   11,
+   14
   ],
   [
    "pezzi/pianure/lago_luci.png",
    985,
    296,
+   0,
+   0
+  ],
+  [
+   "pezzi/pianure/lago_luci_fiume.png",
+   1036,
+   0,
    0,
    0
   ]

@@ -220,12 +220,62 @@ def luci(img, n=N_LUCI):
 # ---------------------------------------------------------------- i pezzi e le luci
 NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
 RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1092, 226),
-        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1168, 226), ('pezzi/pasto/fusi/sasso_2.png', 1140, 214),
-        ('pezzi/pasto/fusi/sassolino_1.png', 1141, 282),
+        ('pezzi/ruscello/fusi/masso_muschio_9.png', 1168, 226), ('pezzi/pianure/masso_bagnato.png', 1140, 214),
+        ('pezzi/pianure/sassolino_bagnato.png', 1141, 282),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
         ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 968, 322), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
         ('pezzi/pasto/fusi/sasso_5.png', 990, 452), ('pezzi/pasto/fusi/sassolino_3.png', 1000, 460),
         ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646), ('pezzi/pasto/fusi/sasso_4.png', 1104, 650)]
+
+
+# i sassi nell'acqua della cascata: gli stessi sassi fusi, ma il contorno e' il blu piu' scuro del lago (non il verde
+# del prato), l'erba ai piedi diventa l'acqua chiara che li bagna, e in cima a sinistra (la luce) il muschio dei massi
+# della riva (masso_muschio_1): verde chiaro sopra, verde medio, due luci, sotto l'ombra del muschio
+BAGNATI = {'pezzi/pianure/masso_bagnato.png': 'pezzi/pasto/fusi/sasso_2.png',
+           'pezzi/pianure/sassolino_bagnato.png': 'pezzi/pasto/fusi/sassolino_1.png'}
+CONTORNO_PRATO, CONTORNO_LAGO = (30, 84, 53), (46, 115, 162)
+ERBA = [(59, 121, 67), (133, 194, 100), (93, 155, 85)]
+ACQUA_CHIARA = (120, 196, 186)
+MUSCHIO = [(209, 218, 123), (164, 189, 98), (109, 160, 103), (73, 106, 104)]   # luce, chiaro, medio, ombra
+
+
+def sassi_bagnati():
+    for dst, src in BAGNATI.items():
+        a = np.asarray(Image.open(os.path.join(LIV, src)).convert('RGBA')).copy()
+        H_, W_ = a.shape[:2]
+        rgb = a[..., :3].astype(int)
+        pieno = a[..., 3] > 0
+        cont = pieno & np.all(rgb == CONTORNO_PRATO, -1)
+        erba = pieno & np.any([np.all(rgb == e, -1) for e in ERBA], 0)
+        a[cont, :3] = CONTORNO_LAGO
+        a[erba, :3] = ACQUA_CHIARA
+        roccia = pieno & ~cont & ~erba
+        ys, xs = np.nonzero(roccia)
+        y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+        hh, ww = y1 - y0 + 1, x1 - x0 + 1
+        for x in range(x0, x1 + 1):
+            col = np.nonzero(roccia[:, x])[0]
+            if not len(col):
+                continue
+            u = (x - x0) / float(max(1, ww - 1))
+            # quanto scende il muschio: di piu' a sinistra, niente all'ultimo terzo a destra
+            giu = int(round(hh * 0.42 * (1 - u / 0.72))) + (1 if _h(x, 41) < 0.4 else 0)
+            if u > 0.72 or giu < 1:
+                continue
+            top = col[0]
+            for k, y in enumerate(range(top, min(top + giu, y1 + 1))):
+                if not roccia[y, x]:
+                    break
+                c = MUSCHIO[1] if k == 0 else MUSCHIO[2]
+                if k == 0 and u < 0.35 and _h(x, 42) < 0.5:
+                    c = MUSCHIO[0]
+                a[y, x, :3] = c
+            yo = top + giu
+            if yo <= y1 and roccia[yo, x] and _h(x, 43) < 0.6:
+                a[yo, x, :3] = MUSCHIO[3]
+        Image.fromarray(a, 'RGBA').save(os.path.join(LIV, dst))
+        with open(os.path.join(LIV, dst.replace('.png', '.json')), 'w') as f:
+            json.dump({'piede': _piede(src)}, f)
 
 
 def _piede(f):
@@ -243,6 +293,7 @@ def posa(C, via):
     """i pezzi della zona: via quelli nel lago o nella parete; le ninfee (fuse col contorno mezzo trasparente),
     i sassi e i cespugli sulla riva. C: la mappa col lago (per sapere dove), via: lago e parete"""
     R = rr
+    sassi_bagnati()
     fp = os.path.join(LIV, 'albero_pezzi.json')
     pj = json.load(open(fp, encoding='utf-8'))
     tieni = []

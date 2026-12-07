@@ -35,6 +35,11 @@
    "n": 8,
    "ms": 130
   },
+  "pezzi/pianure/lago_luci_fiume.png": {
+   "file": "pezzi/pianure/lago_luci_fiume_fotogrammi.png",
+   "n": 20,
+   "ms": 90
+  },
   "pezzi/pianure/cascata_albero.png": {
    "file": "pezzi/pianure/cascata_albero_fotogrammi.png",
    "n": 16,
@@ -42,6 +47,11 @@
   },
   "pezzi/pianure/cascatella_albero_0.png": {
    "file": "pezzi/pianure/cascatella_albero_0_fotogrammi.png",
+   "n": 16,
+   "ms": 70
+  },
+  "pezzi/pianure/cascata_albero_masso.png": {
+   "file": "pezzi/pianure/cascata_albero_masso_fotogrammi.png",
    "n": 16,
    "ms": 70
   }
