@@ -221,7 +221,8 @@ def luci(img, n=N_LUCI):
 NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
 RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/fusi/masso_muschio_1.png', 1092, 226),
         ('pezzi/ruscello/fusi/masso_muschio_9.png', 1168, 226), ('pezzi/pianure/masso_bagnato.png', 1140, 214),
-        ('pezzi/pianure/sassolino_bagnato.png', 1141, 282),
+        ('pezzi/pianure/sporgenza_bagnata_1.png', 1104, 250),
+        ('pezzi/pianure/sporgenza_bagnata_2.png', 1139, 264),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
         ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 968, 322), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
         ('pezzi/pasto/fusi/sasso_5.png', 990, 452), ('pezzi/pasto/fusi/sassolino_3.png', 1000, 460),
@@ -231,8 +232,12 @@ RIVA = [('pezzi/ruscello/fusi/masso_muschio_3.png', 976, 252), ('pezzi/ruscello/
 # i sassi nell'acqua della cascata: gli stessi sassi fusi, ma il contorno e' il blu piu' scuro del lago (non il verde
 # del prato), l'erba ai piedi diventa l'acqua chiara che li bagna, e in cima a sinistra (la luce) il muschio dei massi
 # della riva (masso_muschio_1): verde chiaro sopra, verde medio, due luci, sotto l'ombra del muschio
-BAGNATI = {'pezzi/pianure/masso_bagnato.png': 'pezzi/pasto/fusi/sasso_2.png',
-           'pezzi/pianure/sassolino_bagnato.png': 'pezzi/pasto/fusi/sassolino_1.png'}
+BAGNATI = {'pezzi/pianure/masso_bagnato.png': ('pezzi/pasto/fusi/sasso_2.png', True, True),
+           # i sassi che sporgono dalla parete sui fianchi della cascata (l'acqua ci sbatte e li gira attorno): ai
+           # piedi non hanno l'acqua ma l'ombra della roccia
+           'pezzi/pianure/sporgenza_bagnata_1.png': ('pezzi/pasto/fusi/sassolino_3.png', True, False),
+           'pezzi/pianure/sporgenza_bagnata_2.png': ('pezzi/pasto/fusi/sassolino_2.png', False, False)}
+OMBRA_ROCCIA = (73, 106, 104)
 CONTORNO_PRATO, CONTORNO_LAGO = (30, 84, 53), (46, 115, 162)
 ERBA = [(59, 121, 67), (133, 194, 100), (93, 155, 85)]
 ACQUA_CHIARA = (120, 196, 186)
@@ -240,7 +245,7 @@ MUSCHIO = [(209, 218, 123), (164, 189, 98), (109, 160, 103), (73, 106, 104)]   #
 
 
 def sassi_bagnati():
-    for dst, src in BAGNATI.items():
+    for dst, (src, muschio, in_acqua) in BAGNATI.items():
         a = np.asarray(Image.open(os.path.join(LIV, src)).convert('RGBA')).copy()
         H_, W_ = a.shape[:2]
         rgb = a[..., :3].astype(int)
@@ -248,7 +253,7 @@ def sassi_bagnati():
         cont = pieno & np.all(rgb == CONTORNO_PRATO, -1)
         erba = pieno & np.any([np.all(rgb == e, -1) for e in ERBA], 0)
         a[cont, :3] = CONTORNO_LAGO
-        a[erba, :3] = ACQUA_CHIARA
+        a[erba, :3] = ACQUA_CHIARA if in_acqua else OMBRA_ROCCIA
         roccia = pieno & ~cont & ~erba
         ys, xs = np.nonzero(roccia)
         y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
@@ -260,7 +265,7 @@ def sassi_bagnati():
             u = (x - x0) / float(max(1, ww - 1))
             # quanto scende il muschio: di piu' a sinistra, niente all'ultimo terzo a destra
             giu = int(round(hh * 0.42 * (1 - u / 0.72))) + (1 if _h(x, 41) < 0.4 else 0)
-            if u > 0.72 or giu < 1:
+            if u > 0.72 or giu < 1 or not muschio:
                 continue
             top = col[0]
             for k, y in enumerate(range(top, min(top + giu, y1 + 1))):

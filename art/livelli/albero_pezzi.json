@@ -170,11 +170,18 @@
    12
   ],
   [
-   "pezzi/pianure/sassolino_bagnato.png",
-   1141,
-   282,
-   5,
-   8
+   "pezzi/pianure/sporgenza_bagnata_1.png",
+   1104,
+   250,
+   6,
+   11
+  ],
+  [
+   "pezzi/pianure/sporgenza_bagnata_2.png",
+   1139,
+   264,
+   7,
+   10
   ],
   [
    "pezzi/ruscello/fusi/masso_muschio_8.png",
@@ -243,7 +250,7 @@
    "pezzi/pianure/cascatella_albero_0.png",
    1149,
    275,
-   8,
+   9,
    79
   ],
   [
