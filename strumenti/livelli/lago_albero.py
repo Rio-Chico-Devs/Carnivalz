@@ -36,8 +36,17 @@ W = 1280
 RUPE_X0 = 700                      # da qui a destra la parete
 CIMA = 226                         # la riga della cima: una sola
 FACCIA = 64                        # quanto e' alta: il piede a CIMA + FACCIA, dappertutto
-LAGO_X = 1000                      # da qui a destra, sotto la parete, il lago (la riva di sinistra dritta)
-RIVA_SOTTO = 628                   # la riva in basso del lago, dritta
+# il lago tondeggiante ma fatto di quadretti (Bru: "creare figure rotondeggianti con altri quadrati come si fa coi
+# pixel ... che rispettino i quadranti della griglia"): una forma tonda (un'ellisse un po' squadrata: mezzo x, y,
+# mezza larghezza, mezza altezza, esponente) presa a celle di GRIGLIA pixel, intere: o tutta acqua o tutta riva; la
+# riva fa gli scalini delle celle, solo dritti. In alto lo taglia il piede della parete; a destra esce dalla mappa
+GRIGLIA = 16
+# il rettangolo del lago (sinistra, cima, destra fuori dalla mappa, fondo) e i raggi degli angoli tondi, in celle: in
+# alto a sinistra contro la parete piccolo, in basso a sinistra grande (verso il ruscello che esce); ogni angolo e' un
+# quarto di cerchio fatto a celle, come i cerchi in pixel art (gli scalini lunghi dove la riva e' quasi dritta, corti
+# dove gira)
+LAGO_RETT = (960, 288, 1296, 624)
+LAGO_RAGGI = (4, 8)
 GROTTA = (872, 32, 30)             # la bocca della grotta nella parete: mezzo, larghezza, altezza
 FONDO_RUPE = 300                   # le luci del lago: da qui in giu'
 CORPO = (103, 196, 199)            # l'acqua nella mappa di base (acque.statica la riconosce e la rifa')
@@ -76,8 +85,7 @@ def riva_sotto(x):
 
 
 def maschere(C, altro=None):
-    """la parete dritta (da RUPE_X0, dalla riga CIMA, alta FACCIA) e il lago sotto (da LAGO_X fino a RIVA_SOTTO, coi
-    bordi dritti); torna anche la bocca della grotta (per i passi: li' si entra)"""
+    """la parete dritta (da RUPE_X0, dalla riga CIMA, alta FACCIA) e il lago sotto (LAGO_FORMA a celle di GRIGLIA)"""
     H = C.shape[0]
     import torrente_albero as ta
     acq = ta._acqua(C)
@@ -85,7 +93,16 @@ def maschere(C, altro=None):
     fondo = cima + FACCIA
     yy, xx = np.mgrid[0:H, 0:W]
     rupe = (xx >= RUPE_X0) & (yy >= CIMA) & (yy < CIMA + FACCIA)
-    lago = (xx >= LAGO_X) & (yy >= CIMA + FACCIA + 1) & (yy <= RIVA_SOTTO)
+    G = GRIGLIA
+    x0, y0, x1, y1 = LAGO_RETT
+    rt, rb = LAGO_RAGGI[0] * G, LAGO_RAGGI[1] * G
+    jj, ii = np.mgrid[0:(H + G - 1) // G, 0:(W + G - 1) // G]
+    mx, my = ii * G + G / 2.0, jj * G + G / 2.0
+    celle = (mx >= x0) & (mx < x1) & (my >= y0) & (my < y1)
+    for (ax_, ay_, r_, su) in ((x0 + rt, y0 + rt, rt, True), (x0 + rb, y1 - rb, rb, False)):
+        angolo = (mx < ax_) & ((my < ay_) if su else (my > ay_))
+        celle &= ~angolo | ((mx - ax_) ** 2 + (my - ay_) ** 2 <= r_ * r_)
+    lago = np.kron(celle, np.ones((G, G), bool))[:H, :W] & (yy >= CIMA + FACCIA + 1)
     # il ruscello che esce in basso: quello di prima, dove c'era, sotto il lago
     lago |= acq & (yy > 560) & (xx > 990)
     return rupe, lago, cima, fondo
@@ -230,8 +247,8 @@ RIVA = [('pezzi/ruscello/fusi/masso_muschio_1.png', 1050, 214),
         ('pezzi/pianure/sporgenza_bagnata_1.png', 1104, 268),
         ('pezzi/pianure/sporgenza_bagnata_2.png', 1139, 282),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
-        ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 968, 322), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
-        ('pezzi/pasto/fusi/sasso_5.png', 990, 452), ('pezzi/pasto/fusi/sassolino_3.png', 986, 466),
+        ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 928, 318), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
+        ('pezzi/pasto/fusi/sasso_5.png', 944, 452), ('pezzi/pasto/fusi/sassolino_3.png', 938, 470),
         ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646), ('pezzi/pasto/fusi/sasso_4.png', 1104, 650)]
 
 
