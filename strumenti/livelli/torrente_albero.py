@@ -33,7 +33,7 @@ LARGO = 45                         # quanto e' largo il torrente sotto la rupe
 BORDO = 3                          # i pixel del bordo per parte che restano com'erano
 CONTORNI = [(55, 60, 82), (81, 87, 111)]   # il contorno scuro del torrente nella mappa di base
 CASCATA = 'pezzi/pianure/cascata_albero.png'
-N, MS = 8, 80
+N, MS = 8, 90
 # la cascata: dal blu del fondo al bianco della schiuma (i colori dell'acqua nuova, acque.py)
 RAMPA = np.array([(46, 115, 162), (60, 140, 186), (73, 168, 204), (98, 196, 214), (130, 222, 222), (184, 246, 236),
                   (212, 255, 242), (244, 255, 250)], float)
@@ -110,72 +110,99 @@ def _h(*k):
 
 
 def cascata(larga, alta):
-    """i fotogrammi della cascata: il velo largo 'larga' in cima (dal labbro alla pozza, alto 'alta'), che si apre di un
-    pixel per parte nell'ultimo terzo; sotto la schiuma. Il velo e' fatto di nastri d'acqua larghi 2-4 colonne, ognuno
-    col suo tono (piu' chiari a sinistra, la luce); su piu' di meta' delle colonne un filo chiaro lungo 4-9 pixel che
-    corre giu' di 2 pixel a fotogramma (il disegno gira ogni 16 righe: il giro torna senza salti); fra un nastro e
-    l'altro, a tratti, la piega scura. Torna i
-    fotogrammi e il piede (il mezzo, la riga in fondo)"""
-    sotto, fuori = 10, 3
+    """i fotogrammi della cascata (larga quanto il fiume, alta dal bordo della rupe al lago, piu' la schiuma sotto):
+      - in cima il labbro: l'acqua si piega sul bordo, due righe chiare e una riga quasi bianca, mosse;
+      - il velo: nastri di 2-4 colonne, piu' chiari a sinistra (la luce) e ai bordi scuri; fili chiari che corrono giu'
+        di 2 pixel a fotogramma (giro di 16 righe: torna senza salti), piu' lunghi in basso dove l'acqua corre di piu';
+        nella meta' di sotto un gradino piu' scuro (l'ombra della rupe);
+      - ai lati la roccia bagnata: a destra una striscia scura, a sinistra un filo di luce;
+      - in fondo la schiuma: grumi tondi che si gonfiano e si sgonfiano (ognuno a modo suo), bianchi in mezzo e
+        celesti fuori, piu' larghi del velo; sotto, i cerchi che si allargano sul lago; sopra, gli spruzzi che salgono.
+    Torna i fotogrammi e il piede (il mezzo, la riga in fondo)"""
+    sotto, fuori = 12, 8
     W_, H_ = larga + 2 * fuori, alta + sotto
-    # i nastri: (prima colonna, ultima)
     nastri, x = [], 0
     while x < larga:
         w = 2 + int(_h(x, 11) * 3)
         nastri.append((x, min(larga, x + w) - 1))
         x += w
+    SCURO, LUCE_ROCCIA = (73, 106, 104), (191, 192, 186)
     fot = []
     for f in range(N):
         a = np.zeros((H_, W_, 4))
+
+        def px(y, x, c):
+            if 0 <= y < H_ and 0 <= x < W_:
+                a[y, x, :3] = c
+                a[y, x, 3] = 255
+        # la roccia bagnata ai lati del velo
+        for y in range(3, alta - 2):
+            px(y, fuori + larga, SCURO)
+            if _h(y // 3, 31) < 0.6:
+                px(y, fuori + larga + 1, SCURO)
+            if _h(y // 2, 32) < 0.5:
+                px(y, fuori - 1, LUCE_ROCCIA)
         for k, (n0, n1) in enumerate(nastri):
             base = (4 if (n0 + n1) / 2.0 < larga * 0.45 else 3) - (1 if _h(k, 25) < 0.3 else 0)
             piega = _h(k, 24) < 0.5
             for y in range(alta):
-                apre = 1 if y >= alta * 0.66 else 0
-                for x in range(n0 - (apre if n0 == 0 else 0), n1 + 1 + (apre if n1 == larga - 1 else 0)):
-                    d = min(x, larga - 1 - x) + apre
+                for x in range(n0, n1 + 1):
+                    d = min(x, larga - 1 - x)
+                    t = base - (1 if y > alta * 0.55 else 0)
                     s_ = (y - 2 * f) % 16
-                    t = base
-                    # la striscia chiara di questa colonna (un filo d'acqua sottile che scende)
-                    if _h(x, 26) < 0.55:
-                        i0, l = int(_h(x, 27) * 16), 4 + int(_h(x, 28) * 6)
+                    if _h(x, 26) < 0.6:
+                        i0 = int(_h(x, 27) * 16)
+                        l = 3 + int(_h(x, 28) * 4) + (3 if y > alta * 0.5 else 0)
                         if (s_ - i0) % 16 < l:
                             t = 6 if (s_ - i0) % 16 == l - 1 else 5
                     if piega and x == n0 and t < 5:
                         t = 1
-                    if d <= 0:
+                    if d == 0:
                         t = 1
                     elif d == 1:
                         t = min(t, 2)
-                    if y == 0:
-                        t = 6 if d >= 1 else 2
-                    elif y == 1 and d >= 1:
-                        t = 5
-                    a[y, x + fuori, :3] = RAMPA[t]
-                    a[y, x + fuori, 3] = 255
-        # la schiuma dove cade: grumi tondi che ribollono (a ogni fotogramma cambiano, in giro di N)
-        cx, cy = (W_ - 1) / 2.0, alta + 2.0
-        for y in range(alta - 3, H_):
+                    # il labbro: dove l'acqua si piega sul bordo (mosso: si sposta di un pixel coi fotogrammi)
+                    onda = 1 if _h(x // 3, (f // 2) % 4, 33) < 0.35 else 0
+                    if y <= onda + 1 and d >= 1:
+                        t = 7 if y >= onda or _h(x, f // 2, 34) < 0.5 else 6
+                    elif y == onda + 2 and d >= 1:
+                        t = 6 if _h(x, f // 2, 36) < 0.7 else 7
+                    elif y == onda + 3 and d >= 1:
+                        t = max(t, 6 if _h(x, 37) < 0.4 else 5)
+                    elif y == onda + 4 and d >= 1 and _h(x, 38) < 0.5:
+                        t = max(t, 5)
+                    px(y, x + fuori, RAMPA[t])
+        # i cerchi sul lago che si allargano dalla schiuma (due, sfalsati)
+        cx = (W_ - 1) / 2.0
+        for j in range(2):
+            r = ((f + j * N // 2) % N) / float(N)
+            rx, ry = larga / 2.0 + 2 + r * (fuori + 2), 3 + r * 4
             for x in range(W_):
-                e = ((x - cx) / (W_ / 2.0)) ** 2 + ((y - cy) / (sotto - 2.0)) ** 2
-                if e > 1 or (y < alta and abs(x - cx) > larga / 2.0 + 0.5):
-                    continue
-                r = _h(x // 3, (y + f) // 3, f, 7) * 0.7 + _h(x, y, f, 8) * 0.3
-                if e > 0.65 and r < 0.5:
-                    continue
-                t = 7 if r < 0.5 else (6 if r < 0.82 else 5)
-                a[y, x, :3] = RAMPA[t]
-                a[y, x, 3] = 255
-        # qualche goccia che salta ai lati
-        for k in range(4):
-            fase = (f + k * 2) % N
-            if fase < 5:
-                lato = -1 if k % 2 else 1
-                gx = int(round(cx + lato * (larga / 2.0 + fase * 0.8)))
-                gy = int(round(alta + 1 - 3 * fase * (5 - fase) / 5.0))
-                if 0 <= gx < W_ and 0 <= gy < H_:
-                    a[gy, gx, :3] = RAMPA[7]
-                    a[gy, gx, 3] = 255
+                e = (x - cx) / rx
+                if abs(e) < 1:
+                    y = int(round(alta + 3 + ry * np.sqrt(1 - e * e)))
+                    if y < H_ and (abs(e) > 0.35 or r > 0.5) and _h(x, j, f, 35) < 0.8 - r * 0.4:
+                        px(y, x, RAMPA[5] if r < 0.5 else RAMPA[4])
+        # la schiuma: grumi tondi che si gonfiano e si sgonfiano
+        for j in range(22):
+            gx = cx - (larga + 4) / 2.0 + (j % 11) * (larga + 4) / 10.0 + (_h(j, 41) - 0.5) * 3
+            gy = alta - 2 + (_h(j, 42) - 0.6) * 7 + (0 if j < 11 else 3)
+            rr_ = 2.2 + 3.0 * abs(np.sin(np.pi * (f / float(N) + _h(j, 43))))
+            for y in range(int(gy - rr_) - 1, int(gy + rr_) + 2):
+                for x in range(int(gx - rr_) - 1, int(gx + rr_) + 2):
+                    dd = np.hypot(x - gx, (y - gy) * 1.25)
+                    if dd <= rr_:
+                        px(y, x, RAMPA[7] if dd < rr_ - 1.2 else RAMPA[6])
+        # gli spruzzi che salgono: gocce chiare che si alzano dalla schiuma e spariscono
+        for j in range(10):
+            vita = (f + int(_h(j, 51) * N)) % N
+            if vita > 5:
+                continue
+            gx = int(round(cx + (_h(j, 52) - 0.5) * (larga + 6) + (vita * (1 if _h(j, 53) < 0.5 else -1)) * 0.5))
+            gy = int(round(alta - 2 - vita * 2 - _h(j, 54) * 3))
+            px(gy, gx, RAMPA[7] if vita < 3 else RAMPA[6])
+            if vita < 2:
+                px(gy, gx + 1, RAMPA[6])
         fot.append(a)
     return fot, (W_ // 2, H_ - 1)
 
@@ -191,21 +218,21 @@ def posa_cascata():
     C, via = la.lago(C)
     la.posa(C, via)
     acq = _acqua(C)
-    fine = next(y for y in range(C.shape[0]) if not acq[y, 960:1060].any()) - 1
-    xs = np.nonzero(acq[fine - 10, 960:1060])[0] + 960
+    # il fiume: le sue colonne sopra la rupe; il bordo dove finisce, il lago sotto
+    xs = np.nonzero(acq[200, 960:1080])[0] + 960
     cx0 = int(round((xs.min() + xs.max()) / 2.0))
+    fine = next(y for y in range(200, C.shape[0]) if not acq[y, cx0]) - 1
     pozza = next(y for y in range(fine + 1, C.shape[0]) if acq[y, cx0])
-    # il velo comincia dove il torrente si stringe per cadere: largo quanto lui li'
-    y0 = fine - 10
-    xs = np.nonzero(acq[y0, 960:1060])[0] + 960
+    xs = np.nonzero(acq[fine - 20, 960:1080])[0] + 960          # largo quanto il fiume prima del bordo
     cx = (xs.min() + xs.max()) / 2.0
-    larga = int(np.clip(xs.max() - xs.min() + 1, 30, 44))
+    larga = int(xs.max() - xs.min() + 1)
+    y0 = min(next(y for y in range(200, C.shape[0]) if not acq[y, x]) for x in range(xs.min() + 2, xs.max() - 1)) - 2
     alta = pozza + 2 - y0
     fot, piede = cascata(larga, alta)
     nome = os.path.join(LIV, CASCATA)
     rr._salva(fot[0], nome)
     rr._salva(np.concatenate(fot, 1), nome.replace('.png', '_fotogrammi.png'))
-    x0 = int(round(cx - (larga - 1) / 2.0)) - 3
+    x0 = int(round(cx - (larga - 1) / 2.0)) - 8
     fx, fy = x0 + piede[0], y0 + piede[1]
     fp = os.path.join(LIV, 'albero_pezzi.json')
     pj = json.load(open(fp, encoding='utf-8'))

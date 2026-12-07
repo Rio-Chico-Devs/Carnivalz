@@ -89,8 +89,14 @@ def maschere(C):
     fondo = cima + FACCIA
     rupe = (xx >= RUPE_X0) & (yy >= cima[None, :]) & (yy < fondo[None, :])
     sx = np.array([riva_sinistra(y) for y in range(H)])
+    # la conca dove cade la cascata: sotto il fiume la riva va a sinistra fino alla rupe di prima (RUPE_X0)
+    fiume = np.nonzero(acq[200, 960:1080])[0] + 960
+    f0 = int(fondo[int(fiume.mean())]) if len(fiume) else FONDO_RUPE
+    for y in range(f0, min(H, f0 + 56)):
+        t = (y - f0) / 56.0
+        sx[y] = min(sx[y], RUPE_X0 + (sx[y] - RUPE_X0) * t ** 2)
     sotto = np.array([riva_sotto(x) for x in range(W)])
-    lago = (xx >= sx[:, None]) & (yy >= fondo[None, :]) & (yy <= sotto[None, :]) & (xx >= RUPE_X0)
+    lago = (xx >= sx[:, None]) & (yy >= fondo[None, :] + 1) & (yy <= sotto[None, :]) & (xx >= RUPE_X0)
     # il ruscello che esce in basso: quello di prima, dove c'era, sotto il lago
     lago |= acq & (yy > 560) & (xx > 990)
     return rupe, lago, cima, fondo
@@ -136,6 +142,11 @@ def lago(C):
     C = C.copy()
     C[vecchio] = np.rint(R[vecchio]).astype(int)
     C = dipingi_rupe(C, cima)
+    # il fiume arriva dritto al bordo della rupe, largo com'e' (niente punta a V): le sue colonne fino alla cima
+    for x in range(960, 1080):
+        y1 = int(cima[x])
+        if acq[y1 - 16, x] or cont[y1 - 16, x]:
+            C[y1 - 16:y1, x] = CORPO if acq[y1 - 16, x] else C[y1 - 16, x]
     C[lag] = CORPO
     return C, lag | rupe
 
@@ -210,7 +221,7 @@ def luci(img, n=N_LUCI):
 
 # ---------------------------------------------------------------- i pezzi e le luci
 NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
-RIVA = [('pezzi/piante138/cespuglio_138_7.png', 978, 330), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
+RIVA = [('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 968, 322), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
         ('pezzi/pasto/fusi/sasso_5.png', 990, 452), ('pezzi/pasto/fusi/sassolino_3.png', 1000, 460),
         ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646), ('pezzi/pasto/fusi/sasso_4.png', 1104, 650)]
 

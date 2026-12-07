@@ -157,10 +157,17 @@
   ],
   [
    "pezzi/piante138/cespuglio_138_7.png",
-   978,
-   330,
+   950,
+   396,
    30,
    48
+  ],
+  [
+   "pezzi/pasto/fusi/masso_basso_4.png",
+   968,
+   322,
+   15,
+   15
   ],
   [
    "pezzi/piante138/cespuglio_138_2.png",
@@ -199,10 +206,10 @@
   ],
   [
    "pezzi/pianure/cascata_albero.png",
-   1010,
-   316,
-   22,
-   81
+   1013,
+   317,
+   29,
+   84
   ],
   [
    "pezzi/pianure/lago_luci.png",
