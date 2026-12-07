@@ -156,6 +156,27 @@
    77
   ],
   [
+   "pezzi/ruscello/fusi/masso_muschio_3.png",
+   976,
+   252,
+   14,
+   20
+  ],
+  [
+   "pezzi/ruscello/fusi/masso_muschio_1.png",
+   1064,
+   228,
+   13,
+   19
+  ],
+  [
+   "pezzi/ruscello/fusi/masso_muschio_8.png",
+   1056,
+   324,
+   16,
+   22
+  ],
+  [
    "pezzi/piante138/cespuglio_138_7.png",
    950,
    396,
@@ -207,9 +228,9 @@
   [
    "pezzi/pianure/cascata_albero.png",
    1013,
-   317,
-   29,
-   84
+   319,
+   31,
+   86
   ],
   [
    "pezzi/pianure/lago_luci.png",
