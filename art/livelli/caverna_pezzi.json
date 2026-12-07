@@ -2,46 +2,81 @@
  "_nota": "Scritto da strumenti/livelli/caverna.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno].",
  "pezzi": [
   [
+   "pezzi/caverna/cristallo_lilla_2.png",
+   186,
+   150,
+   23,
+   52
+  ],
+  [
+   "pezzi/caverna/cristallo_lilla_3.png",
+   424,
+   150,
+   17,
+   31
+  ],
+  [
    "pezzi/caverna/cristallo_blu_4.png",
    1010,
-   150,
+   160,
    14,
    21
   ],
   [
    "pezzi/caverna/caverna_23_buio1.png",
-   760,
-   170,
+   696,
+   168,
    22,
    57
   ],
   [
+   "pezzi/caverna/cristallo_lilla_1.png",
+   1150,
+   176,
+   23,
+   52
+  ],
+  [
    "pezzi/caverna/caverna_34_buio1.png",
-   788,
-   178,
+   722,
+   176,
    7,
    27
   ],
   [
    "pezzi/caverna/caverna_61_buio1.png",
    1090,
-   200,
+   190,
    21,
    36
   ],
   [
-   "pezzi/caverna/cristallo_lilla_1.png",
-   1150,
-   210,
-   23,
-   52
-  ],
-  [
    "pezzi/caverna/caverna_59_buio1.png",
    1112,
-   218,
+   206,
    15,
    19
+  ],
+  [
+   "pezzi/caverna/cristallo_blu_5.png",
+   214,
+   214,
+   14,
+   21
+  ],
+  [
+   "pezzi/caverna/caverna_23_buio1.png",
+   410,
+   216,
+   22,
+   57
+  ],
+  [
+   "pezzi/caverna/caverna_34_buio1.png",
+   432,
+   222,
+   7,
+   27
   ],
   [
    "pezzi/caverna/cartello_rubato_1_buio1.png",
@@ -58,137 +93,116 @@
    36
   ],
   [
-   "pezzi/caverna/cristallo_lilla_2.png",
-   700,
-   260,
-   17,
-   31
+   "pezzi/caverna/caverna_24_buio1.png",
+   1168,
+   250,
+   21,
+   45
   ],
   [
    "pezzi/caverna/pietra_quieta.png",
-   932,
-   262,
+   930,
+   250,
    4,
    6
   ],
   [
    "pezzi/pasto/goblin.png",
-   930,
-   268,
+   928,
+   256,
    32,
    62
   ],
   [
-   "pezzi/caverna/caverna_24_buio1.png",
-   1210,
-   300,
-   21,
-   45
-  ],
-  [
-   "pezzi/caverna/caverna_36_buio1.png",
-   1236,
-   318,
-   6,
-   16
-  ],
-  [
-   "pezzi/caverna/caverna_33_buio1.png",
-   690,
-   360,
-   10,
-   34
-  ],
-  [
    "pezzi/caverna/cristallo_blu_3.png",
-   1180,
-   380,
+   1160,
+   326,
    20,
    37
   ],
   [
+   "pezzi/caverna/caverna_33_buio1.png",
+   700,
+   326,
+   10,
+   34
+  ],
+  [
    "pezzi/caverna/caverna_44_buio1.png",
-   850,
-   410,
+   860,
+   330,
    21,
    31
   ],
   [
    "pezzi/caverna/caverna_23_buio1.png",
-   168,
-   420,
+   246,
+   418,
    22,
    57
   ],
   [
+   "pezzi/caverna/caverna_24_buio1.png",
+   566,
+   420,
+   21,
+   45
+  ],
+  [
+   "pezzi/caverna/caverna_60_buio1.png",
+   452,
+   420,
+   22,
+   30
+  ],
+  [
    "pezzi/caverna/caverna_33_buio1.png",
-   200,
-   432,
+   272,
+   428,
    10,
    34
   ],
   [
-   "pezzi/caverna/cristallo_blu_2.png",
-   560,
-   456,
-   11,
-   23
+   "pezzi/caverna/caverna_35_buio1.png",
+   548,
+   430,
+   10,
+   17
   ],
   [
    "pezzi/caverna/caverna_32_buio1.png",
-   138,
+   240,
    470,
    9,
    21
   ],
   [
-   "pezzi/caverna/caverna_60_buio1.png",
-   640,
+   "pezzi/caverna/cristallo_blu_2.png",
+   572,
    470,
-   22,
-   30
+   11,
+   23
   ],
   [
-   "pezzi/caverna/caverna_24_buio1.png",
-   610,
-   560,
-   21,
-   45
-  ],
-  [
-   "pezzi/caverna/caverna_45_buio1.png",
-   120,
-   560,
+   "pezzi/caverna/caverna_45.png",
+   244,
+   540,
    21,
    40
   ],
   [
-   "pezzi/caverna/caverna_35_buio1.png",
-   636,
-   572,
-   10,
-   17
-  ],
-  [
-   "pezzi/caverna/caverna_41_buio1.png",
-   150,
-   600,
-   17,
-   24
-  ],
-  [
    "pezzi/caverna/cristallo_blu_1.png",
    250,
-   612,
+   566,
    14,
    28
   ],
   [
-   "pezzi/caverna/caverna_40_buio1.png",
-   610,
-   640,
-   9,
-   11
+   "pezzi/caverna/caverna_41_buio1.png",
+   560,
+   566,
+   17,
+   24
   ]
  ]
 }

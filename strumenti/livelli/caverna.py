@@ -1,7 +1,9 @@
 """La caverna segreta (docs/storia.md, «Nelle Pianure, un passo alla volta», punto 4): dietro il grande albero, dove
-guardava lo slime; la vede solo chi osserva la scena. Due stanze: nella prima entra la luce del giorno dalla bocca,
-nella seconda, in fondo al passaggio, un goblin stringe una pietra che brilla (la Pietra Quieta) in mezzo alla roba
-che ha trascinato fin qui (due cartelli strappati dal sentiero, i sassi).
+guardava lo slime; la vede solo chi osserva la scena. A stanze e corridoi squadrati, come un dungeon (Bru: "percorsi
+lineari con aree piu' grandi ogni tanto"): dalla bocca un corridoio dritto sale all'entrata, dove entra la luce del
+giorno; a nord un corridoio porta alla stanzetta dei cristalli; a est un corridoio ad angolo retto sale alla tana, dove
+un goblin stringe una pietra che brilla (la Pietra Quieta) in mezzo alla roba che ha trascinato fin qui (due cartelli
+strappati dal sentiero, i sassi).
 
 Fatta coi pezzi del foglio della caverna di Bru (strumenti/livelli/fogli/oggetti_caverna.png, ricalcati in
 oggetti/caverna): la parete col muschio, le stalagmiti e le stalattiti, i cristalli, i massi col muschio, le
@@ -96,27 +98,29 @@ def pietra_quieta():
     return a, (4, 6)
 
 
-# ---------------------------------------------------------------- la pianta: le due stanze e il passaggio
-def pavimento():
-    """le due stanze e il passaggio: ovali che si toccano, coi bordi appena mossi (la parete in cima a ogni stanza
-    deve leggersi come una parete, non come uno strappo)"""
-    yy, xx = np.mgrid[0:H, 0:W].astype(float)
-    n1 = _prato.liscio(H, W, 22, 22, 401) - 0.5
-    n2 = _prato.liscio(H, W, 60, 60, 402) - 0.5
+# ---------------------------------------------------------------- la pianta: stanze e corridoi squadrati
+# (Bru: "se entriamo in dei posti chiusi vorrei che fosse come in mistery dungeon, percorsi lineari con aree piu' grandi
+# ogni tanto"): la logica dei dungeon a stanze e corridoi, a griglia di 16 pixel, niente obliquo. Rettangoli
+# (x0, y0, x1, y1) di pavimento; dove la roccia sta sopra il pavimento scende la parete (FACCIA righe), quindi un
+# corridoio da est a ovest e' alto la parete piu' il passaggio, uno da nord a sud e' largo solo il passaggio
+GRIGLIA = 16
+PIANTA = {
+    'bocca': (384, 576, 432, 720),         # il corridoio dalla bocca, dritto in su fino all'entrata
+    'entrata': (224, 352, 592, 576),       # la prima stanza: la luce del giorno dalla bocca
+    'a_nord': (288, 224, 336, 352),        # dall'entrata a nord, dritto
+    'cristalli': (160, 64, 448, 224),      # la stanzetta cieca dei cristalli, con la pozza
+    'a_est': (592, 448, 784, 544),         # dall'entrata a est ...
+    'su': (736, 336, 784, 544),            # ... e poi su, ad angolo retto
+    'tana': (672, 96, 1184, 336),          # la tana del goblin, la stanza piu' grande
+}
 
-    def ovale(cx, cy, rx, ry):
-        return ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 + n1 * 0.16 + n2 * 0.2 <= 1
-    # la prima stanza (in basso a sinistra), larga; la bocca che esce in fondo
-    m = ovale(380, 530, 290, 150) | ovale(220, 500, 150, 120) | ovale(520, 600, 190, 110)
-    m |= (np.abs(xx - 404) < 46 + n1 * 8) & (yy > 600)
-    # il passaggio, storto, che sale a destra
-    for t in np.linspace(0, 1, 60):
-        cx = 620 + 150 * t + 18 * np.sin(t * 6)
-        cy = 470 - 120 * t
-        m |= ((xx - cx) / 50) ** 2 + ((yy - cy) / 40) ** 2 + n1 * 0.12 <= 1
-    # la seconda stanza (in alto a destra), piu' grande
-    m |= ovale(940, 250, 280, 150) | ovale(1090, 300, 160, 130) | ovale(830, 330, 150, 90)
-    m[:FACCIA + 40] = False
+
+def pavimento():
+    """le stanze e i corridoi: rettangoli dritti, allineati alla griglia"""
+    m = np.zeros((H, W), bool)
+    for (x0, y0, x1, y1) in PIANTA.values():
+        assert all(v % GRIGLIA == 0 for v in (x0, y0, x1, y1))
+        m[y0:y1, x0:x1] = True
     return m
 
 
@@ -194,8 +198,8 @@ def fai(anteprime=None):
                     reg[op] = a[..., :3][op]
                     break
     # ---- le pozzanghere, piatte sul pavimento
-    pozze = [('caverna_15', 300, 470), ('caverna_14', 520, 640), ('caverna_12', 200, 560), ('caverna_16', 1040, 370),
-             ('caverna_13', 760, 400), ('caverna_17', 430, 590), ('caverna_19', 880, 200), ('caverna_21', 1110, 250)]
+    pozze = [('caverna_15', 304, 176), ('caverna_14', 470, 530), ('caverna_12', 270, 520), ('caverna_16', 1060, 300),
+             ('caverna_13', 800, 300), ('caverna_17', 520, 440), ('caverna_21', 1120, 230)]
     acqua = np.zeros((H, W), bool)
     for (n, x, y) in pozze:
         a, piede = ricolora(n, {'pietra': 'acqua', 'chioma': 'acqua', 'muschio': 'acqua'})
@@ -218,25 +222,28 @@ def fai(anteprime=None):
         cose.append((nome, REL + nome + '.png', x, y, piede, imp if imp is not None else (max(6, w_ * 0.3), 5), luce))
     blu = {'pietra': 'acqua', 'chioma': 'acqua', 'muschio': 'acqua'}
     lilla = {'pietra': 'viola', 'chioma': 'viola', 'muschio': 'viola', 'acqua': 'viola'}
-    # la prima stanza: stalagmiti contro le pareti, pochi cristalli piccoli, i massi
-    metti('caverna_23', 168, 420); metti('caverna_33', 200, 432); metti('caverna_32', 138, 470)
-    metti('caverna_24', 610, 560); metti('caverna_35', 636, 572)
-    metti('caverna_30', 250, 612, blu, True, luce=True, nome='cristallo_blu_1')
-    metti('caverna_39', 560, 456, blu, True, luce=True, nome='cristallo_blu_2')
-    metti('caverna_45', 120, 560); metti('caverna_41', 150, 600); metti('caverna_40', 610, 640)
-    metti('caverna_60', 640, 470)
-    # la seconda stanza: la tana; i cristalli grandi, le stalagmiti, la roba trascinata
-    metti('caverna_29', 1150, 210, lilla, True, luce=True, nome='cristallo_lilla_1')
-    metti('caverna_37', 700, 260, lilla, True, luce=True, nome='cristallo_lilla_2')
-    metti('caverna_27', 1180, 380, blu, True, luce=True, nome='cristallo_blu_3')
-    metti('caverna_38', 1010, 150, blu, True, luce=True, nome='cristallo_blu_4')
-    metti('caverna_23', 760, 170); metti('caverna_34', 788, 178); metti('caverna_24', 1210, 300)
-    metti('caverna_36', 1236, 318); metti('caverna_33', 690, 360)
+    # l'entrata (pavimento x 224-592, y 401-576): stalagmiti contro le pareti, pochi cristalli piccoli, i massi
+    metti('caverna_23', 246, 418); metti('caverna_33', 272, 428); metti('caverna_32', 240, 470)
+    metti('caverna_24', 566, 420); metti('caverna_35', 548, 430)
+    metti('caverna_30', 250, 566, blu, True, luce=True, nome='cristallo_blu_1')
+    metti('caverna_39', 572, 470, blu, True, luce=True, nome='cristallo_blu_2')
+    metti('caverna_45', 244, 540); metti('caverna_41', 560, 566); metti('caverna_60', 452, 420)
+    # la stanzetta dei cristalli (pavimento x 160-448, y 113-224), in fondo al corridoio a nord
+    metti('caverna_29', 186, 150, lilla, True, luce=True, nome='cristallo_lilla_2')
+    metti('caverna_37', 424, 150, lilla, True, luce=True, nome='cristallo_lilla_3')
+    metti('caverna_38', 214, 214, blu, True, luce=True, nome='cristallo_blu_5')
+    metti('caverna_23', 410, 216); metti('caverna_34', 432, 222)
+    # la tana (pavimento x 672-1184, y 145-336): i cristalli grandi, le stalagmiti, la roba trascinata
+    metti('caverna_29', 1150, 176, lilla, True, luce=True, nome='cristallo_lilla_1')
+    metti('caverna_27', 1160, 326, blu, True, luce=True, nome='cristallo_blu_3')
+    metti('caverna_38', 1010, 160, blu, True, luce=True, nome='cristallo_blu_4')
+    metti('caverna_23', 696, 168); metti('caverna_34', 722, 176); metti('caverna_24', 1168, 250)
+    metti('caverna_33', 700, 326)
     metti('caverna_46', 1020, 236, {}, nome='cartello_rubato_1')
     metti('caverna_65', 1052, 246, {}, nome='cartello_rubato_2')
-    metti('caverna_61', 1090, 200); metti('caverna_59', 1112, 218); metti('caverna_44', 850, 410)
+    metti('caverna_61', 1090, 190); metti('caverna_59', 1112, 206); metti('caverna_44', 860, 330)
     # il goblin, di spalle, chino sulla pietra che brilla (la stringe davanti a se')
-    GX, GY = 930, 268
+    GX, GY = 928, 256
     a, piede = pietra_quieta()
     _salva('pietra_quieta', a, piede)
     cose.append(('pietra_quieta', REL + 'pietra_quieta.png', GX + 2, GY - 6, piede, (0, 0), True))
@@ -247,7 +254,7 @@ def fai(anteprime=None):
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
     nl = (_prato.liscio(H, W, 30, 30, 47) - 0.5) * 0.2
     buio = np.full((H, W), 2, int)
-    luci = [(404, 740, 150, 300)]                     # (x, y, raggio della luce piena, raggio della mezza luce)
+    luci = [(408, 740, 150, 300)]                     # (x, y, raggio della luce piena, raggio della mezza luce)
     for (n, f_, x, y, piede, imp, fa) in cose:
         if fa:
             luci.append((x, y - 10, 36, 80) if n != 'goblin' else (x, y - 18, 70, 140))
@@ -294,16 +301,18 @@ def fai(anteprime=None):
                              for p in sorted(pezzi, key=lambda p: p[2])]}, f_, indent=1, ensure_ascii=False)
         f_.write('\n')
     pianta = {
-        "_nota": "La caverna segreta dietro il grande albero, fatta da strumenti/livelli/caverna.py: la prima stanza "
-                 "con la luce del giorno dalla bocca, il passaggio, la tana del goblin che stringe la Pietra Quieta.",
+        "_nota": "La caverna segreta dietro il grande albero, fatta da strumenti/livelli/caverna.py: a stanze e "
+                 "corridoi squadrati; l'entrata con la luce del giorno dalla bocca, la stanzetta dei cristalli, il "
+                 "corridoio ad angolo, la tana del goblin che stringe la Pietra Quieta.",
         "nome": "La caverna segreta",
         "mappa": "caverna.png", "scala": 1, "pixel": 1, "ingrandimento": 2,
         "pezzi": "caverna_pezzi.json", "passi": "caverna_passi.png", "prato": "caverna_prato.png",
         "fiori": "caverna_fiori.json",
-        "limiti": [0, 0, W, H], "partenza": [404, 690], "verso": [0, -1], "grotta": True,
-        "stanze": [{"nome": "L'entrata", "rett": [120, 360, 660, 720]},
-                   {"nome": "Il passaggio", "rett": [600, 330, 780, 500]},
-                   {"nome": "La tana del goblin", "rett": [660, 80, 1260, 470]},
+        "limiti": [0, 0, W, H], "partenza": [408, 690], "verso": [0, -1], "grotta": True,
+        "stanze": [{"nome": "L'entrata", "rett": [224, 352, 592, 720]},
+                   {"nome": "I cristalli", "rett": [160, 64, 448, 352]},
+                   {"nome": "Il passaggio", "rett": [592, 336, 784, 544]},
+                   {"nome": "La tana del goblin", "rett": [672, 96, 1184, 336]},
                    {"nome": "La caverna segreta", "rett": [0, 0, W, H]}],
     }
     with open(os.path.join(LIV, 'caverna.json'), 'w') as f_:
