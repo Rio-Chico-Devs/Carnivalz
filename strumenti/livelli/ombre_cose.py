@@ -408,6 +408,7 @@ def rifai(zona, prima='f84115f'):
     import strada_zone as szn
     fm = os.path.join(LIV, zona + '.png')
     C = np.asarray(Image.open(fm).convert('RGB')).astype(int)
+    rifatto = np.zeros(C.shape[:2], bool)              # dipinto di nuovo qui sotto: niente ombre vecchie da togliere
     if zona == 'albero':
         # il torrente sopra la rupe largo come quello sotto (torrente_albero.py), prima delle ombre e dell'acqua
         import torrente_albero as ta
@@ -416,6 +417,7 @@ def rifai(zona, prima='f84115f'):
         import lago_albero as la
         C, via = la.lago(C)
         la.rifai_passi(nuova | via)
+        rifatto = nuova | via | la.bocca()
     H = C.shape[0]
     R = on.prato_rifatto(zona, H)
     kC, kR = on._indici(C), on._indici(R)
@@ -454,7 +456,7 @@ def rifai(zona, prima='f84115f'):
         P = np.asarray(Image.open(io.BytesIO(subprocess.run(
             ['git', '-C', os.path.join(QUI, '..', '..'), 'show', '%s:art/livelli/%s.png' % (prima, zona)],
             capture_output=True, check=True).stdout)).convert('RGB')).astype(int)
-        vecchia = altro & (E > 0)
+        vecchia = altro & (E > 0) & ~rifatto
         out = np.where(vecchia[..., None], sposta(P, -E, vecchia), out)
     out = np.where(altro[..., None], sposta(out, N, altro), out)
     altri = on.scacchi_via(out)

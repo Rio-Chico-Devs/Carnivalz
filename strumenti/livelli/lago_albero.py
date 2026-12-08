@@ -229,6 +229,12 @@ def lago(C):
     return C, lag | (rupe & ~bocca())
 
 
+def _parete_mask(H):
+    """la parete (non e' riva: l'acqua ci batte contro senza lambire)"""
+    yy, xx = np.mgrid[0:H, 0:W]
+    return (yy < CIMA + FACCIA) & (xx >= RUPE_X0)
+
+
 def _riflesso(img):
     """lo schema del riflesso della parete (0 niente, 1 scuro, 2 piu' scuro), grande come la mappa"""
     H = img.shape[0]
@@ -305,15 +311,20 @@ def luci(img, n=N_LUCI):
     fasi = np.random.default_rng(5).uniform(0, 2 * np.pi, len(ONDE_VENTO))
     riva = np.clip((prof - 3) / 8.0, 0, 1)                         # vicino alla riva le onde si spengono
     calma = np.clip((Y - (top + 10)) / 60.0, 0.35, 1)               # sotto la parete il vento non arriva
-    # la schiuma che lambisce le spiaggette: gli anelli d'acqua a 1, 2, 3 pixel dalla sabbia, a tratti col loro tempo
+    # l'acqua che lambisce la riva (le spiaggette, o l'orlo di sassi): gli anelli d'acqua a 1, 2, 3 pixel dalla riva, a
+    # tratti col loro tempo
     sab = np.zeros(img.shape[:2], bool)
-    for c in acque.SABBIA[2:]:
+    for c in list(acque.SABBIA[2:]) + list(acque.PIETRA_ORLO[:6]):
         sab |= np.all(img == c, -1)
-    e1, e2, e3 = (acque._entro(sab, r)[y0:y1, x0:x1] & mm for r in (1, 2, 3))
+    sab &= ~_parete_mask(img.shape[0])
+    e1, e2, e3, e4, e5, e6 = (acque._entro(sab, r)[y0:y1, x0:x1] & mm for r in (1, 2, 3, 4, 5, 6))
     r1, r2, r3 = e1, e2 & ~e1, e3 & ~e2
+    r5, r6 = e5 & ~e4, e6 & ~e5
     cy_, cx_ = np.arange(y0, y1) // TRATTO_RIVA, np.arange(x0, x1) // TRATTO_RIVA
     tc = {(a, b): int(_h(a, b, 77) * n) for a in set(cy_.tolist()) for b in set(cx_.tolist())}
     tempo = np.array([[tc[(a, b)] for b in cx_] for a in cy_])
+    tc2 = {(a, b): int(_h(a, b, 78) * n) for a in set(cy_.tolist()) for b in set(cx_.tolist())}
+    tempo2 = np.array([[tc2[(a, b)] for b in cx_] for a in cy_])
     # la cascata: il mezzo del suo piede; la via della schiuma fino al ruscello d'uscita
     pz = json.load(open(os.path.join(LIV, 'albero_pezzi.json'), encoding='utf-8'))['pezzi']
     cas = [p for p in pz if p[0] == 'pezzi/pianure/cascata_albero.png'][0]
@@ -418,10 +429,13 @@ def luci(img, n=N_LUCI):
                 if 0 <= iy < Hh and 0 <= ix < Ww and mm[iy, ix] and Y[iy, ix] >= C_['da'] + 12:
                     a[iy, ix, :3] = (184, 246, 236) if j < lun - 1 else (150, 222, 230)
                     a[iy, ix, 3] = 255
-        # l'onda sale sulla sabbia (due pixel bianchi, poi il bordo chiaro piu' in la') e torna giu'
+        # l'onda sale sulla riva (due pixel bianchi, poi il bordo chiaro piu' in la') e torna giu'; piu' in la' un filo
+        # chiaro che segue la riva, a tratti, e va e viene
         fase = (f + tempo) % n
         metti((r2 | r3) & (fase >= 2) & (fase <= 3), np.array((176, 236, 230)))
         metti((r1 & (fase <= 4)) | (r2 & (fase <= 1)), np.array(acque.SCHIUMA))
+        lontano_f = r5 if ((f // (n // 4)) % 2 == 0) else r6
+        metti(lontano_f & (((f + tempo2) % n) < n // 2), np.array((150, 222, 230)))
         # i luccichii del sole sulle creste piu' alte: un fotogramma, punto o stella
         yv, xv = np.nonzero(cresta & (h > 1.9) & (prof >= 6))
         for i in range(len(yv)):
@@ -447,13 +461,14 @@ RIVA = [('pezzi/ruscello/fusi/masso_muschio_1.png', 1050, 214),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
         ('pezzi/piante138/cespuglio_138_7.png', 838, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 836, 322),
         ('pezzi/piante138/cespuglio_138_2.png', 880, 622),
-        ('pezzi/pasto/fusi/sasso_5.png', 832, 452), ('pezzi/pasto/fusi/sassolino_3.png', 826, 470),
         ('pezzi/pasto/fusi/masso_basso_4.png', 1004, 692), ('pezzi/pasto/fusi/sasso_4.png', 1100, 690)]
-# dov'erano quelli della riva prima che il lago si allargasse (se sono ancora nei pezzi, via)
+# dov'erano quelli della riva prima che il lago si allargasse (se sono ancora nei pezzi, via); i due sassolini chiari
+# della spiaggetta a ponente non servono piu': ora c'e' l'orlo di sassi
 RIVA_VECCHIA = [('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 928, 318),
                 ('pezzi/piante138/cespuglio_138_2.png', 968, 600), ('pezzi/pasto/fusi/sasso_5.png', 944, 452),
                 ('pezzi/pasto/fusi/sassolino_3.png', 938, 470), ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646),
-                ('pezzi/pasto/fusi/sasso_4.png', 1104, 650)]
+                ('pezzi/pasto/fusi/sasso_4.png', 1104, 650),
+                ('pezzi/pasto/fusi/sasso_5.png', 832, 452), ('pezzi/pasto/fusi/sassolino_3.png', 826, 470)]
 
 
 # i sassi nell'acqua della cascata: gli stessi sassi fusi, ma il contorno e' il blu piu' scuro del lago (non il verde

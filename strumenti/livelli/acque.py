@@ -251,6 +251,23 @@ SPONDA = dict(passo=8, scala=4, larga=(6, 20), soglia=0.45, bordo=24, sassi=0.00
               seme=163)
 GOBBE = [(1, 1), (1, 2, 1), (1, 1, 1), (1, 2, 2, 1), (1, 1, 2, 1), (1, 2, 1, 1), (1, 1, 1, 1)]   # quanto sporgono
 SENZA_GOBBE = {'albero': [(1080, 150, 1180, 300)]}   # il labbro della cascata: il fiume resta largo quanto e'
+# le rive ripide coi ciottoli muschiosi di Bru (terreni/ciottoli_radenna.png, gli stessi delle sponde del ruscello): dove
+# non c'e' spiaggia, una fascia larga a tratti (larga: da, a) lungo l'acqua; verso il prato il muschio lascia il posto
+# all'erba; i sassi sporgono nell'acqua di qualche pixel (sporge), ma solo da una riga in giu' (da_y: non sul fiume)
+CIOTTOLI = {'albero': dict(larga=(10, 18), sporge=4, da_y=290, seme=9, fuori=1.0)}
+# le rive come gli esempi "perfetti" di Bru (due immagini di un altro autore: se ne prende solo la tecnica): un orlo
+# continuo di sassi tondi lungo l'acqua, a cavallo della riva (un po' sulla terra, un po' nell'acqua), le fessure scure
+# fra l'uno e l'altro, qualche sasso di seconda fila verso il prato, l'erba che ci ricade sopra; dove toccano l'acqua il
+# contorno verde acqua (verde_acqua); nell'acqua bassa vicino all'orlo qualche sasso sommerso che si intravede. Niente
+# spiagge. I sassi sono nostri: tondi un po' storti, coi colori della parete (PIETRA_ORLO), luce in alto a sinistra
+ORLO = {'albero': dict(rx=(8.0, 13.0), ry=(0.62, 0.78), passo=0.74, seconda=0.9, file2=(7, 13), sommersi=0.55,
+                       sotto_rx=(2.5, 5.5), sotto_d=(3, 12), da_y=290, pendenza=1.0, seme=21, fondo=11, muschio=0.3,
+                       asciutti=0.25, ciuffi=0.75)}
+# i ciuffi d'erba che ricadono sull'orlo: piu' lunghi delle gobbe sulla sabbia
+CIUFFI_ORLO = [(1, 2, 1), (1, 2, 3, 2, 1), (2, 3, 2), (1, 3, 2, 1), (1, 2, 2, 1), (2, 4, 3, 1), (1, 3, 1), (1, 3, 4, 2),
+               (2, 4, 5, 3, 1), (1, 4, 2)]
+PIETRA_ORLO = np.array([(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (73, 106, 104),
+                        (55, 60, 82), (93, 155, 85), (133, 194, 100)])     # gli ultimi due: il muschio (verdi del prato)
 
 
 def _sposta(m, dy, dx):
@@ -352,6 +369,8 @@ def _spiagge(img, acq, zona, escludi=None, seme=143):
     ai_bordi = semi & ((yy < b) | (yy >= H - b) | (xx < b) | (xx >= W - b)) & (rs == 0)
     rs[ai_bordi] = lmin + 2
     sab = _dischi(semi, rs, int(lmax)) & terra
+    if zona in ORLO:
+        sab[ORLO[zona]['da_y']:] = False        # da qui in giu' la riva e' l'orlo di sassi (sopra restano le spiaggette)
     return dict(prato=prato, k0=k0, kR=kR, riva=riva, terra=terra, sab=sab)
 
 
@@ -383,8 +402,53 @@ def sponda(img, acq, zona, A, escludi=None, seme=143, sp_=None):
     prato, k0, kR, riva, terra, sab = (sp_[k] for k in ('prato', 'k0', 'kR', 'riva', 'terra', 'sab'))
     sab = sab.copy()
     lontano = ~_entro(riva, 2.5)
-    # --- le gobbe dei fili d'erba sul bordo: sulla sabbia e sull'acqua (non sotto: li' la riva e' alta)
-    erba = prato & ~sab
+    # --- i ciottoli della riva ripida (dove non c'e' spiaggia): una fascia a tratti lungo l'acqua, coi sassi che sporgono
+    cio = np.zeros((H, W), bool)
+    sporge = np.zeros((H, W), bool)
+    col_orlo = None
+    if zona in ORLO:
+        cio, sporge, col_orlo, sotto = _orlo(acq, terra, riva, zona, seme)
+    elif zona in CIOTTOLI:
+        import ruscello_radenna as rr_
+        cf = CIOTTOLI[zona]
+        P = SPONDA['passo']
+        lw = _prato.liscio(H // P + 2, W // P + 2, 4, 4, seme + cf['seme'])
+        lw = (lw - lw.min()) / max(1e-6, lw.max() - lw.min())
+        Wc = cf['larga'][0] + np.floor(lw * (cf['larga'][1] - cf['larga'][0] + 0.999))
+        semi_c = terra & _entro(riva, 1.5) & ~sab
+        ys, xs = np.nonzero(semi_c)
+        rc = np.zeros((H, W))
+        rc[ys, xs] = Wc[ys // P, xs // P]
+        cio = _dischi(semi_c, rc, int(cf['larga'][1])) & terra & ~sab
+        Tc = np.asarray(Image.open(os.path.join(LIV, 'terreni', 'ciottoli_radenna.png')).convert('RGB')).astype(int)
+        mus_t = rr_._verde(Tc.astype(float))
+        yy, xx = np.mgrid[0:H, 0:W]
+        tex, mus = Tc[yy % Tc.shape[0], xx % Tc.shape[1]], mus_t[yy % Tc.shape[0], xx % Tc.shape[1]]
+        # i sassi interi (Bru li ha disegnati uno per uno): ogni pixel di sasso sa dov'e' il mezzo del suo sasso; un sasso
+        # c'e' tutto se il suo mezzo cade nella fascia (o nell'acqua a un pixel o due: sporge), se no non c'e' per niente
+        cy_t, cx_t, sasso_t = _mezzi_sassi(Tc, mus_t)
+        ty, tx = yy % Tc.shape[0], xx % Tc.shape[1]
+        my = np.clip(yy - ty + cy_t[ty, tx], 0, H - 1)
+        mx = np.clip(xx - tx + cx_t[ty, tx], 0, W - 1)
+        dacq = distanza(~riva, 16)                       # sulla terra: quanto lontano dall'acqua
+        dent = distanza(acq, 16)                         # nell'acqua: quanto dentro
+        rmax = np.zeros((H, W))
+        for r in range(cf['larga'][0], cf['larga'][1] + 1):
+            rmax = np.where(_dischi(semi_c & (rc == r), rc, r) & (rmax == 0), r, rmax)
+        banda = _dischi(semi_c, rc, int(cf['larga'][1])) & ~sab
+        niente_s = np.zeros((H, W), bool)
+        for (a0, b0, a1, b1) in SENZA_GOBBE.get(zona, []):
+            niente_s[b0:b1, a0:a1] = True
+        mezzo_ok = (banda[my, mx] & terra[my, mx] & (dacq[my, mx] < np.maximum(rmax[my, mx], 1) * cf['fuori'])) | \
+                   (acq[my, mx] & (dent[my, mx] < cf['sporge']) & _entro(banda, 2)[my, mx])
+        sasso = sasso_t[ty, tx] & mezzo_ok & ~sab & ~niente_s & (terra | (acq & (yy >= cf['da_y'])))
+        # il muschio fra i sassi, dove la fascia e' vicina all'acqua; piu' in la' il prato
+        muschio = ~sasso_t[ty, tx] & banda & terra & (dacq < np.maximum(rmax, 1) * cf['fuori'] * 0.8)
+        cio = (sasso & terra) | muschio
+        sporge = sasso & acq
+        tav_c = np.unique(Tc.reshape(-1, 3), axis=0)
+    # --- le gobbe dei fili d'erba sul bordo: sulla sabbia, sui ciottoli e sull'acqua (non sotto: li' la riva e' alta)
+    erba = prato & ~sab & ~cio
     niente = np.zeros((H, W), bool)
     for (a0, b0, a1, b1) in SENZA_GOBBE.get(zona, []):
         niente[b0:b1, a0:a1] = True
@@ -394,31 +458,69 @@ def sponda(img, acq, zona, A, escludi=None, seme=143, sp_=None):
         for su_acqua in (False, True):
             if su_acqua and dy == 1:
                 continue
-            T = (acq & ~niente) if su_acqua else (sab & lontano)
+            T = (acq & ~niente & ~sporge) if su_acqua else ((sab | cio) & lontano)
             for f, a, b_ in _corse(erba & _sposta(T, -dy, -dx), dy == 0):
                 rng = np.random.default_rng(seme * 7 + f * 7919 + a * 104729 + (dy + 2) * 13 + dx)
                 v = a + int(rng.integers(0, 3))
                 while v < b_:
-                    v += int(rng.integers(2, 6))
-                    t = GOBBE[int(rng.integers(len(GOBBE)))]
+                    v += int(rng.integers(1, 4)) if (col_orlo is not None and not su_acqua) else int(rng.integers(2, 6))
+                    gg = CIUFFI_ORLO if (col_orlo is not None and not su_acqua) else GOBBE
+                    t = gg[int(rng.integers(len(gg)))]
                     if v + len(t) > b_:
                         break
                     celle = []
                     for i, dep in enumerate(t):
                         y, x = (v + i, f) if dy == 0 else (f, v + i)
                         celle += [(y + dy * u, x + dx * u, u == dep, k0[y, x]) for u in range(1, dep + 1)]
-                    if all(0 <= cy < H and 0 <= cx < W and T[cy, cx] for cy, cx, _, _ in celle):
+                    if gg is CIUFFI_ORLO:
+                        # sull'orlo il ciuffo ricade sui sassi fin dove ci sono (si ferma al primo pixel d'altro)
+                        tenute = []
+                        for i, dep in enumerate(t):
+                            y, x = (v + i, f) if dy == 0 else (f, v + i)
+                            for u in range(1, dep + 1):
+                                cy, cx = y + dy * u, x + dx * u
+                                if not (0 <= cy < H and 0 <= cx < W and cio[cy, cx]):
+                                    break
+                                tenute.append((cy, cx, u == dep or not (0 <= cy + dy < H and 0 <= cx + dx < W and
+                                                                        cio[cy + dy, cx + dx]), k0[y, x]))
+                        for cy, cx, pu, kb in tenute:
+                            gobba[cy, cx], punta[cy, cx], gk[cy, cx] = True, pu, kb
+                    elif all(0 <= cy < H and 0 <= cx < W and T[cy, cx] for cy, cx, _, _ in celle):
                         for cy, cx, pu, kb in celle:
                             gobba[cy, cx], punta[cy, cx], gk[cy, cx] = True, pu, kb
                     v += len(t)
+    if col_orlo is not None:
+        # sull'orlo il bordo dell'erba e' tutto a pezzetti (i sassi sono tondi): i ciuffi partono da ogni pixel del
+        # bordo (non dalle file dritte) e ricadono sui sassi fin dove ci sono
+        rng2 = np.random.default_rng(seme + 77)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            ys, xs = np.nonzero(erba & _sposta(cio & lontano, -dy, -dx))
+            for y, x in zip(ys, xs):
+                if rng2.random() > ORLO[zona]['ciuffi']:
+                    continue
+                t = CIUFFI_ORLO[int(rng2.integers(len(CIUFFI_ORLO)))]
+                for i, dep in enumerate(t):
+                    o = i - len(t) // 2
+                    by, bx = (y + o, x) if dy == 0 else (y, x + o)
+                    for u in range(1, dep + 1):
+                        cy, cx = by + dy * u, bx + dx * u
+                        if not (0 <= cy < H and 0 <= cx < W and cio[cy, cx]):
+                            break
+                        gobba[cy, cx], gk[cy, cx] = True, k0[y, x]
+                        punta[cy, cx] = u == dep
     sab &= ~gobba
+    cio &= ~gobba
     out = img.copy()
     # --- l'erba: i lati che guardano giu' e a destra in ombra, le punte e i lati sull'acqua in alto e a sinistra chiari
-    libera = acq & ~gobba
-    tutta = (prato & ~sab) | gobba
+    libera = acq & ~gobba & ~sporge
+    tutta = (prato & ~sab & ~cio) | gobba
     k = np.where(gobba, gk, k0)
-    giu = sab | libera
+    giu = sab | cio | libera
     scuro = tutta & (_sposta(giu, -1, 0) | _sposta(giu, 0, -1))
+    if col_orlo is not None:
+        # sull'orlo i ciuffi sono fili d'erba alla luce sopra i sassi: il colore dell'erba, chiari in punta (l'ombra la
+        # fanno sul sasso, sotto e a destra)
+        scuro &= ~gobba
     chiaro = tutta & ~scuro & (punta | _sposta(libera, 1, 0) | _sposta(libera, 0, 1))
     kk = np.where(scuro, np.maximum(k - 1, 0), np.where(chiaro, np.minimum(k + 1, 4), k))
     m = tutta & (kk >= 0)
@@ -435,7 +537,35 @@ def sponda(img, acq, zona, A, escludi=None, seme=143, sp_=None):
     ombra = sab & (_sposta(tutta, 0, 1) | _sposta(tutta, 1, 0) | _sposta(tutta, 1, 1))
     s = np.clip(np.where(ombra, np.minimum(s, 3) - 1, s) - om, 1, 4)
     out[sab] = SABBIA[s[sab]]
-    # i sassolini: pochi, sulla sabbia asciutta, chiari in alto a sinistra e con l'ombra in basso a destra
+    # i ciottoli: il disegno di Bru; nelle ombre larghe del prato e sotto l'erba un gradino piu' scuri (il colore del
+    # disegno piu' vicino)
+    if col_orlo is not None:
+        # l'orlo: i sassi (e le fessure); nelle ombre larghe del prato e sotto l'erba un gradino piu' scuri
+        sassi_m = cio | sporge
+        scur = sassi_m & ((om > 0) | _sposta(tutta, 0, 1) | _sposta(tutta, 1, 0) | _sposta(gobba, 1, 1) |
+                          _sposta(gobba, 2, 1))
+        idx = np.where(scur & (col_orlo < 5), col_orlo + 1, np.where(scur & (col_orlo == 7), 6, col_orlo))
+        out[sassi_m] = PIETRA_ORLO[idx[sassi_m]]
+        # il filo di schiuma che segue i sassi nell'acqua (un pixel, rotto qua e la'), poi la loro ombra sull'acqua
+        filo = acq & ~sporge & _entro(sporge | cio, 1) & (_prato.liscio(H, W, 4, 3, seme + 5) > -0.35)
+        out[filo] = SCHIUMA
+        om_s = acq & ~sporge & ~filo & _entro(sporge | cio, 2.3) & \
+            (_sposta(sporge | cio, 2, 0) | _sposta(sporge | cio, 0, 2) | _sposta(sporge | cio, 2, 2))
+        out[om_s] = PAL[np.minimum(A['fascia'] + 1, 4)[om_s], A['liv'][om_s]]
+        # i sassi sommersi: si intravedono (dall'acqua attorno: la cima e il corpo piu' chiari, il fianco piu' fondo)
+        q = (sotto > 0) & acq & ~sporge & ~om_s & ~filo
+        f_, l_ = A['fascia'], A['liv']
+        fa = np.where(sotto == 1, np.maximum(f_ - 2, 0), np.where(sotto == 2, np.maximum(f_ - 1, 0), np.minimum(f_ + 1, 4)))
+        li = np.where(sotto == 1, np.maximum(l_ - 1, 0), np.where(sotto == 3, np.minimum(l_ + 1, 3), l_))
+        out[q] = PAL[fa[q], li[q]]
+    elif cio.any() or sporge.any():
+        sassi_m = cio | sporge
+        col = tex.astype(float)
+        scur = sassi_m & ((om > 0) | _sposta(tutta, 0, 1) | _sposta(tutta, 1, 0))
+        col[scur] *= 0.78
+        q = col[sassi_m]
+        i_ = ((q[:, None, :] - tav_c[None, :, :]) ** 2).sum(-1).argmin(1)
+        out[sassi_m] = tav_c[i_]
     preso = np.zeros((H, W), bool)
     for y, x in zip(*np.nonzero(sab & lontano)):
         if rnd(x, y, 31 + seme) > SPONDA['sassi'] or preso[max(0, y - 4):y + 5, max(0, x - 4):x + 5].any():
@@ -452,7 +582,152 @@ def sponda(img, acq, zona, A, escludi=None, seme=143, sp_=None):
             out[y + a, x + c] = SABBIA[max(1, s[y + a, x + c] - 1)]
         preso[y, x] = True
     img[...] = out
-    return sab
+    sponda.sporge = sporge                         # i sassi nell'acqua (per il contorno verde acqua)
+    return sab | cio | sporge
+
+
+def _orlo(acq, terra, riva, zona, seme):
+    """l'orlo di sassi (ORLO): torna (sulla terra: sassi e fessure, nell'acqua: i sassi che ci stanno, l'indice del
+    colore in PIETRA_ORLO per ogni pixel dei sassi, i sassi sommersi 1..3 = chiaro, mezzo, scuro)"""
+    cf = ORLO[zona]
+    H, W = acq.shape
+    rng = np.random.default_rng(seme + cf['seme'])
+    yy, xx = np.mgrid[0:H, 0:W]
+    niente = np.zeros((H, W), bool)
+    for (a0, b0, a1, b1) in SENZA_GOBBE.get(zona, []):
+        niente[b0:b1, a0:a1] = True
+    giu = yy >= cf['da_y']
+    # sulla terra: quanto lontano dall'acqua (il tetto oltre la seconda fila, se no tutto il prato lontano ci cade dentro)
+    dterra = distanza(~acq, max(cf['file2'][1], cf['fondo']) + 3)
+    prima = terra & _entro(acq, 1) & giu & ~niente
+    seconda = terra & (dterra >= cf['file2'][0]) & (dterra <= cf['file2'][1]) & giu & ~niente
+    sassi, griglia = [], {}
+
+    def libero(cx, cy, rx):
+        for gx in range(cx // 16 - 2, cx // 16 + 3):
+            for gy in range(cy // 16 - 2, cy // 16 + 3):
+                for (ox, oy, orx) in griglia.get((gx, gy), ()):
+                    if np.hypot(cx - ox, (cy - oy) * 1.3) < (rx + orx) * cf['passo']:
+                        return False
+        return True
+
+    for m, prob in ((prima, 1.0), (seconda, cf['seconda'])):
+        ys, xs = np.nonzero(m)
+        for i in rng.permutation(len(ys)):
+            y, x = int(ys[i]), int(xs[i])
+            rx = rng.uniform(*cf['rx'])
+            if rng.random() > prob or not libero(x, y, rx):
+                continue
+            sassi.append((x, y, rx, rx * rng.uniform(*cf['ry']), rng.uniform(0, 6.283), rng.uniform(0, 6.283),
+                          rng.random()))
+            griglia.setdefault((x // 16, y // 16), []).append((x, y, rx))
+    col = np.full((H, W), -1)
+    for (cx, cy, rx, ry, f1, f2, u) in sorted(sassi, key=lambda q: q[1]):
+        x0, x1 = int(cx - rx - 2), int(cx + rx + 3)
+        y0, y1 = int(cy - ry - 2), int(cy + ry + 3)
+        if x1 <= 0 or y1 <= 0 or x0 >= W or y0 >= H:
+            continue
+        x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+        Y, X = np.mgrid[y0:y1, x0:x1].astype(float)
+        nx, ny = (X + 0.5 - cx) / rx, (Y + 0.5 - cy) / ry
+        ang = np.arctan2(ny, nx)
+        r = np.hypot(nx, ny) / (1 + 0.10 * np.sin(3 * ang + f1) + 0.06 * np.sin(5 * ang + f2))
+        dentro = r <= 1
+        anello = dentro & (r > 1 - 1.4 / min(rx, ry))
+        luce = nx * 0.7 + ny * 0.9                     # verso in basso a destra: l'ombra
+        # come negli esempi: il corpo nel mezzo della rampa (piu' scuro del prato), la cima un gradino piu' chiara, una
+        # luce piccola in alto a sinistra; i sassi asciutti (pochi) un gradino piu' chiari
+        c = np.where(luce < -0.45, 2, np.where(luce < 0.35, 3, 4))
+        c = np.where((luce < -0.8) & (r < 0.85), 1, c)
+        c = np.where((luce < -0.95) & (r < 0.6) & (rx > 8.5), 0, c)
+        c = np.where((ny > 0.45) & (c < 3), 3, c)                   # il fianco davanti (la vista e' dall'alto, di sbieco)
+        if (f1 * 7.3) % 1 < cf['asciutti']:
+            c = np.maximum(c - 1, 0)
+        c = np.where(anello, np.where(luce > -0.25, 5, 3), c)      # il bordo: scuro dove guarda giu', meno in alto
+        if u < cf['muschio']:                                     # una macchietta di muschio in cima, verso la luce
+            mx_, my_ = cx - rx * 0.35 + np.cos(f1) * rx * 0.15, cy - ry * 0.4
+            mus_ = dentro & ~anello & (((X + 0.5 - mx_) / (rx * 0.42)) ** 2 + ((Y + 0.5 - my_) / (ry * 0.38)) ** 2 <= 1)
+            c = np.where(mus_, np.where((X + 0.5 - mx_) + (Y + 0.5 - my_) < -1.0, 7, 6), c)
+        sub = col[y0:y1, x0:x1]
+        sub[dentro] = c[dentro]
+    sasso = col >= 0
+    # le fessure fra i sassi e dietro (sulla terra, fin dove arrivano i sassi): il buio della riva
+    chiuso = ~_entro(~_entro(sasso, 3), 3)
+    fessure = ((chiuso | (_entro(sasso, 2) & (dterra <= cf['fondo']))) & ~sasso & terra & giu & ~niente)
+    col = np.where(fessure, 5, col)
+    # i sassi sommersi: una fila rada sotto l'acqua bassa, vicino ai sassi dell'orlo (non sotto la parete); 1 la cima,
+    # 2 il corpo, 3 il fianco in ombra (i colori li prende dall'acqua attorno: un gradino piu' bassa, o piu' fonda)
+    dent = distanza(acq, 16)
+    sotto = np.zeros((H, W), int)
+    ys, xs = np.nonzero(acq & (dent >= cf['sotto_d'][0]) & (dent <= cf['sotto_d'][1]) & giu & ~niente &
+                        _entro(sasso & terra, cf['sotto_d'][1] + 3))
+    g2 = {}
+
+    def libero2(cx, cy, rx):
+        for gx in range(cx // 16 - 1, cx // 16 + 2):
+            for gy in range(cy // 16 - 1, cy // 16 + 2):
+                for (ox, oy, orx) in g2.get((gx, gy), ()):
+                    if np.hypot(cx - ox, (cy - oy) * 1.3) < (rx + orx) * 1.25:
+                        return False
+        return True
+
+    for i in rng.permutation(len(ys)):
+        cy, cx = int(ys[i]), int(xs[i])
+        rx = rng.uniform(*cf['sotto_rx'])
+        if rng.random() > cf['sommersi'] or not libero2(cx, cy, rx):
+            continue
+        g2.setdefault((cx // 16, cy // 16), []).append((cx, cy, rx))
+        ry = rx * rng.uniform(0.6, 0.8)
+        f1 = rng.uniform(0, 6.283)
+        y0, y1, x0, x1 = max(0, int(cy - ry - 1)), min(H, int(cy + ry + 2)), max(0, int(cx - rx - 1)), min(W, int(cx + rx + 2))
+        Y, X = np.mgrid[y0:y1, x0:x1].astype(float)
+        nx, ny = (X + 0.5 - cx) / rx, (Y + 0.5 - cy) / ry
+        rr = np.hypot(nx, ny) / (1 + 0.12 * np.sin(3 * np.arctan2(ny, nx) + f1))
+        lu = nx * 0.7 + ny * 0.9
+        d_ = (rr <= 1) & acq[y0:y1, x0:x1]
+        t_ = np.where((lu < -0.45) & (rr < 0.8), 1, np.where((lu > 0.3) & (rr > 0.55), 3, 2))
+        sub = sotto[y0:y1, x0:x1]
+        sub[d_] = t_[d_]
+    return (sasso | fessure) & terra, sasso & acq, col, sotto
+
+
+def _mezzi_sassi(T, mus):
+    """i sassi del disegno dei ciottoli (che si ripete): il corpo (chiaro, non muschio) e il bordo scuro attorno (fino a due
+    pixel); per ogni pixel di sasso dov'e' il mezzo del suo sasso, come spostamento dall'angolo del disegno (anche fuori,
+    se il sasso passa il bordo). Torna (cy, cx, e' sasso)"""
+    h, w = mus.shape
+    corpo = ~mus & (T.sum(-1) > 330)
+    bordo = ~mus & ~corpo
+    tc, tb = np.tile(corpo, (3, 3)), np.tile(bordo, (3, 3))
+    lab = np.zeros(tc.shape, int)
+    centri = {}
+    n = 0
+    for y0, x0 in zip(*np.nonzero(tc)):
+        if lab[y0, x0]:
+            continue
+        n += 1
+        pila, pts = [(y0, x0)], []
+        lab[y0, x0] = n
+        while pila:
+            y, x = pila.pop()
+            pts.append((y, x))
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                a, b = y + dy, x + dx
+                if 0 <= a < 3 * h and 0 <= b < 3 * w and tc[a, b] and not lab[a, b]:
+                    lab[a, b] = n
+                    pila.append((a, b))
+        centri[n] = (np.mean([q[0] for q in pts]) - h, np.mean([q[1] for q in pts]) - w)
+    for _ in range(2):                                   # il bordo scuro va al sasso piu' vicino
+        p = np.pad(lab, 1)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            vic = p[1 + dy:1 + dy + 3 * h, 1 + dx:1 + dx + 3 * w]
+            lab = np.where((lab == 0) & tb & (vic > 0), vic, lab)
+    l_ = lab[h:2 * h, w:2 * w]
+    cy, cx = np.zeros((h, w), int), np.zeros((h, w), int)
+    for k, (py, px) in centri.items():
+        q = l_ == k
+        cy[q], cx[q] = int(round(py)), int(round(px))
+    return cy, cx, l_ > 0
 
 
 def _prato_e_fiori(zona, via):
@@ -718,14 +993,20 @@ def statica(zona):
     if zona in szn.ZONE:
         escludi = szn.corridoio(zona, img)
     sp_ = _spiagge(img, acq, zona, escludi=escludi, seme=SPONDA['seme'])
-    A = acqua(acq, seme=97, ripida=RIPIDE[zona](*acq.shape) if zona in RIPIDE else None, pendenza=pendenza(acq, sp_))
+    pend = pendenza(acq, sp_)
+    if zona in ORLO:                                  # davanti all'orlo di sassi la riva scende sempre uguale
+        pend[ORLO[zona]['da_y']:] = ORLO[zona]['pendenza']
+    A = acqua(acq, seme=97, ripida=RIPIDE[zona](*acq.shape) if zona in RIPIDE else None, pendenza=pend)
     if zona in FONDO_CALMO:                 # un lago vero: dove e' fondo il letto quasi non si vede, solo chiazze larghe
         f4 = acq & (A['fascia'] >= 4)
         A['liv'] = np.where(f4, np.clip(A['liv'], 1, 2), A['liv'])
         A['colore'] = np.where(f4[..., None], PAL[np.clip(A['fascia'], 0, 4), A['liv']], A['colore'])
     img[acq] = A['colore'][acq]
     via = sponda(img, acq, zona, A, escludi=escludi, seme=SPONDA['seme'], sp_=sp_)
-    verde_acqua(img, acq, np.zeros(acq.shape, bool), escludi=escludi)
+    if zona in ORLO:                                  # l'orlo ha gia' il filo di schiuma: il verde acqua solo altrove
+        verde_acqua(img, acq, np.zeros(acq.shape, bool), escludi=via if escludi is None else (escludi | via))
+    else:
+        verde_acqua(img, acq, getattr(sponda, 'sporge', np.zeros(acq.shape, bool)), escludi=escludi)
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(fm)
     tolti = _prato_e_fiori(zona, via | acq)
     print(zona, 'acqua ferma', int(acq.sum()), '- sabbia', int(via.sum()), '- fiori tolti', tolti)
