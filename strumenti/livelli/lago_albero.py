@@ -50,7 +50,6 @@ LAGO_RAGGI = (4, 8)
 USCITA = (1028, 1083)
 RACCORDO = 16
 GROTTA = (872, 32, 30)             # la bocca della grotta nella parete: mezzo, larghezza, altezza
-FONDO_RUPE = 300                   # le luci del lago: da qui in giu'
 CORPO = (103, 196, 199)            # l'acqua nella mappa di base (acque.statica la riconosce e la rifa')
 # la pietra della rupe di prima (per trovarne la cima)
 PIETRA = [(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (73, 106, 104)]
@@ -62,9 +61,33 @@ FIUME = [(1128, -12), (1128, 300)]
 LARGO_FIUME = 50
 # i pezzi da spostare per il fiume dritto: l'albero alto che stava sulla sua strada, piu' a destra
 SPOSTA = {'pezzi/piante138/albero_alto_138_specchio.png': (1212, 150)}
-N_LUCI, MS_LUCI = 16, 130     # le linee girano due volte per giro; la schiuma sulle spiaggette una
-GIRI_LUCI = 2
-TRATTO_RIVA = 12             # la schiuma che lambisce le spiaggette: a tratti di tanti pixel, ognuno col suo tempo
+# l'acqua viva del lago (Bru: "un design piu' realistico, soprattutto le onde e gli effetti dell'acqua"): un pezzo a
+# fotogrammi sopra la mappa; in un giro tutto quello che si muove torna dov'era
+N_LUCI, MS_LUCI = 48, 100      # 4,8 secondi
+GIRI_LUCI = 4                  # le caustiche vicino alla riva: quattro giri per giro
+TRATTO_RIVA = 12               # la schiuma che lambisce le spiaggette: a tratti di tanti pixel, ognuno col suo tempo
+# le onde del vento: (lunghezza, angolo, ampiezza, giri per giro). Le creste vengono quasi orizzontali (la vista dall'alto
+# schiaccia le distanze in verticale: SCHIACCIA) e scendono piano verso valle; le RAFFICHE sono chiazze larghe che
+# passano: dove ci sono il lago s'increspa di piu'. Sotto la parete il vento non arriva: calmo
+ONDE_VENTO = [(13, -18, 1.0, 1), (17, 12, 0.9, 1), (23, -6, 0.8, 1), (31, 25, 0.7, 1), (41, -30, 0.5, 1)]
+SCHIACCIA = 1.35
+RAFFICHE = [(150, 30, 1, 0.3), (110, -40, 1, 2.1), (190, 75, 1, 4.0)]
+CRESTA, FORTE, VIVA, VALLE = 1.35, 1.75, 2.45, 1.7       # le soglie: cresta chiara, fianco in ombra, punta, valle
+ONDA_CHIARA = [(176, 240, 232), (158, 226, 228), (128, 204, 218), (104, 184, 210), (88, 166, 200)]   # per fascia
+ONDA_SCURA = [(106, 180, 175), (86, 160, 172), (62, 138, 168), (48, 118, 158), (38, 100, 148)]
+ONDA_VIVA = (196, 244, 240)
+# il riflesso della parete nell'acqua fonda sotto di lei: la parete capovolta e schiacciata (PASSO righe di roccia per
+# riga d'acqua), scuro dove la roccia e' scura; vicino pieno, piu' in la' solo le crepe; trema con l'acqua
+RIFLESSO = dict(righe=26, passo=2.4, pieno=3, medio=12, lungo=22, cascata=(1098, 1160))
+RIFLESSO_COL = {1: (50, 112, 150), 2: (40, 92, 128)}
+ROCCIA_SCURA = {(55, 60, 82): 2, (73, 106, 104): 2, (30, 84, 53): 2, (124, 134, 122): 1, (59, 121, 67): 1,
+                (93, 155, 85): 1}
+# gli anelli che la cascata allarga sul lago (ellissi: la vista schiaccia), si rompono invecchiando
+ANELLI = dict(n=3, r0=40, r1=84, schiaccia=0.42, pezzi=22, rompi=0.9, y=298)
+# la schiuma che dalla cascata va alla deriva verso il ruscello d'uscita, a ciuffetti che si sciolgono
+DERIVA = dict(n=48, corsa=46, esp=2.4)
+# la corrente nel ruscello d'uscita: trattini che scendono
+CORRENTE_USCITA = dict(n=18, da=600, corsa=130)
 
 
 def _h(*k):
@@ -104,7 +127,7 @@ def maschere(C, altro=None):
     for (ax_, ay_, r_, su) in ((x0 + rt, y0 + rt, rt, True), (x0 + rb, y1 - rb, rb, False)):
         angolo = (px < ax_) & ((py < ay_) if su else (py > ay_))
         lago &= ~angolo | ((px - ax_) ** 2 + (py - ay_) ** 2 <= r_ * r_)
-    lago &= yy >= CIMA + FACCIA + 1
+    lago &= yy >= CIMA + FACCIA                     # l'acqua tocca il piede della parete
     lago |= (xx >= USCITA[0]) & (xx < USCITA[1]) & (yy >= y1 - rb)      # il ruscello che esce in basso, dritto
     return rupe, tondo(lago, RACCORDO), cima, fondo
 
@@ -184,86 +207,211 @@ def lago(C):
     return C, lag | (rupe & ~bocca())
 
 
-def _lumi(X, Y):
-    """dove l'acqua fonda lascia vedere le luci: chiazze larghe (fisse)"""
-    return 0.5 + 0.25 * np.sin(X / 23.0 + 0.7) * np.sin(Y / 19.0) + 0.25 * np.sin((X + Y) / 41.0)
+def _riflesso(img):
+    """lo schema del riflesso della parete (0 niente, 1 scuro, 2 piu' scuro), grande come la mappa"""
+    H = img.shape[0]
+    sch = np.zeros((H, W), int)
+    top = CIMA + FACCIA
+    R = RIFLESSO
+    for d in range(R['righe']):
+        yr = top - 1 - int(d * R['passo'])
+        if yr < CIMA:
+            break
+        for x in range(RUPE_X0, W):
+            if R['cascata'][0] <= x < R['cascata'][1]:
+                continue
+            s_ = ROCCIA_SCURA.get(tuple(int(v) for v in img[yr, x]), 0)
+            if d < R['pieno']:
+                s_ = max(s_, 1)
+            if s_ == 1 and d >= R['medio']:
+                s_ = 0
+            if s_ == 2 and d >= R['lungo']:
+                s_ = 1 if d < R['righe'] - 2 else 0
+            sch[top + d, x] = s_
+    return sch
+
+
+def _caustiche(X, Y, mm, f, n, rw):
+    """le luci del fondo dove l'acqua e' bassa: i bordi delle celle di Worley mossi dal rumore (linee di un pixel)"""
+    tt = 2 * np.pi * GIRI_LUCI * f / n
+    P = 16.0
+    xw = X + rw + 2.0 * np.cos(tt + Y / 19.0)
+    yw = Y - rw + 2.0 * np.sin(tt + X / 23.0)
+    cx0, cy0 = np.floor(xw / P).astype(int), np.floor(yw / P).astype(int)
+    f1 = np.full(mm.shape, 1e9)
+    f2 = np.full(mm.shape, 1e9)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            cx, cy = cx0 + dx, cy0 + dy
+            h1 = ((cx * 73856093) ^ (cy * 19349663)) & 0xFFFF
+            fa = h1 / 65536.0 * 6.283
+            jx = (((cx * 83492791) ^ (cy * 2654435)) & 0xFFFF) / 65536.0 - 0.5
+            jy = (((cx * 2971215) ^ (cy * 9737333)) & 0xFFFF) / 65536.0 - 0.5
+            px = (cx + 0.5 + 0.35 * np.cos(fa * 1.3 + tt) + jx * 0.6) * P
+            py = (cy + 0.5 + 0.35 * np.sin(fa + tt) + jy * 0.6) * P
+            d = np.hypot(xw - px, yw - py)
+            f2 = np.where(d < f1, f1, np.minimum(f2, d))
+            f1 = np.minimum(f1, d)
+    return (f2 - f1 < 0.9) & mm
 
 
 def luci(img, n=N_LUCI):
-    """le luci del fondo e i luccichii sul lago: i fotogrammi (RGBA, grandi come il riquadro del lago) e l'angolo"""
+    """l'acqua viva del lago: i fotogrammi (RGBA, grandi come il riquadro dell'acqua sotto la parete, ruscello
+    d'uscita compreso) e l'angolo. Dal basso in su: il riflesso della parete che trema, le caustiche dove l'acqua e'
+    bassa, le onde del vento (creste chiare col fianco in ombra, qualche valle scura), gli anelli della cascata, la
+    schiuma alla deriva, la corrente nel ruscello d'uscita, la schiuma che lambisce le spiaggette, i luccichii"""
+    import math
     import acque
+    H = img.shape[0]
+    top = CIMA + FACCIA
     m = np.zeros(img.shape[:2], bool)
     for c in acque.PAL.reshape(-1, 3):
         m |= np.all(img == c, -1)
-    yy, xx = np.mgrid[0:img.shape[0], 0:W]
-    m &= (xx >= RUPE_X0) & (yy >= FONDO_RUPE - 4) & (yy < 640)
+    m |= np.all(img == acque.SCHIUMA, -1)
+    yy, xx = np.mgrid[0:H, 0:W]
+    m &= (xx >= RUPE_X0) & (yy >= top)
     ys, xs = np.nonzero(m)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     mm = m[y0:y1, x0:x1]
     prof = acque.distanza(mm, 40)
+    fascia = np.clip(np.digitize(prof, acque.SOGLIE), 0, 4)
     Hh, Ww = mm.shape
-    Y, X = np.mgrid[0:Hh, 0:Ww].astype(float)
-    P = 16.0
+    Y, X = np.mgrid[y0:y1, x0:x1].astype(float)
     rw = (np.asarray(__import__('prato').liscio(Hh, Ww, 20, 20, 61)) - 0.5) * 10
-    # la schiuma che lambisce le spiaggette: gli anelli d'acqua (anche la schiuma ferma) a 1, 2, 3 pixel dalla sabbia
+    sch = _riflesso(img)[y0:y1, x0:x1]
+    chiara, scura = np.array(ONDA_CHIARA), np.array(ONDA_SCURA)
+    fasi = np.random.default_rng(5).uniform(0, 2 * np.pi, len(ONDE_VENTO))
+    riva = np.clip((prof - 3) / 8.0, 0, 1)                         # vicino alla riva le onde si spengono
+    calma = np.clip((Y - (top + 10)) / 60.0, 0.35, 1)               # sotto la parete il vento non arriva
+    # la schiuma che lambisce le spiaggette: gli anelli d'acqua a 1, 2, 3 pixel dalla sabbia, a tratti col loro tempo
     sab = np.zeros(img.shape[:2], bool)
     for c in acque.SABBIA[2:]:
         sab |= np.all(img == c, -1)
-    bagna = (m | np.all(img == acque.SCHIUMA, -1)) & (xx >= RUPE_X0) & (yy >= FONDO_RUPE - 4) & (yy < 640)
-    e1, e2, e3 = (acque._entro(sab, r)[y0:y1, x0:x1] & bagna[y0:y1, x0:x1] for r in (1, 2, 3))
+    e1, e2, e3 = (acque._entro(sab, r)[y0:y1, x0:x1] & mm for r in (1, 2, 3))
     r1, r2, r3 = e1, e2 & ~e1, e3 & ~e2
-    cy, cx = np.arange(y0, y1) // TRATTO_RIVA, np.arange(x0, x1) // TRATTO_RIVA
-    tc = {(a, b): int(_h(a, b, 77) * n) for a in set(cy.tolist()) for b in set(cx.tolist())}
-    tempo = np.array([[tc[(a, b)] for b in cx] for a in cy])
+    cy_, cx_ = np.arange(y0, y1) // TRATTO_RIVA, np.arange(x0, x1) // TRATTO_RIVA
+    tc = {(a, b): int(_h(a, b, 77) * n) for a in set(cy_.tolist()) for b in set(cx_.tolist())}
+    tempo = np.array([[tc[(a, b)] for b in cx_] for a in cy_])
+    # la cascata: il mezzo del suo piede; la via della schiuma fino al ruscello d'uscita
+    pz = json.load(open(os.path.join(LIV, 'albero_pezzi.json'), encoding='utf-8'))['pezzi']
+    cas = [p for p in pz if p[0] == 'pezzi/pianure/cascata_albero.png'][0]
+    acx, acy = cas[1], ANELLI['y']
+    via = np.array([(acx, acy + 14), (1100, 420), (1072, 540), ((USCITA[0] + USCITA[1]) / 2.0, 640)], float)
+    tratti = np.r_[0, np.cumsum(np.hypot(*np.diff(via, axis=0).T))]
+
+    def lungo(s_):
+        s_ = min(max(s_, 0.0), tratti[-1] - 1e-6)
+        i = int(np.searchsorted(tratti, s_, 'right') - 1)
+        return via[i] + (via[i + 1] - via[i]) * (s_ - tratti[i]) / (tratti[i + 1] - tratti[i])
+
+    ang = np.arctan2((Y - acy) / ANELLI['schiaccia'], X - acx)
     fot = []
     for f in range(n):
-        tt = 2 * np.pi * GIRI_LUCI * f / n
-        xw = X + rw + 2.0 * np.cos(tt + Y / 19.0)
-        yw = Y - rw + 2.0 * np.sin(tt + X / 23.0)
-        cx0, cy0 = np.floor(xw / P).astype(int), np.floor(yw / P).astype(int)
-        f1 = np.full(mm.shape, 1e9)
-        f2 = np.full(mm.shape, 1e9)
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
-                cx, cy = cx0 + dx, cy0 + dy
-                h1 = ((cx * 73856093) ^ (cy * 19349663)) & 0xFFFF
-                fa = h1 / 65536.0 * 6.283
-                jx = (((cx * 83492791) ^ (cy * 2654435)) & 0xFFFF) / 65536.0 - 0.5
-                jy = (((cx * 2971215) ^ (cy * 9737333)) & 0xFFFF) / 65536.0 - 0.5
-                px = (cx + 0.5 + 0.35 * np.cos(fa * 1.3 + tt) + jx * 0.6) * P
-                py = (cy + 0.5 + 0.35 * np.sin(fa + tt) + jy * 0.6) * P
-                d = np.hypot(xw - px, yw - py)
-                f2 = np.where(d < f1, f1, np.minimum(f2, d))
-                f1 = np.minimum(f1, d)
-        linea = (f2 - f1 < 0.9) & mm & ((prof < 20) | (_lumi(X, Y) > 0.55))
+        t = f / float(n)
         a = np.zeros((Hh, Ww, 4))
-        col = np.where((prof < 9)[..., None], np.array([212, 255, 242]),
-                       np.where((prof < 20)[..., None], np.array([150, 222, 230]), np.array([74, 138, 186])))
-        a[linea, :3] = col[linea]
-        a[linea, 3] = 255
+
+        def metti(q, col):
+            a[q, :3] = col if np.ndim(col) == 1 else col[q]
+            a[q, 3] = 255
+        # il riflesso della parete: ogni riga spostata di un pixel (due piu' lontano), un'onda che scende
+        for yv in np.nonzero(sch.any(1))[0]:
+            amp = 1 if Y[yv, 0] - top < 10 else 2
+            d = int(np.floor(amp * np.sin(2 * np.pi * (yv / 6.0 - 2 * t)) + 0.5))
+            v = sch[yv, np.clip(np.arange(Ww) - d, 0, Ww - 1)] * mm[yv]
+            for s_ in (1, 2):
+                q = np.zeros((Hh, Ww), bool)
+                q[yv] = v == s_
+                metti(q, np.array(RIFLESSO_COL[s_]))
+        # le caustiche, solo dove l'acqua e' bassa
+        linea = _caustiche(X - x0, Y - y0, mm, f, n, rw) & (prof < 7) & (Y >= top + 4)
+        metti(linea, np.where((prof < 3)[..., None], np.array([212, 255, 242]), np.array([170, 236, 230])))
+        # le onde del vento
+        h = np.zeros((Hh, Ww))
+        for (lam, th, A, giri), p in zip(ONDE_VENTO, fasi):
+            r = math.radians(th)
+            h += A * np.cos(2 * np.pi * ((X * math.sin(r) + Y * SCHIACCIA * math.cos(r)) / lam - giri * t) + p)
+        e = np.zeros((Hh, Ww))
+        for (lam, th, giri, p) in RAFFICHE:
+            r = math.radians(th)
+            e += np.cos(2 * np.pi * ((X * math.sin(r) + Y * math.cos(r)) / lam - giri * t) + p)
+        h *= riva * (0.45 + 0.55 * np.clip(0.5 + e / 3.0, 0, 1)) * calma
+        su, giu = np.vstack([h[:1], h[:-1]]), np.vstack([h[1:], h[-1:]])
+        cresta = (h >= su) & (h > giu) & (h > CRESTA) & mm
+        valle = (h <= su) & (h < giu) & (h < -VALLE) & mm
+
+        def lunghi(q):
+            return q & (np.hstack([np.zeros((Hh, 1), bool), q[:, :-1]]) | np.hstack([q[:, 1:], np.zeros((Hh, 1), bool)]))
+        cresta, valle = lunghi(cresta), lunghi(valle)
+        metti(valle, scura[fascia])
+        sotto = np.vstack([np.zeros((1, Ww), bool), (cresta & (h > FORTE))[:-1]]) & ~cresta & mm
+        metti(sotto, scura[fascia])
+        metti(cresta, chiara[fascia])
+        metti(cresta & (h > VIVA), np.array(ONDA_VIVA))
+        # gli anelli della cascata
+        A_ = ANELLI
+        for k in range(A_['n']):
+            eta = (t + k / float(A_['n'])) % 1.0
+            R_ = A_['r0'] + (A_['r1'] - A_['r0']) * eta
+            dentro = ((X - acx) / R_) ** 2 + ((Y - acy) / (R_ * A_['schiaccia'])) ** 2 <= 1
+            pd = np.pad(dentro, 1)
+            bordo = dentro & ~(pd[:-2, 1:-1] & pd[2:, 1:-1] & pd[1:-1, :-2] & pd[1:-1, 2:]) & mm
+            seg = np.floor((ang + np.pi) / (2 * np.pi) * A_['pezzi']).astype(int)
+            tieni = np.array([_h(k, s_, 91) for s_ in range(A_['pezzi'] + 1)])[seg] > eta * A_['rompi']
+            col = (200, 246, 236) if eta < 0.3 else ((168, 230, 230) if eta < 0.6 else (130, 204, 218))
+            metti(bordo & tieni, np.array(col))
+        # la schiuma alla deriva: ciuffetti che nascono vicino alla cascata e si sciolgono andando verso l'uscita
+        D_ = DERIVA
+        for k in range(D_['n']):
+            eta = (t + _h(k, 1, 61)) % 1.0
+            s0 = (_h(k, 2, 61) ** D_['esp']) * tratti[-1] * 0.85
+            lato = (_h(k, 3, 61) - 0.5) * (40 + s0 * 0.35)
+            s_ = s0 + eta * D_['corsa'] * (1.0 - 0.4 * s0 / tratti[-1])
+            P_, P2 = lungo(s_), lungo(s_ + 1)
+            tg = (P2 - P_) / (np.hypot(*(P2 - P_)) + 1e-9)
+            px_, py_ = P_ + np.array([-tg[1], tg[0]]) * lato
+            px_ += 1.5 * math.sin(2 * math.pi * (2 * t + _h(k, 4, 61)))
+            ix, iy = int(round(px_)) - x0, int(round(py_)) - y0
+            grande = s0 < tratti[-1] * 0.25
+            if eta < 0.12 or eta > 0.85 or s0 > tratti[-1] * 0.6:
+                forma = [(0, 0, 1)]
+            elif grande and _h(k, 5, 61) < 0.5:
+                forma = [(0, 0, 0), (1, 0, 0), (2, 0, 1), (0, 1, 1), (1, 1, 0)]
+            elif _h(k, 5, 61) < 0.6:
+                forma = [(0, 0, 0), (1, 0, 1)]
+            else:
+                forma = [(0, 0, 0), (1, 0, 0), (0, 1, 1)]
+            for (dx, dy, tono) in forma:
+                if 0 <= iy + dy < Hh and 0 <= ix + dx < Ww and mm[iy + dy, ix + dx]:
+                    a[iy + dy, ix + dx, :3] = (220, 250, 246) if tono == 0 else (168, 230, 230)
+                    a[iy + dy, ix + dx, 3] = 255
+        # la corrente nel ruscello d'uscita
+        C_ = CORRENTE_USCITA
+        for k in range(C_['n']):
+            corsia = USCITA[0] + 5 + _h(k, 1, 71) * (USCITA[1] - USCITA[0] - 10)
+            yk = C_['da'] + ((t + _h(k, 2, 71)) % 1.0) * C_['corsa']
+            lun = 3 + int(_h(k, 3, 71) * 4)
+            ix = int(round(corsia)) - x0
+            for j in range(lun):
+                iy = int(yk) + j - y0
+                if 0 <= iy < Hh and 0 <= ix < Ww and mm[iy, ix] and Y[iy, ix] >= C_['da'] + 12:
+                    a[iy, ix, :3] = (184, 246, 236) if j < lun - 1 else (150, 222, 230)
+                    a[iy, ix, 3] = 255
         # l'onda sale sulla sabbia (due pixel bianchi, poi il bordo chiaro piu' in la') e torna giu'
         fase = (f + tempo) % n
-        bianca = (r1 & (fase <= 2)) | (r2 & (fase == 0))
-        chiara = (r2 | r3) & (fase == 1)
-        a[chiara, :3], a[chiara, 3] = (176, 236, 230), 255
-        a[bianca, :3], a[bianca, 3] = acque.SCHIUMA, 255
-        # i luccichii: punti, trattini e stelle (come nel ruscello), a fotogrammi
-        for k in range(70):
-            T = 3 + int(_h(k, 1) * 5)
-            fase = (f + int(_h(k, 2) * n)) % n
-            if fase >= T or fase >= 4:
+        metti((r2 | r3) & (fase >= 2) & (fase <= 3), np.array((176, 236, 230)))
+        metti((r1 & (fase <= 4)) | (r2 & (fase <= 1)), np.array(acque.SCHIUMA))
+        # i luccichii del sole sulle creste piu' alte: un fotogramma, punto o stella
+        yv, xv = np.nonzero(cresta & (h > 1.9) & (prof >= 6))
+        for i in range(len(yv)):
+            q_ = _h(xv[i] // 7, yv[i] // 5, f, 81)
+            if q_ > 0.05:
                 continue
-            giro = (f + int(_h(k, 2) * n)) // n
-            gy, gx = int(_h(k, giro, 3) * Hh), int(_h(k, giro, 4) * Ww)
-            if not mm[gy, gx] or prof[gy, gx] < 6:
-                continue
-            forma = [(0, 0)] if fase in (0, 3) else ([(0, 0), (-1, 0), (1, 0)] if _h(k, 5) < 0.6 else
-                                                      [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)])
+            forma = [(0, 0)] if q_ > 0.02 else [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)]
             for (dx, dy) in forma:
-                yv, xv = gy + dy, gx + dx
-                if 0 <= yv < Hh and 0 <= xv < Ww and mm[yv, xv]:
-                    a[yv, xv, :3] = (255, 255, 246) if (dx, dy) == (0, 0) and fase in (1, 2) else (214, 255, 244)
-                    a[yv, xv, 3] = 255
+                j_, i_ = yv[i] + dy, xv[i] + dx
+                if 0 <= j_ < Hh and 0 <= i_ < Ww and mm[j_, i_]:
+                    a[j_, i_, :3] = (255, 255, 246) if (dx, dy) == (0, 0) else (214, 255, 244)
+                    a[j_, i_, 3] = 255
         fot.append(a)
     return fot, (int(x0), int(y0))
 

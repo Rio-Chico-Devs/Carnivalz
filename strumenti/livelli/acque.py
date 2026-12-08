@@ -118,12 +118,13 @@ def rnd(k, m, j):
 
 
 # ---------------------------------------------------------------- l'acqua
-def acqua(acq, seme=142):
+def acqua(acq, seme=142, ripida=None):
     """il letto e l'acqua sopra: le fasce, i livelli del letto, i colori fermi (con la schiuma alla riva), e per le luci
-    della pagina: dove ci sono (1 fascia 0, 2 fascia 1, 0 niente) e il rumore che le storce (wx, wy, 0..1)"""
+    della pagina: dove ci sono (1 fascia 0, 2 fascia 1, 0 niente) e il rumore che le storce (wx, wy, 0..1). 'ripida':
+    le rive a picco (una parete che scende nell'acqua): li' l'acqua e' subito fonda, non c'e' la spiaggia bassa"""
     H, W = acq.shape
     rng = np.random.default_rng(seme)
-    prof = distanza(acq, 40)
+    prof = distanza(acq if ripida is None else acq | ripida, 40)
     rumore = _prato.liscio(H, W, 18, 14, seme + 1)
     rumore2 = _prato.liscio(H, W, 7, 6, seme + 2)
     pp = prof + (rumore - 0.5) * 6
@@ -655,6 +656,17 @@ def ruscello(base=None):
     return A
 
 
+def _parete_albero(H, W):
+    """la parete della scena dell'albero: scende a picco nel lago"""
+    import lago_albero as la
+    yy, xx = np.mgrid[0:H, 0:W]
+    return (yy >= la.CIMA) & (yy < la.CIMA + la.FACCIA) & (xx >= la.RUPE_X0)
+
+
+RIPIDE = {'albero': _parete_albero}       # le zone con una parete a picco sull'acqua
+FONDO_CALMO = {'albero'}                  # le zone col lago fondo (il letto si vede solo dove e' basso)
+
+
 def statica(zona):
     """l'acqua ferma di una zona che non ha l'acqua animata (l'albero): dai colori dell'acqua nella mappa"""
     import ruscello_radenna as rr
@@ -671,7 +683,11 @@ def statica(zona):
     # i buchi d'acqua chiusi (un pixel d'altro colore in mezzo) sono acqua; i pezzetti soli no
     p = np.pad(acq, 1)
     acq |= p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
-    A = acqua(acq, seme=97)
+    A = acqua(acq, seme=97, ripida=RIPIDE[zona](*acq.shape) if zona in RIPIDE else None)
+    if zona in FONDO_CALMO:                 # un lago vero: dove e' fondo il letto quasi non si vede, solo chiazze larghe
+        f4 = acq & (A['fascia'] >= 4)
+        A['liv'] = np.where(f4, np.clip(A['liv'], 1, 2), A['liv'])
+        A['colore'] = np.where(f4[..., None], PAL[np.clip(A['fascia'], 0, 4), A['liv']], A['colore'])
     img[acq] = A['colore'][acq]
     escludi = None
     import strada_zone as szn

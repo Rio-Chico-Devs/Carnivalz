@@ -235,9 +235,9 @@
   [
    "pezzi/pianure/cascata_albero.png",
    1128,
-   310,
+   308,
    40,
-   99
+   96
   ],
   [
    "pezzi/pianure/cascata_albero_masso.png",
@@ -249,7 +249,7 @@
   [
    "pezzi/pianure/lago_luci.png",
    960,
-   296,
+   290,
    0,
    0
   ],
@@ -263,7 +263,7 @@
   [
    "pezzi/pianure/lago_luci_onde.png",
    1083,
-   291,
+   290,
    0,
    0
   ]
