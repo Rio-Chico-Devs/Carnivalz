@@ -49,12 +49,12 @@ COLLEGAMENTI = {
     # le scene dopo il ruscello (strumenti/livelli/scene_pianure.py): la strada continua da una all'altra
     'albero': [{'rett': [560, 712, 680, 720], 'zona': 'ruscello', 'entrata': [None, 24], 'verso': [0, 1]},
                # la bocca della grotta nella parete dietro il grande albero (x 857-887): ci si entra camminando in su
-               {'rett': [856, 284, 889, 298], 'zona': 'caverna', 'entrata': [404, 676], 'verso': [0, -1]},
+               {'rett': [744, 284, 777, 298], 'zona': 'caverna', 'entrata': [404, 676], 'verso': [0, -1]},
                # in cima la strada sale al masso (strumenti/livelli/scene_pianure.py, 'masso')
                {'rett': [470, 0, 540, 92], 'zona': 'masso', 'entrata': [None, 690], 'verso': [0, -1]}],
     'masso': [{'rett': [450, 710, 560, 720], 'zona': 'albero', 'entrata': [None, 100], 'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
-    'caverna': [{'rett': [356, 708, 452, 720], 'zona': 'albero', 'entrata': [872, 312], 'verso': [0, 1]}],
+    'caverna': [{'rett': [356, 708, 452, 720], 'zona': 'albero', 'entrata': [760, 312], 'verso': [0, 1]}],
 }
 
 

@@ -796,6 +796,7 @@ if __name__ == '__main__':
     oc.rifai('albero')
     import lago_albero as la
     posa_cascata(Image.open(os.path.join(LIV, 'albero.png')).convert('RGB'))
+    la.cucitura()
     la.posa_luci()
     corrente()
     onde()

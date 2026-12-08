@@ -415,7 +415,7 @@ def rifai(zona, prima='f84115f'):
         # a destra la rupe di massi e il lago sotto la cascata (lago_albero.py)
         import lago_albero as la
         C, via = la.lago(C)
-        ta.chiudi_passi(nuova | via)
+        la.rifai_passi(nuova | via)
     H = C.shape[0]
     R = on.prato_rifatto(zona, H)
     kC, kR = on._indici(C), on._indici(R)

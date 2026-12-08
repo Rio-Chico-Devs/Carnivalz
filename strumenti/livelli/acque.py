@@ -118,7 +118,7 @@ def rnd(k, m, j):
 
 
 # ---------------------------------------------------------------- l'acqua
-def acqua(acq, seme=142, ripida=None):
+def acqua(acq, seme=142, ripida=None, pendenza=None):
     """il letto e l'acqua sopra: le fasce, i livelli del letto, i colori fermi (con la schiuma alla riva), e per le luci
     della pagina: dove ci sono (1 fascia 0, 2 fascia 1, 0 niente) e il rumore che le storce (wx, wy, 0..1). 'ripida':
     le rive a picco (una parete che scende nell'acqua): li' l'acqua e' subito fonda, non c'e' la spiaggia bassa"""
@@ -127,7 +127,7 @@ def acqua(acq, seme=142, ripida=None):
     prof = distanza(acq if ripida is None else acq | ripida, 40)
     rumore = _prato.liscio(H, W, 18, 14, seme + 1)
     rumore2 = _prato.liscio(H, W, 7, 6, seme + 2)
-    pp = prof + (rumore - 0.5) * 6
+    pp = (prof if pendenza is None else prof * pendenza) + (rumore - 0.5) * 6
     fascia = np.digitize(pp, SOGLIE)
     fascia = np.where(acq & (corsa_su(acq) <= 3), np.minimum(fascia + 1, 4), fascia)   # l'ombra della riva di la'
     # il letto: 0 chiaro, 1 sabbia, 2 ghiaia e limo, 3 scuro
@@ -247,7 +247,8 @@ def verde_acqua(img, acq, sassi, posato=None, escludi=None):
 # che sporgono (basse, a file dritte); i lati che guardano giu' e a destra sono in ombra e la buttano sulla sabbia e
 # sull'acqua (la luce viene da in alto a sinistra), quelli che guardano su e a sinistra sull'acqua prendono la luce.
 # Sul filo dell'acqua la sabbia bagnata luccica (chiara, come la schiuma accanto), e qualche sassolino.
-SPONDA = dict(passo=8, scala=3, larga=(6, 14), soglia=0.30, bordo=24, sassi=0.006)
+SPONDA = dict(passo=8, scala=4, larga=(6, 20), soglia=0.45, bordo=24, sassi=0.006, dolce=0.55, ripida=1.5, sfuma=8,
+              seme=163)
 GOBBE = [(1, 1), (1, 2, 1), (1, 1, 1), (1, 2, 2, 1), (1, 1, 2, 1), (1, 2, 1, 1), (1, 1, 1, 1)]   # quanto sporgono
 SENZA_GOBBE = {'albero': [(1080, 150, 1180, 300)]}   # il labbro della cascata: il fiume resta largo quanto e'
 
@@ -320,9 +321,8 @@ def _dischi(semi, raggi, rmax):
     return out
 
 
-def sponda(img, acq, zona, A, escludi=None, seme=143):
-    """le sponde dell'acqua ferma (sopra): spiagge a tratti, il bordo dell'erba con le gobbe e le ombre, l'ombra della
-    riva sull'acqua; A e' l'acqua (acqua()); torna dove e' sabbia"""
+def _spiagge(img, acq, zona, escludi=None, seme=143):
+    """dove vanno le spiagge (prima di dipingere): il prato (coi puntini), i suoi gradini, la riva, la terra, la sabbia"""
     H, W = acq.shape
     P, (lmin, lmax), so = SPONDA['passo'], SPONDA['larga'], SPONDA['soglia']
     R = on.prato_rifatto(zona, H)
@@ -352,6 +352,36 @@ def sponda(img, acq, zona, A, escludi=None, seme=143):
     ai_bordi = semi & ((yy < b) | (yy >= H - b) | (xx < b) | (xx >= W - b)) & (rs == 0)
     rs[ai_bordi] = lmin + 2
     sab = _dischi(semi, rs, int(lmax)) & terra
+    return dict(prato=prato, k0=k0, kR=kR, riva=riva, terra=terra, sab=sab)
+
+
+def _sfuma(a, r):
+    """la media su un quadrato di lato 2r+1 (due volte: morbida)"""
+    for _ in range(2):
+        for ax in (0, 1):
+            c = np.cumsum(np.pad(a, [(r + 1, r) if i == ax else (0, 0) for i in (0, 1)], mode='edge'), axis=ax)
+            a = ((c[2 * r + 1:] - c[:-2 * r - 1]) if ax == 0 else (c[:, 2 * r + 1:] - c[:, :-2 * r - 1])) / (2 * r + 1)
+    return a
+
+
+def pendenza(acq, sp_):
+    """quanto in fretta si fa fonda l'acqua allontanandosi dalla riva (per acqua()): davanti alla sabbia piano (la
+    spiaggia continua sotto l'acqua bassa), davanti all'erba presto (la riva scende ripida); sfumata lungo la riva"""
+    sab = sp_['sab']
+    erba = sp_['terra'] & ~sab
+    roccia = sp_['riva'] & ~acq                    # i sassi e la parete: ripidi anche loro
+    ds, dg, dr = distanza(~sab, 40), distanza(~erba, 40), distanza(~roccia, 40)
+    k = np.where((ds <= dg) & (ds < dr), SPONDA['dolce'], SPONDA['ripida']).astype(float)
+    return _sfuma(k, SPONDA['sfuma'])
+
+
+def sponda(img, acq, zona, A, escludi=None, seme=143, sp_=None):
+    """le sponde dell'acqua ferma (sopra): spiagge a tratti, il bordo dell'erba con le gobbe e le ombre, l'ombra della
+    riva sull'acqua; A e' l'acqua (acqua()); torna dove e' sabbia"""
+    H, W = acq.shape
+    sp_ = sp_ or _spiagge(img, acq, zona, escludi, seme)
+    prato, k0, kR, riva, terra, sab = (sp_[k] for k in ('prato', 'k0', 'kR', 'riva', 'terra', 'sab'))
+    sab = sab.copy()
     lontano = ~_entro(riva, 2.5)
     # --- le gobbe dei fili d'erba sul bordo: sulla sabbia e sull'acqua (non sotto: li' la riva e' alta)
     erba = prato & ~sab
@@ -683,17 +713,18 @@ def statica(zona):
     # i buchi d'acqua chiusi (un pixel d'altro colore in mezzo) sono acqua; i pezzetti soli no
     p = np.pad(acq, 1)
     acq |= p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
-    A = acqua(acq, seme=97, ripida=RIPIDE[zona](*acq.shape) if zona in RIPIDE else None)
+    escludi = None
+    import strada_zone as szn
+    if zona in szn.ZONE:
+        escludi = szn.corridoio(zona, img)
+    sp_ = _spiagge(img, acq, zona, escludi=escludi, seme=SPONDA['seme'])
+    A = acqua(acq, seme=97, ripida=RIPIDE[zona](*acq.shape) if zona in RIPIDE else None, pendenza=pendenza(acq, sp_))
     if zona in FONDO_CALMO:                 # un lago vero: dove e' fondo il letto quasi non si vede, solo chiazze larghe
         f4 = acq & (A['fascia'] >= 4)
         A['liv'] = np.where(f4, np.clip(A['liv'], 1, 2), A['liv'])
         A['colore'] = np.where(f4[..., None], PAL[np.clip(A['fascia'], 0, 4), A['liv']], A['colore'])
     img[acq] = A['colore'][acq]
-    escludi = None
-    import strada_zone as szn
-    if zona in szn.ZONE:
-        escludi = szn.corridoio(zona, img)
-    via = sponda(img, acq, zona, A, escludi=escludi)
+    via = sponda(img, acq, zona, A, escludi=escludi, seme=SPONDA['seme'], sp_=sp_)
     verde_acqua(img, acq, np.zeros(acq.shape, bool), escludi=escludi)
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(fm)
     tolti = _prato_e_fiori(zona, via | acq)

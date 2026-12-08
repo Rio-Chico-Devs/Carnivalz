@@ -44,7 +44,7 @@ FASI = {'uno': 0, 'tozzo': sl.N // 3, 'lungo': 2 * sl.N // 3}   # di quanti foto
 POSTI = {
     'comparsa': [('uno', 505, 365, 30), ('lungo', 790, 500, 25)],
     'pasto': [('tozzo', 760, 250, 27)],
-    'albero': [('lungo', 620, 250, 28)],
+    'albero': [('lungo', 392, 250, 28)],       # a ponente della strada (il grande albero si e' spostato a ponente)
     'masso': [('uno', 1060, 280, 27), ('tozzo', 580, 300, 26)],
 }
 SOTTO = (18, 8)                       # l'ovale dei passi chiusi sotto il masso: mezza larghezza, mezza altezza

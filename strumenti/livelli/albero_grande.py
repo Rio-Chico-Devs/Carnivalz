@@ -37,8 +37,8 @@ VECCHIO = 'pezzi/pianure/albero_alto_gigante.png'
 NUOVO = 'pezzi/piante138/%s.png' % NOME
 # le tre chiome (C) e il tronco (T) del 138: x, y dell'angolo nel disegno, dal fondo al davanti
 SCHEMA = [('C', 0, 6), ('C', 120, 0), ('T', 60, 50), ('C', 60, 50)]
-COPRE = (840, 205, 906, 306)            # x0, y0, x1, y1 (esclusi) che la chioma deve coprire tutto
-CERCA = (760, 920)                      # dove puo' stare il piede in x
+COPRE = (728, 205, 794, 306)            # x0, y0, x1, y1 (esclusi) che la chioma deve coprire tutto (la grotta e' a
+CERCA = (648, 808)                      # ponente di 112 pixel, lago_albero.SPOSTO); dove puo' stare il piede in x
 SOTTO = (18, 6)                         # l'ovale dei passi chiusi al piede (come gli altri alberi del 138)
 CONIGLI = ('pezzi/pianure/coniglio_1.png', 'pezzi/pianure/coniglio_2.png')
 OMBRE_DA = 'b1fddd1'

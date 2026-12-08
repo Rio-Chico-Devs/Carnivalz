@@ -43,13 +43,13 @@ FACCIA = 64                        # quanto e' alta: il piede a CIMA + FACCIA, d
 GRIGLIA = 16
 # il rettangolo del lago (sinistra, cima, destra fuori dalla mappa, fondo) e i raggi degli angoli tondi, in celle: in
 # alto a sinistra contro la parete piccolo, in basso a sinistra grande (verso il ruscello che esce)
-LAGO_RETT = (960, 288, 1296, 624)
-LAGO_RAGGI = (4, 8)
+LAGO_RETT = (960 - 112, 288, 1296, 656)
+LAGO_RAGGI = (4, 10)
 # il ruscello che esce in basso: dritto, fra queste colonne (da, a esclusa); dove si attacca al lago, e dove il lago
 # tocca il piede della parete, gli spigoli rimasti si arrotondano con un raccordo di RACCORDO pixel
 USCITA = (1028, 1083)
 RACCORDO = 16
-GROTTA = (872, 32, 30)             # la bocca della grotta nella parete: mezzo, larghezza, altezza
+GROTTA = (872 - 112, 32, 30)       # la bocca della grotta nella parete: mezzo, larghezza, altezza
 CORPO = (103, 196, 199)            # l'acqua nella mappa di base (acque.statica la riconosce e la rifa')
 # la pietra della rupe di prima (per trovarne la cima)
 PIETRA = [(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (73, 106, 104)]
@@ -59,8 +59,30 @@ LUCI_LAGO = 'pezzi/pianure/lago_luci.png'
 # (Bru: "niente obliquo, tutto a percorsi squadrati"): il fiume scende dritto dall'alto fino al bordo, largo uguale
 FIUME = [(1128, -12), (1128, 300)]
 LARGO_FIUME = 50
-# i pezzi da spostare per il fiume dritto: l'albero alto che stava sulla sua strada, piu' a destra
-SPOSTA = {'pezzi/piante138/albero_alto_138_specchio.png': (1212, 150)}
+# i pezzi da spostare, (file, x, y) -> (x, y): per il fiume dritto l'albero alto che stava sulla sua strada, piu' a
+# destra; poi (Bru: "spostare gli elementi piu' in la' per dare piu' spazio al lago ... nella parte sinistra non abbiamo
+# un granche'") il grande albero con la grotta dietro (GROTTA), i coniglietti fra le radici e lo slime vanno a ponente
+# di SPOSTO pixel (fin dove le radici restano fuori dalla strada) e il lago si allarga (LAGO_RETT); il sasso che levita
+# finirebbe sotto la chioma: va a ponente della strada
+SPOSTO = 112
+SPOSTA = {('pezzi/piante138/albero_alto_138_specchio.png', 1160, 150): (1212, 150),
+          ('pezzi/piante138/albero_alto_grande_138.png', 836, 433): (836 - SPOSTO, 433),
+          ('pezzi/pianure/coniglio_1.png', 806, 441): (806 - SPOSTO, 441),
+          ('pezzi/pianure/coniglio_2.png', 836, 455): (836 - SPOSTO, 455),
+          ('pezzi/pianure/slime.png', 742, 486): (712, 506),
+          ('pezzi/volante/volante_lungo.png', 620, 250): (392, 250)}
+# le cose della scena di prima che un errore aveva tolto: gli alberi a ponente (lo spostamento qui sopra, fatto per
+# nome, li aveva ammucchiati tutti dove andava solo quello sul fiume) e i sassi e il cespuglio che avevano il nome di
+# quelli della riva; tornano dov'erano
+RIMESSI = [['pezzi/piante138/albero_alto_138_specchio.png', 54, 420, 92, 225],
+           ['pezzi/piante138/albero_alto_138_specchio.png', 96, 150, 92, 225],
+           ['pezzi/piante138/albero_alto_138_specchio.png', 150, 700, 92, 225],
+           ['pezzi/piante138/albero_alto_138_specchio.png', 300, 118, 92, 225],
+           ['pezzi/piante138/albero_alto_138_specchio.png', 830, 96, 92, 225],
+           ['pezzi/pasto/fusi/masso_basso_4.png', 210, 520, 15, 15],
+           ['pezzi/pasto/fusi/sasso_4.png', 420, 450, 9, 15],
+           ['pezzi/pasto/fusi/sassolino_2.png', 436, 456, 7, 10],
+           ['pezzi/piante138/cespuglio_138_2.png', 700, 640, 22, 29]]
 # l'acqua viva del lago (Bru: "un design piu' realistico, soprattutto le onde e gli effetti dell'acqua"): un pezzo a
 # fotogrammi sopra la mappa; in un giro tutto quello che si muove torna dov'era
 N_LUCI, MS_LUCI = 48, 100      # 4,8 secondi
@@ -417,15 +439,21 @@ def luci(img, n=N_LUCI):
 
 
 # ---------------------------------------------------------------- i pezzi e le luci
-NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1230, 560), ('ninfee_fiori_poche', 1080, 520)]
+NINFEE_LAGO = [('ninfee_loto_poche', 1150, 420), ('ninfee_fiori_poche', 1228, 592), ('ninfee_fiori_poche', 968, 540)]
 RIVA = [('pezzi/ruscello/fusi/masso_muschio_1.png', 1050, 214),
         ('pezzi/ruscello/fusi/masso_muschio_9.png', 1180, 200), ('pezzi/pianure/masso_bagnato.png', 1140, 232),
         ('pezzi/pianure/sporgenza_bagnata_1.png', 1104, 268),
         ('pezzi/pianure/sporgenza_bagnata_2.png', 1139, 282),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
-        ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 928, 318), ('pezzi/piante138/cespuglio_138_2.png', 968, 600),
-        ('pezzi/pasto/fusi/sasso_5.png', 944, 452), ('pezzi/pasto/fusi/sassolino_3.png', 938, 470),
-        ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646), ('pezzi/pasto/fusi/sasso_4.png', 1104, 650)]
+        ('pezzi/piante138/cespuglio_138_7.png', 838, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 836, 322),
+        ('pezzi/piante138/cespuglio_138_2.png', 880, 622),
+        ('pezzi/pasto/fusi/sasso_5.png', 832, 452), ('pezzi/pasto/fusi/sassolino_3.png', 826, 470),
+        ('pezzi/pasto/fusi/masso_basso_4.png', 1004, 692), ('pezzi/pasto/fusi/sasso_4.png', 1100, 690)]
+# dov'erano quelli della riva prima che il lago si allargasse (se sono ancora nei pezzi, via)
+RIVA_VECCHIA = [('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 928, 318),
+                ('pezzi/piante138/cespuglio_138_2.png', 968, 600), ('pezzi/pasto/fusi/sasso_5.png', 944, 452),
+                ('pezzi/pasto/fusi/sassolino_3.png', 938, 470), ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646),
+                ('pezzi/pasto/fusi/sasso_4.png', 1104, 650)]
 
 
 # i sassi nell'acqua della cascata: gli stessi sassi fusi, ma il contorno e' il blu piu' scuro del lago (non il verde
@@ -513,17 +541,25 @@ def posa(C, via):
     fp = os.path.join(LIV, 'albero_pezzi.json')
     pj = json.load(open(fp, encoding='utf-8'))
     tieni = []
+    visti = set()
+    della_riva = set(RIVA) | set(RIVA_VECCHIA)
     for p in pj['pezzi']:
-        if p[0] in SPOSTA:
-            p[1], p[2] = SPOSTA[p[0]]
+        k = (p[0], int(p[1]), int(p[2]))
+        if k in SPOSTA:
+            p[1], p[2] = SPOSTA[k]
         x, y = int(p[1]), int(p[2])
-        if 'cascat' in p[0] or 'lago' in p[0]:
+        if 'cascat' in p[0] or 'lago' in p[0] or (p[0], x, y) in visti:      # e i doppioni
             continue
         if 0 <= y < via.shape[0] and 0 <= x < W and via[min(via.shape[0] - 1, y), x] and 'volante' not in p[0]:
             continue
-        if p[0] in [r[0] for r in RIVA] or (x > 1100 and y > 600):      # la chioma finirebbe sul lago
+        if (p[0], x, y) in della_riva or (x > 1100 and y > 600):      # la chioma finirebbe sul lago
             continue
+        visti.add((p[0], x, y))
         tieni.append(p)
+    for r in RIMESSI:
+        if (r[0], r[1], r[2]) not in visti:
+            visti.add((r[0], r[1], r[2]))
+            tieni.append(list(r))
     # le ninfee: gli stessi gruppi del ruscello, coi colori e il contorno fuso di la' (i pezzi di ninfee_cullate,
     # ricomposti: il gruppo del loto e quello dei fiori)
     tav = np.asarray(Image.open(os.path.join(LIV, 'pezzi', 'ruscello', 'ninfee_cullate.png')).convert('RGBA'))
@@ -571,6 +607,76 @@ def posa(C, via):
     with open(fp, 'w', encoding='utf-8') as fo:
         json.dump(pj, fo, indent=1, ensure_ascii=False)
         fo.write('\n')
+
+
+def cucitura():
+    """la riga scura in verticale dove finiva il ripiano di prima (x attorno a RUPE_X0, sopra la parete), che prima la
+    chioma del grande albero copriva: via, presa dal vicino a sinistra (solo le file di almeno due pixel scuri)"""
+    fm = os.path.join(LIV, 'albero.png')
+    C = np.asarray(Image.open(fm).convert('RGB')).astype(int)
+    lum = C.sum(-1)
+    tolti = 0
+    for x in range(RUPE_X0 - 10, RUPE_X0 + 10):
+        scuro = (lum[:CIMA, x] < lum[:CIMA, x - 1] - 30) & (lum[:CIMA, x] < lum[:CIMA, x + 1] - 30)
+        fila = scuro & (np.r_[False, scuro[:-1]] | np.r_[scuro[1:], False])
+        righe = np.nonzero(fila)[0]
+        C[righe, x] = C[righe, x - 1]
+        tolti += len(righe)
+    Image.fromarray(C.astype(np.uint8)).save(fm)
+    print('cucitura: tolti', tolti, 'pixel')
+
+
+def _impronta(f):
+    """l'ovale dei passi chiusi al piede di una cosa (mezza larghezza, mezza altezza), o None se non chiude"""
+    n = os.path.basename(f)
+    if any(k in n for k in ('lago', 'cascat', 'ninfee', 'sporgenza', 'bagnat', 'coniglio')):
+        return None
+    if 'albero_alto_grande' in n:
+        return (18, 6)                                 # come albero_grande.py: si chiude solo il piede
+    if 'slime' in n:
+        return (11, 4)
+    if 'volante' in n:
+        return (18, 8)                                 # come sassi_volanti.py
+    w, h = Image.open(os.path.join(LIV, f)).size
+    return rr.impronta(n, w, h)
+
+
+def rifai_passi(chiusi):
+    """i passi della scena da capo (le cose si sono spostate: le impronte le seguono): quelli della mappa di base
+    (OMBRE_DA) senza le impronte delle cose di allora (le isole chiuse in mezzo al prato) e senza il torrente di allora,
+    sotto la parete fin su al suo piede dritto; poi le impronte delle cose di adesso e 'chiusi' (l'acqua e la parete,
+    un pixel in piu')"""
+    import io
+    import subprocess
+    import acque
+    import torrente_albero as ta
+
+    def da_git(nome):
+        r = subprocess.run(['git', '-C', rr.REPO if hasattr(rr, 'REPO') else os.path.join(QUI, '..', '..'), 'show',
+                            '%s:art/livelli/%s' % (ta.OMBRE_DA, nome)], capture_output=True, check=True)
+        return Image.open(io.BytesIO(r.stdout))
+    base = np.asarray(da_git('albero_passi.png').convert('RGBA'))[..., 3] > 0
+    H = base.shape[0]
+    yy, xx = np.mgrid[0:H, 0:W]
+    chiuso = ~base
+    bordo = np.zeros((H, W), bool)
+    bordo[0], bordo[-1], bordo[:, 0], bordo[:, -1] = True, True, True, True
+    grandi = acque._ricostruisci(chiuso & bordo, chiuso)
+    ok = base | (chiuso & ~grandi)
+    C0 = np.asarray(da_git('albero.png').convert('RGB')).astype(int)
+    ok |= ta._acqua(C0) & (yy >= 300) & (xx >= 22) & (xx < W - 22)
+    ok[CIMA + FACCIA:CIMA + FACCIA + 22, RUPE_X0:W - 22] = True
+    pz = json.load(open(os.path.join(LIV, 'albero_pezzi.json'), encoding='utf-8'))['pezzi']
+    for (f, fx, fy, px, py) in pz:
+        imp = _impronta(f)
+        if imp and imp[0] > 0:
+            ok &= ((xx - fx) / float(imp[0])) ** 2 + ((yy - fy) / float(imp[1])) ** 2 > 1
+    ok &= ~acque._entro(chiusi, 1)
+    out = np.zeros((H, W, 4), np.uint8)
+    out[ok] = 255
+    pj = json.load(open(os.path.join(LIV, 'albero.json'), encoding='utf-8'))
+    Image.fromarray(out, 'RGBA').save(os.path.join(LIV, pj['passi']))
+    print('passi rifatti: si cammina su', int(ok.sum()), 'pixel')
 
 
 def posa_luci():
