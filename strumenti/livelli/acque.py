@@ -259,8 +259,8 @@ SENZA_GOBBE = {'albero': [(1080, 150, 1180, 300)]}   # il labbro della cascata: 
 # due toni); la riga chiara ondulata dove il ripiano finisce; poi l'acqua aperta. Le misure sono quelle degli esempi per
 # tre (i nostri pezzi sono tre volte i loro): sassi di 6-8 pixel loro, 16-24 nostri; la fascia di terra ~4, 12; il
 # ripiano ~4, 10-16; i fili d'erba 1-2, 2-7. Solo da da_y in giu' (il lago); sopra la rupe restano le spiaggette.
-_LAGO = dict(da_y=290, a_y=720, seme=21, rx=(8.0, 12.0), ry=(0.6, 0.72), passo=0.9, dentro=(2, 4), seconda=0.12,
-             file2=(13, 17), terra=3, ciuffo_l=(3, 8), ciuffo_w=(1, 3), ciuffo_p=0.8, ombra_prato=4,
+_LAGO = dict(da_y=290, a_y=720, seme=21, rx=(7.0, 12.0), ry=(0.6, 0.75), passo=0.74, dentro=(2, 4), seconda=0.35,
+             file2=(9, 13), terra=2, ciuffo_l=(5, 12), ciuffo_w=(1, 3), ciuffo_p=0.95, ombra_prato=4,
              ripiano=(10, 16), sotto_rx=(4.0, 7.5), sotto_p=0.85, asciutti=0.0, pendenza=2.2, parete=True,
              labbro=None, col_ripiano=(4, 3), col_sotto=((2, 3), (1, 3)))   # (fascia, fondo) in PAL
 # il fiume sopra la rupe: come l'esempio (le rive del suo fiume): sassi un po' piu' piccoli, il ripiano stretto; sul
@@ -272,7 +272,7 @@ _FIUME = dict(_LAGO, da_y=0, a_y=226, seme=23, rx=(5.0, 9.5), ry=(0.62, 0.76), d
 RIVA = {'albero': [_LAGO, _FIUME]}
 PIETRA_RIVA = np.array([(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (73, 106, 104)])
 PIETRA_ORLO = PIETRA_RIVA                                    # (il nome di prima, per le luci del lago)
-TERRA_RIVA = np.array([(40, 30, 46), (57, 43, 59), (82, 56, 67)])   # la terra della riva: i marroni dei tronchi
+TERRA_RIVA = np.array([(46, 32, 38), (68, 46, 50), (92, 62, 62)])   # la terra della riva: marroni scuri e caldi
 FILO_RIVA = np.array([(150, 222, 230), (118, 192, 210)])           # il filo chiaro dell'acqua: il primo, il secondo
 
 
@@ -564,10 +564,11 @@ def _riva_esempi(img, acq, cf, A, sp_, escludi=None, seme=143):
             continue
         sl, dentro, r, nx, ny = q
         luce = nx * 0.7 + ny * 0.9                    # la luce da in alto a sinistra
-        # come negli esempi: sassi del valore del prato (la cima) e piu' scuri (il corpo), una luce piccola
-        c = np.where(luce < -0.45, 2, np.where(luce < 0.35, 3, 4))
-        c = np.where((luce < -0.95) & (r < 0.7), 1, c)
-        c = np.where((ny > 0.45) & (c < 3), 3, c)     # la pancia (il fianco davanti) in ombra
+        # come negli esempi: sassi morbidi, poco contrasto: il corpo (un tono), l'ombra in basso a destra (il tono
+        # sotto), una luce piccola in alto a sinistra; il contorno lo fa la terra scura
+        c = np.where(luce > 0.55, 4, 3)                # il corpo (scuro come negli esempi), l'orlo in ombra
+        c = np.where((luce < -0.35) & (r < 0.78), 2, c)  # la cima alla luce
+        c = np.where((luce < -0.85) & (r < 0.5), 1, c)   # un filo di luce
         if rng.random() < cf['asciutti']:
             c = np.maximum(c - 1, 0)
         anello = dentro & (r > 1 - 1.3 / min(rx, ry))
@@ -592,11 +593,13 @@ def _riva_esempi(img, acq, cf, A, sp_, escludi=None, seme=143):
     lo = (lo - lo.min()) / max(1e-6, lo.max() - lo.min())
     vic = erba & (distanza(~riva_m, 8) <= np.rint(1 + lo * (cf['ombra_prato'] - 1)))
     out[vic] = on.RAMPA[np.maximum(k[vic] - 1, 0)]
-    out[terra_r] = TERRA_RIVA[2]
-    # la terra in ombra: sotto e a destra dei sassi, e la terra piu' in giu' del prato (la faccia della sponda)
+    out[terra_r] = TERRA_RIVA[1]
+    # la terra in ombra: sotto e a destra dei sassi; qua e la' un po' di terra alla luce, vicino al prato
     om_t = terra_r & (_sposta(sasso, 1, 0) | _sposta(sasso, 0, 1) | _sposta(sasso, 1, 1))
-    out[om_t] = TERRA_RIVA[1]
-    out[sasso] = np.where((col[sasso] == 9)[:, None], TERRA_RIVA[1], PIETRA_RIVA[np.clip(col[sasso], 0, 4)])
+    out[om_t] = TERRA_RIVA[0]
+    luce_t = terra_r & ~om_t & _entro(erba, 1.5) & (_prato.liscio(H, W, 5, 5, seme + 37) > 0.55)
+    out[luce_t] = TERRA_RIVA[2]
+    out[sasso] = np.where((col[sasso] == 9)[:, None], TERRA_RIVA[0], PIETRA_RIVA[np.clip(col[sasso], 0, 4)])
     # i ciuffi (come negli esempi: a punta, fitti, il bordo del prato tutto seghettato): da ogni pixel del bordo, a
     # caso, un ciuffo largo 2w+1 e lungo L in mezzo, che si assottiglia ai lati; dentro scuro, il lato alla luce (in
     # alto, a sinistra) col verde del prato, la punta a volte chiara; sotto e a destra la sua ombra sulla riva
@@ -618,15 +621,15 @@ def _riva_esempi(img, acq, cf, A, sp_, escludi=None, seme=143):
                     cy, cx = by + dy * u, bx + dx * u
                     if not (0 <= cy < H and 0 <= cx < W) or not riva_m[cy, cx]:
                         break
-                    luce_ = (i < 0) if (py == 0) else (i < 0)     # il lato in alto o a sinistra prende la luce
+                    # come negli esempi la frangia e' scura (il bordo del prato in ombra): il lato alla luce un tono
+                    # sotto il prato, dentro due; la punta a volte del verde del prato
+                    luce_ = i < 0                                 # il lato in alto o a sinistra prende la luce
                     if u == lun and i == 0:
-                        kk = min(kb + 1, 4) if chiara else kb
+                        kk = kb if chiara else max(kb - 1, 0)
                     elif luce_:
-                        kk = kb
-                    elif u <= 1:
                         kk = max(kb - 1, 0)
                     else:
-                        kk = max(kb - 2, 0) if (i > 0 and u > 2) else max(kb - 1, 0)
+                        kk = max(kb - 2, 0) if u > 1 else max(kb - 1, 0)
                     ciuffo[cy, cx] = max(ciuffo[cy, cx], kk) if ciuffo[cy, cx] >= 0 else kk
     fili = ciuffo >= 0
     out[fili] = on.RAMPA[ciuffo[fili]]
@@ -652,8 +655,8 @@ def _riva_esempi(img, acq, cf, A, sp_, escludi=None, seme=143):
     out[ripiano] = PAL[cf['col_ripiano'][0]][cf['col_ripiano'][1]]
     # i sassi sommersi: una fila nel ripiano, a due toni (il corpo, la cima alla luce)
     g2 = {}
-    for (cx, cy, rx) in _poisson(ripiano & (dw >= 4) & (dw <= largo - 3), rng, cf['sotto_rx'], cf['sotto_p'], 1.05,
-                                 g2, sch=1.4):
+    for (cx, cy, rx) in _poisson(ripiano & (dw >= 3) & (dw <= largo - 2), rng, cf['sotto_rx'], cf['sotto_p'], 0.8,
+                                 g2, sch=1.3):
         ry = rx * rng.uniform(0.55, 0.7)
         q = _pietre(cy, cx, rx, ry, rng.uniform(0, 6.283), rng.uniform(0, 6.283), H, W)
         if q is None:

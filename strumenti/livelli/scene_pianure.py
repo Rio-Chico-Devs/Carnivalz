@@ -395,60 +395,66 @@ def parete_colonne(out, alto, faccia, rng, caverne=(), seme=5, senza_ripiani=())
         sopra[nuovo] = k
     parete = sopra > 0
     # i blocchi, nello spazio (s, x): s = quanto sotto il bordo (0..faccia-1). Come nell'esempio sono colonne di roccia
-    # a file: quelle dietro (in alto) prima, quelle davanti (piu' in basso) dopo, che coprono il piede di quelle dietro;
-    # ogni colonna scende fino in fondo, cosi' fra due colonne davanti si vede quella dietro o il buio del giunto
+    # a piu' facce (basalto): la cima e' un ottagono schiacciato (la vista e' di tre quarti), chiara, col filo davanti un
+    # tono sotto; il corpo ha tre facce (a sinistra chiara, davanti piena, a destra in ombra). Le colonne stanno a file:
+    # quelle dietro (in alto) prima, quelle davanti dopo, che coprono il piede di quelle dietro; ogni colonna scende fino
+    # in fondo, cosi' fra due colonne davanti si vede quella dietro o il buio del giunto
     G = np.zeros((faccia, W_), int)                   # l'indice in P (0: il giunto, il buio)
     blocchi = []
-    file_ = [(-7, 2, 1.0), (8, 16, 0.5), (18, 26, 0.5), (28, 36, 0.5), (38, 46, 0.45), (48, 54, 0.35)]
+    # (come nell'esempio i corpi si vedono per due-tre volte l'altezza delle cime: le file sono a ~18 pixel)
+    file_ = [(3, 6, 1.0)] + [(t, t + 5, q) for t, q in zip(range(16, faccia - 8, 13), (0.75, 0.7, 0.6, 0.5))]
     for (t0, t1, quanti) in file_:
-        if t0 >= faccia - 6:
-            break
-        x = -int(rng.integers(0, 24))
+        x = -int(rng.integers(0, 20))
         while x < W_:
-            w = int(rng.integers(11, 29))
-            gap = int(rng.integers(2, 4))
+            w = int(rng.integers(9, 27))
+            gap = int(rng.integers(1, 4))
             if rng.random() < quanti:
                 top = int(rng.integers(t0, t1 + 1))
                 a0, a1 = x, x + w
-                cap = int(np.clip(round(w * rng.uniform(0.2, 0.3)), 4, 8))
-                sin_ = int(np.clip(round(w * rng.uniform(0.14, 0.24)), 2, 6))   # la faccia chiara a sinistra
-                dx_ = int(np.clip(round(w * rng.uniform(0.25, 0.35)), 3, 9))    # la faccia in ombra a destra
-                # uno spigolo in cima smussato (sbeccato): a sinistra o a destra, di 2-4 pixel
-                sb = int(rng.integers(2, 5)) if rng.random() < 0.55 else 0
-                sb_dx = rng.random() < 0.5
+                hc = int(np.clip(round(w * rng.uniform(0.38, 0.48)), 4, 10))   # la cima: alta quasi meta' larghezza
+                ch = max(2, int(round(hc * 0.4)))                               # lo smusso dell'ottagono
+                fs = max(2, int(round(w * rng.uniform(0.18, 0.26))))            # la faccia chiara a sinistra
+                fd = max(2, int(round(w * rng.uniform(0.22, 0.3))))             # la faccia in ombra a destra
                 for ss in range(max(0, top), faccia):
                     r = ss - top
                     for xx_ in range(max(0, a0), min(W_, a1)):
                         c = xx_ - a0
-                        # gli angoli della cima tondi (raggio 3), un po' smussati in fondo
-                        if r < 3 and (c < 3 - r or c > w - 1 - (3 - r)):
-                            continue
-                        if r < sb and ((sb_dx and c > w - 1 - (sb - r)) or (not sb_dx and c < sb - r)):
-                            continue
-                        # i toni come l'esempio: la cima chiara (il filo in alto a sinistra piu' chiaro), il fronte
-                        # un tono sotto, la faccia a destra in ombra
-                        if c == 0 or c == w - 1:
-                            t = 0                                   # il bordo scuro della colonna
-                        elif r == 0:
-                            t = 4 if c < w * 0.55 else 3
-                        elif r < cap - 1:
-                            t = 4 if c < w - 3 else 3
-                        elif r == cap - 1:
-                            t = 3
+                        if r < hc:
+                            # la cima: l'ottagono (smussato in alto e in basso)
+                            sm = max(ch - r, 0, r - (hc - 1 - ch))
+                            if c < sm or c > w - 1 - sm:
+                                if r >= hc - ch:
+                                    # sotto lo smusso basso si vede gia' il corpo
+                                    t = 3 if c == 1 else (1 if c >= w - fd else 2)
+                                    G[ss, xx_] = t
+                                continue
+                            if r == hc - 1 or (r >= hc - ch and (c == sm or c == w - 1 - sm)):
+                                t = 2                                   # il filo davanti della cima
+                            elif r == 0 or c == sm:
+                                t = 4 if c < w * 0.5 else 3             # il filo in alto a sinistra, alla luce
+                            elif c == w - 1 - sm:
+                                t = 2
+                            else:
+                                t = 3
                         else:
-                            t = 3 if c <= sin_ else (1 if c >= w - dx_ else 2)
-                            if r - cap > 11:
-                                t = 1 if c > sin_ else 2            # piu' giu' il fronte si fa scuro
+                            # il corpo: davanti e a sinistra un tono sotto la cima, a destra in ombra; scendendo si
+                            # fa scuro (le colonne davanti gli fanno ombra)
+                            g_ = r - hc
+                            t = 3 if c == 1 else (1 if c >= w - fd else 2)
+                            if g_ >= 11 and c >= w - fd:
+                                t = 1
+                            if c == 0 or c == w - 1:
+                                t = 0                                   # lo spigolo scuro fra colonna e colonna
                             if ss >= faccia - 3:
-                                t = 1 if c > sin_ else 2            # il piede della parete in ombra
+                                t = 1                                   # il piede della parete in ombra
                         G[ss, xx_] = t
-                # a volte una crepa giu' per il fronte
+                # a volte una crepa giu' per il fronte, a volte una scheggia chiara sullo spigolo
                 if rng.random() < 0.3 and w >= 12:
-                    cc = a0 + int(rng.integers(sin_ + 2, w - 3))
-                    for ss in range(top + cap + 1, min(faccia - 2, top + cap + 1 + int(rng.integers(5, 13)))):
+                    cc = a0 + int(rng.integers(fs + 1, w - fd))
+                    for ss in range(top + hc + 1, min(faccia - 2, top + hc + 1 + int(rng.integers(4, 10)))):
                         if 0 <= ss < faccia and 0 <= cc < W_:
                             G[ss, cc] = 1
-                blocchi.append((top, w, a0, a1, cap))
+                blocchi.append((top, w, a0, a1, hc))
             x += w + gap
     # dallo spazio (s, x) ai pixel
     ys, xs = np.nonzero(parete)
@@ -487,7 +493,7 @@ def parete_colonne(out, alto, faccia, rng, caverne=(), seme=5, senza_ripiani=())
                 ciuffo[yy_, xx_] = max(ciuffo[yy_, xx_], kk)
     # l'ombra dell'erba sulla prima fila: due righe scure sotto il bordo, e un pixel sotto ogni ciuffo
     fili = ciuffo >= 0
-    om = parete & ~fili & ((sopra <= 2) | _sposta(fili, 1, 0) | _sposta(fili, 1, 1))
+    om = parete & ~fili & ((sopra <= 1) | _sposta(fili, 1, 0) | _sposta(fili, 1, 1))
     out[om] = P[np.where(sopra[om] <= 1, 0, 1)]
     out[fili] = R_[ciuffo[fili]]
     labbro |= fili | (parete & (sopra <= 1))
