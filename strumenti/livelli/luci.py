@@ -1,13 +1,16 @@
 """Le ombre delle nuvole che passano (Bru: "un'animazione di luci e ombre che dia dinamicita' alla scena, tipo ombre di
 nuvole che passano"; poi: "le ombre sembrano fumo"; poi, con l'immagine 150: "le nuvole vanno migliorate ... mi
-piacerebbe le ombre fossero simili").
+piacerebbe le ombre fossero simili"; poi: "le ombre devono essere leggermente inclinate per essere coerenti con la visual
+3/4 ... altrimenti sembra nebbia, inclinale perpendicolarmente come il terreno").
 
 Ogni ombra e' una delle quattro nuvole dell'immagine 150 (terreni/nuvole_forme.png, fatta da nuvole_bru.py): il cumulo
 con la cupola grande, le gobbe sul giro e il fondo quasi piatto, coi lobi dentro. L'ombra ha due toni come la nuvola ha
 la cima bianca e il sotto azzurro: dove la nuvola e' bianca o azzurra l'ombra e' piu' leggera, nelle pieghe fra i lobi
-e sotto (dove la nuvola e' blu) e' piena. Le nuvole sono messe alla misura del gioco con i bordi a scaletta puliti del
-pixel art (ammorbidite, scalate e tagliate a meta'), niente retino, niente contorno; grandi e piccole, qualcuna girata,
-e fra l'una e l'altra tanto sereno.
+e sotto (dove la nuvola e' blu) e' piena. L'ombra sta sdraiata sul terreno: la nuvola disegnata in piedi e' coricata nel
+piano del prato e vista in 3/4, cioe' schiacciata in altezza (SDRAIATA), come le impronte a terra delle chiome; in piedi
+sembrava un banco di nebbia. Le nuvole sono messe alla misura del gioco con i bordi a scaletta puliti del pixel art
+(ammorbidite, scalate e tagliate a meta'), niente retino, niente contorno; grandi e piccole, qualcuna girata, e fra
+l'una e l'altra tanto sereno.
 nuvole_ombra.png e' la tessera da moltiplicare sopra tutta la scena: dentro le nuvole il colore scende un poco tirando
 al blu (toglie piu' rosso che blu: il prato all'ombra va verso il verde-blu, come nelle rampe di Bru), fuori e' bianca
 (non cambia niente). Si ripete senza giunture (le nuvole fanno il giro della tessera), grande 768: piu' della mappa in
@@ -23,8 +26,9 @@ T = 768
 OMBRA = (178, 200, 248)            # il tono pieno (da moltiplicare): toglie piu' rosso, quasi niente blu
 LEGGERA = (198, 214, 250)          # il tono leggero, dove la nuvola e' bianca o azzurra (quasi quello di prima)
 VENTO = (14, 5)                    # lo stesso della pagina
-# quale nuvola di nuvole_forme.png (dalla piu' grande), quanto grande, se girata
-NUVOLE = [(0, 1.3, False), (1, 1.3, True), (2, 1.3, False), (3, 1.3, True), (1, 0.85, False), (3, 0.8, False)]
+SDRAIATA = 0.55                    # coricata sul prato e vista in 3/4: alta 0.55 volte la nuvola in piedi
+# quale nuvola di nuvole_forme.png (dalla piu' grande), quanto larga, se girata
+NUVOLE = [(0, 1.5, False), (1, 1.5, True), (2, 1.5, False), (3, 1.5, True), (1, 0.95, False), (3, 0.9, False)]
 STACCO = 48                        # il sereno minimo fra due nuvole
 MINIMO = 24                        # le macchie di un tono piu' piccole di cosi' prendono il tono attorno
 
@@ -68,14 +72,15 @@ def _liscia(m, r):
     return allarga(stringi(stringi(allarga(m))))
 
 
-def _in_scala(m, s, r):
+def _in_scala(m, sx, sy, r):
     # una maschera dell'immagine alla misura del gioco coi bordi lisci a scaletta: ammorbidita (tre volte 3x3, i lobi
-    # tondi senza le tacche dell'immagine), scalata bilineare, tagliata a meta', poi senza punte e tacche (raggio r)
+    # tondi senza le tacche dell'immagine), scalata bilineare (sx in largo, sy in alto), tagliata a meta', poi senza
+    # punte e tacche (raggio r)
     f = np.pad(m.astype(float), 6)
     for _ in range(3):
         f = sum(np.roll(np.roll(f, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9.0
     h, w = f.shape
-    im = Image.fromarray((f * 255).astype(np.uint8)).resize((round(w * s), round(h * s)), Image.BILINEAR)
+    im = Image.fromarray((f * 255).astype(np.uint8)).resize((round(w * sx), round(h * sy)), Image.BILINEAR)
     return _liscia(np.asarray(im) > 127, r)
 
 
@@ -102,11 +107,12 @@ def _macchie(m):
 
 
 def nuvola(c, s, girata):
-    """la nuvola c (classi 1 bianco, 2 azzurro, 3 blu) alla misura s: tutta, e dove l'ombra e' piena"""
+    """l'ombra della nuvola c (classi 1 bianco, 2 azzurro, 3 blu) larga s volte, sdraiata sul prato: tutta, e dove
+    e' piena"""
     if girata:
         c = c[:, ::-1]
-    tutta = _in_scala(c > 0, s, 2)
-    piena = _in_scala(c == 3, s, 1) & tutta
+    tutta = _in_scala(c > 0, s, s * SDRAIATA, 2)
+    piena = _in_scala(c == 3, s, s * SDRAIATA, 1) & tutta
     # via le macchie piccole di un tono dentro l'altro: i lobi restano tondi e larghi
     for _ in range(2):
         lab, gr = _macchie(piena)
@@ -129,16 +135,26 @@ def tessera(seme=11):
     tutta_t = np.zeros((T, T), bool)
     piena_t = np.zeros((T, T), bool)
     vicino = np.zeros((T, T), bool)
+    mezzi = []
     for k, s, girata in NUVOLE:
         tutta, piena = nuvola(nuv[k], s, girata)
         h, w = tutta.shape
-        # attorno alla nuvola il sereno: il suo riquadro allargato di STACCO
-        for _ in range(4000):
+        # attorno alla nuvola il sereno (il suo riquadro allargato di STACCO); fra i posti liberi quello piu' lontano
+        # dai mezzi delle altre, cosi' le nuvole si spargono e non si mettono in fila
+        meglio, dmeglio = None, -1.0
+        for _ in range(3000):
             y, x = rng.integers(0, T, 2)
             ix = _giro(np.zeros((h + 2 * STACCO, w + 2 * STACCO)), y - STACCO, x - STACCO)
-            if not vicino[ix].any():
-                break
-        vicino[ix] = True
+            if vicino[ix].any():
+                continue
+            cy, cx = y + h / 2, x + w / 2
+            d = min([np.hypot(min(abs(cx - ax), T - abs(cx - ax)), min(abs(cy - ay), T - abs(cy - ay)) * 1.6)
+                     for ay, ax in mezzi] or [T])
+            if d > dmeglio:
+                meglio, dmeglio = (y, x), d
+        y, x = meglio
+        mezzi.append((y + h / 2, x + w / 2))
+        vicino[_giro(np.zeros((h + 2 * STACCO, w + 2 * STACCO)), y - STACCO, x - STACCO)] = True
         ix = _giro(tutta, y, x)
         tutta_t[ix] |= tutta
         piena_t[ix] |= piena
