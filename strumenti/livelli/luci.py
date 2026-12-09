@@ -1,7 +1,7 @@
 """Le ombre delle nuvole che passano (Bru: "un'animazione di luci e ombre che dia dinamicita' alla scena, tipo ombre di
 nuvole che passano"; poi: "le ombre sembrano fumo"; poi, con l'immagine 150: "le nuvole vanno migliorate ... mi
 piacerebbe le ombre fossero simili"; poi: "le ombre devono essere leggermente inclinate per essere coerenti con la visual
-3/4 ... altrimenti sembra nebbia, inclinale perpendicolarmente come il terreno").
+3/4 ... altrimenti sembra nebbia, inclinale perpendicolarmente come il terreno"; poi: "falle piu' grandi").
 
 Ogni ombra e' una delle quattro nuvole dell'immagine 150 (terreni/nuvole_forme.png, fatta da nuvole_bru.py): il cumulo
 con la cupola grande, le gobbe sul giro e il fondo quasi piatto, coi lobi dentro. L'ombra ha due toni come la nuvola ha
@@ -13,8 +13,8 @@ sembrava un banco di nebbia. Le nuvole sono messe alla misura del gioco con i bo
 l'una e l'altra tanto sereno.
 nuvole_ombra.png e' la tessera da moltiplicare sopra tutta la scena: dentro le nuvole il colore scende un poco tirando
 al blu (toglie piu' rosso che blu: il prato all'ombra va verso il verde-blu, come nelle rampe di Bru), fuori e' bianca
-(non cambia niente). Si ripete senza giunture (le nuvole fanno il giro della tessera), grande 768: piu' della mappa in
-altezza.
+(non cambia niente). Si ripete senza giunture (le nuvole fanno il giro della tessera), grande 1536: piu' della mappa in
+larghezza, cosi' le nuvole grandi (le piu' grandi larghe quanto mezza scena) ci stanno col loro sereno attorno.
 uso: luci.py cartella_terreni [anteprima.png [mappa.png]]"""
 import os
 import sys
@@ -22,15 +22,15 @@ import sys
 import numpy as np
 from PIL import Image
 
-T = 768
+T = 1536
 OMBRA = (178, 200, 248)            # il tono pieno (da moltiplicare): toglie piu' rosso, quasi niente blu
 LEGGERA = (198, 214, 250)          # il tono leggero, dove la nuvola e' bianca o azzurra (quasi quello di prima)
 VENTO = (14, 5)                    # lo stesso della pagina
 SDRAIATA = 0.55                    # coricata sul prato e vista in 3/4: alta 0.55 volte la nuvola in piedi
 # quale nuvola di nuvole_forme.png (dalla piu' grande), quanto larga, se girata
-NUVOLE = [(0, 1.5, False), (1, 1.5, True), (2, 1.5, False), (3, 1.5, True), (1, 0.95, False), (3, 0.9, False)]
-STACCO = 48                        # il sereno minimo fra due nuvole
-MINIMO = 24                        # le macchie di un tono piu' piccole di cosi' prendono il tono attorno
+NUVOLE = [(0, 3.0, False), (1, 3.0, True), (2, 3.0, False), (3, 3.0, True), (1, 1.9, False), (3, 1.8, False)]
+STACCO = 96                        # il sereno minimo fra due nuvole
+MINIMO = 96                        # le macchie di un tono piu' piccole di cosi' prendono il tono attorno
 
 
 def forme(fp):
