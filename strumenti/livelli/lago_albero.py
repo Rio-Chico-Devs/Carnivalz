@@ -196,31 +196,57 @@ def dipingi_rupe(C, cima):
                                           senza_ripiani=[(1080, 1180)])
     # Bru: "ricalca esattamente l'esempio": sopra le colonne la parete ricalcata dalla scena di Bru
     # (terreni/parete_esempio.png, ricalco_esempio.py), pezzo per pezzo; la bocca della grotta e il suo orlo restano,
-    # dietro la cascata la parete a colonne. I colori stanno fra loro come nell'esempio: ogni colore della sua roccia
-    # chiaro rispetto al suo prato quanto da noi rispetto al nostro, sulla pietra del lago (acque.PIETRA_LAGO, la
-    # stessa dei sassi della riva, fra un gradino e l'altro); la sua erba che pende sono i gradini del nostro prato
-    # piu' vicini
+    # dietro la cascata la parete a colonne. Poi: "sembrano ancora blurry". I colori della rupe dell'esempio passano
+    # dall'uno all'altro a gradini morbidi, coi pixel grossi della scena: qui ognuno va in una di cinque tinte nette
+    # della pietra del lago (acque.PIETRA_LAGO, la stessa dei sassi della riva: la fuga, l'ombra, il corpo, la faccia,
+    # la luce, chiare rispetto al prato quanto nell'esempio) e la sua erba che pende nei gradini del nostro prato; i
+    # bordi fra una tinta e l'altra si lisciano al pixel (via le scalette di tre pixel) e le facce prendono in alto il
+    # loro filo di luce
     import acque
     import ombre_nette as on_
     import ricalco_esempio as re_
     R = np.asarray(Image.open(PARETE_ESEMPIO)).astype(int)
     lum = np.array([0.299, 0.587, 0.114])
     CP = np.array(re_.COLORI_PARETE, float)
+    LP = CP @ lum
     verde = (CP[:, 1] > CP[:, 0] + 12) & (CP[:, 1] > CP[:, 2] + 12)
-    scala = (on_.RAMPA[3] @ lum) / (CP[-2] @ lum)               # il nostro prato / il suo (l'ultimo verde)
-    PR = acque.PIETRA_LAGO.astype(float)
-    roccia = np.array([[np.interp(l_ * scala, PR @ lum, PR[:, c]) for c in range(3)] for l_ in CP @ lum])
-    gradino = np.array([int(np.abs(on_.RAMPA @ lum - l_ * scala).argmin()) - 3 for l_ in CP @ lum])
+    scala = (on_.RAMPA[3] @ lum) / LP[-2]                        # il nostro prato / il suo (l'ultimo verde)
+    gradino = np.array([int(np.abs(on_.RAMPA @ lum - l_ * scala).argmin()) - 3 for l_ in LP])
+    # le classi: 0 fuga, 1 ombra, 2 corpo, 3 faccia, 4 luce (la roccia, per la sua luce nell'esempio); 10 + g l'erba
+    classe = np.where(verde, 10 + gradino, np.digitize(LP, (74, 96, 120, 150)))
+    TINTA = acque.PIETRA_LAGO[[1, 3, 4, 5, 6]]
+    Q = classe[R]
+    k3 = np.array([1, 2, 1], float) / 4
+
+    def liscio(m):
+        m = np.apply_along_axis(lambda r_: np.convolve(np.pad(r_, 1, mode='edge'), k3, 'valid'), 1, m)
+        return np.apply_along_axis(lambda c_: np.convolve(np.pad(c_, 1, mode='edge'), k3, 'valid'), 0, m)
+    cl = np.unique(Q)
+    forza = np.stack([liscio((Q == c_).astype(float)) for c_ in cl])
+    Q = cl[forza.argmax(0)]
+    pq = np.pad(Q, 1, mode='edge')
+    sopra = pq[:-2, 1:-1]
+    Q = np.where((Q == 3) & (sopra != 3) & (sopra != 4) & (sopra < 10), 4, Q)     # il filo di luce in cima alle facce
+    # sotto l'erba che pende la roccia e' in ombra (come nell'esempio): fra un ciuffo e l'altro, fin dove scendono i
+    # ciuffi li' attorno, la fuga; sotto le punte due pixel d'ombra
+    erba_q = Q >= 10
+    righe = np.arange(Q.shape[0])[:, None]
+    giu = np.where(erba_q & (righe < 16), righe, -1).max(0)            # fin dove scende l'erba, colonna per colonna
+    pg = np.pad(giu, 3, mode='edge')
+    giu = np.max(np.stack([pg[i:i + len(giu)] for i in range(7)]), 0)     # e li' attorno (tre pixel per parte)
+    Q = np.where(~erba_q & (righe <= giu[None]), 0,
+                 np.where(~erba_q & (righe <= giu[None] + 2) & (Q >= 2), 1, Q))
     kk = on_._indici(np.rint(out[CIMA - 1:CIMA, :W]).astype(int))[0]
     kk = np.where(kk >= 0, kk, 3)
     orlo = acque_entro(bocche, 1.5)
     for (a0, a1, c0) in PARETE_PEZZI:
         xs = np.arange(a0, a1)
-        for r in range(min(FACCIA, R.shape[0])):
+        for r in range(min(FACCIA, Q.shape[0])):
             y = CIMA + r
-            n_ = R[r, c0 + (xs - a0)]
+            q_ = Q[r, c0 + (xs - a0)]
             ok = parete[y, xs] & ~orlo[y, xs]
-            col = np.where(verde[n_][:, None], on_.RAMPA[np.clip(kk[xs] + gradino[n_], 0, 4)], np.rint(roccia[n_]))
+            col = np.where((q_ >= 10)[:, None], on_.RAMPA[np.clip(kk[xs] + q_ - 10, 0, 4)],
+                           TINTA[np.clip(q_, 0, 4)])
             out[y, xs[ok]] = col[ok]
     C = C.copy()
     C[:, RUPE_X0:] = np.rint(out[:, RUPE_X0:W]).astype(int)
