@@ -53,6 +53,11 @@ GROTTA = (872 - 112, 32, 30)       # la bocca della grotta nella parete: mezzo, 
 # la parete ricalcata dall'esempio di Bru (ricalco_esempio.py): i ruoli e dove va ogni pezzo (dal nostro x0 al nostro
 # x1, dalla colonna c0 del ricalco): la rupe bassa a sinistra, quella a sinistra della cascata, quella a destra
 PARETE_ESEMPIO = os.path.join(LIV, 'terreni', 'parete_esempio.png')
+# Bru, col suo disegno 149: "lo voglio esattamente cosi'". Il ricalco (ricalco_bru.py) da x 796 a destra: la forma del
+# lago (le sue classi acqua e schiuma, sotto la parete), i massi che non si attraversano, e i suoi colori sulla mappa
+# alla fine dell'acqua (acque.statica)
+LAGO_BRU = os.path.join(LIV, 'terreni', 'lago_bru.png')
+LAGO_BRU_CLASSI = os.path.join(LIV, 'terreni', 'lago_bru_classi.png')
 PARETE_PEZZI = [(700, 794, 0), (794, 1104, 94), (1152, 1280, 404)]
 CORPO = (103, 196, 199)            # l'acqua nella mappa di base (acque.statica la riconosce e la rifa')
 # la pietra della rupe di prima (per trovarne la cima)
@@ -155,7 +160,41 @@ def maschere(C, altro=None):
         lago &= ~angolo | ((px - ax_) ** 2 + (py - ay_) ** 2 <= r_ * r_)
     lago &= yy >= CIMA + FACCIA                     # l'acqua tocca il piede della parete
     lago |= (xx >= USCITA[0]) & (xx < USCITA[1]) & (yy >= y1 - rb)      # il ruscello che esce in basso, dritto
-    return rupe, tondo(lago, RACCORDO), cima, fondo
+    return rupe, lago_bru(tondo(lago, RACCORDO)), cima, fondo
+
+
+def lago_bru(lago):
+    """il lago col ricalco del disegno di Bru: da X0 a destra la sua acqua (sotto la parete), fuori dalla cascata (che
+    resta la nostra)"""
+    if not os.path.exists(LAGO_BRU_CLASSI):
+        return lago
+    import ricalco_bru as rb
+    cl = np.asarray(Image.open(LAGO_BRU_CLASSI))
+    H = cl.shape[0]
+    yy, xx = np.mgrid[0:H, 0:W]
+    a0, b0, a1, b1 = rb.CASCATA
+    sua = (xx >= rb.X0) & ~((xx >= a0) & (xx < a1) & (yy >= b0) & (yy < b1))
+    acqua = ((cl == rb.K['acqua']) | (cl == rb.K['schiuma'])) & (yy >= CIMA + FACCIA)
+    return np.where(sua, acqua, lago)
+
+
+def massi_bru():
+    """i massi del disegno di Bru che non si attraversano: i sassi grandi fuori dall'acqua e dalla parete"""
+    if not os.path.exists(LAGO_BRU_CLASSI):
+        return None
+    import acque
+    import ricalco_bru as rb
+    cl = np.asarray(Image.open(LAGO_BRU_CLASSI))
+    H = cl.shape[0]
+    yy = np.mgrid[0:H, 0:W][0]
+    pie = (cl == rb.K['pietra']) & ~((yy >= CIMA) & (yy < CIMA + FACCIA))
+    lab, n = rb._componenti(pie)
+    out = np.zeros(cl.shape, bool)
+    for i in range(1, n + 1):
+        m = lab == i
+        if m.sum() >= 50:
+            out |= m
+    return acque._entro(out, 1)
 
 
 def tondo(m, r):
@@ -274,7 +313,7 @@ def lago(C):
     # il torrente vecchio (sul ripiano e sotto la rupe, fuori dal lago e dal fiume nuovo), coi sassolini della sua
     # riva, torna prato (il prato del seme della zona)
     prato = on._indici(C) >= 0
-    vecchio = (acq | cont) & ~lag & ~rupe & ~fiume & (xx > 960)
+    vecchio = (acq | cont) & ~lag & ~rupe & ~fiume & ((xx > 960) | os.path.exists(LAGO_BRU_CLASSI) & (xx >= 796))
     for _ in range(2):
         q = np.pad(vecchio, 1)
         vecchio |= (q[:-2, 1:-1] | q[2:, 1:-1] | q[1:-1, :-2] | q[1:-1, 2:]) & ~prato & ~lag & ~rupe & ~fiume
@@ -369,7 +408,15 @@ def luci(img, n=N_LUCI):
     mm = m[y0:y1, x0:x1]
     # la riva ricalcata (acque._riva_ricalco): la sua acqua conta per la distanza dalla riva, ma li' non si disegna (il
     # ripiano coi sassi sommersi e le righe chiare sta fermo; le onde si spengono prima di arrivarci)
-    tutta = (m | acque.di_colori(img, acque.colori_acqua_riva()))[y0:y1, x0:x1]
+    tutta = m | acque.di_colori(img, acque.colori_acqua_riva())
+    suo = np.zeros(img.shape[:2], bool)
+    if os.path.exists(LAGO_BRU_CLASSI):                 # l'acqua del ricalco di Bru (anche le sue ombre scure)
+        import ricalco_bru as rb
+        cl_ = np.asarray(Image.open(LAGO_BRU_CLASSI))
+        suo = (cl_ == rb.K['acqua']) | (cl_ == rb.K['schiuma'])
+        tutta = tutta | suo
+    tutta = tutta[y0:y1, x0:x1]
+    suo = suo[y0:y1, x0:x1]
     prof = acque.distanza(tutta, 80)
     disegni = tutta & ~mm
     calmo = np.clip((acque.distanza(~disegni, 20) - 4) / 12.0, 0, 1)
@@ -422,7 +469,8 @@ def luci(img, n=N_LUCI):
                 q[yv] = v == s_
                 metti(q, np.array(RIFLESSO_COL[s_]))
         # le caustiche, solo dove l'acqua e' bassa
-        linea = _caustiche(X - x0, Y - y0, mm, f, n, rw) & (prof < 7) & (Y >= top + 4) & ~vicino_riva
+        linea = _caustiche(X - x0, Y - y0, mm, f, n, rw) & (prof < 7) & (Y >= top + 4) & ~vicino_riva & ~suo
+        # (nell'acqua bassa del disegno di Bru le luci sul fondo le ha disegnate lui)
         metti(linea, np.where((prof < 3)[..., None], np.array([212, 255, 242]), np.array([170, 236, 230])))
         # le onde del vento
         h = np.zeros((Hh, Ww))
@@ -522,12 +570,13 @@ RIVA = [('pezzi/ruscello/fusi/masso_muschio_1.png', 1050, 214),
         ('pezzi/pianure/sporgenza_bagnata_1.png', 1104, 268),
         ('pezzi/pianure/sporgenza_bagnata_2.png', 1139, 282),
         ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
-        ('pezzi/piante138/cespuglio_138_7.png', 838, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 836, 322),
-        ('pezzi/piante138/cespuglio_138_2.png', 880, 622),
-        ('pezzi/pasto/fusi/masso_basso_4.png', 1004, 692), ('pezzi/pasto/fusi/sasso_4.png', 1100, 690)]
+        ('pezzi/piante138/cespuglio_138_7.png', 838, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 836, 322)]
 # dov'erano quelli della riva prima che il lago si allargasse (se sono ancora nei pezzi, via); i due sassolini chiari
-# della spiaggetta a ponente non servono piu': ora c'e' l'orlo di sassi
-RIVA_VECCHIA = [('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 928, 318),
+# della spiaggetta a ponente non servono piu': ora c'e' l'orlo di sassi. Col disegno di Bru via anche il cespuglio
+# sopra la spiaggia di sotto e i due sassi accanto all'uscita: li' ha disegnato i suoi massi
+RIVA_VECCHIA = [('pezzi/piante138/cespuglio_138_2.png', 880, 622), ('pezzi/pasto/fusi/masso_basso_4.png', 1004, 692),
+                ('pezzi/pasto/fusi/sasso_4.png', 1100, 690),
+                ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 928, 318),
                 ('pezzi/piante138/cespuglio_138_2.png', 968, 600), ('pezzi/pasto/fusi/sasso_5.png', 944, 452),
                 ('pezzi/pasto/fusi/sassolino_3.png', 938, 470), ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646),
                 ('pezzi/pasto/fusi/sasso_4.png', 1104, 650),
@@ -750,6 +799,9 @@ def rifai_passi(chiusi):
         if imp and imp[0] > 0:
             ok &= ((xx - fx) / float(imp[0])) ** 2 + ((yy - fy) / float(imp[1])) ** 2 > 1
     ok &= ~acque._entro(chiusi, 1)
+    massi = massi_bru()
+    if massi is not None:
+        ok &= ~massi
     out = np.zeros((H, W, 4), np.uint8)
     out[ok] = 255
     pj = json.load(open(os.path.join(LIV, 'albero.json'), encoding='utf-8'))

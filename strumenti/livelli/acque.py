@@ -251,16 +251,15 @@ SPONDA = dict(passo=8, scala=4, larga=(6, 20), soglia=0.45, bordo=24, sassi=0.00
               seme=163)
 GOBBE = [(1, 1), (1, 2, 1), (1, 1, 1), (1, 2, 2, 1), (1, 1, 2, 1), (1, 2, 1, 1), (1, 1, 1, 1)]   # quanto sporgono
 SENZA_GOBBE = {'albero': [(1080, 150, 1180, 300)]}   # il labbro della cascata: il fiume resta largo quanto e'
-# Le rive come gli esempi di Bru (_riva_nitida): due tratti, il lago (col ruscello d'uscita) e il fiume
-# sopra la rupe. Per ognuno le righe (da_y, a_y), la pendenza dell'acqua davanti, se sopra c'e' la parete (il filo
+# Le rive come gli esempi di Bru (_riva_nitida): il fiume sopra la rupe (il lago sotto ora e' il ricalco del suo disegno
+# 149, incolla_bru). Per ogni tratto le righe (da_y, a_y), la pendenza dell'acqua davanti, se sopra c'e' la parete (il filo
 # chiaro al suo piede), il labbro della cascata (x0, y0, x1: li' il fiume resta largo com'e' e liscio, la cascata lo
 # misura; da sfuma_labbro in giu' i disegni dell'acqua si ritirano verso le rive), dove non fare spiaggette
 # (sabbia_via), quanto si stringe di traverso l'acqua dell'esempio (stringi: nel fiume stretto i sassi sommersi e le
 # righe stanno lungo le rive e in mezzo resta l'acqua aperta, come il fiume della scena d'esempio)
-_LAGO = dict(da_y=290, a_y=720, pendenza=2.2, parete=True, labbro=None)
 _FIUME = dict(da_y=0, a_y=226, pendenza=0.7, parete=False, labbro=(1080, 185, 1180), sfuma_labbro=125,
               sabbia_via=(0, 290), stringi=2.0)
-RIVA = {'albero': [_LAGO, _FIUME]}
+RIVA = {'albero': [_FIUME]}         # il lago lo da' il ricalco del disegno di Bru (incolla_bru)
 # il filo chiaro dell'acqua lungo i sassi (il primo, il secondo): i colori del filo dell'esempio sulla nostra acqua
 FILO_RIVA = np.array([(116, 178, 198), (98, 164, 190)])     # (_acqua_esempio sulla nostra acqua fonda, PAL[4][1])
 
@@ -862,6 +861,26 @@ def _riva_nitida(img, acq, cf, A, sp_, escludi=None, seme=143):
     return solido | piede
 
 
+def incolla_bru(img, prato):
+    """il ricalco del disegno 149 di Bru (ricalco_bru.py) sulla mappa dell'albero: i suoi pixel dove ci sono; da X0 a
+    destra, dove il ricalco lascia il nostro, la mappa di prima delle rive (il prato: niente sassi, spiagge e frange
+    nostre attorno alla sua acqua). Torna dove ha messo il suo, fuori dall'acqua (niente fiori ne' erba ai passi)"""
+    import lago_albero as la
+    import ricalco_bru as rb
+    if not os.path.exists(la.LAGO_BRU):
+        return np.zeros(img.shape[:2], bool)
+    tr = np.asarray(Image.open(la.LAGO_BRU).convert('RGBA')).astype(int)
+    cl = np.asarray(Image.open(la.LAGO_BRU_CLASSI))
+    H, W = cl.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    a0, b0, a1, b1 = rb.CASCATA
+    sua = (xx >= rb.X0) & ~((xx >= a0) & (xx < a1) & (yy >= b0) & (yy < b1))
+    suo = tr[..., 3] > 0
+    img[sua & ~suo] = prato[sua & ~suo]
+    img[suo] = tr[suo][:, :3]
+    return suo & (cl != rb.K['acqua']) & (cl != rb.K['schiuma'])
+
+
 def _prato_e_fiori(zona, via):
     """dove ora e' sabbia (o acqua): non piu' erba ai passi, e i fiori in piedi tolti"""
     pianta = json.load(open(os.path.join(LIV, zona + '.json'), encoding='utf-8'))
@@ -1134,6 +1153,7 @@ def statica(zona):
         A['liv'] = np.where(f4, np.clip(A['liv'], 1, 2), A['liv'])
         A['colore'] = np.where(f4[..., None], PAL[np.clip(A['fascia'], 0, 4), A['liv']], A['colore'])
     img[acq] = A['colore'][acq]
+    prima_delle_rive = img.copy()
     via = sponda(img, acq, zona, A, escludi=escludi, seme=SPONDA['seme'], sp_=sp_)
     if zona in RIVA:
         rv = np.zeros(acq.shape, bool)
@@ -1142,6 +1162,8 @@ def statica(zona):
         via = via | rv
         escludi = rv if escludi is None else (escludi | rv)
     verde_acqua(img, acq, np.zeros(acq.shape, bool), escludi=escludi)
+    if zona == 'albero':
+        via |= incolla_bru(img, prima_delle_rive)
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(fm)
     tolti = _prato_e_fiori(zona, via | acq)
     print(zona, 'acqua ferma', int(acq.sum()), '- sabbia', int(via.sum()), '- fiori tolti', tolti)

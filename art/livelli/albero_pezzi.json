@@ -226,27 +226,6 @@
    15
   ],
   [
-   "pezzi/piante138/cespuglio_138_2.png",
-   880,
-   622,
-   22,
-   29
-  ],
-  [
-   "pezzi/pasto/fusi/masso_basso_4.png",
-   1004,
-   692,
-   15,
-   15
-  ],
-  [
-   "pezzi/pasto/fusi/sasso_4.png",
-   1100,
-   690,
-   9,
-   15
-  ],
-  [
    "pezzi/pianure/cascata_albero.png",
    1128,
    308,
@@ -262,14 +241,14 @@
   ],
   [
    "pezzi/pianure/lago_luci.png",
-   864,
+   825,
    290,
    0,
    0
   ],
   [
    "pezzi/pianure/lago_luci_fiume.png",
-   1103,
+   1100,
    0,
    0,
    0
@@ -277,7 +256,7 @@
   [
    "pezzi/pianure/lago_luci_onde.png",
    1083,
-   290,
+   289,
    0,
    0
   ]
