@@ -40,6 +40,8 @@ W, H = 1280, 720
 SCALA = 0.5835
 ANCORA = ((570.0, 410.0), (1128.0, 226.0))         # (x, y) del disegno -> della scena
 X0 = 796                                           # da qui a destra c'e' il disegno
+SOTTO = 22                                         # il passo dei sassi lungo l'uscita, nel disegno: sotto la sua
+                                                   # fine (le ultime 9 righe della scena) si ripete l'ultimo tratto
 CASCATA = (1100, 226, 1156, 300)                   # la cascata resta la nostra (il pezzo animato ci sta sopra)
 # il labbro (il fiume dove la cascata lo misura): la sua acqua solo nei colori della nostra tavolozza (PAL) e i due
 # fili lungo le rive restano i nostri: cosi' la cascata trova il fiume largo uguale
@@ -183,7 +185,10 @@ def ricalca(fp):
             px = ax + (xx + (j + 0.5) / 4 - 0.5 - bx) / SCALA
             py = ay + (yy + (i + 0.5) / 4 - 0.5 - by) / SCALA
             qx = np.clip(np.rint(px).astype(int), 0, wi - 1)
-            qy = np.clip(np.rint(py).astype(int), 0, hi - 1)
+            # le ultime righe della scena stanno sotto la fine del disegno: li' il disegno continua ripetendo il suo
+            # ultimo tratto (un sasso delle sponde, l'acqua che cade), invece di stirare la sua ultima riga
+            qy = np.rint(py).astype(int)
+            qy = np.clip(np.where(qy > hi - 1, qy - SOTTO, qy), 0, hi - 1)
             c = ci[qy, qx]
             v = im[qy, qx]
             np.add.at(voti, (yy, xx, c), 1)
