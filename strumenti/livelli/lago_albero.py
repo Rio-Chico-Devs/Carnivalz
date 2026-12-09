@@ -186,7 +186,10 @@ def dipingi_rupe(C, cima):
     yy = np.arange(H)[:, None]
     alto = yy < c[None, :]
     alto[:, :RUPE_X0] = False                       # a ponente il ripiano finisce dritto
-    sp.rupe(out, alto, FACCIA, np.random.default_rng(71), caverne=[GROTTA], seme=71)
+    # la parete a colonne di blocchi come l'esempio di Bru (scene_pianure.parete_colonne); niente ripiani d'erba
+    # dietro la cascata
+    sp.parete_colonne(out, alto, FACCIA, np.random.default_rng(71), caverne=[GROTTA], seme=71,
+                      senza_ripiani=[(1080, 1180)])
     C = C.copy()
     C[:, RUPE_X0:] = np.rint(out[:, RUPE_X0:W]).astype(int)
     return C
@@ -311,15 +314,15 @@ def luci(img, n=N_LUCI):
     fasi = np.random.default_rng(5).uniform(0, 2 * np.pi, len(ONDE_VENTO))
     riva = np.clip((prof - 3) / 8.0, 0, 1)                         # vicino alla riva le onde si spengono
     calma = np.clip((Y - (top + 10)) / 60.0, 0.35, 1)               # sotto la parete il vento non arriva
-    # l'acqua che lambisce la riva (le spiaggette, o l'orlo di sassi): gli anelli d'acqua a 1, 2, 3 pixel dalla riva, a
-    # tratti col loro tempo
-    sab = np.zeros(img.shape[:2], bool)
-    for c in list(acque.SABBIA[2:]) + list(acque.PIETRA_ORLO[:6]):
-        sab |= np.all(img == c, -1)
-    sab &= ~_parete_mask(img.shape[0])
-    e1, e2, e3, e4, e5, e6 = (acque._entro(sab, r)[y0:y1, x0:x1] & mm for r in (1, 2, 3, 4, 5, 6))
-    r1, r2, r3 = e1, e2 & ~e1, e3 & ~e2
-    r5, r6 = e5 & ~e4, e6 & ~e5
+    # la riva coi sassi (acque.RIVA): il filo chiaro e la riga del ripiano sono fermi nella mappa; qui il filo luccica a
+    # tratti (l'acqua che sale sui sassi e torna giu') e fuori dal ripiano una riga chiara a pezzi va e viene
+    filo0 = np.all(img == acque.FILO_RIVA[0], -1)
+    filo_b = filo0[y0:y1, x0:x1]
+    filo2_b = (np.all(img == acque.FILO_RIVA[1], -1) & acque._entro(filo0, 1.5))[y0:y1, x0:x1]
+    dfilo = acque.distanza(m & ~filo0, 30)[y0:y1, x0:x1]        # nell'acqua: quanto lontano dal filo
+    largo = acque.largo_ripiano('albero', H, W)[y0:y1, x0:x1]
+    vicino_riva = acque._entro(filo0, 34)[y0:y1, x0:x1]
+    ripiano_l = vicino_riva & (dfilo <= largo - 1)
     cy_, cx_ = np.arange(y0, y1) // TRATTO_RIVA, np.arange(x0, x1) // TRATTO_RIVA
     tc = {(a, b): int(_h(a, b, 77) * n) for a in set(cy_.tolist()) for b in set(cx_.tolist())}
     tempo = np.array([[tc[(a, b)] for b in cx_] for a in cy_])
@@ -356,7 +359,7 @@ def luci(img, n=N_LUCI):
                 q[yv] = v == s_
                 metti(q, np.array(RIFLESSO_COL[s_]))
         # le caustiche, solo dove l'acqua e' bassa
-        linea = _caustiche(X - x0, Y - y0, mm, f, n, rw) & (prof < 7) & (Y >= top + 4)
+        linea = _caustiche(X - x0, Y - y0, mm, f, n, rw) & (prof < 7) & (Y >= top + 4) & ~ripiano_l
         metti(linea, np.where((prof < 3)[..., None], np.array([212, 255, 242]), np.array([170, 236, 230])))
         # le onde del vento
         h = np.zeros((Hh, Ww))
@@ -429,13 +432,15 @@ def luci(img, n=N_LUCI):
                 if 0 <= iy < Hh and 0 <= ix < Ww and mm[iy, ix] and Y[iy, ix] >= C_['da'] + 12:
                     a[iy, ix, :3] = (184, 246, 236) if j < lun - 1 else (150, 222, 230)
                     a[iy, ix, 3] = 255
-        # l'onda sale sulla riva (due pixel bianchi, poi il bordo chiaro piu' in la') e torna giu'; piu' in la' un filo
-        # chiaro che segue la riva, a tratti, e va e viene
+        # l'acqua sale sui sassi a tratti (il filo si fa bianco, poi anche il secondo pixel) e torna giu'
         fase = (f + tempo) % n
-        metti((r2 | r3) & (fase >= 2) & (fase <= 3), np.array((176, 236, 230)))
-        metti((r1 & (fase <= 4)) | (r2 & (fase <= 1)), np.array(acque.SCHIUMA))
-        lontano_f = r5 if ((f // (n // 4)) % 2 == 0) else r6
-        metti(lontano_f & (((f + tempo2) % n) < n // 2), np.array((150, 222, 230)))
+        metti(filo2_b & (fase >= 1) & (fase <= 2), np.array(acque.FILO_RIVA[0]))
+        metti(filo_b & (fase <= 3), np.array(acque.SCHIUMA))
+        # fuori dal ripiano la riga chiara a pezzi: si allontana e torna (tre pixel), ogni pezzo col suo tempo
+        fase2 = (f + tempo2) % n
+        o_ = np.rint(1.5 + 1.5 * np.sin(2 * np.pi * fase2 / n)).astype(int)
+        riga_f = mm & vicino_riva & ~ripiano_l & (np.abs(dfilo - (largo + 1 + o_)) < 0.5) & (fase2 < n * 0.6)
+        metti(riga_f, np.array(acque.FILO_RIVA[1]))
         # i luccichii del sole sulle creste piu' alte: un fotogramma, punto o stella
         yv, xv = np.nonzero(cresta & (h > 1.9) & (prof >= 6))
         for i in range(len(yv)):

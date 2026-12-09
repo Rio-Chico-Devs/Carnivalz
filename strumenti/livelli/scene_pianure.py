@@ -372,6 +372,189 @@ def rupe(out, alto, faccia, rng, caverne=(), seme=5):
     return parete, labbro, bocche
 
 
+def parete_colonne(out, alto, faccia, rng, caverne=(), seme=5, senza_ripiani=()):
+    """la parete come l'esempio "perfetto" di Bru (un'immagine di un altro autore: se ne prendono la tecnica e le
+    misure, per tre; i colori sono la nostra pietra): colonne di blocchi di pietra, larghe 13-26 pixel, ognuna fatta di
+    blocchi alti 18-34 messi uno sull'altro, i giunti scuri fra colonna e colonna e fra blocco e blocco sfalsati; ogni
+    blocco visto di tre quarti ha la cima chiara (la luce piena, il filo in alto a sinistra piu' chiaro, il bordo
+    davanti un gradino sotto) e il fronte (chiaro a sinistra, in mezzo il tono pieno, a destra e in fondo l'ombra), a
+    volte una crepa; gli angoli tondi. In cima l'erba del ripiano ricade a ciuffi a punta sulla prima fila di blocchi,
+    con la sua ombra; su qualche blocco un ripiano d'erba che pende. Le bocche delle caverne e l'ombra sul prato sotto
+    come rupe(). Ritorna (parete, labbro, bocche) come rupe()"""
+    global PIETRA_R
+    from acque import rnd                         # (qui: la scena la carica dopo)
+    if PIETRA_R is None:
+        PIETRA_R = [tuple(int(v) for v in c) for c in _tav.tavolozze()['pietra']]
+    P = np.array(PIETRA_R)
+    R_ = np.asarray(rr.PRATO_RAMPA)
+    H, W_ = alto.shape
+    sopra = np.zeros((H, W_), int)                    # quanti pixel sotto il bordo del ripiano (0: non parete)
+    for k in range(1, faccia + 1):
+        su = _sposta(alto, k, 0)
+        nuovo = su & ~alto & (sopra == 0)
+        sopra[nuovo] = k
+    parete = sopra > 0
+    # i blocchi, nello spazio (s, x): s = quanto sotto il bordo (0..faccia-1). Come nell'esempio sono colonne di roccia
+    # a file: quelle dietro (in alto) prima, quelle davanti (piu' in basso) dopo, che coprono il piede di quelle dietro;
+    # ogni colonna scende fino in fondo, cosi' fra due colonne davanti si vede quella dietro o il buio del giunto
+    G = np.zeros((faccia, W_), int)                   # l'indice in P (0: il giunto, il buio)
+    blocchi = []
+    file_ = [(-7, 2, 1.0), (8, 16, 0.5), (18, 26, 0.5), (28, 36, 0.5), (38, 46, 0.45), (48, 54, 0.35)]
+    for (t0, t1, quanti) in file_:
+        if t0 >= faccia - 6:
+            break
+        x = -int(rng.integers(0, 24))
+        while x < W_:
+            w = int(rng.integers(11, 29))
+            gap = int(rng.integers(2, 4))
+            if rng.random() < quanti:
+                top = int(rng.integers(t0, t1 + 1))
+                a0, a1 = x, x + w
+                cap = int(np.clip(round(w * rng.uniform(0.2, 0.3)), 4, 8))
+                sin_ = int(np.clip(round(w * rng.uniform(0.14, 0.24)), 2, 6))   # la faccia chiara a sinistra
+                dx_ = int(np.clip(round(w * rng.uniform(0.25, 0.35)), 3, 9))    # la faccia in ombra a destra
+                # uno spigolo in cima smussato (sbeccato): a sinistra o a destra, di 2-4 pixel
+                sb = int(rng.integers(2, 5)) if rng.random() < 0.55 else 0
+                sb_dx = rng.random() < 0.5
+                for ss in range(max(0, top), faccia):
+                    r = ss - top
+                    for xx_ in range(max(0, a0), min(W_, a1)):
+                        c = xx_ - a0
+                        # gli angoli della cima tondi (raggio 3), un po' smussati in fondo
+                        if r < 3 and (c < 3 - r or c > w - 1 - (3 - r)):
+                            continue
+                        if r < sb and ((sb_dx and c > w - 1 - (sb - r)) or (not sb_dx and c < sb - r)):
+                            continue
+                        # i toni come l'esempio: la cima chiara (il filo in alto a sinistra piu' chiaro), il fronte
+                        # un tono sotto, la faccia a destra in ombra
+                        if c == 0 or c == w - 1:
+                            t = 0                                   # il bordo scuro della colonna
+                        elif r == 0:
+                            t = 4 if c < w * 0.55 else 3
+                        elif r < cap - 1:
+                            t = 4 if c < w - 3 else 3
+                        elif r == cap - 1:
+                            t = 3
+                        else:
+                            t = 3 if c <= sin_ else (1 if c >= w - dx_ else 2)
+                            if r - cap > 11:
+                                t = 1 if c > sin_ else 2            # piu' giu' il fronte si fa scuro
+                            if ss >= faccia - 3:
+                                t = 1 if c > sin_ else 2            # il piede della parete in ombra
+                        G[ss, xx_] = t
+                # a volte una crepa giu' per il fronte
+                if rng.random() < 0.3 and w >= 12:
+                    cc = a0 + int(rng.integers(sin_ + 2, w - 3))
+                    for ss in range(top + cap + 1, min(faccia - 2, top + cap + 1 + int(rng.integers(5, 13)))):
+                        if 0 <= ss < faccia and 0 <= cc < W_:
+                            G[ss, cc] = 1
+                blocchi.append((top, w, a0, a1, cap))
+            x += w + gap
+    # dallo spazio (s, x) ai pixel
+    ys, xs = np.nonzero(parete)
+    ss_ = sopra[ys, xs] - 1
+    out[ys, xs] = P[G[ss_, xs]]
+    # in cima: l'erba del ripiano ricade a ciuffi a punta (fitti), con l'ombra sulla pietra sotto
+    k_g = np.full((H, W_), 3)
+    try:
+        import ombre_nette as on_
+        kk_ = on_._indici(np.rint(out).astype(int))
+        k_g = np.where(kk_ >= 0, kk_, 3)
+    except Exception:
+        pass
+    labbro = np.zeros((H, W_), bool)
+    ciuffo = np.full((H, W_), -1)
+    bordo = parete & (sopra == 1)
+    for y, x in zip(*np.nonzero(bordo)):
+        if rnd(x, y, seme + 501) > 0.8:
+            continue
+        L = 3 + int(rnd(x, y, seme + 502) * 10)
+        w = 1 + int(rnd(x, y, seme + 503) * 3)
+        kb = int(k_g[max(0, y - 1), x])
+        chiara = rnd(x, y, seme + 504) < 0.35
+        for i in range(-w, w + 1):
+            lun = int(round(L * (1 - abs(i) / (w + 1.0)) ** 0.9))
+            for u in range(0, lun):
+                yy_, xx_ = y + u, x + i
+                if not (0 <= yy_ < H and 0 <= xx_ < W_) or not parete[yy_, xx_]:
+                    break
+                if u == lun - 1 and i == 0:
+                    kk = min(kb + 1, 4) if chiara else kb
+                elif i < 0:
+                    kk = kb
+                else:
+                    kk = max(kb - 1, 0) if u < 2 else max(kb - 2, 0)
+                ciuffo[yy_, xx_] = max(ciuffo[yy_, xx_], kk)
+    # l'ombra dell'erba sulla prima fila: due righe scure sotto il bordo, e un pixel sotto ogni ciuffo
+    fili = ciuffo >= 0
+    om = parete & ~fili & ((sopra <= 2) | _sposta(fili, 1, 0) | _sposta(fili, 1, 1))
+    out[om] = P[np.where(sopra[om] <= 1, 0, 1)]
+    out[fili] = R_[ciuffo[fili]]
+    labbro |= fili | (parete & (sopra <= 1))
+    # i ripiani d'erba: su qualche blocco tutto dentro la parete la cima diventa erba, che pende sul fronte sotto
+    cand = [b for b in blocchi if b[0] >= 10 and b[0] + b[4] < faccia - 8 and b[3] - b[2] >= 16]
+    xs_no = [x_ for (x_, _, _) in caverne]
+    cand = [b for b in cand if all(abs((b[2] + b[3]) / 2.0 - x_) > 40 for x_ in xs_no) and
+            not any(a <= (b[2] + b[3]) / 2.0 <= c for (a, c) in senza_ripiani)]
+    scelti = []
+    for j in rng.permutation(len(cand))[:max(1, len(cand) // 40)]:
+        s0, h, a0, a1, cap = cand[j]
+        # il ripiano si allarga sui blocchi accanto con la cima alla stessa altezza (piu' o meno due pixel)
+        for b in blocchi:
+            if abs(b[0] - s0) <= 2 and (abs(b[2] - a1) <= 4 or abs(b[3] - a0) <= 4):
+                a0, a1 = min(a0, b[2]), max(a1, b[3])
+        scelti.append((s0, h, a0, a1, cap))
+    for (s0, h, a0, a1, cap) in scelti:
+        for x in range(a0, a1):
+            col = np.nonzero(parete[:, x])[0]
+            if not len(col):
+                continue
+            ytop = col.min()
+            for r in range(1, cap + 1):
+                y = ytop + s0 + r
+                if 0 <= y < H and parete[y, x] and not ((r == 1) and (x in (a0, a1 - 1))):
+                    out[y, x] = R_[3 if (r <= 2 and x < (a0 + a1) / 2) else 2]
+            # i fili che pendono dal ripiano sul fronte sotto
+            L = 2 + int(rnd(x, s0, seme + 505) * 6)
+            for u in range(1, L + 1):
+                y = ytop + s0 + cap + u
+                if 0 <= y < H and parete[y, x]:
+                    out[y, x] = R_[2 if u < L else (3 if rnd(x, u, seme + 506) < 0.4 else 1)]
+            y = ytop + s0 + cap + L + 1
+            if 0 <= y < H and parete[y, x]:
+                out[y, x] = P[1]
+    # il contorno della parete in fondo (dove tocca il prato o l'acqua): una riga scura
+    fondo = parete & ~_sposta(parete, -1, 0)
+    out[fondo] = P[0]
+    # le bocche delle caverne: un arco scuro nella parete, con l'orlo di roccia chiara
+    yy, xx = np.mgrid[0:H, 0:W_]
+    bocche = np.zeros((H, W_), bool)
+    for (cx, larga, alta_) in caverne:
+        col = parete[:, cx]
+        if not col.any():
+            continue
+        yb = int(np.nonzero(col)[0].max())
+        dx = (xx - cx) / (larga / 2.0)
+        dy = (yb - yy) / float(alta_)
+        arco = parete & (dy >= 0) & (dx * dx + np.maximum(0, dy - 0.45) ** 2 / 0.55 ** 2 <= 1.0)
+        out[arco] = (24, 22, 36)
+        orlo = parete & ~arco & (_sposta(arco, 1, 0) | _sposta(arco, 0, 1) | _sposta(arco, 0, -1) | _sposta(arco, -1, 0))
+        out[orlo] = P[min(len(P) - 1, 4)]
+        bocche |= arco
+    # i lati del ripiano senza parete (a levante e a ponente): una riga scura e una di erba in ombra
+    lato = alto & ~parete & (~_sposta(alto, 0, 1) | ~_sposta(alto, 0, -1)) & ~(_sposta(parete, -1, 0))
+    out[lato] = P[0]
+    out[alto & _sposta(lato, 0, 1) & ~lato] = PRATO['scuro']
+    out[alto & _sposta(lato, 0, -1) & ~lato] = PRATO['scuro']
+    # sotto la parete: l'ombra sul prato (due gradini, poi uno), piu' lunga a destra
+    giu = np.zeros((H, W_), int)
+    for k in range(1, 9):
+        s_ = _sposta(parete, k, k // 3) & ~parete & ~alto
+        giu[s_ & (giu == 0)] = 2 if k <= 3 else 1
+    pg.scendi(out, giu)
+    return parete, labbro, bocche
+
+
 def cascata(nome, alta, larga=24, n=6):
     """la cascatella che cade dalla parete: l'acqua a strisce che scendono (n fotogrammi), in fondo la schiuma"""
     A = ACQUA
