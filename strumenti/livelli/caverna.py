@@ -6,7 +6,7 @@ brilla (la Pietra Quieta) in mezzo alla roba che ha trascinato fin qui (due cart
 
 Fatta con le tessere del foglio 152 di Bru (tessere_caverna.py: "dentro edifici e caverne ... lo stesso identico
 tileset ... UGUALE"), coi colori del foglio:
-- la roccia vista da sopra: le lastre del foglio sparse, col buio fra l'una e l'altra;
+- la roccia vista da sopra: continua, con la trama delle lastre del foglio (come nello screenshot 151);
 - il pavimento: i ciottoli del foglio, cuciti a pezze senza giunture, coi sassolini; qualche piantina, crepa e sasso
   del foglio sparsi;
 - le pareti: sopra il pavimento la parete a colonne (sud), sotto il ciglio che scende (nord), ai lati le creste (est,
@@ -102,11 +102,13 @@ PIANTA = {
     'entrata': (230, 402, 604, 604),        # la prima stanza
     'a_nord': (345, 230, 402, 402),         # dall'entrata a nord, dritto
     'cristalli': (144, 115, 489, 230),      # la stanzetta cieca dei cristalli
-    'a_est': (604, 505, 891, 562),          # dall'entrata a est ...
-    'su': (834, 316, 891, 505),             # ... e poi su, ad angolo retto
+    'a_est': (604, 507, 891, 571),          # dall'entrata a est (il suo piede un gradino sopra quello dell'entrata) ...
+    'su': (834, 316, 891, 507),             # ... e poi su, ad angolo retto
     'tana': (661, 144, 1179, 316),          # la tana del goblin, la stanza piu' grande
 }
 STANZE = ('entrata', 'cristalli', 'tana')   # quelle con gli angoli tondi del foglio
+# dove il corridoio a est esce dall'entrata il bordo di sotto fa un gradino di una cella: l'angolo interno del foglio
+GRADINI = {('entrata', 'se'): 'dentro_se'}
 SPARSE = {'pianta': 7, 'sasso': 4}         # le crepe del foglio, pulite, restano troppo piccole
 
 
@@ -130,10 +132,10 @@ def ombra_cose(out, libero, cose):
 
 def fai(anteprime=None):
     rng = np.random.default_rng(41)
-    pav, muro, piedi = tc.caverna(PIANTA, STANZE, W, H, seme=43)
+    pav, muro, piedi = tc.caverna(PIANTA, STANZE, W, H, seme=43, gradini=GRADINI)
     op = muro[..., 3] > 0
     libero = pav & ~op                                    # il pavimento scoperto
-    out = tc.lastre(W, H, rng)
+    out = tc.roccia_sopra(W, H, rng, dove=~pav)
     fonti = [tc.blocco(n)[0][3:-3, 3:-3, :3] for n in ('pavimento_1', 'pavimento_2')]
     out[pav] = tc.trama(fonti, W, H, rng, dove=pav)[pav]
     tc.ombra_piede(out, libero, piedi)

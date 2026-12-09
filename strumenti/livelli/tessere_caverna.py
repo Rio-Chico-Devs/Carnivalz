@@ -284,6 +284,20 @@ def _lastra(nome):
     return _LASTRE[nome]
 
 
+def roccia_sopra(W, H, rng, dove=None):
+    """la roccia vista da sopra, continua (come nello screenshot 151 di Bru, dove fuori dal pavimento e' tutta roccia):
+    la trama delle lastre del foglio, presa dal loro mezzo (senza l'orlo tondo e senza il buio attorno), cucita a pezze
+    senza giunture"""
+    fonti = []
+    for n in ('roccia_1', 'roccia_2', 'roccia_3'):
+        a, op = _lastra(n)
+        ys, xs = np.nonzero(op)
+        y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+        m = 16
+        fonti.append(a[y0 + m:y1 - m, x0 + m:x1 - m])
+    return trama(fonti, W, H, rng, dove=dove, P=32, O=8, scelta=6)
+
+
 def lastre(W, H, rng, passo=96, mosso=12):
     """la roccia vista da sopra: le lastre del foglio (coi bordi tondi e il buio attorno) sparse a griglia mossa, una
     sopra l'altra; poi una seconda mano, spostata di mezzo passo, che riempie solo i buchi rimasti; sotto, il buio del
@@ -408,10 +422,11 @@ def _incolla(muro, a, x, y, fuori=None):
     reg[op] = pa[op]
 
 
-def _incolla_cucito(muro, a, x, y, lati, B=16):
+def _incolla_cucito(muro, a, x, y, lati, B=16, morbido=False):
     """l'angolo a (RGBA, col suo buio e il suo pavimento trasparenti) sul muro in (x, y): nel suo riquadro comanda
     lui, tranne verso i lati attaccati alle strisce ('sx', 'dx', 'su', 'giu'), dove il passaggio dalla striscia
-    all'angolo segue la strada, larga B pixel, dove i due differiscono meno"""
+    all'angolo segue la strada, larga B pixel, dove i due differiscono meno. 'morbido': dove l'angolo e' vuoto resta
+    quello che c'era (il pezzo del foglio finisce prima della striscia: sotto si vede la striscia)"""
     H, W = muro.shape[:2]
     h, w = a.shape[:2]
     if x < 0 or y < 0 or x + w > W or y + h > H:
@@ -435,7 +450,27 @@ def _incolla_cucito(muro, a, x, y, lati, B=16):
         for c, j in enumerate(_taglio(diff[:B, :].T)):
             prendi[:j, c] = False
     prendi &= ok
+    if morbido:
+        prendi &= a[..., 3] > 0
     muro[(ys + y)[prendi], (xs + x)[prendi]] = a[prendi]
+
+
+def gradino(nome):
+    """un angolo interno del foglio ('dentro_so', 'dentro_se', 'dentro_no', 'dentro_ne') e' un gradino di una cella
+    nella linea della parete: dove sta il gradino (la colonna) e le due altezze della linea, a sinistra e a destra
+    (per i cigli la cima del ciglio, per le pareti a sud il piede)"""
+    a, cl, muro, ap = pezzo(nome)
+    h, w = muro.shape
+    if nome in ('dentro_so', 'dentro_se'):
+        linea = np.array([np.nonzero(muro[:, c])[0].min() if muro[:, c].any() else -1 for c in range(w)], float)
+    else:
+        linea = np.array([np.nonzero(muro[:, c])[0].max() + 1 if muro[:, c].any() else -1 for c in range(w)], float)
+    sx = float(np.median(linea[2:w // 3]))
+    dx = float(np.median(linea[2 * w // 3:w - 2]))
+    mezzo = 0.5 * (sx + dx)
+    lato = np.sign(dx - sx)
+    passa = [c for c in range(w // 4, 3 * w // 4) if (linea[c] - mezzo) * lato >= 0]
+    return int(round(sx)), int(round(dx)), passa[0] if passa else w // 2
 
 
 def _corse(v):
@@ -450,10 +485,13 @@ def _corse(v):
     return out
 
 
-def caverna(rett, stanze, W, H, seme=7):
+def caverna(rett, stanze, W, H, seme=7, gradini=None):
     """la caverna fatta con le tessere del foglio: i rettangoli di pavimento (x0, y0, x1, y1) in pixel, 'stanze' i
-    nomi di quelli che hanno gli angoli tondi del foglio (le stanze; i corridoi no). Torna i colori, il pavimento
-    scoperto (dove si cammina), il muro (RGBA) e la riga d'appoggio delle pareti a sud (per l'ombra)"""
+    nomi di quelli che hanno gli angoli tondi del foglio (le stanze; i corridoi no). 'gradini': {(stanza, angolo):
+    pezzo} dove al posto dell'angolo tondo c'e' un angolo interno del foglio, cioe' un gradino di una cella fra il bordo
+    della stanza e quello del corridoio che ne esce di lato. Torna il pavimento, il muro (RGBA) e la riga d'appoggio
+    delle pareti a sud (per l'ombra)"""
+    gradini = gradini or {}
     rng = np.random.default_rng(seme)
     pav = np.zeros((H, W), bool)
     for (x0, y0, x1, y1) in rett.values():
@@ -494,13 +532,8 @@ def caverna(rett, stanze, W, H, seme=7):
             giro[(nome, 'so')] = (x0 - angoli['so'][3]['sx'], y1 - angoli['so'][3]['giu'])
         if ha('giu', x1 - 1) and ha('dx', y1 - 1):
             giro[(nome, 'se')] = (x1 - angoli['se'][3]['dx'], y1 - angoli['se'][3]['giu'])
-    # le creste ai fianchi, poi i cigli a nord del pavimento, poi le pareti a sud: le facce stanno davanti
-    for (nome, a, b, x) in corse['sx']:
-        _incolla(muro, striscia('est', b - a, 0, rng), x - sx_e, a, ~pav)
-    for (nome, a, b, x) in corse['dx']:
-        _incolla(muro, striscia('ovest', b - a, 0, rng), x - dx_o, a, ~pav)
-    # dove la parete finisce contro un'apertura (un corridoio), finisce su un bordo di cella, cioe' su una fessura:
-    # l'ultima colonna e' intera
+    # prima i cigli a nord del pavimento e le pareti a sud; dove finiscono contro un'apertura (un corridoio) finiscono
+    # su un bordo di cella, cioe' su una fessura: l'ultima colonna e' intera
     def alla_fine(nome, a, b):
         x0, _, x1, _ = rett[nome]
         return b < x1 and a <= x0
@@ -510,8 +543,37 @@ def caverna(rett, stanze, W, H, seme=7):
         s = striscia('sud', b - a, 1, rng, alla_fine(nome, a, b))
         _incolla(muro, s, a, y - su_s)
         piedi.append((a, b, y))
-    # gli angoli tondi, cuciti alle strisce
+    # poi le creste ai fianchi, sopra: dove un corridoio entra in una stanza la cresta del corridoio arriva fino al
+    # pavimento della stanza e copre la fine della parete, cosi' l'orlo di roccia gira l'angolo senza staccarsi (come
+    # nel foglio e nello screenshot 151: l'orlo non si interrompe mai)
+    for (nome, a, b, x) in corse['sx']:
+        _incolla(muro, striscia('est', b - a, 0, rng), x - sx_e, a, ~pav)
+    for (nome, a, b, x) in corse['dx']:
+        _incolla(muro, striscia('ovest', b - a, 0, rng), x - dx_o, a, ~pav)
+    # gli angoli dei corridoi (dove non c'e' un pezzo d'angolo): la cresta del fianco scende (o sale) quanto il ciglio
+    # (o la parete) che ci arriva, e l'orlo gira l'angolo
+    for nome, (x0, y0, x1, y1) in rett.items():
+        if nome in stanze:
+            continue
+        for (n, a, b, x) in corse['sx'] + corse['dx']:
+            if n != nome:
+                continue
+            lato_est = x == x0
+            if b == y1 and any(m == nome and p <= (x0 if lato_est else x1 - 1) < q for (m, p, q, _) in corse['giu']):
+                giu = pezzo('nord')[0].shape[0] - giu_n
+                s_ = striscia('est' if lato_est else 'ovest', giu, 0, rng)
+                _incolla(muro, s_, x - (sx_e if lato_est else dx_o), y1, ~pav)
+    # gli angoli tondi, cuciti alle strisce; dove c'e' un gradino, l'angolo interno del foglio
     for (nome, k), (x, y) in giro.items():
+        if (nome, k) in gradini:
+            pz = gradini[(nome, k)]
+            sx, dx, c = gradino(pz)
+            x0, y0, x1, y1 = rett[nome]
+            X = x1 if k in ('ne', 'se') else x0
+            Y = y1 if k in ('so', 'se') else y0
+            alto = sx if k in ('se', 'ne') else dx               # la linea dalla parte della stanza
+            _incolla_cucito(muro, pezzo(pz)[0], X - c, Y - alto, ('sx', 'dx'), morbido=True)
+            continue
         a = angoli[k][0]
         lati = {'no': ('dx', 'giu'), 'ne': ('sx', 'giu'), 'so': ('dx', 'su'), 'se': ('sx', 'su')}[k]
         _incolla_cucito(muro, a, x, y, lati)
