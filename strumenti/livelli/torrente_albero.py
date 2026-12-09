@@ -656,6 +656,7 @@ def corrente():
     acq = np.zeros(img.shape[:2], bool)
     for c in acque.PAL.reshape(-1, 3):
         acq |= np.all(img == c, -1)
+    acq |= acque.di_colori(img, acque.colori_acqua_riva())     # l'acqua della riva ricalcata (acque._riva_ricalco)
     lin, u = rr.curva(la.FIUME)
     tg = np.gradient(lin, axis=0)
     tg /= np.linalg.norm(tg, axis=1)[:, None] + 1e-9

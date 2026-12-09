@@ -251,29 +251,18 @@ SPONDA = dict(passo=8, scala=4, larga=(6, 20), soglia=0.45, bordo=24, sassi=0.00
               seme=163)
 GOBBE = [(1, 1), (1, 2, 1), (1, 1, 1), (1, 2, 2, 1), (1, 1, 2, 1), (1, 2, 1, 1), (1, 1, 1, 1)]   # quanto sporgono
 SENZA_GOBBE = {'albero': [(1080, 150, 1180, 300)]}   # il labbro della cascata: il fiume resta largo quanto e'
-# Le rive come gli esempi "perfetti" di Bru (due immagini di un altro autore: se ne prendono la tecnica, le misure e la
-# disposizione; i colori sono quelli della scena). Dalla terra all'acqua: il prato, che verso la riva si fa scuro e
-# finisce in una frangia di fili d'erba che ricadono sulla riva; una fascia di terra scura con dentro una fila di sassi
-# tondi (la luce in alto a sinistra, la pancia in ombra, i piedi bagnati); il filo chiaro dell'acqua, che segue il
-# contorno dei sassi; un ripiano d'acqua piu' scura, largo un sasso, coi sassi sommersi che si vedono (piu' chiari, a
-# due toni); la riga chiara ondulata dove il ripiano finisce; poi l'acqua aperta. Le misure sono quelle degli esempi per
-# tre (i nostri pezzi sono tre volte i loro): sassi di 6-8 pixel loro, 16-24 nostri; la fascia di terra ~4, 12; il
-# ripiano ~4, 10-16; i fili d'erba 1-2, 2-7. Solo da da_y in giu' (il lago); sopra la rupe restano le spiaggette.
-_LAGO = dict(da_y=290, a_y=720, seme=21, rx=(7.0, 12.0), ry=(0.6, 0.75), passo=0.74, dentro=(2, 4), seconda=0.35,
-             file2=(9, 13), terra=2, ciuffo_l=(5, 12), ciuffo_w=(1, 3), ciuffo_p=0.95, ombra_prato=4,
-             ripiano=(10, 16), sotto_rx=(4.0, 7.5), sotto_p=0.85, asciutti=0.0, pendenza=2.2, parete=True,
-             labbro=None, col_ripiano=(4, 3), col_sotto=((2, 3), (1, 3)))   # (fascia, fondo) in PAL
-# il fiume sopra la rupe: come l'esempio (le rive del suo fiume): sassi un po' piu' piccoli, il ripiano stretto; sul
-# labbro della cascata (labbro: x0, y0, x1) i sassi stanno tutti sulla terra (il fiume resta largo quanto e')
-_FIUME = dict(_LAGO, da_y=0, a_y=226, seme=23, rx=(5.0, 9.5), ry=(0.62, 0.76), dentro=(3, 5), file2=(10, 13),
-              ripiano=(5, 8), sotto_rx=(3.0, 5.0), ciuffo_l=(3, 7), parete=False, labbro=(1080, 150, 1180),
-              pendenza=0.7,                     # il fiume resta basso e chiaro (turchese, come quello dell'esempio)
-              col_ripiano=(2, 3), col_sotto=((1, 2), (0, 2)), sabbia_via=(0, 290))   # (niente spiaggette fino al lago)
+# Le rive come gli esempi di Bru, ricalcate (_riva_ricalco): due tratti, il lago (col ruscello d'uscita) e il fiume
+# sopra la rupe. Per ognuno le righe (da_y, a_y), la pendenza dell'acqua davanti, se sopra c'e' la parete (il filo
+# chiaro al suo piede), il labbro della cascata (x0, y0, x1: li' il fiume resta largo com'e' e liscio, la cascata lo
+# misura; da sfuma_labbro in giu' i disegni dell'acqua si ritirano verso le rive), dove non fare spiaggette
+# (sabbia_via), quanto si stringe di traverso l'acqua dell'esempio (stringi: nel fiume stretto i sassi sommersi e le
+# righe stanno lungo le rive e in mezzo resta l'acqua aperta, come il fiume della scena d'esempio)
+_LAGO = dict(da_y=290, a_y=720, pendenza=2.2, parete=True, labbro=None)
+_FIUME = dict(da_y=0, a_y=226, pendenza=0.7, parete=False, labbro=(1080, 185, 1180), sfuma_labbro=125,
+              sabbia_via=(0, 290), stringi=2.0)
 RIVA = {'albero': [_LAGO, _FIUME]}
-PIETRA_RIVA = np.array([(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (73, 106, 104)])
-PIETRA_ORLO = PIETRA_RIVA                                    # (il nome di prima, per le luci del lago)
-TERRA_RIVA = np.array([(46, 32, 38), (68, 46, 50), (92, 62, 62)])   # la terra della riva: marroni scuri e caldi
-FILO_RIVA = np.array([(150, 222, 230), (118, 192, 210)])           # il filo chiaro dell'acqua: il primo, il secondo
+# il filo chiaro dell'acqua lungo i sassi (il primo, il secondo): i colori del filo dell'esempio sulla nostra acqua
+FILO_RIVA = np.array([(116, 178, 198), (98, 164, 190)])     # (_acqua_esempio sulla nostra acqua fonda, PAL[4][1])
 
 
 def _sposta(m, dy, dx):
@@ -377,7 +366,7 @@ def _spiagge(img, acq, zona, escludi=None, seme=143):
     sab = _dischi(semi, rs, int(lmax)) & terra
     for t_ in RIVA.get(zona, []):
         a_, b_ = t_.get('sabbia_via', (t_['da_y'], t_['a_y']))
-        sab[a_:b_] = False                      # qui la riva come gli esempi (_riva_esempi)
+        sab[a_:b_] = False                      # qui la riva ricalcata dagli esempi (_riva_ricalco)
     return dict(prato=prato, k0=k0, kR=kR, riva=riva, terra=terra, sab=sab)
 
 
@@ -481,214 +470,230 @@ def sponda(img, acq, zona, A, escludi=None, seme=143, sp_=None):
     return sab
 
 
-def _pietre(cy, cx, rx, ry, f1, f2, H, W):
-    """un sasso tondo un po' storto: (fetta, dentro, r, nx, ny) per disegnarlo"""
-    x0, x1 = max(0, int(cx - rx - 2)), min(W, int(cx + rx + 3))
-    y0, y1 = max(0, int(cy - ry - 2)), min(H, int(cy + ry + 3))
-    if x0 >= x1 or y0 >= y1:
-        return None
-    Y, X = np.mgrid[y0:y1, x0:x1].astype(float)
-    nx, ny = (X + 0.5 - cx) / rx, (Y + 0.5 - cy) / ry
-    ang = np.arctan2(ny, nx)
-    r = np.hypot(nx, ny) / (1 + 0.08 * np.sin(3 * ang + f1) + 0.05 * np.sin(5 * ang + f2))
-    return (slice(y0, y1), slice(x0, x1)), r <= 1, r, nx, ny
+# ---------------------------------------------------------------- la riva ricalcata dall'esempio di Bru
+# Bru: "ricalca esattamente l'esempio". Le quattro tessere dritte del suo esempio di rive (terra sopra, sotto, a
+# sinistra, a destra), coi pixel veri ricavati da sotto l'ingrandimento (griglia di 3.6, ricalco_esempio.py), sono in
+# terreni/riva_esempio.png: per ogni pixel il numero del suo colore (ricalco_esempio.COLORI_TESSERE, ognuno col suo
+# ruolo), una sotto l'altra, N S W E, 38x46. Si portano a tre volte (Scale3x: gli stessi pixel, le diagonali lisciate
+# a un pixel) e si stendono lungo le nostre rive: di traverso la distanza dalla riva, per il lungo la x (rive dritte in
+# orizzontale) o la y (in verticale); la tessera la sceglie il verso della riva.
+# I colori stanno fra loro come nell'esempio, con le tinte della scena (Bru: "liberta' sui colori per far blendare"):
+#   - l'acqua: il ripiano e i sassi sommersi sono la nostra acqua del posto per il rapporto, canale per canale, fra il
+#     colore dell'esempio e la sua acqua aperta; le righe chiare e il filo vanno dalla nostra acqua verso la nostra
+#     schiuma quanto nell'esempio vanno verso il bianco (chiari e turchesi come le creste delle nostre onde);
+#   - i sassi e la terra fra i sassi: grigi della nostra pietra, chiari rispetto al prato quanto nell'esempio;
+#   - l'erba: il nostro prato coi suoi gradini (la frangia scura sopra i sassi, i ciuffi chiari); piu' in la' di
+#     FRANGIA pixel dai sassi resta il nostro prato com'e';
+#   - dove il prato e' in ombra (gli alberi), i sassi e la terra lo sono anche loro: tanti gradini piu' scuri quanti ne
+#     ha il prato attorno.
+# Le luci del lago e la corrente del fiume riconoscono quest'acqua dai suoi colori (colori_acqua_riva).
+RIVA_ESEMPIO = os.path.join(LIV, 'terreni', 'riva_esempio.png')
+APERTA_ESEMPIO = np.array((67, 161, 177), float)       # l'acqua aperta dell'esempio (le righe lontane dalla riva)
+# la pietra del lago (i sassi della riva e la parete, la stessa roccia), dallo scuro al chiaro
+PIETRA_LAGO = np.array([(44, 54, 62), (58, 70, 76), (76, 88, 90), (98, 110, 106), (124, 134, 122), (161, 162, 156),
+                        (191, 192, 186)])
+# i sassi e la terra, dal chiaro allo scuro: luce, corpo, ombra del sasso, la terra, la terra piu' buia (i ruoli 4..8);
+# l'ultimo solo per l'ombra
+SASSI_RIVA = PIETRA_LAGO[5::-1]
+GRADINI_ERBA = {1: 1, 2: -1, 3: -2}                    # i ruoli dell'erba: gradini del prato (0: il prato del posto)
+FRANGIA = 15
+_TESSERE = None
 
 
-def _poisson(cand, rng, rxs, prob, passo, griglia, sch=1.3):
-    """centri a caso fra i pixel di cand, lontani fra loro (raggi rxs, la distanza in y conta sch volte)"""
-    ys, xs = np.nonzero(cand)
-    fuori = []
-    for i in rng.permutation(len(ys)):
-        y, x = int(ys[i]), int(xs[i])
-        rx = rng.uniform(*rxs)
-        if rng.random() > prob:
-            continue
-        ok = True
-        for gx in range(x // 16 - 2, x // 16 + 3):
-            for gy in range(y // 16 - 2, y // 16 + 3):
-                for (ox, oy, orx) in griglia.get((gx, gy), ()):
-                    if np.hypot(x - ox, (y - oy) * sch) < (rx + orx) * passo:
-                        ok = False
-                        break
-                if not ok:
-                    break
-            if not ok:
-                break
-        if ok:
-            griglia.setdefault((x // 16, y // 16), []).append((x, y, rx))
-            fuori.append((x, y, rx))
-    return fuori
+def _acqua_esempio(base, idx):
+    """il colore d'acqua dell'esempio numero idx (ricalco_esempio.COLORI_TESSERE) sulla nostra acqua base (..., 3)"""
+    import ricalco_esempio as re_
+    COL = np.array([c for c, _ in re_.COLORI_TESSERE], float)
+    RUO = np.array([r for _, r in re_.COLORI_TESSERE])
+    lum = np.array([0.299, 0.587, 0.114])
+    la = APERTA_ESEMPIO @ lum
+    verso_bianco = np.clip((COL @ lum - la) / (255.0 - la), 0, 1)
+    chiaro = (RUO >= 10) & (RUO <= 13)                 # le righe chiare e il filo
+    base = np.asarray(base, float)
+    idx = np.asarray(idx)
+    rapp = base * (COL / APERTA_ESEMPIO)[idx]
+    verso = base + verso_bianco[idx][..., None] * (SCHIUMA - base)
+    return np.clip(np.rint(np.where(chiaro[idx][..., None], verso, rapp)), 0, 255).astype(int)
 
 
-def largo_ripiano(zona, H, W, seme=None, tratto=0):
-    """quanto e' largo il ripiano coi sassi sommersi, pixel per pixel (ondeggia lungo la riva)"""
-    cf = RIVA[zona][tratto]
-    seme = SPONDA['seme'] if seme is None else seme
-    lw = _prato.liscio(H, W, 10, 10, seme + 31)
-    lw = (lw - lw.min()) / max(1e-6, lw.max() - lw.min())
-    return cf['ripiano'][0] + lw * (cf['ripiano'][1] - cf['ripiano'][0])
+def di_colori(img, colori):
+    """dove img ha uno dei colori"""
+    def cod(c):
+        c = np.asarray(c).astype(np.int64)
+        return (c[..., 0] << 16) | (c[..., 1] << 8) | c[..., 2]
+    return np.isin(cod(img), cod(colori))
 
 
-def _riva_esempi(img, acq, cf, A, sp_, escludi=None, seme=143):
-    """la riva come gli esempi di Bru (un tratto di RIVA, le righe da da_y ad a_y): dipinge img; torna dove la riva ha
-    preso il posto del prato (la terra, i sassi, anche dove sporgono nell'acqua)"""
+def colori_acqua_riva():
+    """tutti i colori che prende l'acqua della riva ricalcata nel lago (per ogni acqua del posto), col filo: le luci del
+    lago la riconoscono cosi'"""
+    import ricalco_esempio as re_
+    idx = np.nonzero(np.array([r for _, r in re_.COLORI_TESSERE]) >= 9)[0]
+    basi = PAL[:, 1:3].reshape(-1, 3).astype(float)
+    c = _acqua_esempio(np.repeat(basi, len(idx), 0), np.tile(idx, len(basi)))
+    return np.unique(np.concatenate([c, FILO_RIVA]), axis=0)
+
+
+def _scala3(L, giro):
+    """Scale3x (AdvMAME3x) su una mappa di etichette; giro 'x' o 'y': l'asse che si ripete (gli altri bordi fermi)"""
+    h, w = L.shape
+    if giro == 'x':
+        P = np.concatenate([L[:, -1:], L, L[:, :1]], 1)
+        P = np.concatenate([P[:1], P, P[-1:]], 0)
+    else:
+        P = np.concatenate([L[-1:], L, L[:1]], 0)
+        P = np.concatenate([P[:, :1], P, P[:, -1:]], 1)
+    A_, B, C = P[:-2, :-2], P[:-2, 1:-1], P[:-2, 2:]
+    D, E, F = P[1:-1, :-2], P[1:-1, 1:-1], P[1:-1, 2:]
+    G, Hh, I_ = P[2:, :-2], P[2:, 1:-1], P[2:, 2:]
+    c1 = (D == B) & (D != Hh) & (B != F)
+    c2 = (B == F) & (B != D) & (F != Hh)
+    c3 = (D == Hh) & (D != B) & (Hh != F)
+    c4 = (Hh == F) & (Hh != D) & (F != B)
+    out = np.zeros((3 * h, 3 * w), L.dtype)
+    out[0::3, 0::3] = np.where(c1, D, E)
+    out[0::3, 1::3] = np.where((c1 & (E != C)) | (c2 & (E != A_)), B, E)
+    out[0::3, 2::3] = np.where(c2, F, E)
+    out[1::3, 0::3] = np.where((c1 & (E != G)) | (c3 & (E != A_)), D, E)
+    out[1::3, 1::3] = E
+    out[1::3, 2::3] = np.where((c2 & (E != I_)) | (c4 & (E != C)), F, E)
+    out[2::3, 0::3] = np.where(c3, D, E)
+    out[2::3, 1::3] = np.where((c3 & (E != I_)) | (c4 & (E != G)), Hh, E)
+    out[2::3, 2::3] = np.where(c4, F, E)
+    return out
+
+
+def _tessere_riva():
+    """le quattro tessere a tre volte (i numeri dei colori) e, per ognuna, dove sta la riva di traverso (pixel
+    dall'alto o da sinistra)"""
+    global _TESSERE
+    if _TESSERE is None:
+        import ricalco_esempio as re_
+        ruoli = np.array([r for _, r in re_.COLORI_TESSERE])
+        N_ = np.asarray(Image.open(RIVA_ESEMPIO)).astype(int)
+        h = N_.shape[0] // 4
+        _TESSERE = {}
+        for i, k in enumerate('NSWE'):
+            t = N_[i * h:(i + 1) * h]
+            terra_ = ruoli[t] <= 8
+            rif = {'N': terra_.sum(0).mean(), 'S': (~terra_).sum(0).mean(),
+                   'W': terra_.sum(1).mean(), 'E': (~terra_).sum(1).mean()}[k]
+            _TESSERE[k] = (_scala3(t, 'x' if k in 'NS' else 'y'), rif * 3)
+    return _TESSERE
+
+
+def _max_vicino(a, m, r):
+    """il massimo di a fra i pixel di m entro r (a quadrato), fuori da m 0"""
+    b = np.where(m, a, 0)
+    for _ in range(r):
+        p = np.pad(b, 1)
+        b = np.maximum.reduce([b, p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]])
+    return b
+
+
+def _riva_ricalco(img, acq, cf, A, sp_, escludi=None, seme=143):
+    """la riva ricalcata dall'esempio di Bru (un tratto di RIVA, le righe da da_y ad a_y): dipinge img; torna dove
+    sono i sassi e la terra"""
     H, W = acq.shape
-    rng = np.random.default_rng(seme + cf['seme'])
     yy, xx = np.mgrid[0:H, 0:W]
-    prato, k0, terra = sp_['prato'], sp_['k0'], sp_['terra']
-    niente = np.zeros((H, W), bool)
-    if escludi is not None:
-        niente |= escludi
-    giu = (yy >= cf['da_y']) & (yy < cf['a_y']) & ~niente
-    dterra = distanza(~acq, 24)                       # sulla terra: quanto lontano dall'acqua (0 sul filo)
+    k0, kR = sp_['k0'], sp_['kR']
+    niente = np.zeros((H, W), bool) if escludi is None else escludi.copy()
+    zona_t = (yy >= cf['da_y']) & (yy < cf['a_y'])
+    banca = ~acq & zona_t & ~niente
     labbro = np.zeros((H, W), bool)
-    if cf['labbro'] is not None:                      # sul labbro della cascata i sassi non sporgono nell'acqua
+    if cf['labbro'] is not None:
         lx0, ly0, lx1 = cf['labbro']
         labbro = (xx >= lx0) & (xx < lx1) & (yy >= ly0)
-    # --- i sassi: una fila, coi mezzi poco dentro la terra (sporgono nell'acqua col loro fondo); rari in seconda fila
-    griglia = {}
-    file_ = [(x, y, rx, 1) for (x, y, rx) in _poisson(terra & giu & (dterra >= cf['dentro'][0]) &
-                                                         (dterra <= cf['dentro'][1]) & ~labbro, rng, cf['rx'], 1.0,
-                                                         cf['passo'], griglia)]
-    file_ += [(x, y, rx, 1) for (x, y, rx) in _poisson(terra & giu & labbro & (dterra >= 7) & (dterra <= 9), rng,
-                                                          cf['rx'], 1.0, cf['passo'], griglia)]
-    file_ += [(x, y, rx, 2) for (x, y, rx) in _poisson(terra & giu & (dterra >= cf['file2'][0]) &
-                                                          (dterra <= cf['file2'][1]), rng, cf['rx'], cf['seconda'],
-                                                          cf['passo'], griglia)]
-    col = np.full((H, W), -1)
-    for (cx, cy, rx, fila) in sorted(file_, key=lambda q: q[1]):
-        ry = rx * rng.uniform(*cf['ry'])
-        f1, f2 = rng.uniform(0, 6.283), rng.uniform(0, 6.283)
-        q = _pietre(cy, cx, rx, ry, f1, f2, H, W)
-        if q is None:
-            continue
-        sl, dentro, r, nx, ny = q
-        luce = nx * 0.7 + ny * 0.9                    # la luce da in alto a sinistra
-        # come negli esempi: sassi morbidi, poco contrasto: il corpo (un tono), l'ombra in basso a destra (il tono
-        # sotto), una luce piccola in alto a sinistra; il contorno lo fa la terra scura
-        c = np.where(luce > 0.55, 4, 3)                # il corpo (scuro come negli esempi), l'orlo in ombra
-        c = np.where((luce < -0.35) & (r < 0.78), 2, c)  # la cima alla luce
-        c = np.where((luce < -0.85) & (r < 0.5), 1, c)   # un filo di luce
-        if rng.random() < cf['asciutti']:
-            c = np.maximum(c - 1, 0)
-        anello = dentro & (r > 1 - 1.3 / min(rx, ry))
-        c = np.where(anello & (luce > -0.25), 9, c)    # il contorno in basso e a destra: la terra scura (9)
-        sub = col[sl]
-        sub[dentro] = c[dentro]
-    col[acq & labbro] = -1                            # sul labbro i sassi non coprono l'acqua
-    sasso = col >= 0
-    sasso_t = sasso & ~acq
-    # --- la terra: attorno ai sassi e fra l'uno e l'altro, e lungo tutto il filo dell'acqua
-    terra_r = (_entro(sasso, cf['terra']) | ~_entro(~_entro(sasso, 4), 4) | (dterra <= 2)) & terra & giu & ~sasso
-    # i fazzoletti di prato chiusi fra i sassi e la terra (piu' stretti di 6 pixel) diventano terra anche loro
-    terra_r |= ~_entro(~_entro(terra_r | sasso_t, 3), 3) & terra & giu & ~sasso
-    riva_m = terra_r | sasso_t
-    # --- la frangia: fili d'erba dal bordo del prato verso l'acqua, sopra la terra e i sassi (mai sull'acqua)
-    erba = prato & terra & ~riva_m & giu
+    dl = distanza(~acq, 40)                           # sulla terra: quanto dall'acqua
+    dw = distanza(acq | (~acq & ~banca), 60)          # nell'acqua: quanto dalla riva (la parete non conta)
+    st = cf.get('stringi', 1.0)                        # nel fiume stretto l'acqua dell'esempio si stringe verso le rive
+    v = np.where(acq, -(dw + 0.5) * st, dl + 0.5)
+    attivo = (acq & zona_t & (dw < 60)) | (banca & (dl < 40))
+    # il verso della riva: dove sale la distanza (verso la terra), lisciata
+    sm = _sfuma(np.clip(v, -60, 40), 3)
+    gy, gx = np.gradient(sm)
+    tipo = np.where(np.abs(gx) >= np.abs(gy), np.where(gx < 0, 2, 3), np.where(gy < 0, 0, 1))
+    import ricalco_esempio as re_
+    T = _tessere_riva()
+    num = np.full((H, W), -1)
+    for code, k in enumerate('NSWE'):
+        t3, rif3 = T[k]
+        h3, w3 = t3.shape
+        m = attivo & (tipo == code)
+        if k in 'NS':
+            a_ = np.floor(rif3 - v if k == 'N' else rif3 + v).astype(int)
+            ok = m & (a_ >= 0) & (a_ < h3)
+            r = t3[np.clip(a_, 0, h3 - 1), xx % w3]
+        else:
+            b_ = np.floor(rif3 - v if k == 'W' else rif3 + v).astype(int)
+            ok = m & (b_ >= 0) & (b_ < w3)
+            r = t3[yy % h3, np.clip(b_, 0, w3 - 1)]
+        num = np.where(ok, r, num)
+    COL = np.array([c for c, _ in re_.COLORI_TESSERE], float)
+    RUO = np.array([r for _, r in re_.COLORI_TESSERE])
+    aperta = int(np.argmin(((COL - APERTA_ESEMPIO) ** 2).sum(1)))
+    filo_i = int(np.argmax(np.where(RUO == 13, COL.sum(1), -1)))
+    riga_i = int(np.argmax(np.where(RUO == 12, COL.sum(1), -1)))
+    # sul labbro della cascata (la cascata misura li' il fiume): la terra solo sulla terra, l'acqua solo sull'acqua;
+    # niente sulle cose escluse
+    ruolo = np.where(num >= 0, RUO[np.maximum(num, 0)], -1)
+    num = np.where(labbro & acq & (ruolo >= 0) & (ruolo <= 8), aperta, num)
+    num = np.where((labbro & ~acq & (ruolo >= 9)) | niente, -1, num)
+    ruolo = np.where(num >= 0, RUO[np.maximum(num, 0)], -1)
+    if cf.get('sfuma_labbro') is not None:
+        # verso il labbro l'acqua si fa liscia: i disegni restano solo sempre piu' vicini alle rive
+        ya = cf['sfuma_labbro']
+        lim = np.clip((ly0 - yy) / float(ly0 - ya), 0, 1) * 60 / st
+        verso = (xx >= lx0) & (xx < lx1) & (yy >= ya) & acq & (ruolo >= 9) & (dw >= lim)
+        num = np.where(verso, aperta, num)
+        ruolo = np.where(num >= 0, RUO[np.maximum(num, 0)], -1)
+    sassi_ = (ruolo >= 4) & (ruolo <= 8)
+    # lontano dai sassi resta il nostro prato
+    lontano = distanza(~sassi_, FRANGIA + 1) > FRANGIA
+    ruolo = np.where((ruolo >= 1) & (ruolo <= 3) & lontano, 0, ruolo)
     out = img.copy()
-    k = np.where(k0 >= 0, k0, 2)
-    # il prato si fa piu' scuro verso la riva (l'ombra della sponda)
-    # (a tratti larghi e stretti, non una riga tutta uguale)
-    lo = _prato.liscio(H, W, 6, 6, seme + 33)
-    lo = (lo - lo.min()) / max(1e-6, lo.max() - lo.min())
-    vic = erba & (distanza(~riva_m, 8) <= np.rint(1 + lo * (cf['ombra_prato'] - 1)))
-    out[vic] = on.RAMPA[np.maximum(k[vic] - 1, 0)]
-    out[terra_r] = TERRA_RIVA[1]
-    # la terra in ombra: sotto e a destra dei sassi; qua e la' un po' di terra alla luce, vicino al prato
-    om_t = terra_r & (_sposta(sasso, 1, 0) | _sposta(sasso, 0, 1) | _sposta(sasso, 1, 1))
-    out[om_t] = TERRA_RIVA[0]
-    luce_t = terra_r & ~om_t & _entro(erba, 1.5) & (_prato.liscio(H, W, 5, 5, seme + 37) > 0.55)
-    out[luce_t] = TERRA_RIVA[2]
-    out[sasso] = np.where((col[sasso] == 9)[:, None], TERRA_RIVA[0], PIETRA_RIVA[np.clip(col[sasso], 0, 4)])
-    # i ciuffi (come negli esempi: a punta, fitti, il bordo del prato tutto seghettato): da ogni pixel del bordo, a
-    # caso, un ciuffo largo 2w+1 e lungo L in mezzo, che si assottiglia ai lati; dentro scuro, il lato alla luce (in
-    # alto, a sinistra) col verde del prato, la punta a volte chiara; sotto e a destra la sua ombra sulla riva
-    ciuffo = np.full((H, W), -1)                       # il tono (indice in RAMPA) dei pixel dei ciuffi
-    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        bordo = erba & _sposta(riva_m, -dy, -dx)
-        py, px = (0, 1) if dy != 0 else (1, 0)          # di lato al ciuffo
-        for y, x in zip(*np.nonzero(bordo)):
-            if rnd(x, y, 401 + dy * 3 + dx) > cf['ciuffo_p']:
-                continue
-            L = cf['ciuffo_l'][0] + int(rnd(x, y, 402) * (cf['ciuffo_l'][1] - cf['ciuffo_l'][0] + 1))
-            w = cf['ciuffo_w'][0] + int(rnd(x, y, 405) * (cf['ciuffo_w'][1] - cf['ciuffo_w'][0] + 1))
-            kb = int(k[y, x])
-            chiara = rnd(x, y, 403) < 0.4
-            for i in range(-w, w + 1):
-                lun = int(round(L * (1 - abs(i) / (w + 1.0)) ** 0.9))
-                by, bx = y + py * i, x + px * i
-                for u in range(1, lun + 1):
-                    cy, cx = by + dy * u, bx + dx * u
-                    if not (0 <= cy < H and 0 <= cx < W) or not riva_m[cy, cx]:
-                        break
-                    # come negli esempi la frangia e' scura (il bordo del prato in ombra): il lato alla luce un tono
-                    # sotto il prato, dentro due; la punta a volte del verde del prato
-                    luce_ = i < 0                                 # il lato in alto o a sinistra prende la luce
-                    if u == lun and i == 0:
-                        kk = kb if chiara else max(kb - 1, 0)
-                    elif luce_:
-                        kk = max(kb - 1, 0)
-                    else:
-                        kk = max(kb - 2, 0) if u > 1 else max(kb - 1, 0)
-                    ciuffo[cy, cx] = max(ciuffo[cy, cx], kk) if ciuffo[cy, cx] >= 0 else kk
-    fili = ciuffo >= 0
-    out[fili] = on.RAMPA[ciuffo[fili]]
-    # l'ombra dei ciuffi sulla riva: un pixel sotto e a destra (sui sassi un gradino piu' scuri, sulla terra il buio)
-    om_c = riva_m & ~fili & (_sposta(fili, 1, 0) | _sposta(fili, 1, 1))
-    om_s = om_c & sasso_t & (col >= 0) & (col < 4)
-    out[om_s] = PIETRA_RIVA[np.minimum(col[om_s] + 1, 4)]
-    out[om_c & ~sasso_t] = TERRA_RIVA[1]
-    # --- l'acqua: il filo chiaro attorno alla riva, il ripiano coi sassi sommersi, la riga dove finisce
-    riva_a = riva_m | sasso
-    libera = acq & ~sasso & giu
-    # (sul labbro della cascata l'acqua resta com'e': la cascata misura li' il fiume)
-    f1_ = libera & _entro(riva_a, 1) & ~labbro
-    f2_ = libera & ~f1_ & _entro(riva_a, 2) & ~labbro
-    dw = distanza(acq & ~sasso, 24)                   # nell'acqua: quanto lontano dalla riva (o dalla parete)
-    lw = _prato.liscio(H, W, 10, 10, seme + 31)
-    lw = (lw - lw.min()) / max(1e-6, lw.max() - lw.min())
-    largo = cf['ripiano'][0] + lw * (cf['ripiano'][1] - cf['ripiano'][0])
-    if cf['labbro'] is not None:                      # verso il labbro il ripiano si stringe fino a sparire
-        largo = largo * np.clip((cf['labbro'][1] - yy) / 30.0, 0, 1)
-    ripiano = libera & ~f1_ & ~f2_ & (dw <= largo) & _entro(riva_a, cf['ripiano'][1] + 4) & ~labbro
-    ripiano = _apri(ripiano) | (ripiano & _entro(f2_, 1.5))
-    out[ripiano] = PAL[cf['col_ripiano'][0]][cf['col_ripiano'][1]]
-    # i sassi sommersi: una fila nel ripiano, a due toni (il corpo, la cima alla luce)
-    g2 = {}
-    for (cx, cy, rx) in _poisson(ripiano & (dw >= 3) & (dw <= largo - 2), rng, cf['sotto_rx'], cf['sotto_p'], 0.8,
-                                 g2, sch=1.3):
-        ry = rx * rng.uniform(0.55, 0.7)
-        q = _pietre(cy, cx, rx, ry, rng.uniform(0, 6.283), rng.uniform(0, 6.283), H, W)
-        if q is None:
-            continue
-        sl, dentro, r, nx, ny = q
-        dentro = dentro & ripiano[sl]
-        lu = nx * 0.7 + ny * 0.9
-        sub = out[sl]
-        (fa, fo), (ca, co) = cf['col_sotto']
-        sub[dentro] = PAL[fa][fo]
-        cima = dentro & (lu < -0.35) & (r < 0.85)
-        sub[cima] = PAL[ca][co]
-    riga = ripiano & _entro(libera & ~ripiano & ~f1_ & ~f2_, 1) & (_prato.liscio(H, W, 7, 7, seme + 35) > 0.42)
-    out[riga] = FILO_RIVA[1]
-    out[f2_] = FILO_RIVA[1]
-    out[f1_] = FILO_RIVA[0]
-    # sul labbro della cascata il filo e' di un pixel (la cascata misura li' il fiume: com'era)
-    out[libera & labbro & _entro(riva_a, 1)] = FILO_RIVA[0]
+    # l'erba: i gradini contati dal prato del posto (lisciato: la frangia fa una fascia, non macchie)
+    erba_m = k0 >= 0
+    n_ = _sfuma(erba_m.astype(float), 4)
+    kb = np.rint(_sfuma(np.where(erba_m, k0, 0).astype(float), 4) / np.maximum(n_, 1e-6)).astype(int)
+    kb = np.where(n_ > 0.05, kb, np.where(kR >= 0, kR, 3))
+    for r_, d_ in GRADINI_ERBA.items():
+        q = ruolo == r_
+        out[q] = on.RAMPA[np.clip(kb + d_, 0, 4)[q]]
+    q = (ruolo == 0) & ((k0 < 0) | acq)                # il prato dell'esempio dove da noi non c'era il prato
+    out[q] = on.RAMPA[np.clip(kb, 0, 4)[q]]
+    # i sassi e la terra, coi gradini d'ombra del prato attorno
+    om = np.where(erba_m & (kR >= 0), np.clip(kR - k0, 0, 2), 0).astype(float)
+    n2 = _sfuma(erba_m.astype(float), 2)
+    om = np.where(n2 > 0.05, np.rint(_sfuma(om, 2) / np.maximum(n2, 1e-6)), 0).astype(int)
+    q = sassi_
+    out[q] = SASSI_RIVA[np.clip(ruolo - 4 + om, 0, len(SASSI_RIVA) - 1)[q]]
+    # l'acqua: la nostra acqua del posto per i rapporti dell'esempio
+    fb = _max_vicino(A['fascia'], acq & zona_t, 24)   # l'acqua aperta del posto
+    fb = np.where(fb > 0, fb, 2)
+    base = PAL[np.clip(fb, 0, 4), np.clip(A['liv'], 1, 2)].astype(float)
+    q = ruolo >= 9
+    out[q] = _acqua_esempio(base[q], num[q])
+    # il filo attaccato ai sassi: sempre i due colori di FILO_RIVA (le luci del lago lo fanno luccicare)
+    attaccate = _entro(sassi_, 3)
+    out[(num == filo_i) & attaccate] = FILO_RIVA[0]
+    out[(num == riga_i) & attaccate] = FILO_RIVA[1]
+    # sul labbro il filo di un pixel lungo la riva (com'era)
+    out[acq & labbro & _entro(~acq & labbro & banca, 1)] = FILO_RIVA[0]
     piede = np.zeros((H, W), bool)
     if cf['parete']:
-        # il piede della parete nell'acqua (come nell'esempio): il filo chiaro anche li', due pixel
+        # il piede della parete nell'acqua: il filo chiaro, due pixel
         sopra_ = (yy < cf['da_y']) & ~acq
         cascata_ = np.zeros((H, W), bool)
         for (a0, b0, a1, b1) in SENZA_GOBBE.get('albero', []):
             cascata_[b0:b1, a0:a1] = True
-        p1 = acq & (yy >= cf['da_y']) & _sposta(sopra_, 1, 0) & ~niente & ~sasso & ~cascata_
-        p2 = acq & _sposta(p1, 1, 0) & ~sasso & ~f1_
+        p1 = acq & (yy >= cf['da_y']) & _sposta(sopra_, 1, 0) & ~niente & ~cascata_ & (ruolo < 0)
+        p2 = acq & _sposta(p1, 1, 0) & (ruolo < 0)
         out[p2] = FILO_RIVA[1]
         out[p1] = FILO_RIVA[0]
-        piede = sopra_ & _sposta(p1, -1, 0)           # (li' niente verde acqua: il filo chiaro e' gia' sotto)
+        piede = sopra_ & _sposta(p1, -1, 0)
     img[...] = out
-    return riva_m | sasso | piede
+    return ((ruolo >= 4) & (ruolo <= 8)) | piede
 
 
 def _prato_e_fiori(zona, via):
@@ -967,7 +972,7 @@ def statica(zona):
     if zona in RIVA:
         rv = np.zeros(acq.shape, bool)
         for i_, t_ in enumerate(RIVA[zona]):
-            rv |= _riva_esempi(img, acq, t_, A, sp_, escludi=escludi, seme=SPONDA['seme'] + 7 * i_)
+            rv |= _riva_ricalco(img, acq, t_, A, sp_, escludi=escludi, seme=SPONDA['seme'] + 7 * i_)
         via = via | rv
         escludi = rv if escludi is None else (escludi | rv)
     verde_acqua(img, acq, np.zeros(acq.shape, bool), escludi=escludi)

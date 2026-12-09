@@ -50,6 +50,10 @@ LAGO_RAGGI = (4, 10)
 USCITA = (1028, 1083)
 RACCORDO = 16
 GROTTA = (872 - 112, 32, 30)       # la bocca della grotta nella parete: mezzo, larghezza, altezza
+# la parete ricalcata dall'esempio di Bru (ricalco_esempio.py): i ruoli e dove va ogni pezzo (dal nostro x0 al nostro
+# x1, dalla colonna c0 del ricalco): la rupe bassa a sinistra, quella a sinistra della cascata, quella a destra
+PARETE_ESEMPIO = os.path.join(LIV, 'terreni', 'parete_esempio.png')
+PARETE_PEZZI = [(700, 794, 0), (794, 1104, 94), (1152, 1280, 404)]
 CORPO = (103, 196, 199)            # l'acqua nella mappa di base (acque.statica la riconosce e la rifa')
 # la pietra della rupe di prima (per trovarne la cima)
 PIETRA = [(222, 223, 216), (191, 192, 186), (161, 162, 156), (124, 134, 122), (73, 106, 104)]
@@ -188,11 +192,44 @@ def dipingi_rupe(C, cima):
     alto[:, :RUPE_X0] = False                       # a ponente il ripiano finisce dritto
     # la parete a colonne di blocchi come l'esempio di Bru (scene_pianure.parete_colonne); niente ripiani d'erba
     # dietro la cascata
-    sp.parete_colonne(out, alto, FACCIA, np.random.default_rng(71), caverne=[GROTTA], seme=71,
-                      senza_ripiani=[(1080, 1180)])
+    parete, _, bocche = sp.parete_colonne(out, alto, FACCIA, np.random.default_rng(71), caverne=[GROTTA], seme=71,
+                                          senza_ripiani=[(1080, 1180)])
+    # Bru: "ricalca esattamente l'esempio": sopra le colonne la parete ricalcata dalla scena di Bru
+    # (terreni/parete_esempio.png, ricalco_esempio.py), pezzo per pezzo; la bocca della grotta e il suo orlo restano,
+    # dietro la cascata la parete a colonne. I colori stanno fra loro come nell'esempio: ogni colore della sua roccia
+    # chiaro rispetto al suo prato quanto da noi rispetto al nostro, sulla pietra del lago (acque.PIETRA_LAGO, la
+    # stessa dei sassi della riva, fra un gradino e l'altro); la sua erba che pende sono i gradini del nostro prato
+    # piu' vicini
+    import acque
+    import ombre_nette as on_
+    import ricalco_esempio as re_
+    R = np.asarray(Image.open(PARETE_ESEMPIO)).astype(int)
+    lum = np.array([0.299, 0.587, 0.114])
+    CP = np.array(re_.COLORI_PARETE, float)
+    verde = (CP[:, 1] > CP[:, 0] + 12) & (CP[:, 1] > CP[:, 2] + 12)
+    scala = (on_.RAMPA[3] @ lum) / (CP[-2] @ lum)               # il nostro prato / il suo (l'ultimo verde)
+    PR = acque.PIETRA_LAGO.astype(float)
+    roccia = np.array([[np.interp(l_ * scala, PR @ lum, PR[:, c]) for c in range(3)] for l_ in CP @ lum])
+    gradino = np.array([int(np.abs(on_.RAMPA @ lum - l_ * scala).argmin()) - 3 for l_ in CP @ lum])
+    kk = on_._indici(np.rint(out[CIMA - 1:CIMA, :W]).astype(int))[0]
+    kk = np.where(kk >= 0, kk, 3)
+    orlo = acque_entro(bocche, 1.5)
+    for (a0, a1, c0) in PARETE_PEZZI:
+        xs = np.arange(a0, a1)
+        for r in range(min(FACCIA, R.shape[0])):
+            y = CIMA + r
+            n_ = R[r, c0 + (xs - a0)]
+            ok = parete[y, xs] & ~orlo[y, xs]
+            col = np.where(verde[n_][:, None], on_.RAMPA[np.clip(kk[xs] + gradino[n_], 0, 4)], np.rint(roccia[n_]))
+            out[y, xs[ok]] = col[ok]
     C = C.copy()
     C[:, RUPE_X0:] = np.rint(out[:, RUPE_X0:W]).astype(int)
     return C
+
+
+def acque_entro(m, r):
+    import acque
+    return acque._entro(m, r)
 
 
 def lago(C):
@@ -304,7 +341,12 @@ def luci(img, n=N_LUCI):
     ys, xs = np.nonzero(m)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     mm = m[y0:y1, x0:x1]
-    prof = acque.distanza(mm, 40)
+    # la riva ricalcata (acque._riva_ricalco): la sua acqua conta per la distanza dalla riva, ma li' non si disegna (il
+    # ripiano coi sassi sommersi e le righe chiare sta fermo; le onde si spengono prima di arrivarci)
+    tutta = (m | acque.di_colori(img, acque.colori_acqua_riva()))[y0:y1, x0:x1]
+    prof = acque.distanza(tutta, 80)
+    disegni = tutta & ~mm
+    calmo = np.clip((acque.distanza(~disegni, 20) - 4) / 12.0, 0, 1)
     fascia = np.clip(np.digitize(prof, acque.SOGLIE), 0, 4)
     Hh, Ww = mm.shape
     Y, X = np.mgrid[y0:y1, x0:x1].astype(float)
@@ -312,22 +354,17 @@ def luci(img, n=N_LUCI):
     sch = _riflesso(img)[y0:y1, x0:x1]
     chiara, scura = np.array(ONDA_CHIARA), np.array(ONDA_SCURA)
     fasi = np.random.default_rng(5).uniform(0, 2 * np.pi, len(ONDE_VENTO))
-    riva = np.clip((prof - 3) / 8.0, 0, 1)                         # vicino alla riva le onde si spengono
+    riva = np.minimum(np.clip((prof - 3) / 8.0, 0, 1), calmo)      # vicino alla riva le onde si spengono
     calma = np.clip((Y - (top + 10)) / 60.0, 0.35, 1)               # sotto la parete il vento non arriva
-    # la riva coi sassi (acque.RIVA): il filo chiaro e la riga del ripiano sono fermi nella mappa; qui il filo luccica a
-    # tratti (l'acqua che sale sui sassi e torna giu') e fuori dal ripiano una riga chiara a pezzi va e viene
+    # la riva ricalcata (acque.RIVA): il filo chiaro, il ripiano e le righe sono fermi nella mappa; qui il filo luccica a
+    # tratti (l'acqua che sale sui sassi e torna giu')
     filo0 = np.all(img == acque.FILO_RIVA[0], -1)
     filo_b = filo0[y0:y1, x0:x1]
     filo2_b = (np.all(img == acque.FILO_RIVA[1], -1) & acque._entro(filo0, 1.5))[y0:y1, x0:x1]
-    dfilo = acque.distanza(m & ~filo0, 30)[y0:y1, x0:x1]        # nell'acqua: quanto lontano dal filo
-    largo = acque.largo_ripiano('albero', H, W)[y0:y1, x0:x1]
-    vicino_riva = acque._entro(filo0, 34)[y0:y1, x0:x1]
-    ripiano_l = vicino_riva & (dfilo <= largo - 1)
+    vicino_riva = acque._entro(filo0, 34)[y0:y1, x0:x1]       # (li' le caustiche no: c'e' il ripiano ricalcato)
     cy_, cx_ = np.arange(y0, y1) // TRATTO_RIVA, np.arange(x0, x1) // TRATTO_RIVA
     tc = {(a, b): int(_h(a, b, 77) * n) for a in set(cy_.tolist()) for b in set(cx_.tolist())}
     tempo = np.array([[tc[(a, b)] for b in cx_] for a in cy_])
-    tc2 = {(a, b): int(_h(a, b, 78) * n) for a in set(cy_.tolist()) for b in set(cx_.tolist())}
-    tempo2 = np.array([[tc2[(a, b)] for b in cx_] for a in cy_])
     # la cascata: il mezzo del suo piede; la via della schiuma fino al ruscello d'uscita
     pz = json.load(open(os.path.join(LIV, 'albero_pezzi.json'), encoding='utf-8'))['pezzi']
     cas = [p for p in pz if p[0] == 'pezzi/pianure/cascata_albero.png'][0]
@@ -359,7 +396,7 @@ def luci(img, n=N_LUCI):
                 q[yv] = v == s_
                 metti(q, np.array(RIFLESSO_COL[s_]))
         # le caustiche, solo dove l'acqua e' bassa
-        linea = _caustiche(X - x0, Y - y0, mm, f, n, rw) & (prof < 7) & (Y >= top + 4) & ~ripiano_l
+        linea = _caustiche(X - x0, Y - y0, mm, f, n, rw) & (prof < 7) & (Y >= top + 4) & ~vicino_riva
         metti(linea, np.where((prof < 3)[..., None], np.array([212, 255, 242]), np.array([170, 236, 230])))
         # le onde del vento
         h = np.zeros((Hh, Ww))
@@ -436,11 +473,6 @@ def luci(img, n=N_LUCI):
         fase = (f + tempo) % n
         metti(filo2_b & (fase >= 1) & (fase <= 2), np.array(acque.FILO_RIVA[0]))
         metti(filo_b & (fase <= 3), np.array(acque.SCHIUMA))
-        # fuori dal ripiano la riga chiara a pezzi: si allontana e torna (tre pixel), ogni pezzo col suo tempo
-        fase2 = (f + tempo2) % n
-        o_ = np.rint(1.5 + 1.5 * np.sin(2 * np.pi * fase2 / n)).astype(int)
-        riga_f = mm & vicino_riva & ~ripiano_l & (np.abs(dfilo - (largo + 1 + o_)) < 0.5) & (fase2 < n * 0.6)
-        metti(riga_f, np.array(acque.FILO_RIVA[1]))
         # i luccichii del sole sulle creste piu' alte: un fotogramma, punto o stella
         yv, xv = np.nonzero(cresta & (h > 1.9) & (prof >= 6))
         for i in range(len(yv)):
