@@ -183,10 +183,38 @@ def classi(rgb):
     return cl
 
 
+def _via_righe(a, x0, y0):
+    """i resti delle linee della griglia del foglio dentro un blocco (Bru, 159: "sottili linee di pixel fra le
+    sezioni"): dove passava una linea (ogni 28.75 pixel, una o due colonne o righe) e' rimasta una riga di pixel poco
+    piu' chiara, che si vede nelle fessure scure. Dove un pixel della linea e' piu' chiaro dei vicini a due pixel da
+    entrambe le parti prende il colore del vicino piu' scuro (un colore del foglio)"""
+    h, w = a.shape[:2]
+    for asse, n, o in ((1, w, x0), (0, h, y0)):
+        linee = sorted({int(round(k * PASSO - o)) + d for k in range(int(o / PASSO), int((o + n) / PASSO) + 2)
+                        for d in (-1, 0, 1)})
+        for c in linee:
+            if not 2 <= c < n - 2:
+                continue
+            L = a[..., :3] @ LUM
+            if asse == 1:
+                p, s_, d_ = L[:, c], L[:, c - 2], L[:, c + 2]
+            else:
+                p, s_, d_ = L[c], L[c - 2], L[c + 2]
+            m = p > np.maximum(s_, d_) + 3
+            if not m.any():
+                continue
+            scuro = s_ < d_
+            if asse == 1:
+                a[m, c, :3] = np.where(scuro[m, None], a[m, c - 2, :3], a[m, c + 2, :3])
+            else:
+                a[c, m, :3] = np.where(scuro[m, None], a[c - 2, m, :3], a[c + 2, m, :3])
+    return a
+
+
 def blocco(nome):
     """il blocco del foglio: colori (RGBA) e classi"""
     x0, y0, x1, y1 = BLOCCHI[nome]
-    a = foglio()[y0:y1 + 1, x0:x1 + 1].copy()
+    a = _via_righe(foglio()[y0:y1 + 1, x0:x1 + 1].copy(), x0, y0)
     return a, classi(a)
 
 
@@ -410,18 +438,47 @@ def striscia(nome, lung, asse, rng, dalla_fine=False):
     stanno sul bordo delle celle, quindi si attaccano bene; di solito la cella dopo e' quella che viene dopo nel foglio,
     ogni tanto un'altra. 'dalla_fine': la striscia finisce su un bordo di cella (taglia all'inizio)"""
     a = pezzo(nome)[0]
-    n = int(round(a.shape[asse] / CELLA))
+    return striscia_a(a, lung, rng, dalla_fine) if asse == 1 else striscia_t(a, lung, rng, dalla_fine)
+
+
+def striscia_t(a, lung, rng, dalla_fine=False):
+    """la striscia verticale (le creste ai lati): come striscia, ma per righe"""
+    return np.transpose(striscia_a(np.transpose(a, (1, 0, 2)), lung, rng, dalla_fine), (1, 0, 2))
+
+
+def striscia_a(a, lung, rng, dalla_fine=False):
+    """la striscia orizzontale fatta con le celle di un pezzo (RGBA): una cella dopo l'altra; dove la cella dopo non
+    e' quella che viene dopo nel foglio le due si sovrappongono di O colonne e si tagliano lungo la strada dove si
+    somigliano di piu', cosi' fra le due non resta una riga"""
+    n = int(round(a.shape[1] / CELLA))
     b = _celle(n)
-    pezzi, tot = [], 0
+    O = 6
+    s = None
     i = int(rng.integers(n))
-    while tot < lung:
-        seg = a[:, b[i]:b[i + 1]] if asse == 1 else a[b[i]:b[i + 1]]
-        pezzi.append(seg)
-        tot += seg.shape[asse]
+    prima = None
+    while s is None or s.shape[1] < lung:
+        if s is None:
+            s = a[:, b[i]:b[i + 1]].copy()
+        elif i == (prima + 1) % n and i != 0:
+            s = np.concatenate([s, a[:, b[i]:b[i + 1]]], 1)
+        else:
+            c0 = b[i] - O if b[i] >= O else b[i]       # con le colonne del foglio prima della cella, se ci sono
+            seg = a[:, c0:b[i + 1]]
+            o = O
+            if s.shape[1] >= o:
+                vec, nuo = s[:, -o:], seg[:, :o]
+                err = ((vec[..., :3] - nuo[..., :3]) ** 2).sum(-1) + ((vec[..., 3] > 0) != (nuo[..., 3] > 0)) * 3e4
+                mix = vec.copy()
+                for r, j in enumerate(_taglio(err)):
+                    mix[r, j:] = nuo[r, j:]
+                s = np.concatenate([s[:, :-o], mix, seg[:, o:]], 1)
+            else:
+                s = np.concatenate([s, seg], 1)
+        prima = i
         i = (i + 1) % n if rng.random() < 0.75 else int(rng.integers(n))
-    s = np.concatenate(pezzi, asse)
+    tot = s.shape[1]
     taglio = slice(tot - lung, tot) if dalla_fine else slice(0, lung)
-    return s[:, taglio] if asse == 1 else s[taglio]
+    return s[:, taglio]
 
 
 def _incolla(muro, a, x, y, fuori=None):
@@ -504,14 +561,16 @@ SPIGOLI = {
 }
 
 
-def _spigolo(muro, pav, tipo, X, Y, B=12):
+def _spigolo(muro, pav, tipo, X, Y, B=18):
     """lo spigolo tondo del foglio sull'angolo (X, Y) del pavimento: dove il pezzo ha roccia la roccia, dove ha il
     pavimento la caverna prende il pavimento (cosi' il pavimento gira la curva), dove ha il vuoto resta quello che
     c'era; verso le pareti attorno si stacca lungo la strada dove i due si somigliano di piu'"""
     H, W = pav.shape
     nome, (ax, ay), (c0, r0, c1, r1), lati = SPIGOLI[tipo]
     a, cl = pezzo(nome)[0], pezzo(nome)[1]
-    pz, k = a[r0:r1, c0:c1], cl[r0:r1, c0:c1]
+    pz, k = a[r0:r1, c0:c1].copy(), cl[r0:r1, c0:c1]
+    lab, gr = _componenti(pz[..., 3] > 0)                      # solo la roccia grande: via i sassolini tagliati
+    pz[(lab != gr[1:].argmax() + 1), 3] = 0
     h, w = k.shape
     x, y = X - (ax - c0), Y - (ay - r0)
     ys, xs = np.mgrid[0:h, 0:w]
@@ -667,6 +726,7 @@ def caverna(rett, W, H, seme=7):
     # 2. le pareti di lato
     giunti = []                                                  # dove l'orlo del ciglio passa sopra una parete
     spigoli = []                                                 # gli angoli del pavimento agli incroci
+    su_fasce = []                                                # le pareti dei corridoi che arrivano sopra una stanza
     for lato in ('sx', 'dx'):
         for (a, b, x) in bordi[lato]:
             fine = b
@@ -680,8 +740,9 @@ def caverna(rett, W, H, seme=7):
                 x0 = x
             ban = fascia(lato, b - a, rng)
             if su:                                               # la cima finisce sulla cima delle colonne della parete
-                fine = b - (su_s - giu_s) + 12
+                fine = b - (su_s - giu_s) - 6
                 spigoli.append(('su_' + lato, x, b))
+                su_fasce.append((ban, x0, a, b))
                 ban = ban[:fine - a]
             if len(ban):
                 _incolla(muro, ban, x0, a, ~pav)
@@ -694,6 +755,20 @@ def caverna(rett, W, H, seme=7):
         s = striscia('sud', b - a, 1, rng, p(b, y))
         _incolla(muro, s, a, y - su_s)
         piedi.append((a, b, y))
+    # 3b. la cima della parete del corridoio si fonde coi cappelli della parete della stanza: sopra la fascia, sotto le
+    # colonne, staccate lungo la strada dove si somigliano di piu' (fra i cappelli), cosi' fra le due non resta l'orlo
+    # scuro della cima delle colonne (Bru, 158: "vanno blendate meglio")
+    for (ban, x0, a, b) in su_fasce:
+        r0, r1 = max(a, b - (su_s - giu_s) - 6), b - (su_s - giu_s) + 18
+        xa, xb = max(0, x0), min(W, x0 + B)
+        A = ban[r0 - a:r1 - a, xa - x0:xb - x0]
+        M = muro[r0:r1, xa:xb]
+        diff = ((A[..., :3] - M[..., :3]) ** 2).sum(-1) + ((A[..., 3] > 0) != (M[..., 3] > 0)) * 3e4
+        diff[:7] += 1e7
+        for c, j in enumerate(_taglio(diff.T)):
+            col = A[:j, c]
+            m = col[:, 3] > 0
+            muro[r0:r0 + j, xa + c][m] = col[m]
     # 4. l'orlo dei cigli sopra le pareti dei corridoi che scendono: dal bordo del pavimento in giu' il ciglio, poi la
     # parete, staccati lungo la strada dove si somigliano di piu' (non una riga dritta)
     for (xa, xb, y) in giunti:
@@ -715,6 +790,12 @@ def caverna(rett, W, H, seme=7):
         y = Y - (ap['su'] if k in ('no', 'ne') else ap['giu'])
         lati = {'no': ('dx', 'giu'), 'ne': ('sx', 'giu'), 'so': ('dx', 'su'), 'se': ('sx', 'su')}[k]
         _incolla_cucito(muro, a, x, y, lati)
+    # 7. le fessure strette fra il pavimento e la roccia (dove un pezzo ha il bordo del pavimento un poco piu' in la'
+    # della riga della caverna) sono pavimento, non vuoto: niente righe nere (Bru, 158)
+    op = muro[..., 3] > 0
+    libero = ~pav & ~op
+    fuori = _dilata(_raggiunti(_erodi(libero, 2), _erodi(libero, 6)), 2) & libero
+    pav |= libero & ~fuori
     return pav, muro, piedi
 
 
