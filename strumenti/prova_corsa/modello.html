@@ -1412,11 +1412,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   // Bru (160): "un effetto buio su tutta la caverna dove la luce provviene solo dai cristalli? non metterne altri, il
   // personaggio emana una leggera luce anche lui, il buio non deve essere totale, la luce deve pulsare, mettiamo anche
   // una leggera nebbiolina nella scena". Una mappa della luce grande come la vista, moltiplicata sopra la scena:
-  // dappertutto il buio (blu scuro, non nero); attorno a ogni cristallo e a Lei la luce, a gradini netti come le ombre
-  // (anelli di un pixel preciso, niente sfumato), schiacciata come il pavimento in 3/4, del colore del cristallo. Le
-  // luci respirano: il raggio e la forza vanno e vengono piano, ognuna col suo tempo. Sul cristallo un bagliore che si
-  // somma. Prima del buio la nebbiolina, veli chiari a due toni distesi in orizzontale che scorrono piano: si vede dove
-  // arriva la luce. I numeri sono nella zona (caverna.json, "buio", da caverna.py)
+  // dappertutto il buio (blu scuro, non nero); attorno a ogni cristallo e a Lei la luce in due cerchi netti (Bru:
+  // "massimo due cerchi"), schiacciati come il pavimento in 3/4, del colore del cristallo; le luci dei cristalli tremano
+  // (Bru: "falla flickering") e il cristallo stesso si accende con la sua luce. Dalla bocca la luce del giorno, morbida,
+  // con la polvere. Prima del buio la nebbiolina, veli chiari a toni netti distesi in orizzontale che scorrono piano: si
+  // vede dove arriva la luce. I numeri sono nella zona (caverna.json, "buio", da caverna.py)
   const GROTTA = { can: null, cc: null, sag: null, sc: null, W: 0, H: 0, veli: null, giorno: null };
   function velo(seme, T) {
     // rumore a valori che si ripete ogni T pixel (tre ottave), piu' largo che alto
@@ -1470,21 +1470,24 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       for (let y = sy0; y < gh; y += T) for (let x = sx0; x < gw; x += T) g.drawImage(c, x, y);
     });
   }
-  function luceFonte(r, S, col, B, f) {
-    // la luce di una fonte, fatta una volta sola per ogni posa del respiro: anelli netti (gradini) di quanto la sua
-    // luce, del suo colore, supera il buio (f: quanto e' forte in questa posa); si somma sopra il buio
-    const [ar, ag, ab] = B.ambiente, k1 = B.tinta, Q = B.gradini;
+  function luceFonte(r, S, col, B, anelli) {
+    // la luce di una fonte, fatta una volta sola: due cerchi netti (Bru: "massimo due cerchi di illuminazione ...
+    // quello centrale piu' grande e quello esterno con meno spessore"), schiacciati come il pavimento; dentro
+    // anelli[0][0] del raggio la luce anelli[0][1], fino a anelli[1][0] la luce anelli[1][1]. Di quanto la luce piena,
+    // del suo colore, supera il buio: si somma sopra il buio
+    const [ar, ag, ab] = B.ambiente, k1 = B.tinta;
     const tr = 255 + k1 * (col[0] - 255) - ar, tg = 255 + k1 * (col[1] - 255) - ag, tb = 255 + k1 * (col[2] - 255) - ab;
-    const rx = Math.ceil(r), ry = Math.ceil(r * S), w = 2 * rx + 1, h = 2 * ry + 1;
+    const R = anelli[anelli.length - 1][0] * r;
+    const rx = Math.ceil(R), ry = Math.ceil(R * S), w = 2 * rx + 1, h = 2 * ry + 1;
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
     const x = c.getContext("2d"), im = x.createImageData(w, h), d = im.data;
     for (let y = 0; y < h; y++) {
       const dy = (y - ry) / (r * S);
       for (let xx = 0; xx < w; xx++) {
-        const dx = (xx - rx) / r, d2 = dx * dx + dy * dy;
-        if (d2 >= 1) continue;
-        const q = Math.floor(f * Math.pow(1 - Math.sqrt(d2), B.curva) * Q) / Q;
+        const dx = (xx - rx) / r, dd = Math.sqrt(dx * dx + dy * dy);
+        let q = 0;
+        for (const [fino, luce] of anelli) if (dd < fino) { q = luce; break; }
         if (q <= 0) continue;
         const k = 4 * (y * w + xx);
         d[k] = Math.round(q * tr); d[k + 1] = Math.round(q * tg); d[k + 2] = Math.round(q * tb); d[k + 3] = 255;
@@ -1493,68 +1496,42 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     x.putImageData(im, 0, 0);
     return c;
   }
-  function pose(F, S, B, resp) {
-    // le pose del respiro di una luce: dalla piu' piccola e debole alla piena
-    const P = B.pose;
-    return Array.from({ length: P }, (_, k) => {
-      const v = k / (P - 1);
-      return luceFonte(F.r * (1 - resp[0] * (1 - v)), S, F.colore, B, F.forza * (1 - resp[1] * (1 - v)));
-    });
-  }
   function giornoFatto(Gd, B) {
-    // la luce del giorno che entra dalla bocca (Bru: "vicino all'entrata simula la luce che entra da fuori"), fatta una
-    // volta sola: nel corridoio piena in fondo (verso fuori) e un poco meno in cima; dalla cima del corridoio si allarga
-    // nella stanza ad anelli schiacciati, come le altre luci, e cala; a gradini netti. I raggi (tre pose, che si
-    // accendono a turno: due toni, a gradini lungo il raggio, solo dentro la luce) e dove sta la polvere che ci galleggia
-    const [bx0, bx1, by0, by1] = Gd.bocca, xm = (bx0 + bx1) / 2, hw0 = (bx1 - bx0) / 2 + Gd.bordo, sf = Gd.sfuma;
-    const [rx, ry] = Gd.stanza;
-    const X0 = Math.floor(xm - rx), X1 = Math.ceil(xm + rx), Y0 = by0 - ry, Y1 = by1;
+    // la luce del giorno che entra dalla bocca (Bru: "simula la luce che entra da fuori ... non deve essere rotonda ma
+    // naturale che sfoca piano piano, niente fasci di luce animati"), fatta una volta sola: nel corridoio piena verso
+    // fuori e un poco meno in cima, con un filo sulle pareti; dalla cima si apre nella stanza in un ventaglio morbido
+    // che cala piano piano fino al buio, senza gradini ne' cerchi. E dove sta la polvere che ci galleggia
+    const [bx0, bx1, by0, by1] = Gd.bocca, xm = (bx0 + bx1) / 2, hw0 = (bx1 - bx0) / 2, L = Gd.lungo, ap = Gd.apre;
+    const [m0, m1] = Gd.morbido, bo = Gd.bordo;
+    const largo = hw0 + ap * L + m0 + m1 * L;
+    const X0 = Math.floor(xm - largo), X1 = Math.ceil(xm + largo), Y0 = by0 - L, Y1 = by1;
     const w = X1 - X0, h = Y1 - Y0, forza = new Float32Array(w * h);
+    const liscio = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
     for (let y = 0; y < h; y++) {
       const wy = Y0 + y + 0.5;
       for (let x = 0; x < w; x++) {
-        const wx = X0 + x + 0.5;
-        let i = 0;
+        const ax = Math.abs(X0 + x + 0.5 - xm);
+        let i;
         if (wy >= by0) {
-          i = (Gd.forza[1] + (Gd.forza[0] - Gd.forza[1]) * (wy - by0) / (by1 - by0)) *
-            Math.min(1, Math.max(0, (hw0 - Math.abs(wx - xm)) / sf));
+          i = (Gd.forza[1] + (Gd.forza[0] - Gd.forza[1]) * (wy - by0) / (by1 - by0)) * liscio((hw0 + bo - ax) / bo);
+        } else {
+          const t = by0 - wy, hw = hw0 + ap * t, mo = m0 + m1 * t;
+          i = Gd.forza[1] * Math.pow(Math.max(0, 1 - t / L), Gd.curva) * liscio((hw + mo - ax) / (2 * mo));
         }
-        const dx = (wx - xm) / rx, dy = (by0 - wy) / ry, d = Math.sqrt(dx * dx + Math.max(0, dy) * Math.max(0, dy));
-        if (d < 1 && (wy < by0 || Math.abs(wx - xm) < hw0)) i = Math.max(i, Gd.forza[1] * Math.pow(1 - d, Gd.curva));
         forza[y * w + x] = i;
       }
     }
-    const tela = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-    const [ar, ag, ab] = B.ambiente, k1 = Gd.tinta, Q = Gd.gradini;
-    const t3 = [0, 1, 2].map((j) => 255 + k1 * (Gd.colore[j] - 255) - B.ambiente[j]);
-    const luce = tela(), lx_ = luce.getContext("2d"), li = lx_.createImageData(w, h);
+    const t3 = [0, 1, 2].map((j) => 255 + Gd.tinta * (Gd.colore[j] - 255) - B.ambiente[j]);
+    const luce = document.createElement("canvas");
+    luce.width = w; luce.height = h;
+    const lx_ = luce.getContext("2d"), li = lx_.createImageData(w, h);
     for (let k = 0; k < w * h; k++) {
-      const q = Math.floor(forza[k] * Q) / Q;
-      if (q <= 0) continue;
+      const q = forza[k];
+      if (q <= 0.004) continue;
       li.data[4 * k] = Math.round(q * t3[0]); li.data[4 * k + 1] = Math.round(q * t3[1]);
       li.data[4 * k + 2] = Math.round(q * t3[2]); li.data[4 * k + 3] = 255;
     }
     lx_.putImageData(li, 0, 0);
-    const raggi = [0, 1, 2].map((fr) => {
-      const c = tela(), x_ = c.getContext("2d"), im = x_.createImageData(w, h), d = im.data;
-      Gd.raggi.forEach(([pend, xb, lw, ll], j) => {
-        const m = [1, 0.7, 0.45][(fr + j) % 3];
-        for (let y = 0; y < h; y++) {
-          const t = by1 - (Y0 + y + 0.5);
-          if (t < 0 || t > ll) continue;
-          const xc = xb + pend * t, liv = Math.ceil(3 * (1 - t / ll)) / 3;
-          for (let x = Math.max(0, Math.floor(xc - lw / 2 - X0)); x <= Math.min(w - 1, Math.ceil(xc + lw / 2 - X0)); x++) {
-            const dx = Math.abs(X0 + x + 0.5 - xc), k = y * w + x;
-            if (dx > lw / 2 || forza[k] <= 0) continue;
-            const a = (dx <= lw / 4 ? 1 : 0.55) * liv * m;
-            for (let ch = 0; ch < 3; ch++) d[4 * k + ch] = Math.max(d[4 * k + ch], Math.round(Gd.raggio[ch] * a));
-            d[4 * k + 3] = 255;
-          }
-        }
-      });
-      x_.putImageData(im, 0, 0);
-      return c;
-    });
     let sm = 99;
     const caso = () => ((sm = (sm * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
     const polvere = [];
@@ -1563,11 +1540,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       if (forza[Math.floor(y - Y0) * w + Math.floor(x - X0)] < 0.35) continue;
       polvere.push({ x, y, f: caso() * 6.283, T: 2 + caso() * 3, b: 1 + caso() * 2 });
     }
-    return { luce, raggi, polvere, X0, Y0, w, h, forza };
+    return { luce, polvere, X0, Y0, w, h, forza };
   }
   function buioGrotta(g, cx, cy, lx, ly) {
-    // tutto con disegni gia' pronti (le luci sono fatte una volta sola, una per posa del respiro): niente conti pixel
-    // per pixel a ogni giro. Il respiro va a pose (gradini), non sfumato: come un'animazione disegnata
+    // tutto con disegni gia' pronti (le luci sono fatte una volta sola): niente conti pixel per pixel a ogni giro
     const B = Z.buio, W = gw, H = gh;
     if (!GROTTA.can) {
       GROTTA.can = document.createElement("canvas"); GROTTA.cc = GROTTA.can.getContext("2d");
@@ -1576,24 +1552,28 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     if (GROTTA.W !== W || GROTTA.H !== H) { GROTTA.can.width = W; GROTTA.can.height = H; GROTTA.W = W; GROTTA.H = H; }
     if (B.nebbia) nebbiolina(g, cx, cy, B.nebbia);       // prima del buio: si vede dove c'e' luce
-    const c = GROTTA.cc, t = OROLOGIO, P = B.pose;
-    const posa = (per, fase) => Math.round((P - 1) * (0.5 + 0.5 * Math.sin(2 * Math.PI * (t / per + fase))));
+    const c = GROTTA.cc, t = OROLOGIO, T = B.tremolio, f = T.freq;
+    // il tremolio di una luce (da 0, piena, a 1, la piu' bassa): tre tremiti sovrapposti, ognuna col suo tempo
+    const trema = (fase) => 0.5 + 0.5 * (0.5 * Math.sin(6.283 * (f[0] * t + fase)) +
+      0.3 * Math.sin(6.283 * (f[1] * t + 2.7 * fase)) + 0.2 * Math.sin(6.283 * (f[2] * t + 4.1 * fase)));
     const vede = (x0, y0, w, h) => !(x0 >= W || y0 >= H || x0 + w <= 0 || y0 + h <= 0);
     c.imageSmoothingEnabled = false;
     c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
     c.fillStyle = "rgb(" + B.ambiente.join(",") + ")";
     c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = "lighter";
-    // le luci dei cristalli
+    // le luci dei cristalli, che tremano
     const accesi = [];
     for (const L of B.luci) {
-      const k = posa(L.periodo, L.fase), rx = Math.ceil(L.r), ry = Math.ceil(L.r * B.schiaccia);
-      if (!vede(L.x - rx - cx, L.y - ry - cy, 2 * rx + 1, 2 * ry + 1)) continue;
-      if (!L.luci) L.luci = pose(L, B.schiaccia, B, B.respiro);
-      const sp = L.luci[k];
-      c.drawImage(sp, Math.round(L.x - cx) - (sp.width >> 1), Math.round(L.y - cy) - (sp.height >> 1));
-      accesi.push([L, k]);
+      if (!L.luce) L.luce = luceFonte(L.r, B.schiaccia, L.colore, B, B.anelli);
+      const sp = L.luce, x0 = Math.round(L.x - cx) - (sp.width >> 1), y0 = Math.round(L.y - cy) - (sp.height >> 1);
+      if (!vede(x0, y0, sp.width, sp.height)) continue;
+      const n = trema(L.fase);
+      c.globalAlpha = 1 - T.forza * n;
+      c.drawImage(sp, x0, y0);
+      accesi.push([L, n]);
     }
+    c.globalAlpha = 1;
     // la luce del giorno dalla bocca
     const Gd = B.giorno;
     let G = null;
@@ -1605,9 +1585,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     // Lei: la sua luce per terra, sotto i piedi (Bru: "la luce del personaggio deve essere sotto i piedi"), e lei
     // stessa appena accesa dalla sua luce (la sua sagoma, del colore della luce: non si accende cio' che ha attorno)
     if (B.lei) {
-      const E = B.lei, k = posa(E.periodo, 0);
-      if (!E.luci) E.luci = pose(E, E.schiaccia, B, E.respiro);
-      const sp = E.luci[k];
+      const E = B.lei;
+      if (!E.luce) E.luce = luceFonte(E.r, E.schiaccia, E.colore, B, E.anelli);
+      const sp = E.luce;
       c.drawImage(sp, Math.round(lx - cx) - (sp.width >> 1), Math.round(ly - cy) - (sp.height >> 1));
       const sg = GROTTA.sag, sx = GROTTA.sc, [ar, ag, ab] = B.ambiente, k1 = B.tinta;
       sx.globalCompositeOperation = "source-over";
@@ -1624,27 +1604,18 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     c.globalCompositeOperation = "source-over";
     g.globalCompositeOperation = "multiply";
     g.drawImage(GROTTA.can, 0, 0);
-    // il bagliore dei cristalli (Bru: "il glow fallo piu' pixel art"): l'alone che il cristallo ha nel foglio di Bru, in
-    // luce del suo colore, a tre toni netti, nella posa del respiro; e il cristallo stesso che si accende, a gradini
+    // il cristallo stesso che si accende (il suo disegno sommato sopra di se'), di piu' quando la sua luce e' piena
     g.globalCompositeOperation = "lighter";
-    const Bg = B.bagliore;
-    for (const [L, k] of accesi) {
-      if (L.alone_img) {
-        if (!L.aloneIm) { L.aloneIm = new Image(); L.aloneIm.src = L.alone_img; }
-        const A = L.aloneIm, aw = L.alone_w;
-        if (A.complete && A.naturalWidth) g.drawImage(A, k * aw, 0, aw, A.height, L.alone_xy[0] - cx, L.alone_xy[1] - cy, aw, A.height);
-      }
+    for (const [L, n] of accesi) {
       if (L.pezzo && L.p === undefined) L.p = Z.pezzi.find((q) => q[0] === L.pezzo) || null;
       const im = L.p && IM.pezzi[L.p[0]];
-      if (im) {
-        g.globalAlpha = Bg.cristallo[0] + (Bg.cristallo[1] - Bg.cristallo[0]) * k / (P - 1);
-        g.drawImage(im, L.p[1] - L.p[3] - cx, L.p[2] - L.p[4] - cy);
-        g.globalAlpha = 1;
-      }
+      if (!im) continue;
+      g.globalAlpha = B.cristallo[1] - (B.cristallo[1] - B.cristallo[0]) * n;
+      g.drawImage(im, L.p[1] - L.p[3] - cx, L.p[2] - L.p[4] - cy);
     }
-    // i raggi del giorno, che si accendono a turno, e la polvere che ci galleggia e luccica
+    g.globalAlpha = 1;
+    // la polvere che galleggia nella luce del giorno e luccica
     if (G) {
-      g.drawImage(G.raggi[Math.floor(t / Gd.cambio) % 3], G.X0 - cx, G.Y0 - cy);
       g.fillStyle = "rgb(" + Gd.polvere_colore.join(",") + ")";
       for (const m of G.polvere) {
         if (Math.sin(t * 1.3 + m.f * 2) < 0.15) continue;

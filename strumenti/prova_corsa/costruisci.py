@@ -58,17 +58,6 @@ COLLEGAMENTI = {
 }
 
 
-def buio(b):
-    """il buio di una zona sotto terra per la pagina: i bagliori dei cristalli come immagini nella pagina"""
-    if not b:
-        return b
-    b = dict(b, luci=[dict(L) for L in b['luci']])
-    for L in b['luci']:
-        if L.get('alone'):
-            L['alone_img'] = uri(os.path.join(LIV, L['alone']))
-    return b
-
-
 def zona(nome):
     """i dati di una zona per la pagina; e le immagini dei suoi pezzi (file -> data URI)"""
     with open(os.path.join(LIV, nome + '.json'), encoding='utf-8') as f:
@@ -89,7 +78,7 @@ def zona(nome):
         'verso': pianta['verso'],
         'stanze': [{'nome': s['nome'], 'rett': s['rett']} for s in pianta['stanze']],
         'grotta': bool(pianta.get('grotta')),             # sotto terra: niente nuvole e niente sole fra le foglie
-        'buio': buio(pianta.get('buio')),                 # sotto terra: il buio e le luci (caverna.py)
+        'buio': pianta.get('buio'),                       # sotto terra: il buio e le luci (caverna.py)
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],

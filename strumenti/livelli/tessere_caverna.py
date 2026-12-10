@@ -884,6 +884,82 @@ def caverna(rett, W, H, seme=7):
 
 
 # ---------------------------------------------------------------- il vuoto e la sfumatura alla base
+# ---------------------------------------------------------------- i bordi rocciosi
+# Bru (161-163): "facciamo i bordi delle pareti che ora sono troppo netti e lineari, piu' naturali e rocciosi, basta
+# anche poco, l'importante e' non avere una linea netta dritta". Dove la roccia incontra il pavimento in una linea dritta
+# in verticale (le pareti di lato), la roccia esce un poco nel pavimento a gobbe tonde e irregolari: 'dentro' pixel al
+# piu', alte due volte 'alte', staccate di 'stacco'; la gobba e' la striscia d'ombra del bordo della parete ('fondo'
+# pixel) allungata fino a coprirla, cosi' il bordo scuro resta il bordo e la grana resta quella.
+ORLI = {'fondo': 8, 'dentro': (1, 5), 'alte': (3, 10), 'stacco': (2, 12), 'lunghi': 16}
+
+
+def _gobbe(n, rng):
+    """quanto esce la roccia, riga per riga, lungo una linea dritta lunga n: gobbe tonde a gradini"""
+    o = np.zeros(n, int)
+    y = int(rng.integers(0, 6))
+    while y < n:
+        hh = int(rng.integers(*ORLI['alte']))
+        k = int(rng.integers(*ORLI['dentro']))
+        c = y + hh
+        for yy in range(max(0, c - hh), min(n, c + hh + 1)):
+            t = (yy - c) / (hh + 0.5)
+            o[yy] = max(o[yy], int(round(k * np.sqrt(max(0.0, 1 - t * t)))))
+        y = c + hh + int(rng.integers(*ORLI['stacco']))
+    o[:3] = 0
+    o[-3:] = 0
+    return o
+
+
+def _catene(m, lunghe):
+    """le linee quasi dritte in verticale di m (un pixel per riga, che si sposta al piu' di uno da una riga alla
+    seguente), lunghe almeno 'lunghe' righe: liste di (y, x)"""
+    H, W = m.shape
+    aperte, chiuse = [], []
+    for y in range(H):
+        xs = np.nonzero(m[y])[0]
+        nuove = []
+        for x in xs:
+            for c in aperte:
+                if c[-1][0] == y - 1 and abs(int(c[-1][1]) - int(x)) <= 1:
+                    c.append((y, int(x)))
+                    nuove.append(c)
+                    aperte.remove(c)
+                    break
+            else:
+                nuove.append([(y, int(x))])
+        chiuse += aperte
+        aperte = nuove
+    chiuse += aperte
+    return [c for c in chiuse if len(c) >= lunghe]
+
+
+def orli(muro, pav, rng):
+    """il muro con i bordi dritti verticali verso il pavimento fatti a gobbe (vedi ORLI)"""
+    op = muro[..., 3] > 0
+    libero = pav & ~op
+    H, W = op.shape
+    F = ORLI['fondo']
+    sx = np.zeros_like(op)
+    sx[:, 1:] = op[:, :-1] & libero[:, 1:]        # x e' il primo pavimento a destra della roccia
+    dx = np.zeros_like(op)
+    dx[:, :-1] = op[:, 1:] & libero[:, :-1]       # x e' l'ultimo pavimento a sinistra della roccia
+    sx[:, :F + 1] = False; sx[:, W - F - 1:] = False
+    dx[:, :F + 1] = False; dx[:, W - F - 1:] = False
+    nuovo = muro.copy()
+    for m, verso in ((sx, 1), (dx, -1)):
+        for catena in _catene(m, ORLI['lunghi']):
+            o = _gobbe(len(catena), rng)
+            for (y, x), k in zip(catena, o):
+                if not k:
+                    continue
+                idx = (np.arange(F + k) * F) // (F + k)
+                if verso == 1:
+                    nuovo[y, x - F:x + k] = muro[y, x - F:x][idx]
+                else:
+                    nuovo[y, x + 1 - k:x + 1 + F] = muro[y, x + 1:x + 1 + F][idx]
+    return nuovo
+
+
 NERO = np.array([14.0, 12.0, 11.0])      # il vuoto attorno (Bru: "vuoto nero all'esterno come se fosse precipizio")
 SFUMA = (0.8, 0.56, 0.32)                # quanto resta della roccia nei gradini della sfumatura, dall'alto
 GRADINO = 4                              # quante righe per gradino
