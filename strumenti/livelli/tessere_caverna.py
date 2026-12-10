@@ -29,6 +29,7 @@ LUM = np.array([0.299, 0.587, 0.114])
 PASSO = 28.75                       # la griglia del foglio
 COLORI = 64
 RESTO = 16                                 # quanto differisce al piu' un resto di linea dai pixel attorno
+SCURO_FESSURA = 80                         # sotto questa luce, da tutte e due le parti, la linea passa in una fessura
 LINEA = np.array([212.0, 222.0, 216.0])   # il colore delle linee della griglia (misurato dove passano sul buio e sui
                                            # ciottoli)
 # i blocchi (x0, y0, x1, y1): le linee del loro bordo comprese
@@ -102,6 +103,21 @@ def pulisci(a, b):
             med = np.median(blk[r - 2:r + 3], 0)
             poco = np.abs((blk[r] - med) @ LUM) < RESTO
             blk[r, poco] = med[poco]
+    # nelle fessure scure fra le colonne (scuro da tutte e due le parti) quello che resta della linea sono righine
+    # chiare e scure in fila, come sbarre: li' la fascia passa piano dal lato di qua a quello di la' (il buio della
+    # fessura e' liscio, non si vede una riga)
+    for x in colonne:
+        sx, dx = blk[:, x - 3].copy(), blk[:, x + 3].copy()
+        buio = np.maximum(sx @ LUM, dx @ LUM) < SCURO_FESSURA
+        for k, c in enumerate(range(x - 2, x + 3)):
+            t = (k + 1) / 6
+            blk[buio, c] = (1 - t) * sx[buio] + t * dx[buio]
+    for y in righe:
+        su, giu = blk[y - 3].copy(), blk[y + 3].copy()
+        buio = np.maximum(su @ LUM, giu @ LUM) < SCURO_FESSURA
+        for k, r in enumerate(range(y - 2, y + 3)):
+            t = (k + 1) / 6
+            blk[r, buio] = (1 - t) * su[buio] + t * giu[buio]
     return np.clip(blk, 0, 255)
 
 
@@ -607,8 +623,8 @@ SPIGOLI = {
     'giu_dx': ('dentro_se', (62, 36), (62, 22, 103, 70), ('dx', 'giu')),    # in basso a destra
     # sopra: la parete che sporge, coi cappelli che girano in su verso la parete del corridoio, il fianco in ombra
     # dell'ultima colonna e il suo piede tondo
-    'su_sx': ('dentro_no', (58, 110), (16, 14, 58, 116), ('sx', 'su')),     # la parete in alto a sinistra
-    'su_dx': ('dentro_ne', (58, 111), (58, 12, 101, 116), ('dx', 'su')),    # in alto a destra
+    'su_sx': ('dentro_no', (58, 110), (24, 60, 58, 116), ('sx', 'su')),     # la parete in alto a sinistra
+    'su_dx': ('dentro_ne', (58, 111), (58, 60, 92, 116), ('dx', 'su')),     # in alto a destra
 }
 
 
@@ -805,7 +821,7 @@ def caverna(rett, W, H, seme=7):
                 x0 = x
             ban = fascia(lato, b - a, rng)
             if su:                                               # la cima finisce sulla cima delle colonne della parete
-                fine = b - (su_s - giu_s) - 6
+                fine = b - (su_s - giu_s) + 6
                 spigoli.append(('su_' + lato, x, b))
                 su_fasce.append((ban, x0, a, b))
                 ban = ban[:fine - a]
@@ -820,20 +836,19 @@ def caverna(rett, W, H, seme=7):
         s = striscia('sud', b - a, 1, rng, p(b, y))
         _incolla(muro, s, a, y - su_s)
         piedi.append((a, b, y))
-    # 3b. la cima della parete del corridoio si fonde coi cappelli della parete della stanza: sopra la fascia, sotto le
-    # colonne, staccate lungo la strada dove si somigliano di piu' (fra i cappelli), cosi' fra le due non resta l'orlo
-    # scuro della cima delle colonne (Bru, 158: "vanno blendate meglio")
+    # 3b. la cima della parete del corridoio si appoggia sulla fila dei cappelli della parete della stanza (come
+    # nell'esempio 156: la cima piatta e sotto le colonne, coi loro cappelli in fila): dove sopra un cappello c'e' la
+    # cima, l'orlo scuro del cappello (che nel foglio sta contro il buio) prende il colore della cima sopra, cosi' fra
+    # le due non resta una riga nera (Bru, 158 e 160)
     for (ban, x0, a, b) in su_fasce:
-        r0, r1 = max(a, b - (su_s - giu_s) - 6), b - (su_s - giu_s) + 18
+        r0, r1 = b - (su_s - giu_s) - 4, b - (su_s - giu_s) + 8
         xa, xb = max(0, x0), min(W, x0 + B)
-        A = ban[r0 - a:r1 - a, xa - x0:xb - x0]
-        M = muro[r0:r1, xa:xb]
-        diff = ((A[..., :3] - M[..., :3]) ** 2).sum(-1) + ((A[..., 3] > 0) != (M[..., 3] > 0)) * 3e4
-        diff[:7] += 1e7
-        for c, j in enumerate(_taglio(diff.T)):
-            col = A[:j, c]
-            m = col[:, 3] > 0
-            muro[r0:r0 + j, xa + c][m] = col[m]
+        for x in range(xa, xb):
+            for y in range(r0, r1):
+                if muro[y, x, 3] == 0 or muro[y - 1, x, 3] == 0:
+                    continue
+                if muro[y, x, :3] @ LUM < 72 and muro[y - 1, x, :3] @ LUM >= 72:
+                    muro[y, x] = muro[y - 1, x]
     # 4. l'orlo dei cigli sopra le pareti dei corridoi che scendono: dal bordo del pavimento in giu' il ciglio, poi la
     # parete, staccati lungo la strada dove si somigliano di piu' (non una riga dritta)
     for (xa, xb, y) in giunti:

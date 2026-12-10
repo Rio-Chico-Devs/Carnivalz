@@ -1,5 +1,5 @@
 {
- "_nota": "La caverna segreta dietro il grande albero, fatta da strumenti/livelli/caverna.py: a stanze e corridoi squadrati; l'entrata con la luce del giorno dalla bocca, la stanzetta dei cristalli, il corridoio ad angolo, la tana del goblin che stringe la Pietra Quieta.",
+ "_nota": "La caverna segreta dietro il grande albero, fatta da strumenti/livelli/caverna.py: a stanze e corridoi squadrati, al buio (la luce viene dai cristalli e da Lei); l'entrata, la stanzetta dei cristalli, il corridoio ad angolo, la tana del goblin che stringe la Pietra Quieta.",
  "nome": "La caverna segreta",
  "mappa": "caverna.png",
  "scala": 1,
@@ -24,6 +24,200 @@
   -1
  ],
  "grotta": true,
+ "buio": {
+  "ambiente": [
+   68,
+   74,
+   104
+  ],
+  "gradini": 8,
+  "curva": 1.6,
+  "schiaccia": 0.75,
+  "tinta": 0.5,
+  "respiro": [
+   0.08,
+   0.2
+  ],
+  "bagliore": {
+   "raggio": 0.14,
+   "forza": [
+    0.1,
+    0.05
+   ],
+   "respiro": [
+    0.5,
+    1.0
+   ],
+   "cristallo": [
+    0.15,
+    0.45
+   ]
+  },
+  "lei": {
+   "r": 88,
+   "su": 38,
+   "forza": 0.8,
+   "colore": [
+    255,
+    236,
+    206
+   ],
+   "periodo": 3.4,
+   "respiro": [
+    0.04,
+    0.1
+   ]
+  },
+  "nebbia": {
+   "lato": 256,
+   "semi": [
+    777,
+    4242
+   ],
+   "quanto": [
+    0.5,
+    0.32,
+    0.18,
+    0.08
+   ],
+   "veli": [
+    0.025,
+    0.05,
+    0.075,
+    0.1
+   ],
+   "colore": [
+    176,
+    192,
+    218
+   ],
+   "vento": [
+    [
+     5.0,
+     1.0
+    ],
+    [
+     -3.0,
+     0.6
+    ]
+   ],
+   "nelbuio": 0.4
+  },
+  "luci": [
+   {
+    "x": 196,
+    "y": 947,
+    "r": 169,
+    "forza": 1.0,
+    "colore": [
+     146,
+     232,
+     216
+    ],
+    "periodo": 2.4,
+    "fase": 0.0,
+    "pezzo": "pezzi/caverna/cristallo_blu_1.png"
+   },
+   {
+    "x": 884,
+    "y": 826,
+    "r": 160,
+    "forza": 1.0,
+    "colore": [
+     154,
+     239,
+     220
+    ],
+    "periodo": 3.2,
+    "fase": 0.381,
+    "pezzo": "pezzi/caverna/cristallo_blu_2.png"
+   },
+   {
+    "x": 172,
+    "y": 379,
+    "r": 212,
+    "forza": 1.0,
+    "colore": [
+     238,
+     163,
+     205
+    ],
+    "periodo": 2.71,
+    "fase": 0.762,
+    "pezzo": "pezzi/caverna/cristallo_lilla_2.png"
+   },
+   {
+    "x": 508,
+    "y": 390,
+    "r": 174,
+    "forza": 1.0,
+    "colore": [
+     235,
+     159,
+     204
+    ],
+    "periodo": 3.51,
+    "fase": 0.143,
+    "pezzo": "pezzi/caverna/cristallo_lilla_3.png"
+   },
+   {
+    "x": 200,
+    "y": 490,
+    "r": 156,
+    "forza": 1.0,
+    "colore": [
+     149,
+     235,
+     218
+    ],
+    "periodo": 3.01,
+    "fase": 0.524,
+    "pezzo": "pezzi/caverna/cristallo_blu_5.png"
+   },
+   {
+    "x": 1372,
+    "y": 123,
+    "r": 212,
+    "forza": 1.0,
+    "colore": [
+     238,
+     163,
+     205
+    ],
+    "periodo": 2.52,
+    "fase": 0.905,
+    "pezzo": "pezzi/caverna/cristallo_lilla_1.png"
+   },
+   {
+    "x": 1378,
+    "y": 278,
+    "r": 185,
+    "forza": 1.0,
+    "colore": [
+     170,
+     251,
+     228
+    ],
+    "periodo": 3.32,
+    "fase": 0.286,
+    "pezzo": "pezzi/caverna/cristallo_blu_3.png"
+   },
+   {
+    "x": 1262,
+    "y": 130,
+    "r": 156,
+    "forza": 1.0,
+    "colore": [
+     149,
+     235,
+     218
+    ],
+    "periodo": 2.82,
+    "fase": 0.667,
+    "pezzo": "pezzi/caverna/cristallo_blu_4.png"
+   }
+  ]
+ },
  "stanze": [
   {
    "nome": "L'entrata",

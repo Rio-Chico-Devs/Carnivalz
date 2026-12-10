@@ -264,7 +264,7 @@ kbd {
       </div>
       <div class="fila" role="group" aria-label="Luci e ombre">
         <span class="nome">Luci e ombre</span>
-        <button type="button" data-luci="1" aria-pressed="true">Nuvole e sole</button>
+        <button type="button" data-luci="1" aria-pressed="true">Accese</button>
         <button type="button" data-luci="0" aria-pressed="false">Spente</button>
       </div>
       <div class="fila" role="group" aria-label="Fiori">
@@ -1408,6 +1408,186 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.globalCompositeOperation = "source-over";
   }
 
+  // ---------------------------------------------------------------- il buio della caverna
+  // Bru (160): "un effetto buio su tutta la caverna dove la luce provviene solo dai cristalli? non metterne altri, il
+  // personaggio emana una leggera luce anche lui, il buio non deve essere totale, la luce deve pulsare, mettiamo anche
+  // una leggera nebbiolina nella scena". Una mappa della luce grande come la vista, moltiplicata sopra la scena:
+  // dappertutto il buio (blu scuro, non nero); attorno a ogni cristallo e a Lei la luce, a gradini netti come le ombre
+  // (anelli di un pixel preciso, niente sfumato), schiacciata come il pavimento in 3/4, del colore del cristallo. Le
+  // luci respirano: il raggio e la forza vanno e vengono piano, ognuna col suo tempo. Sul cristallo un bagliore che si
+  // somma. Prima del buio la nebbiolina, veli chiari a due toni distesi in orizzontale che scorrono piano: si vede dove
+  // arriva la luce. I numeri sono nella zona (caverna.json, "buio", da caverna.py)
+  const GROTTA = { can: null, cc: null, img: null, d32: null, I: null, R: null, G: null, B: null, W: 0, H: 0, veli: null };
+  function velo(seme, T) {
+    // rumore a valori che si ripete ogni T pixel (tre ottave), piu' largo che alto
+    let s = seme;
+    const caso = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    const ottave = [[4, 9, 0.55], [8, 18, 0.3], [16, 36, 0.15]];
+    const griglie = ottave.map(([nx, ny]) => Float32Array.from({ length: nx * ny }, caso));
+    const liscio = (t) => t * t * (3 - 2 * t);
+    const val = new Float32Array(T * T);
+    for (let y = 0; y < T; y++) {
+      for (let x = 0; x < T; x++) {
+        let v = 0;
+        for (let o = 0; o < ottave.length; o++) {
+          const [nx, ny, w] = ottave[o], Gr = griglie[o];
+          const fx = x / T * nx, fy = y / T * ny, ix = Math.floor(fx), iy = Math.floor(fy);
+          const tx = liscio(fx - ix), ty = liscio(fy - iy);
+          const r0 = (iy % ny) * nx, r1 = ((iy + 1) % ny) * nx, c0 = ix % nx, c1 = (ix + 1) % nx;
+          v += w * ((Gr[r0 + c0] * (1 - tx) + Gr[r0 + c1] * tx) * (1 - ty) + (Gr[r1 + c0] * (1 - tx) + Gr[r1 + c1] * tx) * ty);
+        }
+        val[y * T + x] = v;
+      }
+    }
+    return val;
+  }
+  function veli(N) {
+    const T = N.lato, out = [];
+    N.semi.forEach((seme) => {
+      // a gradini: quanto[i] e' la parte della tessera velata almeno veli[i] (piu' fitto, meno posto)
+      const val = velo(seme, T), ord = Float32Array.from(val).sort();
+      const soglie = N.quanto.map((q) => ord[Math.floor(ord.length * (1 - q))]);
+      const c = document.createElement("canvas");
+      c.width = T; c.height = T;
+      const x = c.getContext("2d"), im = x.createImageData(T, T), d = im.data;
+      for (let k = 0; k < T * T; k++) {
+        let a = 0;
+        for (let i = 0; i < soglie.length; i++) if (val[k] >= soglie[i]) a = N.veli[i];
+        if (!a) continue;
+        d[4 * k] = N.colore[0]; d[4 * k + 1] = N.colore[1]; d[4 * k + 2] = N.colore[2]; d[4 * k + 3] = Math.round(255 * a);
+      }
+      x.putImageData(im, 0, 0);
+      out.push(c);
+    });
+    return out;
+  }
+  function nebbiolina(g, cx, cy, N) {
+    if (!GROTTA.veli) GROTTA.veli = veli(N);
+    GROTTA.veli.forEach((c, i) => {
+      const T = c.width, [vx, vy] = N.vento[i];
+      const ox = Math.floor(OROLOGIO * vx), oy = Math.floor(OROLOGIO * vy);
+      const sx0 = (((ox - cx) % T) + T) % T - T, sy0 = (((oy - cy) % T) + T) % T - T;
+      for (let y = sy0; y < gh; y += T) for (let x = sx0; x < gw; x += T) g.drawImage(c, x, y);
+    });
+  }
+  function bagliore(L, B) {
+    // il bagliore sul cristallo: due anelli tondi del suo colore, da sommare
+    if (L.can) return L.can;
+    const r = Math.max(4, Math.round(L.r * B.bagliore.raggio)), n = 2 * r + 1;
+    const c = document.createElement("canvas");
+    c.width = n; c.height = n;
+    const x = c.getContext("2d"), im = x.createImageData(n, n), d = im.data;
+    for (let y = 0; y < n; y++) {
+      for (let xx = 0; xx < n; xx++) {
+        const dd = Math.hypot(xx - r, y - r) / r;
+        if (dd >= 1) continue;
+        const f = dd < 0.5 ? B.bagliore.forza[0] : B.bagliore.forza[1], k = 4 * (y * n + xx);
+        d[k] = Math.round(L.colore[0] * f); d[k + 1] = Math.round(L.colore[1] * f); d[k + 2] = Math.round(L.colore[2] * f);
+        d[k + 3] = 255;
+      }
+    }
+    x.putImageData(im, 0, 0);
+    L.can = c;
+    return c;
+  }
+  function buioGrotta(g, cx, cy, lx, ly) {
+    const B = Z.buio, W = gw, H = gh;
+    if (!GROTTA.can) { GROTTA.can = document.createElement("canvas"); GROTTA.cc = GROTTA.can.getContext("2d"); }
+    if (GROTTA.W !== W || GROTTA.H !== H) {
+      GROTTA.can.width = W; GROTTA.can.height = H; GROTTA.W = W; GROTTA.H = H;
+      GROTTA.img = GROTTA.cc.createImageData(W, H);
+      GROTTA.d32 = new Uint32Array(GROTTA.img.data.buffer);
+      const N = W * H;
+      GROTTA.I = new Float32Array(N); GROTTA.R = new Float32Array(N); GROTTA.G = new Float32Array(N); GROTTA.B = new Float32Array(N);
+    }
+    if (B.nebbia) nebbiolina(g, cx, cy, B.nebbia);       // prima del buio: si vede dove c'e' luce
+    const [ar, ag, ab] = B.ambiente;
+    GROTTA.d32.fill(((255 << 24) | (ab << 16) | (ag << 8) | ar) >>> 0);
+    // le luci di adesso: il respiro (v da 0 a 1) accorcia il raggio e abbassa la forza
+    const fonti = [], t = OROLOGIO;
+    const respira = (per, fase) => 0.5 + 0.5 * Math.sin(2 * Math.PI * (t / per + fase));
+    for (const L of B.luci) {
+      const v = respira(L.periodo, L.fase);
+      fonti.push([L.x, L.y, L.r * (1 - B.respiro[0] * (1 - v)), L.forza * (1 - B.respiro[1] * (1 - v)), L.colore, v, L]);
+    }
+    if (B.lei) {
+      const E = B.lei, v = respira(E.periodo, 0);
+      fonti.push([lx, ly - E.su, E.r * (1 - E.respiro[0] * (1 - v)), E.forza * (1 - E.respiro[1] * (1 - v)), E.colore, v, null]);
+    }
+    const S = B.schiaccia, I = GROTTA.I, R = GROTTA.R, G = GROTTA.G, Bb = GROTTA.B, k1 = B.tinta;
+    // la caduta della luce col quadrato della distanza (0..1), in una tabella: niente radici e potenze per pixel
+    if (!GROTTA.cade || GROTTA.curva !== B.curva) {
+      GROTTA.curva = B.curva;
+      GROTTA.cade = Float32Array.from({ length: 4097 }, (_, i) => Math.pow(1 - Math.sqrt(i / 4096), B.curva));
+    }
+    const cade = GROTTA.cade;
+    const scatole = [];
+    for (const [fx, fy, r, f, col] of fonti) {
+      const ry = r * S;
+      const x0 = Math.max(0, Math.floor(fx - cx - r)), x1 = Math.min(W - 1, Math.ceil(fx - cx + r));
+      const y0 = Math.max(0, Math.floor(fy - cy - ry)), y1 = Math.min(H - 1, Math.ceil(fy - cy + ry));
+      if (x0 > x1 || y0 > y1) continue;
+      scatole.push([x0, y0, x1, y1]);
+      const tr = 255 + k1 * (col[0] - 255), tg = 255 + k1 * (col[1] - 255), tb = 255 + k1 * (col[2] - 255);
+      for (let y = y0; y <= y1; y++) {
+        const dy = (y + cy + 0.5 - fy) / ry, dy2 = dy * dy;
+        if (dy2 >= 1) continue;
+        for (let x = x0, k = y * W + x0; x <= x1; x++, k++) {
+          const dx = (x + cx + 0.5 - fx) / r, d2 = dx * dx + dy2;
+          if (d2 >= 1) continue;
+          const v = f * cade[(d2 * 4096) | 0];
+          I[k] += v; R[k] += v * tr; G[k] += v * tg; Bb[k] += v * tb;
+        }
+      }
+    }
+    // a gradini netti: la luce si ferma al gradino sotto
+    const Q = B.gradini, d = GROTTA.img.data;
+    for (const [x0, y0, x1, y1] of scatole) {
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0, k = y * W + x0; x <= x1; x++, k++) {
+          const v = I[k];
+          if (v <= 0) continue;
+          const q = Math.min(1, Math.floor(v * Q) / Q);
+          if (q <= 0) continue;
+          const j = 4 * k;
+          d[j] = ar + q * (R[k] / v - ar); d[j + 1] = ag + q * (G[k] / v - ag); d[j + 2] = ab + q * (Bb[k] / v - ab);
+        }
+      }
+    }
+    for (const [x0, y0, x1, y1] of scatole) {
+      for (let y = y0; y <= y1; y++) {
+        const a = y * W + x0, b = y * W + x1 + 1;
+        I.fill(0, a, b); R.fill(0, a, b); G.fill(0, a, b); Bb.fill(0, a, b);
+      }
+    }
+    GROTTA.cc.putImageData(GROTTA.img, 0, 0);
+    g.globalCompositeOperation = "multiply";
+    g.drawImage(GROTTA.can, 0, 0);
+    // il bagliore dei cristalli, che respira con la loro luce: un alone appena, e il cristallo stesso che si accende
+    // (il suo disegno sommato sopra di se')
+    g.globalCompositeOperation = "lighter";
+    const Bg = B.bagliore;
+    for (const [fx, fy, , , , v, L] of fonti) {
+      if (!L) continue;
+      const c = bagliore(L, B);
+      g.globalAlpha = Bg.respiro[0] + (Bg.respiro[1] - Bg.respiro[0]) * v;
+      g.drawImage(c, Math.round(fx - cx) - (c.width >> 1), Math.round(fy - cy) - (c.height >> 1));
+      const p = L.pezzo && Z.pezzi.find((q) => q[0] === L.pezzo), im = p && IM.pezzi[p[0]];
+      if (im) {
+        g.globalAlpha = Bg.cristallo[0] + (Bg.cristallo[1] - Bg.cristallo[0]) * v;
+        g.drawImage(im, p[1] - p[3] - cx, p[2] - p[4] - cy);
+      }
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    // e un poco anche nel buio, sopra il vuoto e le pareti al buio
+    if (B.nebbia && B.nebbia.nelbuio) {
+      g.globalAlpha = B.nebbia.nelbuio;
+      nebbiolina(g, cx, cy, B.nebbia);
+      g.globalAlpha = 1;
+    }
+  }
+
   // ---------------------------------------------------------------- l'erba ai passi
   // A ogni passo sul prato: ai lati del piede due ciuffetti di fili scattano in fuori e si richiudono; l'erba sotto il
   // piede si schiaccia (scende di un gradino lungo la rampa del prato, come le ombre della mappa) e si rialza; tre o
@@ -1821,6 +2001,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     lista.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     for (const voce of lista) voce[3]();
     if (luci) nuvole(g, cx, cy);
+    if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(mondo, 0, 0, gw * sc, gh * sc);
     const b = buio();

@@ -78,6 +78,7 @@ def zona(nome):
         'verso': pianta['verso'],
         'stanze': [{'nome': s['nome'], 'rett': s['rett']} for s in pianta['stanze']],
         'grotta': bool(pianta.get('grotta')),             # sotto terra: niente nuvole e niente sole fra le foglie
+        'buio': pianta.get('buio'),                       # sotto terra: il buio e le luci (caverna.py)
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],

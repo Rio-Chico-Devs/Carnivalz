@@ -131,6 +131,46 @@ def ombra_cose(out, libero, cose):
     return out
 
 
+# ---------------------------------------------------------------- il buio
+# Bru (160): "un effetto buio su tutta la caverna dove la luce provviene solo dai cristalli? non metterne altri, il
+# personaggio emana una leggera luce anche lui, il buio non deve essere totale, la luce deve pulsare, mettiamo anche
+# una leggera nebbiolina nella scena". Qui solo i numeri, la pagina disegna (modello.html, buioGrotta): la luce che
+# resta nel buio (moltiplicata sopra la scena: blu scuro, non nero), i gradini netti della luce, quanto e' schiacciata
+# (il pavimento in 3/4), quanto prende il colore del cristallo, il respiro (quanto si accorcia il raggio e cala la
+# forza), il bagliore sul cristallo, la luce di Lei (piccola, al petto), la nebbiolina. Le luci dei cristalli escono da
+# luci(): una per cristallo, nessun'altra.
+BUIO = {
+    'ambiente': [68, 74, 104],
+    'gradini': 8,
+    'curva': 1.6,
+    'schiaccia': 0.75,
+    'tinta': 0.5,
+    'respiro': [0.08, 0.2],
+    'bagliore': {'raggio': 0.14, 'forza': [0.1, 0.05], 'respiro': [0.5, 1.0], 'cristallo': [0.15, 0.45]},
+    'lei': {'r': 88, 'su': 38, 'forza': 0.8, 'colore': [255, 236, 206], 'periodo': 3.4, 'respiro': [0.04, 0.1]},
+    'nebbia': {'lato': 256, 'semi': [777, 4242], 'quanto': [0.5, 0.32, 0.18, 0.08], 'veli': [0.025, 0.05, 0.075, 0.1],
+               'colore': [176, 192, 218], 'vento': [[5.0, 1.0], [-3.0, 0.6]], 'nelbuio': 0.4},
+}
+
+
+def luci(cose):
+    """la luce di ogni cristallo: al centro del cristallo, grande quanto lui (i cristalli grandi illuminano di piu'),
+    del colore dei suoi pixel chiari; ognuno respira col suo tempo"""
+    out = []
+    for i, (nome, f_, x, y, piede, imp, fa) in enumerate(cose):
+        if not nome.startswith('cristallo'):
+            continue
+        a = np.asarray(Image.open(os.path.join(LIV, f_)).convert('RGBA')).astype(float)
+        px = a[a[..., 3] > 0][:, :3]
+        lum = px @ np.array([0.299, 0.587, 0.114])
+        c = px[lum >= np.percentile(lum, 80)].mean(0)
+        h = a.shape[0]
+        out.append({'x': int(x), 'y': int(round(y - piede[1] + h / 2)), 'r': int(round(115 + 1.8 * h)), 'forza': 1.0,
+                    'colore': [int(round(v)) for v in c], 'periodo': round(2.4 + 1.3 * ((i * 0.618) % 1), 2),
+                    'fase': round((i * 0.381) % 1, 3), 'pezzo': f_})
+    return out
+
+
 def fai(anteprime=None):
     rng = np.random.default_rng(41)
     pav, muro, piedi = tc.caverna(PIANTA, W, H, seme=43)
@@ -206,13 +246,14 @@ def fai(anteprime=None):
         f_.write('\n')
     pianta = {
         "_nota": "La caverna segreta dietro il grande albero, fatta da strumenti/livelli/caverna.py: a stanze e "
-                 "corridoi squadrati; l'entrata con la luce del giorno dalla bocca, la stanzetta dei cristalli, il "
-                 "corridoio ad angolo, la tana del goblin che stringe la Pietra Quieta.",
+                 "corridoi squadrati, al buio (la luce viene dai cristalli e da Lei); l'entrata, la stanzetta dei "
+                 "cristalli, il corridoio ad angolo, la tana del goblin che stringe la Pietra Quieta.",
         "nome": "La caverna segreta",
         "mappa": "caverna.png", "scala": 1, "pixel": 1, "ingrandimento": 2,
         "pezzi": "caverna_pezzi.json", "passi": "caverna_passi.png", "prato": "caverna_prato.png",
         "fiori": "caverna_fiori.json",
         "limiti": [0, 0, W, H], "partenza": [512, 1100], "verso": [0, -1], "grotta": True,
+        "buio": dict(BUIO, luci=luci(cose)),
         "stanze": [{"nome": "L'entrata", "rett": [90, 690, 990, H]},
                    {"nome": "I cristalli", "rett": [50, 260, 620, 690]},
                    {"nome": "Il passaggio", "rett": [640, 420, 1260, 690]},
