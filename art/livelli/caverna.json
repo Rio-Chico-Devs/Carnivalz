@@ -9,6 +9,7 @@
  "passi": "caverna_passi.png",
  "prato": "caverna_prato.png",
  "fiori": "caverna_fiori.json",
+ "luce": "caverna_luce.png",
  "limiti": [
   0,
   0,

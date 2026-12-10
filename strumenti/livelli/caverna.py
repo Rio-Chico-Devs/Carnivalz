@@ -185,6 +185,33 @@ def lontano(libero):
     return m
 
 
+# dove arriva la luce (Bru, 164: "la luce non dovrebbe sovrapporsi alle rocce in quanto sono piu' alte dell'origine
+# della luce, allo stesso modo la luce della protagonista dovrebbe al massimo illuminare la parete ma non la parte
+# superiore dello stage"): tutto il pavimento; la parete che sale dal pavimento (la faccia delle colonne sopra il
+# pavimento, nella stessa colonna di pixel) sempre meno salendo, fino a niente FACCIA pixel sopra (prima dei cappelli);
+# la cima della roccia, le pareti di lato, il ciglio e il vuoto niente. La pagina moltiplica le luci per questa mappa
+FACCIA = 40
+
+
+def dove_luce(op, libero):
+    """quanta luce puo' ricevere ogni pixel della mappa, da 0 a 1"""
+    H_, W_ = op.shape
+    libero = tc._dilata(tc._erodi(libero, 2), 2) & libero     # il pavimento vero: non le fessure fra le rocce
+    lab, gr = tc._componenti(libero)
+    libero = np.isin(lab, np.nonzero(gr >= 2000)[0]) & libero  # ne' le tasche piccole chiuse nella roccia
+    vuoto = ~libero & ~op
+    vuoto = tc._dilata(tc._erodi(vuoto, 2), 2) & vuoto          # il vuoto vero: non le fessure fra le colonne
+    roccia = ~libero & ~vuoto
+    r = np.zeros((H_, W_))
+    r[libero] = 1.0
+    d = np.full(W_, -1)          # per ogni colonna: quanto si e' saliti dall'ultimo pavimento (-1: non sopra il pavimento)
+    for y in range(H_ - 1, -1, -1):
+        d = np.where(libero[y], 0, np.where(roccia[y] & (d >= 0), d + 1, -1))
+        su = roccia[y] & (d > 0) & (d < FACCIA)
+        r[y, su] = (1 - d[su] / FACCIA) ** 1.5
+    return r
+
+
 def luci(cose):
     """la luce di ogni cristallo: al centro del cristallo, grande quanto lui (i cristalli grandi illuminano di piu'),
     del colore dei suoi pixel chiari; ognuna trema col suo tempo"""
@@ -265,6 +292,7 @@ def fai(anteprime=None):
     cammino[:, :22] = 0; cammino[:, -22:] = 0
     rr._salva(cammino, os.path.join(LIV, 'caverna_passi.png'))
     rr._salva(np.zeros((H, W, 4)), os.path.join(LIV, 'caverna_prato.png'))
+    Image.fromarray(np.round(255 * dove_luce(op, libero)).astype(np.uint8), 'L').save(os.path.join(LIV, 'caverna_luce.png'))
     nota = "Scritto da strumenti/livelli/caverna.py: non toccare a mano."
     with open(os.path.join(LIV, 'caverna_fiori.json'), 'w') as f_:
         json.dump({"_nota": nota, "fiori": []}, f_)
@@ -282,7 +310,7 @@ def fai(anteprime=None):
         "nome": "La caverna segreta",
         "mappa": "caverna.png", "scala": 1, "pixel": 1, "ingrandimento": 2,
         "pezzi": "caverna_pezzi.json", "passi": "caverna_passi.png", "prato": "caverna_prato.png",
-        "fiori": "caverna_fiori.json",
+        "fiori": "caverna_fiori.json", "luce": "caverna_luce.png",
         "limiti": [0, 0, W, H], "partenza": [512, 1100], "verso": [0, -1], "grotta": True,
         "buio": dict(BUIO, luci=luci(cose)),
         "stanze": [{"nome": "L'entrata", "rett": [90, 690, 990, H]},

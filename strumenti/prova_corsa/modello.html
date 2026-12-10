@@ -380,7 +380,8 @@ kbd {
     // colori della mappa, per l'erba ai passi (se non si possono leggere, niente erba che salta). I pezzi a
     // fotogrammi (l'acqua del ruscello, il goblin che mangia) e la pozza, disegnata dentro la mappa
     for (const n of Object.keys(D.zone)) {
-      const z = D.zone[n], q = { mappa: await immagine(z.mappa), passi: null, PW: 0, prato: null, mappaPx: null };
+      const z = D.zone[n], q = { mappa: await immagine(z.mappa), passi: null, PW: 0, prato: null, mappaPx: null,
+        luce: z.luce ? await immagine(z.luce) : null };
       try {
         const p = await immagine(z.passi);
         q.passi = maschera(p);
@@ -427,7 +428,7 @@ kbd {
   function usaZona(n) {
     Z = D.zone[n];
     const q = IM.zone[n];
-    IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx;
+    IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx; IM.luce = q.luce;
     limiti();
     FILI = preparaPrateria(q);
     preparaMacchie();
@@ -1559,7 +1560,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const vede = (x0, y0, w, h) => !(x0 >= W || y0 >= H || x0 + w <= 0 || y0 + h <= 0);
     c.imageSmoothingEnabled = false;
     c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
-    c.fillStyle = "rgb(" + B.ambiente.join(",") + ")";
+    c.fillStyle = "#000";                                 // prima le luci sole, poi dove arrivano, poi il buio
     c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = "lighter";
     // le luci dei cristalli, che tremano
@@ -1582,13 +1583,23 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       G = GROTTA.giorno;
       if (vede(G.X0 - cx, G.Y0 - cy, G.w, G.h)) c.drawImage(G.luce, G.X0 - cx, G.Y0 - cy); else G = null;
     }
-    // Lei: la sua luce per terra, sotto i piedi (Bru: "la luce del personaggio deve essere sotto i piedi"), e lei
-    // stessa appena accesa dalla sua luce (la sua sagoma, del colore della luce: non si accende cio' che ha attorno)
-    if (B.lei) {
-      const E = B.lei;
+    // Lei: la sua luce per terra, sotto i piedi (Bru: "la luce del personaggio deve essere sotto i piedi")
+    const E = B.lei;
+    if (E) {
       if (!E.luce) E.luce = luceFonte(E.r, E.schiaccia, E.colore, B, E.anelli);
       const sp = E.luce;
       c.drawImage(sp, Math.round(lx - cx) - (sp.width >> 1), Math.round(ly - cy) - (sp.height >> 1));
+    }
+    // dove arriva la luce (Bru, 164: "la luce non dovrebbe sovrapporsi alle rocce in quanto sono piu' alte
+    // dell'origine della luce ... al massimo illuminare la parete ma non la parte superiore dello stage"): il
+    // pavimento, e la parete che sale dal pavimento sempre meno salendo; la cima della roccia, i lati, il ciglio no
+    if (IM.luce) {
+      c.globalCompositeOperation = "multiply";
+      c.drawImage(IM.luce, LX0 - cx, LY0 - cy);
+      c.globalCompositeOperation = "lighter";
+    }
+    // e lei stessa appena accesa dalla sua luce (la sua sagoma, del colore della luce), sopra a qualunque cosa stia
+    if (E) {
       const sg = GROTTA.sag, sx = GROTTA.sc, [ar, ag, ab] = B.ambiente, k1 = B.tinta;
       sx.globalCompositeOperation = "source-over";
       sx.clearRect(0, 0, sg.width, sg.height);
@@ -1601,6 +1612,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       c.drawImage(sg, lx - cx - 100, ly - cy - 190);
       c.globalAlpha = 1;
     }
+    // il buio che resta dappertutto
+    c.fillStyle = "rgb(" + B.ambiente.join(",") + ")";
+    c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = "source-over";
     g.globalCompositeOperation = "multiply";
     g.drawImage(GROTTA.can, 0, 0);
