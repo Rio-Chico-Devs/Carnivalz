@@ -1417,7 +1417,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   // luci respirano: il raggio e la forza vanno e vengono piano, ognuna col suo tempo. Sul cristallo un bagliore che si
   // somma. Prima del buio la nebbiolina, veli chiari a due toni distesi in orizzontale che scorrono piano: si vede dove
   // arriva la luce. I numeri sono nella zona (caverna.json, "buio", da caverna.py)
-  const GROTTA = { can: null, cc: null, sag: null, sc: null, W: 0, H: 0, veli: null };
+  const GROTTA = { can: null, cc: null, sag: null, sc: null, W: 0, H: 0, veli: null, giorno: null };
   function velo(seme, T) {
     // rumore a valori che si ripete ogni T pixel (tre ottave), piu' largo che alto
     let s = seme;
@@ -1470,29 +1470,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       for (let y = sy0; y < gh; y += T) for (let x = sx0; x < gw; x += T) g.drawImage(c, x, y);
     });
   }
-  function bagliore(L, B) {
-    // il bagliore sul cristallo: due anelli tondi del suo colore, da sommare
-    if (L.can) return L.can;
-    const r = Math.max(4, Math.round(L.r * B.bagliore.raggio)), n = 2 * r + 1;
-    const c = document.createElement("canvas");
-    c.width = n; c.height = n;
-    const x = c.getContext("2d"), im = x.createImageData(n, n), d = im.data;
-    for (let y = 0; y < n; y++) {
-      for (let xx = 0; xx < n; xx++) {
-        const dd = Math.hypot(xx - r, y - r) / r;
-        if (dd >= 1) continue;
-        const f = dd < 0.5 ? B.bagliore.forza[0] : B.bagliore.forza[1], k = 4 * (y * n + xx);
-        d[k] = Math.round(L.colore[0] * f); d[k + 1] = Math.round(L.colore[1] * f); d[k + 2] = Math.round(L.colore[2] * f);
-        d[k + 3] = 255;
-      }
-    }
-    x.putImageData(im, 0, 0);
-    L.can = c;
-    return c;
-  }
-  function luceFonte(r, S, col, B) {
-    // la luce di una fonte, fatta una volta sola: anelli netti (gradini) di quanto la sua luce piena, del suo colore,
-    // supera il buio; si somma sopra il buio, un poco piu' piccola e piu' debole quando respira
+  function luceFonte(r, S, col, B, f) {
+    // la luce di una fonte, fatta una volta sola per ogni posa del respiro: anelli netti (gradini) di quanto la sua
+    // luce, del suo colore, supera il buio (f: quanto e' forte in questa posa); si somma sopra il buio
     const [ar, ag, ab] = B.ambiente, k1 = B.tinta, Q = B.gradini;
     const tr = 255 + k1 * (col[0] - 255) - ar, tg = 255 + k1 * (col[1] - 255) - ag, tb = 255 + k1 * (col[2] - 255) - ab;
     const rx = Math.ceil(r), ry = Math.ceil(r * S), w = 2 * rx + 1, h = 2 * ry + 1;
@@ -1504,7 +1484,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       for (let xx = 0; xx < w; xx++) {
         const dx = (xx - rx) / r, d2 = dx * dx + dy * dy;
         if (d2 >= 1) continue;
-        const q = Math.floor(Math.pow(1 - Math.sqrt(d2), B.curva) * Q) / Q;
+        const q = Math.floor(f * Math.pow(1 - Math.sqrt(d2), B.curva) * Q) / Q;
         if (q <= 0) continue;
         const k = 4 * (y * w + xx);
         d[k] = Math.round(q * tr); d[k + 1] = Math.round(q * tg); d[k + 2] = Math.round(q * tb); d[k + 3] = 255;
@@ -1513,8 +1493,81 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     x.putImageData(im, 0, 0);
     return c;
   }
+  function pose(F, S, B, resp) {
+    // le pose del respiro di una luce: dalla piu' piccola e debole alla piena
+    const P = B.pose;
+    return Array.from({ length: P }, (_, k) => {
+      const v = k / (P - 1);
+      return luceFonte(F.r * (1 - resp[0] * (1 - v)), S, F.colore, B, F.forza * (1 - resp[1] * (1 - v)));
+    });
+  }
+  function giornoFatto(Gd, B) {
+    // la luce del giorno che entra dalla bocca (Bru: "vicino all'entrata simula la luce che entra da fuori"), fatta una
+    // volta sola: nel corridoio piena in fondo (verso fuori) e un poco meno in cima; dalla cima del corridoio si allarga
+    // nella stanza ad anelli schiacciati, come le altre luci, e cala; a gradini netti. I raggi (tre pose, che si
+    // accendono a turno: due toni, a gradini lungo il raggio, solo dentro la luce) e dove sta la polvere che ci galleggia
+    const [bx0, bx1, by0, by1] = Gd.bocca, xm = (bx0 + bx1) / 2, hw0 = (bx1 - bx0) / 2 + Gd.bordo, sf = Gd.sfuma;
+    const [rx, ry] = Gd.stanza;
+    const X0 = Math.floor(xm - rx), X1 = Math.ceil(xm + rx), Y0 = by0 - ry, Y1 = by1;
+    const w = X1 - X0, h = Y1 - Y0, forza = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const wy = Y0 + y + 0.5;
+      for (let x = 0; x < w; x++) {
+        const wx = X0 + x + 0.5;
+        let i = 0;
+        if (wy >= by0) {
+          i = (Gd.forza[1] + (Gd.forza[0] - Gd.forza[1]) * (wy - by0) / (by1 - by0)) *
+            Math.min(1, Math.max(0, (hw0 - Math.abs(wx - xm)) / sf));
+        }
+        const dx = (wx - xm) / rx, dy = (by0 - wy) / ry, d = Math.sqrt(dx * dx + Math.max(0, dy) * Math.max(0, dy));
+        if (d < 1 && (wy < by0 || Math.abs(wx - xm) < hw0)) i = Math.max(i, Gd.forza[1] * Math.pow(1 - d, Gd.curva));
+        forza[y * w + x] = i;
+      }
+    }
+    const tela = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+    const [ar, ag, ab] = B.ambiente, k1 = Gd.tinta, Q = Gd.gradini;
+    const t3 = [0, 1, 2].map((j) => 255 + k1 * (Gd.colore[j] - 255) - B.ambiente[j]);
+    const luce = tela(), lx_ = luce.getContext("2d"), li = lx_.createImageData(w, h);
+    for (let k = 0; k < w * h; k++) {
+      const q = Math.floor(forza[k] * Q) / Q;
+      if (q <= 0) continue;
+      li.data[4 * k] = Math.round(q * t3[0]); li.data[4 * k + 1] = Math.round(q * t3[1]);
+      li.data[4 * k + 2] = Math.round(q * t3[2]); li.data[4 * k + 3] = 255;
+    }
+    lx_.putImageData(li, 0, 0);
+    const raggi = [0, 1, 2].map((fr) => {
+      const c = tela(), x_ = c.getContext("2d"), im = x_.createImageData(w, h), d = im.data;
+      Gd.raggi.forEach(([pend, xb, lw, ll], j) => {
+        const m = [1, 0.7, 0.45][(fr + j) % 3];
+        for (let y = 0; y < h; y++) {
+          const t = by1 - (Y0 + y + 0.5);
+          if (t < 0 || t > ll) continue;
+          const xc = xb + pend * t, liv = Math.ceil(3 * (1 - t / ll)) / 3;
+          for (let x = Math.max(0, Math.floor(xc - lw / 2 - X0)); x <= Math.min(w - 1, Math.ceil(xc + lw / 2 - X0)); x++) {
+            const dx = Math.abs(X0 + x + 0.5 - xc), k = y * w + x;
+            if (dx > lw / 2 || forza[k] <= 0) continue;
+            const a = (dx <= lw / 4 ? 1 : 0.55) * liv * m;
+            for (let ch = 0; ch < 3; ch++) d[4 * k + ch] = Math.max(d[4 * k + ch], Math.round(Gd.raggio[ch] * a));
+            d[4 * k + 3] = 255;
+          }
+        }
+      });
+      x_.putImageData(im, 0, 0);
+      return c;
+    });
+    let sm = 99;
+    const caso = () => ((sm = (sm * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    const polvere = [];
+    for (let n = 0; polvere.length < Gd.polvere && n < 5000; n++) {
+      const x = X0 + caso() * w, y = Y0 + caso() * h;
+      if (forza[Math.floor(y - Y0) * w + Math.floor(x - X0)] < 0.35) continue;
+      polvere.push({ x, y, f: caso() * 6.283, T: 2 + caso() * 3, b: 1 + caso() * 2 });
+    }
+    return { luce, raggi, polvere, X0, Y0, w, h, forza };
+  }
   function buioGrotta(g, cx, cy, lx, ly) {
-    // tutto con disegni gia' pronti (le luci sono fatte una volta sola): niente conti pixel per pixel a ogni giro
+    // tutto con disegni gia' pronti (le luci sono fatte una volta sola, una per posa del respiro): niente conti pixel
+    // per pixel a ogni giro. Il respiro va a pose (gradini), non sfumato: come un'animazione disegnata
     const B = Z.buio, W = gw, H = gh;
     if (!GROTTA.can) {
       GROTTA.can = document.createElement("canvas"); GROTTA.cc = GROTTA.can.getContext("2d");
@@ -1523,33 +1576,39 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     if (GROTTA.W !== W || GROTTA.H !== H) { GROTTA.can.width = W; GROTTA.can.height = H; GROTTA.W = W; GROTTA.H = H; }
     if (B.nebbia) nebbiolina(g, cx, cy, B.nebbia);       // prima del buio: si vede dove c'e' luce
-    const c = GROTTA.cc, t = OROLOGIO;
-    const respira = (per, fase) => 0.5 + 0.5 * Math.sin(2 * Math.PI * (t / per + fase));
+    const c = GROTTA.cc, t = OROLOGIO, P = B.pose;
+    const posa = (per, fase) => Math.round((P - 1) * (0.5 + 0.5 * Math.sin(2 * Math.PI * (t / per + fase))));
+    const vede = (x0, y0, w, h) => !(x0 >= W || y0 >= H || x0 + w <= 0 || y0 + h <= 0);
     c.imageSmoothingEnabled = false;
     c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
     c.fillStyle = "rgb(" + B.ambiente.join(",") + ")";
     c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = "lighter";
-    // le luci dei cristalli: il respiro (v da 0 a 1) accorcia il raggio e abbassa la forza
+    // le luci dei cristalli
     const accesi = [];
     for (const L of B.luci) {
-      if (!L.luce) L.luce = luceFonte(L.r, B.schiaccia, L.colore, B);
-      const v = respira(L.periodo, L.fase), s = 1 - B.respiro[0] * (1 - v);
-      const w = Math.round(L.luce.width * s), h = Math.round(L.luce.height * s);
-      const x0 = Math.round(L.x - cx - w / 2), y0 = Math.round(L.y - cy - h / 2);
-      if (x0 >= W || y0 >= H || x0 + w <= 0 || y0 + h <= 0) continue;
-      c.globalAlpha = L.forza * (1 - B.respiro[1] * (1 - v));
-      c.drawImage(L.luce, x0, y0, w, h);
-      accesi.push([L, v]);
+      const k = posa(L.periodo, L.fase), rx = Math.ceil(L.r), ry = Math.ceil(L.r * B.schiaccia);
+      if (!vede(L.x - rx - cx, L.y - ry - cy, 2 * rx + 1, 2 * ry + 1)) continue;
+      if (!L.luci) L.luci = pose(L, B.schiaccia, B, B.respiro);
+      const sp = L.luci[k];
+      c.drawImage(sp, Math.round(L.x - cx) - (sp.width >> 1), Math.round(L.y - cy) - (sp.height >> 1));
+      accesi.push([L, k]);
+    }
+    // la luce del giorno dalla bocca
+    const Gd = B.giorno;
+    let G = null;
+    if (Gd) {
+      if (!GROTTA.giorno) GROTTA.giorno = giornoFatto(Gd, B);
+      G = GROTTA.giorno;
+      if (vede(G.X0 - cx, G.Y0 - cy, G.w, G.h)) c.drawImage(G.luce, G.X0 - cx, G.Y0 - cy); else G = null;
     }
     // Lei: la sua luce per terra, sotto i piedi (Bru: "la luce del personaggio deve essere sotto i piedi"), e lei
     // stessa appena accesa dalla sua luce (la sua sagoma, del colore della luce: non si accende cio' che ha attorno)
     if (B.lei) {
-      const E = B.lei, v = respira(E.periodo, 0), s = 1 - E.respiro[0] * (1 - v);
-      if (!E.luce) E.luce = luceFonte(E.r, E.schiaccia, E.colore, B);
-      const w = Math.round(E.luce.width * s), h = Math.round(E.luce.height * s);
-      c.globalAlpha = E.forza * (1 - E.respiro[1] * (1 - v));
-      c.drawImage(E.luce, Math.round(lx - cx - w / 2), Math.round(ly - cy - h / 2), w, h);
+      const E = B.lei, k = posa(E.periodo, 0);
+      if (!E.luci) E.luci = pose(E, E.schiaccia, B, E.respiro);
+      const sp = E.luci[k];
+      c.drawImage(sp, Math.round(lx - cx) - (sp.width >> 1), Math.round(ly - cy) - (sp.height >> 1));
       const sg = GROTTA.sag, sx = GROTTA.sc, [ar, ag, ab] = B.ambiente, k1 = B.tinta;
       sx.globalCompositeOperation = "source-over";
       sx.clearRect(0, 0, sg.width, sg.height);
@@ -1558,29 +1617,43 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       sx.fillStyle = "rgb(" + Math.round(255 + k1 * (E.colore[0] - 255) - ar) + "," +
         Math.round(255 + k1 * (E.colore[1] - 255) - ag) + "," + Math.round(255 + k1 * (E.colore[2] - 255) - ab) + ")";
       sx.fillRect(0, 0, sg.width, sg.height);
-      c.globalAlpha = E.corpo * (1 - E.respiro[1] * (1 - v));
+      c.globalAlpha = E.corpo;
       c.drawImage(sg, lx - cx - 100, ly - cy - 190);
+      c.globalAlpha = 1;
     }
-    c.globalAlpha = 1;
     c.globalCompositeOperation = "source-over";
     g.globalCompositeOperation = "multiply";
     g.drawImage(GROTTA.can, 0, 0);
-    // il bagliore dei cristalli, che respira con la loro luce: un alone appena, e il cristallo stesso che si accende
-    // (il suo disegno sommato sopra di se')
+    // il bagliore dei cristalli (Bru: "il glow fallo piu' pixel art"): l'alone che il cristallo ha nel foglio di Bru, in
+    // luce del suo colore, a tre toni netti, nella posa del respiro; e il cristallo stesso che si accende, a gradini
     g.globalCompositeOperation = "lighter";
     const Bg = B.bagliore;
-    for (const [L, v] of accesi) {
-      const cb = bagliore(L, B);
-      g.globalAlpha = Bg.respiro[0] + (Bg.respiro[1] - Bg.respiro[0]) * v;
-      g.drawImage(cb, Math.round(L.x - cx) - (cb.width >> 1), Math.round(L.y - cy) - (cb.height >> 1));
+    for (const [L, k] of accesi) {
+      if (L.alone_img) {
+        if (!L.aloneIm) { L.aloneIm = new Image(); L.aloneIm.src = L.alone_img; }
+        const A = L.aloneIm, aw = L.alone_w;
+        if (A.complete && A.naturalWidth) g.drawImage(A, k * aw, 0, aw, A.height, L.alone_xy[0] - cx, L.alone_xy[1] - cy, aw, A.height);
+      }
       if (L.pezzo && L.p === undefined) L.p = Z.pezzi.find((q) => q[0] === L.pezzo) || null;
       const im = L.p && IM.pezzi[L.p[0]];
       if (im) {
-        g.globalAlpha = Bg.cristallo[0] + (Bg.cristallo[1] - Bg.cristallo[0]) * v;
+        g.globalAlpha = Bg.cristallo[0] + (Bg.cristallo[1] - Bg.cristallo[0]) * k / (P - 1);
         g.drawImage(im, L.p[1] - L.p[3] - cx, L.p[2] - L.p[4] - cy);
+        g.globalAlpha = 1;
       }
     }
-    g.globalAlpha = 1;
+    // i raggi del giorno, che si accendono a turno, e la polvere che ci galleggia e luccica
+    if (G) {
+      g.drawImage(G.raggi[Math.floor(t / Gd.cambio) % 3], G.X0 - cx, G.Y0 - cy);
+      g.fillStyle = "rgb(" + Gd.polvere_colore.join(",") + ")";
+      for (const m of G.polvere) {
+        if (Math.sin(t * 1.3 + m.f * 2) < 0.15) continue;
+        const x = Math.round(m.x + m.b * Math.sin(t / m.T * 6.283 + m.f)), y = Math.round(m.y + 3 * Math.sin(t / (m.T * 1.7) + m.f));
+        const xi = x - G.X0, yi = y - G.Y0;
+        if (xi < 0 || yi < 0 || xi >= G.w || yi >= G.h || G.forza[yi * G.w + xi] < 0.3) continue;
+        g.fillRect(x - cx, y - cy, 1, 1);
+      }
+    }
     g.globalCompositeOperation = "source-over";
     // e la nebbiolina un poco anche nel buio, sopra il vuoto e le pareti al buio
     if (B.nebbia && B.nebbia.nelbuio) {

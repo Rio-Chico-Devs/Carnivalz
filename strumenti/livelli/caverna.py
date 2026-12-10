@@ -139,26 +139,79 @@ def ombra_cose(out, libero, cose):
 # una leggera nebbiolina nella scena". Qui solo i numeri, la pagina disegna (modello.html, buioGrotta): la luce che
 # resta nel buio (moltiplicata sopra la scena: blu scuro, non nero), i gradini netti della luce, quanto e' schiacciata
 # (il pavimento in 3/4), quanto prende il colore del cristallo, il respiro (quanto si accorcia il raggio e cala la
-# forza), il bagliore sul cristallo, la luce di Lei (piccola, per terra sotto i piedi, piu' schiacciata; 'corpo': quanto
-# lei stessa ne e' accesa), la nebbiolina. Le luci dei cristalli escono da luci(): una per cristallo, nessun'altra.
+# forza, in 'pose' pose a gradini, come un'animazione disegnata), quanto si accende il cristallo stesso, la luce di Lei
+# (piccola, per terra sotto i piedi, piu' schiacciata; 'corpo': quanto lei stessa ne e' accesa), la luce del giorno
+# che entra dalla bocca (Bru: "vicino all'entrata simula la luce che entra da fuori": piena in fondo al corridoio, a
+# ventaglio nella stanza, coi raggi pendenti e la polvere), la nebbiolina. Le luci dei cristalli e il loro bagliore
+# escono da luci(): una per cristallo, nessun'altra.
 BUIO = {
     'ambiente': [68, 74, 104],
-    'gradini': 8,
-    'curva': 1.6,
+    'gradini': 5,
+    'curva': 1.2,
     'schiaccia': 0.75,
     'tinta': 0.5,
+    'pose': 4,
     'respiro': [0.08, 0.2],
-    'bagliore': {'raggio': 0.14, 'forza': [0.1, 0.05], 'respiro': [0.5, 1.0], 'cristallo': [0.15, 0.45]},
+    'bagliore': {'cristallo': [0.15, 0.45]},
     'lei': {'r': 80, 'schiaccia': 0.6, 'forza': 0.85, 'corpo': 0.5, 'colore': [255, 236, 206], 'periodo': 3.4,
             'respiro': [0.04, 0.1]},
+    'giorno': {'bocca': [480, 544, 992, 1120], 'stanza': [190, 150], 'bordo': 10, 'sfuma': 14,
+               'forza': [1.0, 0.75], 'curva': 1.1, 'colore': [255, 242, 210], 'tinta': 0.45, 'gradini': 5,
+               'raggi': [[-0.24, 506, 20, 250], [-0.24, 534, 12, 200]],
+               'raggio': [30, 28, 20], 'cambio': 0.45, 'polvere': 18, 'polvere_colore': [96, 88, 64]},
     'nebbia': {'lato': 256, 'semi': [777, 4242], 'quanto': [0.5, 0.32, 0.18, 0.08], 'veli': [0.025, 0.05, 0.075, 0.1],
                'colore': [176, 192, 218], 'vento': [[5.0, 1.0], [-3.0, 0.6]], 'nelbuio': 0.4},
 }
 
 
-def luci(cose):
+# il bagliore dei cristalli (Bru: "il glow fallo piu' pixel art"): la forma e' l'alone che ogni cristallo ha nel foglio
+# di Bru (quello che il pezzo nel gioco non ha: ricolora, 'alone'), in luce del colore del cristallo, a tre toni netti:
+# il giro di un pixel attaccato al cristallo il piu' chiaro, poi il resto dell'alone, poi fuori un giro debole largo da
+# uno a 'fuori' pixel. 'pose' pose del respiro, dalla piu' spenta alla piu' accesa ('chiaro': quanto, in tutto)
+ALONE = {'pose': 4, 'fuori': 4, 'toni': [0.45, 0.25, 0.12], 'chiaro': [0.65, 1.0]}
+
+
+def _cresce(m, k):
+    """m piu' largo di k pixel, tondo (un passo a croce e uno a quadrato, a turno)"""
+    for i in range(k):
+        e = m.copy()
+        e[1:] |= m[:-1]; e[:-1] |= m[1:]; e[:, 1:] |= m[:, :-1]; e[:, :-1] |= m[:, 1:]
+        if i % 2:
+            e[1:, 1:] |= m[:-1, :-1]; e[1:, :-1] |= m[:-1, 1:]; e[:-1, 1:] |= m[1:, :-1]; e[:-1, :-1] |= m[1:, 1:]
+        m = e
+    return m
+
+
+def alone(n, nome, colore):
+    """le pose del bagliore del cristallo 'nome' (dal pezzo del foglio n), una accanto all'altra; da sommare sopra la
+    scena al buio. Torna il file e quanto e' piu' largo per parte (il cristallo sta in mezzo)"""
+    a = np.asarray(Image.open(os.path.join(OGG, CAT[n]['file'])).convert('RGBA'))
+    cr = np.asarray(Image.open(os.path.join(NUOVI, nome + '.png')).convert('RGBA'))[..., 3] > 0
+    D, K = ALONE['fuori'], ALONE['pose']
+    h, w = cr.shape
+    P = np.zeros((h + 2 * D, w + 2 * D), bool)
+    C = P.copy()
+    P[D:D + h, D:D + w] = a[..., 3] > 0
+    C[D:D + h, D:D + w] = cr
+    alo = P & ~C
+    attaccato = alo & _cresce(C, 1)
+    pose = []
+    for k in range(K):
+        s = ALONE['chiaro'][0] + (ALONE['chiaro'][1] - ALONE['chiaro'][0]) * k / (K - 1)
+        fuori = _cresce(P | C, 1 + k * (D - 1) // (K - 1)) & ~P & ~C
+        im = np.zeros(P.shape + (4,), float)
+        for m, t in ((fuori, ALONE['toni'][2]), (alo & ~attaccato, ALONE['toni'][1]), (attaccato, ALONE['toni'][0])):
+            im[m, :3] = np.round(np.array(colore, float) * t * s)
+            im[m, 3] = 255
+        pose.append(im)
+    f_ = nome + '_alone.png'
+    Image.fromarray(np.concatenate(pose, axis=1).astype(np.uint8), 'RGBA').save(os.path.join(NUOVI, f_))
+    return REL + f_, D
+
+
+def luci(cose, fonti):
     """la luce di ogni cristallo: al centro del cristallo, grande quanto lui (i cristalli grandi illuminano di piu'),
-    del colore dei suoi pixel chiari; ognuno respira col suo tempo"""
+    del colore dei suoi pixel chiari; ognuno respira col suo tempo; e il suo bagliore (alone)"""
     out = []
     for i, (nome, f_, x, y, piede, imp, fa) in enumerate(cose):
         if not nome.startswith('cristallo'):
@@ -166,11 +219,14 @@ def luci(cose):
         a = np.asarray(Image.open(os.path.join(LIV, f_)).convert('RGBA')).astype(float)
         px = a[a[..., 3] > 0][:, :3]
         lum = px @ np.array([0.299, 0.587, 0.114])
-        c = px[lum >= np.percentile(lum, 80)].mean(0)
-        h = a.shape[0]
+        c = [int(round(v)) for v in px[lum >= np.percentile(lum, 80)].mean(0)]
+        h, w = a.shape[:2]
+        fa_, D = alone(fonti[nome], nome, c)
         out.append({'x': int(x), 'y': int(round(y - piede[1] + h / 2)), 'r': int(round(115 + 1.8 * h)), 'forza': 1.0,
-                    'colore': [int(round(v)) for v in c], 'periodo': round(2.4 + 1.3 * ((i * 0.618) % 1), 2),
-                    'fase': round((i * 0.381) % 1, 3), 'pezzo': f_})
+                    'colore': c, 'periodo': round(2.4 + 1.3 * ((i * 0.618) % 1), 2),
+                    'fase': round((i * 0.381) % 1, 3), 'pezzo': f_,
+                    'alone': fa_, 'alone_xy': [int(x - piede[0] - D), int(y - piede[1] - D)], 'alone_w': int(w + 2 * D),
+                    'alone_pose': ALONE['pose']})
     return out
 
 
@@ -189,12 +245,14 @@ def fai(anteprime=None):
     # ---- le cose in piedi
     os.makedirs(NUOVI, exist_ok=True)
     cose = []      # (nome, file, x, y del piede, piede nel disegno, impronta, fa luce)
+    fonti = {}     # nome -> il pezzo del foglio da cui viene
 
     def metti(n, x, y, sost=None, alone=False, imp=None, luce=False, nome=None, di_legno=False):
         a, piede = ricolora(n, sost, alone)
         if di_legno:
             a = tc.legno(a)
         nome = nome or n
+        fonti[nome] = n
         _salva(nome, a, piede)
         w_ = a.shape[1]
         cose.append((nome, REL + nome + '.png', x, y, piede, imp if imp is not None else (max(6, w_ * 0.3), 5), luce))
@@ -254,7 +312,7 @@ def fai(anteprime=None):
         "pezzi": "caverna_pezzi.json", "passi": "caverna_passi.png", "prato": "caverna_prato.png",
         "fiori": "caverna_fiori.json",
         "limiti": [0, 0, W, H], "partenza": [512, 1100], "verso": [0, -1], "grotta": True,
-        "buio": dict(BUIO, luci=luci(cose)),
+        "buio": dict(BUIO, luci=luci(cose, fonti)),
         "stanze": [{"nome": "L'entrata", "rett": [90, 690, 990, H]},
                    {"nome": "I cristalli", "rett": [50, 260, 620, 690]},
                    {"nome": "Il passaggio", "rett": [640, 420, 1260, 690]},
