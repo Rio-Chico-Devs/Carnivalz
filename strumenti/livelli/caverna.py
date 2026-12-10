@@ -2,7 +2,7 @@
 guardava lo slime; la vede solo chi osserva la scena. A stanze e corridoi squadrati, come un dungeon (Bru: "percorsi
 lineari con aree piu' grandi ogni tanto"): dalla bocca un corridoio dritto sale all'entrata; a nord un corridoio porta
 alla stanzetta dei cristalli; a est un corridoio ad angolo retto sale alla tana, dove un goblin stringe una pietra che
-brilla (la Pietra Quieta) in mezzo alla roba che ha trascinato fin qui (due cartelli strappati dal sentiero).
+brilla (la Pietra Quieta).
 
 Fatta con le tessere del foglio 152 di Bru (tessere_caverna.py: "dentro edifici e caverne ... lo stesso identico
 tileset ... UGUALE"), coi colori del foglio, e con le pareti spesse dei fogli 155 e 156:
@@ -14,7 +14,9 @@ tileset ... UGUALE"), coi colori del foglio, e con le pareti spesse dei fogli 15
   pareti spesse due celle (la cima piatta e la cresta con la faccia di colonne); gli angoli delle stanze e delle curve
   dei corridoi tondi, coi pezzi d'angolo del foglio; al piede delle pareti l'ombra del foglio;
 - le stanze lontane fra loro, coi corridoi in mezzo (Bru: "distanzia un po gli spazi aperti");
-- i cristalli, i cartelli e il goblin con la sua pietra, ognuno con la sua ombra sul pavimento.
+- i cristalli e il goblin con la sua pietra, ognuno con la sua ombra sul pavimento (Bru: "rimuovi i segnali di
+  legno");
+- al buio: la luce viene solo dai cristalli e da Lei, che respira, con la nebbiolina (BUIO, qui sotto).
 
   python3 strumenti/livelli/caverna.py [cartella_anteprime]
 Scrive art/livelli/caverna.png, _passi.png, _prato.png, _fiori.json, _pezzi.json, .json; i pezzi in
@@ -137,8 +139,8 @@ def ombra_cose(out, libero, cose):
 # una leggera nebbiolina nella scena". Qui solo i numeri, la pagina disegna (modello.html, buioGrotta): la luce che
 # resta nel buio (moltiplicata sopra la scena: blu scuro, non nero), i gradini netti della luce, quanto e' schiacciata
 # (il pavimento in 3/4), quanto prende il colore del cristallo, il respiro (quanto si accorcia il raggio e cala la
-# forza), il bagliore sul cristallo, la luce di Lei (piccola, al petto), la nebbiolina. Le luci dei cristalli escono da
-# luci(): una per cristallo, nessun'altra.
+# forza), il bagliore sul cristallo, la luce di Lei (piccola, per terra sotto i piedi, piu' schiacciata; 'corpo': quanto
+# lei stessa ne e' accesa), la nebbiolina. Le luci dei cristalli escono da luci(): una per cristallo, nessun'altra.
 BUIO = {
     'ambiente': [68, 74, 104],
     'gradini': 8,
@@ -147,7 +149,8 @@ BUIO = {
     'tinta': 0.5,
     'respiro': [0.08, 0.2],
     'bagliore': {'raggio': 0.14, 'forza': [0.1, 0.05], 'respiro': [0.5, 1.0], 'cristallo': [0.15, 0.45]},
-    'lei': {'r': 88, 'su': 38, 'forza': 0.8, 'colore': [255, 236, 206], 'periodo': 3.4, 'respiro': [0.04, 0.1]},
+    'lei': {'r': 80, 'schiaccia': 0.6, 'forza': 0.85, 'corpo': 0.5, 'colore': [255, 236, 206], 'periodo': 3.4,
+            'respiro': [0.04, 0.1]},
     'nebbia': {'lato': 256, 'semi': [777, 4242], 'quanto': [0.5, 0.32, 0.18, 0.08], 'veli': [0.025, 0.05, 0.075, 0.1],
                'colore': [176, 192, 218], 'vento': [[5.0, 1.0], [-3.0, 0.6]], 'nelbuio': 0.4},
 }
@@ -204,12 +207,10 @@ def fai(anteprime=None):
     metti('caverna_29', 172, 404, lilla, True, luce=True, nome='cristallo_lilla_2')
     metti('caverna_37', 508, 404, lilla, True, luce=True, nome='cristallo_lilla_3')
     metti('caverna_38', 200, 500, blu, True, luce=True, nome='cristallo_blu_5')
-    # la tana (pavimento x 928-1408, y 96-320): i cristalli grandi, la roba trascinata
+    # la tana (pavimento x 928-1408, y 96-320): i cristalli grandi
     metti('caverna_29', 1372, 148, lilla, True, luce=True, nome='cristallo_lilla_1')
     metti('caverna_27', 1378, 296, blu, True, luce=True, nome='cristallo_blu_3')
     metti('caverna_38', 1262, 140, blu, True, luce=True, nome='cristallo_blu_4')
-    metti('caverna_46', 1288, 226, {}, nome='cartello_rubato_1', di_legno=True)
-    metti('caverna_65', 1320, 236, {}, nome='cartello_rubato_2', di_legno=True)
     # il goblin, di spalle, chino sulla pietra che brilla (la stringe davanti a se')
     GX, GY = 1196, 214
     a, piede = pietra_quieta()
