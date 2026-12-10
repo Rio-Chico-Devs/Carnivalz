@@ -140,7 +140,7 @@ def fai(anteprime=None):
     out[:] = tc.NERO                                      # il vuoto
     fonti = [tc.blocco(n)[0][3:-3, 3:-3, :3] for n in ('pavimento_1', 'pavimento_2')]
     out[pav] = tc.trama(fonti, W, H, rng, dove=pav)[pav]
-    tc.ombra_piede(out, libero, piedi)
+    tc.ombra_piede(out, libero, tc.roccia_grande(op))     # l'ombra al piede della roccia
     out[op] = muro[op, :3]
     tc.sfumatura(out, op, ~pav & ~op)                     # alla base, la roccia si perde nel vuoto
     # ---- le cose in piedi

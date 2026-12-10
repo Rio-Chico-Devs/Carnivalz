@@ -244,7 +244,8 @@ def _raggiunti(m, semi):
 
 # da che parte del pezzo c'e' il vuoto (n: sopra, s: sotto, o: a sinistra, e: a destra)
 VUOTO = {'sud': 'n', 'nord': 's', 'est': 'o', 'ovest': 'e',
-         'fuori_no': 'no', 'fuori_ne': 'ne', 'fuori_so': 'so', 'fuori_se': 'se'}
+         'fuori_no': 'no', 'fuori_ne': 'ne', 'fuori_so': 'so', 'fuori_se': 'se',
+         'dentro_no': 'n', 'dentro_ne': 'n', 'dentro_so': 's', 'dentro_se': 's'}
 
 
 def _vuoto(pieno, pav, lati):
@@ -292,7 +293,9 @@ def pezzo(nome):
             ys, xs = np.nonzero(lab == i)
             if ys.max() - ys.min() >= 4 and xs.max() - xs.min() >= 4:
                 pieno |= lab == i
-    pav = cl == PAVIMENTO
+    # il pavimento vero: le macchie grandi; i pochi pixel grigi in mezzo alla roccia sono roccia
+    lp, gp = _componenti(cl == PAVIMENTO)
+    pav = np.isin(lp, np.nonzero(gp >= 200)[0]) & (cl == PAVIMENTO)
     # dentro la roccia anche il suo scuro (le fessure fra le colonne, l'ombra fra la parete e il pavimento): fuori
     # resta solo il vuoto vero, il buio largo che tocca i lati del pezzo dalla parte del vuoto
     if nome in VUOTO:
@@ -488,6 +491,56 @@ CUCITURA = (24, 33)     # fra queste colonne della fascia (contate dal vuoto) la
 CIGLIO = 12             # le righe del ciglio (dal pavimento in giu') che passano sopra la parete di un corridoio
 
 
+# gli spigoli degli incroci (dove un corridoio entra in una stanza) presi dagli angoli interni del foglio, che hanno lo
+# spigolo tondo: per ogni tipo il pezzo, il punto del pezzo che va sull'angolo del pavimento (colonna, riga), il
+# ritaglio (c0, r0, c1, r1) e i lati cuciti alle pareti attorno
+SPIGOLI = {
+    'giu_sx': ('dentro_so', (54, 36), (14, 22, 55, 70), ('sx', 'giu')),     # la parete in basso a sinistra
+    'giu_dx': ('dentro_se', (62, 36), (62, 22, 103, 70), ('dx', 'giu')),    # in basso a destra
+    # sopra: la parete che sporge, coi cappelli che girano in su verso la parete del corridoio, il fianco in ombra
+    # dell'ultima colonna e il suo piede tondo
+    'su_sx': ('dentro_no', (58, 110), (16, 14, 58, 112), ('sx', 'su')),     # la parete in alto a sinistra
+    'su_dx': ('dentro_ne', (58, 111), (58, 12, 101, 113), ('dx', 'su')),    # in alto a destra
+}
+
+
+def _spigolo(muro, pav, tipo, X, Y, B=12):
+    """lo spigolo tondo del foglio sull'angolo (X, Y) del pavimento: dove il pezzo ha roccia la roccia, dove ha il
+    pavimento la caverna prende il pavimento (cosi' il pavimento gira la curva), dove ha il vuoto resta quello che
+    c'era; verso le pareti attorno si stacca lungo la strada dove i due si somigliano di piu'"""
+    H, W = pav.shape
+    nome, (ax, ay), (c0, r0, c1, r1), lati = SPIGOLI[tipo]
+    a, cl = pezzo(nome)[0], pezzo(nome)[1]
+    pz, k = a[r0:r1, c0:c1], cl[r0:r1, c0:c1]
+    h, w = k.shape
+    x, y = X - (ax - c0), Y - (ay - r0)
+    ys, xs = np.mgrid[0:h, 0:w]
+    ok = (ys + y >= 0) & (ys + y < H) & (xs + x >= 0) & (xs + x < W)
+    reg = np.zeros((h, w, 4))
+    reg[ok] = muro[(ys + y)[ok], (xs + x)[ok]]
+    diff = ((reg[..., :3] - pz[..., :3]) ** 2).sum(-1) + ((reg[..., 3] > 0) != (pz[..., 3] > 0)) * 3e4
+    prendi = ok.copy()
+    if 'dx' in lati:
+        for r, j in enumerate(_taglio(diff[:, w - B:])):
+            prendi[r, w - B + j:] = False
+    if 'sx' in lati:
+        for r, j in enumerate(_taglio(diff[:, :B])):
+            prendi[r, :j] = False
+    if 'giu' in lati:
+        for c, j in enumerate(_taglio(diff[h - B:, :].T)):
+            prendi[h - B + j:, c] = False
+    if 'su' in lati:
+        for c, j in enumerate(_taglio(diff[:B, :].T)):
+            prendi[:j, c] = False
+    roccia = prendi & (pz[..., 3] > 0)
+    lp, gp = _componenti(cl == PAVIMENTO)
+    vero = (np.isin(lp, np.nonzero(gp >= 200)[0]) & (cl == PAVIMENTO))[r0:r1, c0:c1]
+    terra = prendi & (pz[..., 3] == 0) & vero
+    muro[(ys + y)[roccia], (xs + x)[roccia]] = pz[roccia]
+    muro[(ys + y)[terra], (xs + x)[terra]] = 0
+    pav[(ys + y)[terra], (xs + x)[terra]] = True
+
+
 def _colonna_lastre(lung, rng, O=10):
     """una colonna alta 'lung' fatta con le lastre di roccia del foglio (la loro parte di mezzo in altezza, dove gli
     orli a sinistra e a destra scendono dritti), una sotto l'altra, cucite lungo la strada dove si somigliano"""
@@ -512,25 +565,26 @@ def _colonna_lastre(lung, rng, O=10):
     return st[:lung]
 
 
-def fascia(lato, lung, rng):
+def fascia(lato, lung, rng, dalla_fine=False):
     """la parete di lato, spessa due celle come la fascia degli angoli tondi (e come le pareti verticali spesse due
     tessere dei fogli 155 e 156 di Bru): verso il pavimento la cresta del foglio (i cappelli e la faccia di colonne),
     verso il vuoto la cima piatta della parete, fatta con l'orlo delle lastre di roccia (i cappelli tondi contro il
     vuoto). Le due si cuciono lungo la strada dove si somigliano di piu', a destra del fianco scuro della cresta, cosi'
     fra la cima e la cresta non resta un solco. lato 'sx': la parete a sinistra del pavimento (il pavimento comincia
     alla colonna FASCIA + ORLO); 'dx': a destra (il pavimento finisce alla colonna 0). Torna RGBA
-    (lung x FASCIA + ORLO)"""
+    (lung x FASCIA + ORLO). 'dalla_fine': la cresta finisce in fondo su un bordo di cella, cioe' fra due cappelli
+    (l'ultimo cappello e' intero e tondo)"""
     B = FASCIA + ORLO
     lastre = _colonna_lastre(lung, rng)
     ban = np.zeros((lung, B, 4))
     sl = np.zeros((lung, B, 4))
     if lato == 'sx':
-        cr = striscia('est', lung, 0, rng)
+        cr = striscia('est', lung, 0, rng, dalla_fine)
         kc = np.arange(B) + pezzo('est')[3]['sx'] - B       # dove la cresta tocca il pavimento va alla colonna B
         kl = np.arange(B) + 6 - ORLO                         # l'orlo della lastra (colonna 6) va alla colonna ORLO
         c0, c1 = CUCITURA[0] + ORLO, CUCITURA[1] + ORLO
     else:
-        cr = striscia('ovest', lung, 0, rng)
+        cr = striscia('ovest', lung, 0, rng, dalla_fine)
         kc = np.arange(B) + pezzo('ovest')[3]['dx']
         kl = np.arange(B) + 110 - FASCIA                     # e qui la colonna 109 va alla colonna FASCIA - 1
         c0, c1 = FASCIA - CUCITURA[1], FASCIA - CUCITURA[0]
@@ -584,7 +638,9 @@ def caverna(rett, W, H, seme=7):
     muro = np.zeros((H, W, 4))
     cigli = np.zeros((H, W, 4))
     B = FASCIA + ORLO
-    su_s, giu_s = pezzo('sud')[3]['su'], pezzo('sud')[3]['giu']
+    su_s = pezzo('sud')[3]['su']
+    ms = pezzo('sud')[2]                                         # la cima delle colonne della parete a sud
+    giu_s = int(np.median([np.nonzero(ms[:, c])[0].min() for c in range(ms.shape[1]) if ms[:, c].any()]))
     giu_n = pezzo('nord')[3]['giu']
     bordi = _bordi(pav)
 
@@ -610,6 +666,7 @@ def caverna(rett, W, H, seme=7):
     muro[op] = cigli[op]
     # 2. le pareti di lato
     giunti = []                                                  # dove l'orlo del ciglio passa sopra una parete
+    spigoli = []                                                 # gli angoli del pavimento agli incroci
     for lato in ('sx', 'dx'):
         for (a, b, x) in bordi[lato]:
             fine = b
@@ -621,12 +678,16 @@ def caverna(rett, W, H, seme=7):
                 su = any(y == b and pp == x for (pp, q, y) in bordi['su'])
                 giu = any(y == a and pp == x for (pp, q, y) in bordi['giu'])
                 x0 = x
-            if su:                                               # finisce sulla cima delle colonne della parete
+            ban = fascia(lato, b - a, rng)
+            if su:                                               # la cima finisce sulla cima delle colonne della parete
                 fine = b - (su_s - giu_s) + 12
-            if fine > a:
-                _incolla(muro, fascia(lato, fine - a, rng), x0, a, ~pav)
+                spigoli.append(('su_' + lato, x, b))
+                ban = ban[:fine - a]
+            if len(ban):
+                _incolla(muro, ban, x0, a, ~pav)
             if giu:
                 giunti.append((x0, x0 + B, a))
+                spigoli.append(('giu_' + lato, x, a))
     # 3. le pareti a sud, sopra le fasce che ci arrivano
     piedi = []
     for (a, b, y) in bordi['su']:
@@ -644,7 +705,10 @@ def caverna(rett, W, H, seme=7):
             seg = cigli[y - 2:r0 + j, xa + k]
             op = seg[:, 3] > 0
             muro[y - 2:r0 + j, xa + k][op] = seg[op]
-    # 5. gli angoli tondi, cuciti alle pareti attorno
+    # 5. gli spigoli degli incroci, tondi come gli angoli interni del foglio (Bru, 157: "smussare le punte")
+    for (tipo, X, Y) in spigoli:
+        _spigolo(muro, pav, tipo, X, Y)
+    # 6. gli angoli tondi, cuciti alle pareti attorno
     for (k, X, Y) in angoli:
         a, cl, mm, ap = pezzo('fuori_' + k)
         x = X - (ap['sx'] if k in ('no', 'so') else ap['dx'])
@@ -683,6 +747,9 @@ def sfumatura(out, roccia, vuoto):
 # ---------------------------------------------------------------- l'ombra al piede delle pareti e le cose sparse
 OMBRA_PIEDE = 16                     # quanto e' larga l'ombra sul pavimento al piede delle pareti a sud
 SCURO_PIEDE = 0.72                   # quanto scurisce (la striscia scura dei pezzi 'ombra' del foglio)
+# l'ombra al piede delle pareti a due toni, come nei pezzi 'ombra' del foglio: fino a 10 righe dal piede il pavimento
+# a 0.64, fino a 16 a 0.76, poi pieno
+OMBRA_TONI = ((10, 0.64), (16, 0.76))
 _TAV = None
 
 
@@ -715,19 +782,30 @@ def tavolozza_foglio():
     return _TAV
 
 
-def ombra_piede(out, libero, piedi):
-    """sul pavimento scoperto, subito sotto le pareti a sud, la striscia d'ombra del foglio ('ombra' fra pavimento e
-    parete): i colori scendono e prendono il colore del foglio piu' vicino"""
+def ombra_piede(out, libero, roccia):
+    """sul pavimento scoperto, subito sotto la roccia (le pareti a sud, gli angoli, gli spigoli degli incroci), la
+    striscia d'ombra del foglio ('ombra' fra pavimento e parete), a due toni come nel foglio (OMBRA_TONI), che segue il
+    piede della roccia anche attorno agli spigoli: i colori scendono e prendono il colore del foglio piu' vicino.
+    'roccia': la roccia che fa ombra (non i sassolini, che hanno la loro)"""
     H, W = libero.shape
     pal = tavolozza_foglio()
-    for (a, b, y) in piedi:
-        reg = (slice(y, min(H, y + OMBRA_PIEDE)), slice(a, b))
-        m = libero[reg]
-        if not m.any():
-            continue
-        c = out[reg][m] * SCURO_PIEDE
-        out[reg][m] = pal[((c[:, None] - pal[None]) ** 2).sum(-1).argmin(1)]
+    d = np.full((H, W), 999)
+    # quante righe sotto la roccia; i sassolini al piede non fermano l'ombra (niente righe chiare sotto i sassi)
+    for y in range(1, H):
+        d[y] = np.where(roccia[y - 1], 1, d[y - 1] + 1)
+    prima = 0
+    for (fin, f) in OMBRA_TONI:
+        m = libero & (d > prima) & (d <= fin)
+        c = out[m] * f
+        out[m] = pal[((c[:, None] - pal[None]) ** 2).sum(-1).argmin(1)]
+        prima = fin
     return out
+
+
+def roccia_grande(op, minimo=1500):
+    """la roccia delle pareti: i pezzi grandi del muro, senza i sassolini sparsi"""
+    lab, gr = _componenti(op)
+    return np.isin(lab, np.nonzero(gr >= minimo)[0]) & op
 
 
 _SPARSE = None
