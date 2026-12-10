@@ -294,7 +294,33 @@ def _vuoto(pieno, pav, lati):
     return _dilata(fuori, 2) & libero
 
 
+def _contorno(sasso, scuro):
+    """il sasso piu' il suo contorno scuro: i pixel scuri attaccati che lo abbracciano (con almeno due vicini nel
+    sasso o nel contorno), non le punte"""
+    c = _dilata(sasso, 1) & scuro & ~sasso
+    for _ in range(2):
+        t = sasso | c
+        n = np.zeros(t.shape, int)
+        n[1:] += t[:-1]; n[:-1] += t[1:]; n[:, 1:] += t[:, :-1]; n[:, :-1] += t[:, 1:]
+        c &= n >= 2
+    # non sopra il sasso: li' lo scuro e' l'ombra di qualcos'altro (le punte)
+    ys, xs = np.nonzero(sasso)
+    cima = np.full(sasso.shape[1], sasso.shape[0])
+    np.minimum.at(cima, xs, ys)
+    righe = np.arange(sasso.shape[0])[:, None]
+    c &= righe >= cima[None, :]
+    return sasso | c
+
+
+def _tondo(m, minimo=6, pieno=0.45):
+    """un sasso vero: non troppo piccolo in nessuna direzione e che riempie bene il suo riquadro"""
+    ys, xs = np.nonzero(m)
+    h, w = ys.max() - ys.min() + 1, xs.max() - xs.min() + 1
+    return min(h, w) >= minimo and m.sum() / float(h * w) >= pieno
+
+
 _PEZZI = {}
+_SASSI_MURO = []                         # i sassi staccati dai pezzi di parete, interi
 # dove si misura, per gli angoli, la riga o la colonna dove comincia il pavimento: sul tratto dritto del pezzo
 # (colonne x0-x1 per 'su' e 'giu', righe y0-y1 per 'sx' e 'dx')
 MISURE = {
@@ -327,7 +353,32 @@ def pezzo(nome):
     # dentro la roccia anche il suo scuro (le fessure fra le colonne, l'ombra fra la parete e il pavimento): fuori
     # resta solo il vuoto vero, il buio largo che tocca i lati del pezzo dalla parte del vuoto
     if nome in VUOTO:
-        pieno = ~_vuoto(pieno, pav, VUOTO[nome]) & ~pav & _dilata(pieno, 6)
+        pieno = ~_vuoto(pieno, pav, VUOTO[nome]) & ~pav & _dilata(muro, 6)
+        # solo la roccia attaccata alla parete: i sassi staccati sul pavimento non stanno nel pezzo (tagliati dai bordi
+        # delle celle o degli angoli sembrerebbero rotti a meta'); si spargono interi dopo (sassi_muro)
+        lp2, gp2 = _componenti(pieno)
+        if len(gp2) > 1:
+            pieno = pieno & (lp2 == gp2[1:].argmax() + 1)
+        principale = gr[1:].argmax() + 1
+        for i in range(1, len(gr)):
+            if i == principale or gr[i] < 30:
+                continue
+            ys, xs = np.nonzero(lab == i)
+            if ys.max() - ys.min() < 4 or xs.max() - xs.min() < 4:
+                continue
+            pieno &= lab != i
+            # il sasso col suo contorno scuro (i pixel di buio che lo abbracciano, non le punte), intero solo se non
+            # tocca il bordo del blocco e se e' un sasso (tondo, non un pezzetto)
+            m = _contorno(lab == i, cl == BUIO)
+            ys, xs = np.nonzero(m)
+            if ys.min() == 0 or xs.min() == 0 or ys.max() == h - 1 or xs.max() == w - 1:
+                continue
+            if not _tondo(lab == i, minimo=6, pieno=0.5):
+                continue
+            y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+            sp = a[y0:y1, x0:x1].copy()
+            sp[..., 3] = np.where(m[y0:y1, x0:x1], 255, 0)
+            _SASSI_MURO.append(sp)
     a[..., 3] = np.where(pieno, 255, 0)
     mis = MISURE.get(nome, {})
 
@@ -556,8 +607,8 @@ SPIGOLI = {
     'giu_dx': ('dentro_se', (62, 36), (62, 22, 103, 70), ('dx', 'giu')),    # in basso a destra
     # sopra: la parete che sporge, coi cappelli che girano in su verso la parete del corridoio, il fianco in ombra
     # dell'ultima colonna e il suo piede tondo
-    'su_sx': ('dentro_no', (58, 110), (16, 14, 58, 112), ('sx', 'su')),     # la parete in alto a sinistra
-    'su_dx': ('dentro_ne', (58, 111), (58, 12, 101, 113), ('dx', 'su')),    # in alto a destra
+    'su_sx': ('dentro_no', (58, 110), (16, 14, 58, 116), ('sx', 'su')),     # la parete in alto a sinistra
+    'su_dx': ('dentro_ne', (58, 111), (58, 12, 101, 116), ('dx', 'su')),    # in alto a destra
 }
 
 
@@ -608,13 +659,27 @@ def _colonna_lastre(lung, rng, O=10):
         a, op = _lastra(n)
         fonti.append(np.dstack([a, op * 255.0])[22:102, :116])
     st = np.zeros((lung + 200, 116, 4))
+    O = 16
+    # i pezzi possibili: ogni lastra da ogni riga (a passi di 2), lunghi almeno 40 righe
+    cand = [(f, r) for f in fonti for r in range(0, f.shape[0] - 40, 2)]
     y = 0
     while y < lung:
-        f = fonti[int(rng.integers(len(fonti)))]
-        seg = f[int(rng.integers(0, f.shape[0] - 40)):]
         if y == 0:
+            f, r = cand[int(rng.integers(len(cand)))]
+            seg = f[r:]
             st[:len(seg)] = seg
         else:
+            # fra tutti, quelli che sopra (nelle O righe in comune) somigliano di piu' a quello che c'e' gia': uno
+            # dei migliori (le crepe e i cappelli continuano invece di troncarsi)
+            vec = st[y:y + O]
+            costi = []
+            for f, r in cand:
+                nuo = f[r:r + O]
+                costi.append((((vec[..., :3] - nuo[..., :3]) ** 2).sum(-1)
+                              + ((vec[..., 3] > 0) != (nuo[..., 3] > 0)) * 3e4).sum())
+            k = np.argsort(costi)[:4]
+            f, r = cand[k[int(rng.integers(len(k)))]]
+            seg = f[r:]
             reg = st[y:y + len(seg)]
             err = (((reg[:O, :, :3] - seg[:O, :, :3]) ** 2).sum(-1)
                    + ((reg[:O, :, 3] > 0) != (seg[:O, :, 3] > 0)) * 3e4)
@@ -790,7 +855,11 @@ def caverna(rett, W, H, seme=7):
         y = Y - (ap['su'] if k in ('no', 'ne') else ap['giu'])
         lati = {'no': ('dx', 'giu'), 'ne': ('sx', 'giu'), 'so': ('dx', 'su'), 'se': ('sx', 'su')}[k]
         _incolla_cucito(muro, a, x, y, lati)
-    # 7. le fessure strette fra il pavimento e la roccia (dove un pezzo ha il bordo del pavimento un poco piu' in la'
+    # 7. i pezzetti di roccia rimasti staccati dalle pareti (un sasso del foglio tagliato dal riquadro di un angolo o di
+    # una cucitura): via, i sassi veri si spargono interi (Bru: "rocce tagliate a meta'")
+    lab, gr = _componenti(muro[..., 3] > 0)
+    muro[np.isin(lab, np.nonzero((gr > 0) & (gr < 400))[0]) & (lab > 0)] = 0
+    # 8. le fessure strette fra il pavimento e la roccia (dove un pezzo ha il bordo del pavimento un poco piu' in la'
     # della riga della caverna) sono pavimento, non vuoto: niente righe nere (Bru, 158)
     op = muro[..., 3] > 0
     libero = ~pav & ~op
@@ -889,6 +958,66 @@ def roccia_grande(op, minimo=1500):
     return np.isin(lab, np.nonzero(gr >= minimo)[0]) & op
 
 
+_PULITI = {}
+
+
+def pavimento_pulito(nome):
+    """il pavimento del foglio senza i sassolini (RGB): ogni sassolino (bruno, col suo contorno scuro) si copre col
+    pezzo di pavimento dello stesso blocco che attorno gli somiglia di piu'. Cosi' le pezze del pavimento non tagliano
+    a meta' nessun sasso: i sassolini si spargono dopo, interi (Bru: "rocce tagliate a meta'")"""
+    if nome in _PULITI:
+        return _PULITI[nome]
+    a = blocco(nome)[0][..., :3].copy()
+    h, w = a.shape[:2]
+    R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    buco = _dilata((R - B > 14) & (R > G), 2)
+    buco[:3] = buco[-3:] = False
+    buco[:, :3] = buco[:, -3:] = False
+    lab, gr = _componenti(buco)
+    for i in range(1, len(gr)):
+        ys, xs = np.nonzero(lab == i)
+        y0, y1, x0, x1 = max(0, ys.min() - 2), min(h, ys.max() + 3), max(0, xs.min() - 2), min(w, xs.max() + 3)
+        m = buco[y0:y1, x0:x1]
+        bh, bw = m.shape
+        meglio, dove = None, None
+        for yy in range(0, h - bh):
+            for xx in range(0, w - bw):
+                if buco[yy:yy + bh, xx:xx + bw].any():
+                    continue
+                e = (((a[yy:yy + bh, xx:xx + bw] - a[y0:y1, x0:x1]) ** 2).sum(-1) * ~m).sum()
+                if meglio is None or e < meglio:
+                    meglio, dove = e, (yy, xx)
+        if dove is not None:
+            yy, xx = dove
+            a[y0:y1, x0:x1][m] = a[yy:yy + bh, xx:xx + bw][m]
+    _PULITI[nome] = a
+    return a
+
+
+def sassolini():
+    """i sassolini del pavimento del foglio, interi (RGBA), col loro contorno scuro"""
+    fuori = []
+    for n in ('pavimento_1', 'pavimento_2'):
+        a = blocco(n)[0]
+        R, G, B = a[..., 0], a[..., 1], a[..., 2]
+        bruno = (R - B > 14) & (R > G)
+        lab, gr = _componenti(bruno)
+        L = a[..., :3] @ LUM
+        for i in range(1, len(gr)):
+            if gr[i] < 14 or not _tondo(lab == i, minimo=4, pieno=0.45):
+                continue
+            # il contorno: i pixel scuri che abbracciano il sasso (non le punte)
+            m = _contorno(lab == i, L < np.median(L) - 12)
+            ys, xs = np.nonzero(m)
+            if ys.min() < 2 or xs.min() < 2 or ys.max() > a.shape[0] - 3 or xs.max() > a.shape[1] - 3:
+                continue
+            y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+            sp = a[y0:y1, x0:x1].copy()
+            sp[..., 3] = np.where(m[y0:y1, x0:x1], 255, 0)
+            fuori.append(sp)
+    return fuori
+
+
 _SPARSE = None
 
 
@@ -914,6 +1043,12 @@ def sparse():
                 cosa = 'pianta' if (k == VERDE).mean() > 0.3 else ('sasso' if (k == ROCCIA).mean() > 0.6 and
                                                                      gr[i] > 40 else 'crepa')
                 _SPARSE.append((cosa, s))
+        for sp in sassolini():
+            _SPARSE.append(('sassolino', sp))
+        for n in ('sud', 'fuori_no', 'fuori_ne', 'fuori_so', 'fuori_se', 'dentro_no', 'dentro_ne'):
+            pezzo(n)
+        for sp in _SASSI_MURO:
+            _SPARSE.append(('sasso_muro', sp))
     return _SPARSE
 
 
@@ -940,7 +1075,34 @@ def spargi(out, libero, rng, quante, lontano=12, evita=None):
                     op = s[..., 3] > 0
                     out[y:y + h, x:x + w][op] = s[..., :3][op]
                     usati[y:y + h, x:x + w] = True
-                    if cosa == 'sasso':
+                    if cosa in ('sasso', 'sasso_muro'):
                         sassi[y:y + h, x:x + w] |= op
+                    break
+    return sassi
+
+
+def spargi_piedi(out, libero, rng, piedi, ogni=110, evita=None):
+    """i sassi staccati dalle pareti del foglio, interi, al piede delle pareti a sud: piu' o meno uno ogni 'ogni'
+    pixel di parete, appoggiati sul pavimento subito sotto le colonne; torna dove sono (non ci si cammina sopra)"""
+    H, W = libero.shape
+    scelte = [s for c, s in sparse() if c == 'sasso_muro']
+    sassi = np.zeros((H, W), bool)
+    if not scelte:
+        return sassi
+    for (a, b, y) in piedi:
+        for _ in range(max(0, int(round((b - a) / ogni)))):
+            s = scelte[int(rng.integers(len(scelte)))]
+            h, w = s.shape[:2]
+            op = s[..., 3] > 0
+            for _t in range(60):
+                x = int(rng.integers(a, max(a + 1, b - w)))
+                yy = y + int(rng.integers(-2, 8))
+                if not (0 <= yy and yy + h <= H and 0 <= x and x + w <= W):
+                    continue
+                if (libero[yy:yy + h, x:x + w] | ~op).all() and not sassi[max(0, yy - 6):yy + h + 6,
+                                                                             max(0, x - 10):x + w + 10].any() \
+                        and (evita is None or not evita[yy:yy + h, x:x + w].any()):
+                    out[yy:yy + h, x:x + w][op] = s[..., :3][op]
+                    sassi[yy:yy + h, x:x + w] |= op
                     break
     return sassi

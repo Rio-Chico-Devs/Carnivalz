@@ -110,7 +110,7 @@ PIANTA = {
     'su_2': (1120, 320, 1184, 512),         # ... e di nuovo su
     'tana': (928, 96, 1408, 320),           # la tana del goblin
 }
-SPARSE = {'pianta': 9, 'sasso': 5}
+SPARSE = {'pianta': 9, 'sasso': 5, 'sassolino': 120}
 
 
 def ombra_cose(out, libero, cose):
@@ -138,7 +138,7 @@ def fai(anteprime=None):
     libero = pav & ~op                                    # il pavimento scoperto
     out = np.zeros((H, W, 3))
     out[:] = tc.NERO                                      # il vuoto
-    fonti = [tc.blocco(n)[0][3:-3, 3:-3, :3] for n in ('pavimento_1', 'pavimento_2')]
+    fonti = [tc.pavimento_pulito(n)[3:-3, 3:-3] for n in ('pavimento_1', 'pavimento_2')]   # senza sassolini
     out[pav] = tc.trama(fonti, W, H, rng, dove=pav)[pav]
     tc.ombra_piede(out, libero, tc.roccia_grande(op))     # l'ombra al piede della roccia
     out[op] = muro[op, :3]
@@ -184,6 +184,7 @@ def fai(anteprime=None):
     for (n, f_, x, y, piede, imp, fa) in cose:
         vicino[max(0, y - 40):y + 12, max(0, x - 30):x + 30] = True
     sassi = tc.spargi(out, libero, rng, SPARSE, evita=vicino)
+    sassi |= tc.spargi_piedi(out, libero & ~sassi, rng, piedi, evita=vicino)   # i sassi interi al piede delle pareti
     ombra_cose(out, libero, cose)
     rr._salva(out, os.path.join(LIV, 'caverna.png'))
     pezzi = [(f_, x, y, piede) for (n, f_, x, y, piede, imp, fa) in cose]
