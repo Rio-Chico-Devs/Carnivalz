@@ -768,6 +768,62 @@ def _impronta(f):
     return rr.impronta(n, w, h)
 
 
+# il tronco del grande albero (Bru, 165: "il personaggio non dovrebbe riuscire a trapassare l'albero nella zona indicata
+# in foto, dovrebbe sbatterci se arriva da dietro"): il tronco a S sotto il ramo che va a ponente, cioe' la curva bassa
+# fino alle radici e il pezzo che sale a levante fino al ramo, non si attraversa. Nel disegno dell'albero (317 x 276):
+# il legno (rosso piu' del verde: tronco, radici, i fiori sul tronco; non le liane che pendono) sotto il ramo (TRONCO),
+# nel pezzo a levante accanto al ramo (TRONCO_LEVANTE) e le radici a ponente (RADICI); e sotto la curva fino alla riga
+# del piede (chi stesse li', davanti alla curva, verrebbe disegnato dietro l'albero). Piu' largo di TRONCO_MARGINE
+# (ai lati, sopra e sotto) per i piedi di Lei. Il ramo e la chioma restano sopra la testa: dietro si passa, fino alla
+# grotta
+TRONCO = (138, 193, 251, 276)            # x0, y0, x1, y1 (esclusi), nel disegno
+TRONCO_LEVANTE = (205, 158, 251, 193)
+RADICI = (104, 255, 138, 276)
+TRONCO_MARGINE = (5, 3)
+
+
+def tronco_grande(H, W):
+    """dove il tronco del grande albero chiude i passi, nella scena"""
+    pz = json.load(open(os.path.join(LIV, 'albero_pezzi.json'), encoding='utf-8'))['pezzi']
+    p = next(q for q in pz if 'albero_alto_grande' in q[0])
+    A = np.asarray(Image.open(os.path.join(LIV, p[0])).convert('RGBA')).astype(int)
+    h, w = A.shape[:2]
+    legno = (A[..., 3] > 0) & (A[..., 0] > A[..., 1])
+    m = np.zeros((h, w), bool)
+    for x0, y0, x1, y1 in (TRONCO, TRONCO_LEVANTE, RADICI):
+        m[y0:y1, x0:x1] |= legno[y0:y1, x0:x1]
+    for x in range(TRONCO[0], TRONCO[2]):
+        ys = np.nonzero(m[:, x])[0]
+        if len(ys):
+            m[ys.max():h, x] = True                  # sotto la curva, fino alla riga del piede
+    mx, my = TRONCO_MARGINE
+    g = m.copy()
+    for d in range(1, mx + 1):
+        g[:, d:] |= m[:, :-d]
+        g[:, :-d] |= m[:, d:]
+    m = g.copy()
+    for d in range(1, my + 1):
+        g[d:] |= m[:-d]
+        g[:-d] |= m[d:]
+    out = np.zeros((H, W), bool)
+    x0, y0 = int(p[1] - p[3]), int(p[2] - p[4])
+    ya, yb, xa, xb = max(0, y0), min(H, y0 + h), max(0, x0), min(W, x0 + w)
+    out[ya:yb, xa:xb] = g[ya - y0:yb - y0, xa - x0:xb - x0]
+    return out
+
+
+def chiudi_tronco():
+    """chiude i passi della scena di adesso sul tronco del grande albero (senza rifarli da capo)"""
+    pj = json.load(open(os.path.join(LIV, 'albero.json'), encoding='utf-8'))
+    fp = os.path.join(LIV, pj['passi'])
+    a = np.asarray(Image.open(fp).convert('RGBA')).copy()
+    m = tronco_grande(*a.shape[:2])
+    prima = int((a[..., 3] > 0).sum())
+    a[m] = 0
+    Image.fromarray(a, 'RGBA').save(fp)
+    print('tronco del grande albero: chiusi', prima - int((a[..., 3] > 0).sum()), 'pixel di passi')
+
+
 def rifai_passi(chiusi):
     """i passi della scena da capo (le cose si sono spostate: le impronte le seguono): quelli della mappa di base
     (OMBRE_DA) senza le impronte delle cose di allora (le isole chiuse in mezzo al prato) e senza il torrente di allora,
@@ -802,6 +858,7 @@ def rifai_passi(chiusi):
     massi = massi_bru()
     if massi is not None:
         ok &= ~massi
+    ok &= ~tronco_grande(H, W)                       # il tronco del grande albero non si attraversa
     out = np.zeros((H, W, 4), np.uint8)
     out[ok] = 255
     pj = json.load(open(os.path.join(LIV, 'albero.json'), encoding='utf-8'))
