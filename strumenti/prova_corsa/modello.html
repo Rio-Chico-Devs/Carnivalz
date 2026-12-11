@@ -226,7 +226,7 @@ kbd {
 <body>
 <main class="pagina">
   <h1>Prova corsa</h1>
-  <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, o si mette in posa JoJo con l'aura. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: le creste vanno a valle, il sole ci luccica sopra, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.<br>
+  <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, o si mette in posa JoJo con l'aura. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: il sole ci luccica sopra e i luccichii vanno piano a valle, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.<br>
     <span class="solo-tastiera"><kbd>frecce</kbd> o <kbd>WASD</kbd> per correre.</span>
     <span class="solo-tocco">Tieni premuti i tasti sul prato per correre.</span></p>
 
@@ -651,8 +651,8 @@ kbd {
 
   // ---------------------------------------------------------------- l'acqua
   // Il ruscello: il letto e l'acqua sopra, fermi, sono nella mappa (acque.py); qui le luci sul fondo che si muovono
-  // e, sopra, gli effetti fatti a mano a fotogrammi: le creste della corrente che vanno a valle, i luccichii del sole
-  // (punti, trattini, stelle), la schiuma che gira attorno ai sassi e se ne stacca, i cerchi delle gocce nello stagno,
+  // e, sopra, gli effetti fatti a mano a fotogrammi: i luccichii del sole (punti e stelle, fermi o che vanno piano a
+  // valle con l'acqua), la schiuma che gira attorno ai sassi e se ne stacca, i cerchi delle gocce nello stagno,
   // il pesciolino che ogni tanto salta. Le ninfee sono pezzi a parte, cullati dall'acqua. I dati (dove c'e' acqua,
   // che cosa ci puo' passare, le luci) li fa lo script dell'acqua dalla mappa del ruscello.
   const ACQ = { ok: false, on: true, vel: 20, t: 0, tick: -1, S: 0, chiave: "", G: null, dtMedio: 1 / 60 };
@@ -663,24 +663,18 @@ kbd {
   // effetto sparkling river"; "le linee della corrente sono brutte"): ogni fotogramma e' una lista di pixel
   // [dx, dy, colore]; i colori 10 e 11 si aggiungono alla scala dell'acqua (il bianco del sole e il suo alone)
   const LUCE_SOLE = [[255, 255, 246], [226, 255, 244]];
-  const ONDE = 90, LAMPI = 600, PASSO_LAMPO = 0.1;
+  // Bru: "miglioriamo lo scintillio dell'acqua nel fiume elimina i trattini e linee della corrente nel fiume e nei
+  // collegamenti del fiume al laghetto": niente creste della corrente ne' trattini; solo luccichii a pixel netti, il
+  // punto che si accende, si apre a stella, si richiude e si spegne. Quelli dell'acqua aperta stanno fermi (LAMPI); quelli
+  // che corrono (CORRONO) vanno piano a valle con l'acqua mentre brillano: cosi' si vede che il fiume scorre
+  const LAMPI = 600, PASSO_LAMPO = 0.1, CORRONO = 70;
   const PIU = (c, b) => [[0, 0, c], [-1, 0, b], [1, 0, b], [0, -1, b], [0, 1, b]];
-  // i luccichii del sole: il punto che si accende, il trattino che si allarga, la stella
+  const STELLA = (c, b, f) => PIU(c, b).concat([[-2, 0, f], [2, 0, f], [0, -2, f], [0, 2, f]]);
+  // i luccichii del sole: il punto che si accende e si spegne, quello che si apre a croce, la stella grande
   const LAMPO = [
     [[[0, 0, 9]], [[0, 0, 10]], [[0, 0, 10]], [[0, 0, 9]]],
-    [[[0, 0, 9]], [[-1, 0, 11], [0, 0, 10], [1, 0, 11]], [[-2, 0, 9], [-1, 0, 11], [0, 0, 10], [1, 0, 11], [2, 0, 9]],
-      [[-1, 0, 9], [0, 0, 11], [1, 0, 9]], [[0, 0, 9]]],
-    [[[0, 0, 9]], [[0, 0, 10]], PIU(10, 11), PIU(10, 11).concat([[-2, 0, 9], [2, 0, 9], [0, -2, 9], [0, 2, 9]]),
-      PIU(11, 9), [[0, 0, 9]]],
-  ];
-  // le creste della corrente al posto delle linee: [lungo la cresta, con la corrente (+ a valle), colore]; nascono da un
-  // punto, si aprono ad arco con le punte indietro, si rompono nel mezzo e se ne vanno
-  const CRESTA = [
-    [[0, 0, 7]],
-    [[-1, 0, 7], [0, 0, 8], [1, 0, 7]],
-    [[-2, -1, 7], [-1, 0, 8], [0, 0, 8], [1, 0, 8], [2, -1, 7]],
-    [[-3, -1, 7], [-2, -1, 7], [2, -1, 7], [3, -1, 7]],
-    [[-3, -2, 6], [3, -2, 6]],
+    [[[0, 0, 9]], [[0, 0, 10]], PIU(10, 11), PIU(10, 9), [[0, 0, 10]], [[0, 0, 9]]],
+    [[[0, 0, 9]], [[0, 0, 10]], PIU(10, 11), STELLA(10, 11, 9), PIU(10, 11), [[0, 0, 10]], [[0, 0, 9]]],
   ];
   // la goccia nello stagno (e il pesce che entra ed esce): il cerchio che si allarga, intero e poi rotto ai lati
   const ANELLO = (() => {
@@ -827,7 +821,7 @@ kbd {
       // due fogli: quello del passo di adesso, e quello del passo dopo, che si prepara a pezzi
       cur: { wi: wiA, o32: new Int32Array(wiA.data.buffer), sh: -1, riga: 0, rett: null },
       pre: { wi: wiB, o32: new Int32Array(wiB.data.buffer), sh: -1, riga: 0, rett: null },
-      S0: new Float64Array(ONDE), M0: new Int32Array(ONDE).fill(-1), ok: true });
+      S0: new Float64Array(CORRONO), M0: new Int32Array(CORRONO).fill(-1), ok: true });
     if (QS.has("gl")) {
       try {
         ACQ.G = preparaGL(px, pf, pl);
@@ -935,31 +929,29 @@ kbd {
     for (const [dx, dy, c] of px) metti(x + dx, y + dy, c, dove);
   }
   function effetti() {
-    // sopra il fondo del passo di adesso: creste, luccichii, schiuma, scia, gocce, gli spruzzi del pesce (con segna)
+    // sopra il fondo del passo di adesso: luccichii, schiuma, scia, gocce, gli spruzzi del pesce (con segna)
     const { W, FL, L, N, tg, wl } = ACQ;
     const tq = ACQ.tick * PASSO_ACQUA;
-    // le creste della corrente: nascono, si aprono ad arco, si rompono e spariscono andando a valle con l'acqua; di
-    // traverso alla corrente, dritte o in piedi (in diagonale l'arco a pixel si sfascia)
-    for (let k = 0; k < ONDE; k++) {
-      const T = 2.2 + 2.0 * rnd(k, 0, 1), ph = rnd(k, 0, 2) * T;
+    // i luccichii che corrono: nascono in un punto del filo, brillano (si accendono, si aprono a croce, si
+    // spengono) e intanto vanno piano a valle con l'acqua
+    for (let k = 0; k < CORRONO; k++) {
+      const T = 0.7 + 0.5 * rnd(k, 0, 1), ph = rnd(k, 0, 2) * T;
       const m = Math.floor((tq + ph) / T), s = (tq + ph) % T, tau = s / T;
       if (ACQ.M0[k] !== m) { ACQ.M0[k] = m; ACQ.S0[k] = ACQ.S - ACQ.vel * s; }
       const i0 = 20 + Math.floor(rnd(k, m, 3) * (N - 60));
       const off = -0.7 + 1.4 * rnd(k, m, 4);
-      const i = i0 + Math.floor((ACQ.S - ACQ.S0[k]) * (0.9 + 0.2 * rnd(k, 0, 6)));
+      const i = i0 + Math.floor((ACQ.S - ACQ.S0[k]) * (0.5 + 0.2 * rnd(k, 0, 6)));
       if (i >= N - 13) continue;
       const fx = tg[i * 2], fy = tg[i * 2 + 1], w = wl[i];
       const x = Math.floor(L[i * 2] - fy * off * w + 0.5), y = Math.floor(L[i * 2 + 1] + fx * off * w + 0.5) - ACQ.fondo;
-      const su = Math.abs(fy) >= Math.abs(fx);
-      const bx = su ? 0 : Math.sign(fx), by = su ? Math.sign(fy) : 0, ax = su ? 1 : 0, ay = su ? 0 : 1;
-      const f = CRESTA[tau < 0.12 ? 0 : tau < 0.3 ? 1 : tau < 0.7 ? 2 : tau < 0.88 ? 3 : 4];
-      for (const [a, b, c] of f) metti(x + a * ax + b * bx, y + a * ay + b * by, c, 1);
+      const lampo = LAMPO[rnd(k, m, 5) < 0.6 ? 1 : 0];
+      disegno(x, y, lampo[Math.min(lampo.length - 1, Math.floor(tau * lampo.length))], 1);
     }
-    // i luccichii del sole sull'acqua aperta: punti, trattini e stelle che si accendono e si spengono a fotogrammi
+    // i luccichii del sole sull'acqua aperta, fermi: punti, croci e stelle che si accendono e si spengono a fotogrammi
     for (let k = 0; k < LAMPI; k++) {
       const T = 1.2 + 2.0 * rnd(k, 0, 11), ph = rnd(k, 0, 12) * T;
       const m = Math.floor((tq + ph) / T), s = (tq + ph) - m * T;
-      const r = rnd(k, m, 14), lampo = LAMPO[r < 0.5 ? 0 : (r < 0.82 ? 1 : 2)];
+      const r = rnd(k, m, 14), lampo = LAMPO[r < 0.45 ? 0 : (r < 0.82 ? 1 : 2)];
       const f = Math.floor(s / PASSO_LAMPO + 1e-6);
       if (f >= lampo.length) continue;
       const i = ACQ.scint[Math.floor(rnd(k, m, 13) * ACQ.scint.length)], x = i % W;

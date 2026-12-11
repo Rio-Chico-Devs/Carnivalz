@@ -634,18 +634,14 @@ def posa_cascata(finale=None):
         f.write('\n')
 
 
-# la corrente del fiume di sopra (Bru: "pensa alla continuita' del flusso dell'acqua"): nel gioco il fiume dell'albero
-# era fermo e si muoveva solo la cascata. Un pezzo a fotogrammi sopra il fiume, sotto tutti gli altri: le creste come
-# nel ruscello (nascono da un punto, si aprono ad arco con le punte indietro, si rompono e spariscono) che vanno a valle
-# lungo il filo del fiume (lago_albero.FIUME) e corrono piu' veloci verso il bordo; qualche luccichio del sole
+# il fiume di sopra che scorre (Bru: "pensa alla continuita' del flusso dell'acqua"): nel gioco il fiume dell'albero era
+# fermo e si muoveva solo la cascata. Un pezzo a fotogrammi sopra il fiume, sotto tutti gli altri. Niente creste ne'
+# trattini (Bru: "miglioriamo lo scintillio dell'acqua nel fiume elimina i trattini e linee della corrente"): lo
+# scintillio del sole, luccichii a pixel netti che si accendono, si aprono a stella e si spengono (lago_albero.LUCCICHIO)
+# e intanto vanno a valle lungo il filo del fiume (lago_albero.FIUME), piu' veloci verso il bordo della cascata
 CORRENTE = 'pezzi/pianure/lago_luci_fiume.png'
-N_COR, MS_COR = 20, 90
-CRESTA = [[(0, 0, 2)],
-          [(-1, 0, 1), (0, 0, 2), (1, 0, 1)],
-          [(-2, -1, 1), (-1, 0, 2), (0, 0, 2), (1, 0, 2), (2, -1, 1)],
-          [(-3, -1, 1), (-2, -1, 1), (2, -1, 1), (3, -1, 1)],
-          [(-3, -2, 0), (3, -2, 0)]]
-COL_COR = [(130, 210, 201), (184, 246, 236), (212, 255, 242)]
+N_COR, MS_COR = 40, 90
+OGNI_LUCCICHIO = 210          # un luccichio ogni tanti pixel d'acqua (in un giro)
 
 
 def corrente():
@@ -670,8 +666,8 @@ def corrente():
     prof = np.zeros(m.shape, int)
     prof[y0:y1, x0:x1] = acque.distanza(m[y0:y1, x0:x1], 12)
     smax = S[m].max()
-    cand = list(zip(*np.nonzero(m & (prof >= 4))))
-    K = int(m.sum()) // 100
+    cand = list(zip(*np.nonzero(m & (prof >= 3))))
+    K = int(m.sum()) // OGNI_LUCCICHIO
     fot = [np.zeros((y1 - y0, x1 - x0, 4)) for _ in range(N_COR)]
 
     def punto(ss, dd):
@@ -681,34 +677,20 @@ def corrente():
         y, x = cand[int(_h(k, 51) * len(cand))]
         s0, d0 = S[y, x], V[y, x]
         nasce = int(_h(k, 52) * N_COR)
-        vel = 1.2 + 0.6 * _h(k, 53)                                  # pixel a fotogramma: come il ruscello
+        grande = _h(k, 56) < 0.2
+        vel = 0.6 + 0.4 * _h(k, 53)                                  # pixel a fotogramma, piano
         vel *= 1 + 1.6 * max(0.0, (s0 - (smax - 45)) / 45.0)          # verso il bordo corre come la cascata
         for f in range(N_COR):
             eta = (f - nasce) % N_COR
-            fase = eta // 2
-            if fase >= len(CRESTA):
+            pixel = la.luccichio(eta, grande)
+            if not pixel:
                 continue
-            ss = s0 + vel * eta
-            for (a, w, c) in CRESTA[fase]:
-                px, py = punto(ss + w, d0 + a)
-                if 0 <= py < H and 0 <= px < img.shape[1] and m[py, px] and prof[py, px] >= 1:
-                    fot[f][py - y0, px - x0, :3] = COL_COR[c]
-                    fot[f][py - y0, px - x0, 3] = 255
-    # i luccichii del sole: punti, trattini e stelle, dove l'acqua e' fonda
-    fondi = list(zip(*np.nonzero(m & (prof >= 6))))
-    for k in range(14):
-        y, x = fondi[int(_h(k, 54) * len(fondi))]
-        nasce = int(_h(k, 55) * N_COR)
-        forma = [(0, 0)] if _h(k, 56) < 0.4 else [(0, 0), (-1, 0), (1, 0)] if _h(k, 56) < 0.75 else \
-            [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)]
-        for f in range(N_COR):
-            eta = (f - nasce) % N_COR
-            if eta >= 4:
-                continue
-            for (dx, dy) in (forma if eta in (1, 2) else [(0, 0)]):
-                if m[y + dy, x + dx]:
-                    fot[f][y + dy - y0, x + dx - x0, :3] = (255, 255, 246) if (dx, dy) == (0, 0) else (214, 255, 244)
-                    fot[f][y + dy - y0, x + dx - x0, 3] = 255
+            px, py = punto(s0 + vel * eta, d0)
+            for (dx, dy, col) in pixel:
+                qx, qy = px + dx, py + dy
+                if 0 <= qy < H and 0 <= qx < img.shape[1] and m[qy, qx] and prof[qy, qx] >= 1:
+                    fot[f][qy - y0, qx - x0, :3] = col
+                    fot[f][qy - y0, qx - x0, 3] = 255
     nome = os.path.join(LIV, CORRENTE)
     rr._salva(fot[0], nome)
     rr._salva(np.concatenate(fot, 1), nome.replace('.png', '_fotogrammi.png'))
@@ -724,7 +706,7 @@ def corrente():
     with open(fz, 'w', encoding='utf-8') as fo:
         json.dump(pz, fo, indent=1, ensure_ascii=False)
         fo.write('\n')
-    print('corrente: creste', K, 'riquadro', x0, y0, x1, y1)
+    print('corrente: luccichii', K, 'riquadro', x0, y0, x1, y1)
 
 
 # l'acqua del lago attorno alla cascata che ondeggia, come le vasche della fontana di pietra e la pozza coi sassi

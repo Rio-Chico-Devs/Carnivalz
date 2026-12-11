@@ -240,9 +240,9 @@
    14
   ],
   [
-   "pezzi/pianure/lago_luci.png",
-   825,
-   290,
+   "pezzi/pianure/lago_luci_onde.png",
+   1083,
+   289,
    0,
    0
   ],
@@ -254,9 +254,9 @@
    0
   ],
   [
-   "pezzi/pianure/lago_luci_onde.png",
-   1083,
-   289,
+   "pezzi/pianure/lago_luci.png",
+   825,
+   290,
    0,
    0
   ]

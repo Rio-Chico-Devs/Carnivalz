@@ -117,8 +117,29 @@ ROCCIA_SCURA = {(55, 60, 82): 2, (73, 106, 104): 2, (30, 84, 53): 2, (124, 134, 
 ANELLI = dict(n=3, r0=40, r1=84, schiaccia=0.42, pezzi=22, rompi=0.9, y=298)
 # la schiuma che dalla cascata va alla deriva verso il ruscello d'uscita, a ciuffetti che si sciolgono
 DERIVA = dict(n=48, corsa=46, esp=2.4)
-# la corrente nel ruscello d'uscita: trattini che scendono
-CORRENTE_USCITA = dict(n=18, da=600, corsa=130)
+# lo scintillio dell'acqua che corre (Bru: "miglioriamo lo scintillio dell'acqua nel fiume elimina i trattini e linee
+# della corrente nel fiume e nei collegamenti del fiume al laghetto"): niente trattini; luccichii del sole a pixel
+# netti che si accendono e si spengono e intanto vanno con la corrente, piano. La vita di un luccichio, fotogramma per
+# fotogramma: i pixel (dx, dy, tono), tono 0 il bianco, 1 il chiaro, 2 il tenue; il punto si accende, si apre a stella,
+# si richiude e si spegne. Quelli grandi aprono la stella di due pixel
+LUCCICHIO = [[(0, 0, 2)], [(0, 0, 1)], [(0, 0, 0), (-1, 0, 2), (1, 0, 2), (0, -1, 2), (0, 1, 2)],
+             [(0, 0, 0), (-1, 0, 1), (1, 0, 1), (0, -1, 1), (0, 1, 1)],
+             [(0, 0, 0), (-1, 0, 2), (1, 0, 2), (0, -1, 2), (0, 1, 2)], [(0, 0, 1)], [(0, 0, 2)]]
+LUCCICHIO_GRANDE = [[(0, 0, 2)], [(0, 0, 1)], [(0, 0, 0), (-1, 0, 1), (1, 0, 1), (0, -1, 1), (0, 1, 1)],
+                    [(0, 0, 0), (-1, 0, 1), (1, 0, 1), (0, -1, 1), (0, 1, 1), (-2, 0, 2), (2, 0, 2), (0, -2, 2),
+                     (0, 2, 2)],
+                    [(0, 0, 0), (-1, 0, 1), (1, 0, 1), (0, -1, 1), (0, 1, 1)], [(0, 0, 1)], [(0, 0, 2)]]
+TONI_LUCCICHIO = [(255, 255, 246), (214, 255, 244), (166, 230, 228)]
+# nel ruscello d'uscita: quanti, da dove e per quanto scendono, quanti pixel a fotogramma
+SCINTILLE_USCITA = dict(n=22, da=606, corsa=110, vel=0.7)
+
+
+def luccichio(eta, grande=False):
+    """i pixel (dx, dy, colore) di un luccichio all'eta' eta (in fotogrammi), o [] se e' spento"""
+    vita = LUCCICHIO_GRANDE if grande else LUCCICHIO
+    if not 0 <= eta < len(vita):
+        return []
+    return [(dx, dy, TONI_LUCCICHIO[t]) for (dx, dy, t) in vita[eta]]
 
 
 def _h(*k):
@@ -531,18 +552,20 @@ def luci(img, n=N_LUCI):
                 if 0 <= iy + dy < Hh and 0 <= ix + dx < Ww and mm[iy + dy, ix + dx]:
                     a[iy + dy, ix + dx, :3] = (220, 250, 246) if tono == 0 else (168, 230, 230)
                     a[iy + dy, ix + dx, 3] = 255
-        # la corrente nel ruscello d'uscita
-        C_ = CORRENTE_USCITA
+        # lo scintillio nel ruscello d'uscita: luccichii che si accendono e si spengono e intanto scendono piano
+        C_ = SCINTILLE_USCITA
         for k in range(C_['n']):
-            corsia = USCITA[0] + 5 + _h(k, 1, 71) * (USCITA[1] - USCITA[0] - 10)
-            yk = C_['da'] + ((t + _h(k, 2, 71)) % 1.0) * C_['corsa']
-            lun = 3 + int(_h(k, 3, 71) * 4)
-            ix = int(round(corsia)) - x0
-            for j in range(lun):
-                iy = int(yk) + j - y0
-                if 0 <= iy < Hh and 0 <= ix < Ww and mm[iy, ix] and Y[iy, ix] >= C_['da'] + 12:
-                    a[iy, ix, :3] = (184, 246, 236) if j < lun - 1 else (150, 222, 230)
-                    a[iy, ix, 3] = 255
+            eta = (f - int(_h(k, 2, 71) * n)) % n
+            pixel = luccichio(eta, _h(k, 4, 71) < 0.25)
+            if not pixel:
+                continue
+            ix = int(round(USCITA[0] + 6 + _h(k, 1, 71) * (USCITA[1] - USCITA[0] - 12))) - x0
+            iy = int(round(C_['da'] + _h(k, 3, 71) * C_['corsa'] + eta * C_['vel'])) - y0
+            for (dx, dy, col) in pixel:
+                j_, i_ = iy + dy, ix + dx
+                if 0 <= j_ < Hh and 0 <= i_ < Ww and mm[j_, i_] and Y[j_, i_] >= C_['da'] + 8:
+                    a[j_, i_, :3] = col
+                    a[j_, i_, 3] = 255
         # l'acqua sale sui sassi a tratti (il filo si fa bianco, poi anche il secondo pixel) e torna giu'
         fase = (f + tempo) % n
         metti(filo2_b & (fase >= 1) & (fase <= 2), np.array(acque.FILO_RIVA[0]))
