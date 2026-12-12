@@ -868,22 +868,122 @@ def rifai_passi(chiusi):
     print('passi rifatti: si cammina su', int(ok.sum()), 'pixel')
 
 
+# l'acqua che lambisce la riva (Bru: "can we add a little animation of washing shore?"): sulla sua spiaggia l'onda sale
+# sulla sabbia col filo di schiuma davanti e un velo d'acqua dietro, poi torna giu' e lascia la sabbia bagnata, che si
+# asciuga; lungo la riva l'onda arriva un poco dopo l'altra (corre lungo la spiaggia), e arriva piu' o meno in su. Ai
+# sassi fuori dall'acqua (quelli col suo filo di schiuma) ogni tanto l'acqua sbatte: un giro di schiuma piu' largo.
+# I colori sono i suoi, dalla mappa: la schiuma, l'acqua bassa sulla sabbia, la sabbia bagnata (la piu' scura delle
+# sue sabbie vicino all'acqua)
+RIVA_LUCI = 'pezzi/pianure/lago_luci_riva.png'
+N_RIVA, MS_RIVA = 48, 100       # 4,8 secondi: un'onda
+ONDA_RIVA = {'su': 0.30, 'giu': 0.85, 'corre': 360.0, 'sassi': 300.0}
+
+
+def _passi(sorg, dentro, n):
+    """quanti passi (quattro vicini) da sorg, dentro 'dentro', fino a n (0: non raggiunto, o sorg)"""
+    d = np.zeros(sorg.shape, int)
+    cur, vis = sorg.copy(), sorg.copy()
+    for k in range(1, n + 1):
+        P = np.pad(cur, 1)
+        cur = (P[:-2, 1:-1] | P[2:, 1:-1] | P[1:-1, :-2] | P[1:-1, 2:]) & dentro & ~vis
+        d[cur] = k
+        vis |= cur
+    return d
+
+
+def riva_viva(img, n=N_RIVA):
+    """i fotogrammi (RGBA, il riquadro della riva) dell'acqua che lambisce la spiaggia e sbatte sui sassi, e l'angolo"""
+    import acque
+    import ricalco_bru as rb
+    K_ = rb.K
+    LUM_ = np.array([0.299, 0.587, 0.114])
+    cl = np.asarray(Image.open(LAGO_BRU_CLASSI))
+    H, W_ = cl.shape
+    Y, X = np.mgrid[0:H, 0:W_]
+    sotto = Y >= CIMA + FACCIA + 10                      # il lago (non il fiume sopra la rupe)
+    S = (cl == K_['sabbia']) & sotto
+    acq = np.isin(cl, [K_['acqua'], K_['schiuma'], K_['bassa']]) & sotto
+    semi = np.zeros_like(acq)
+    semi[500, 1100] = True                               # (nel mezzo del lago)
+    acq = rb._raggiunti(acq, semi)                       # solo il lago, non i pixel scuri del prato presi per acqua
+    sl = _passi(acq, S, 5)                               # sulla sabbia: 1 la prima fila asciutta
+    sw = _passi(S, acq, 3)                               # nell'acqua: 1 la prima fila (il suo filo di schiuma)
+    s = np.where(sl > 0, sl, np.where(sw > 0, 1 - sw, -99))
+    spiaggia = s > -99
+    sr = _passi((cl == K_['pietra']) & sotto, acq & ~spiaggia, 2)
+    sr = (sr == 2) & acque._entro((cl == K_['schiuma']) & (sr == 1), 1.5)
+
+    def colori(q):
+        return np.unique(img[q].reshape(-1, 3), axis=0, return_counts=True)
+    v, c = colori((cl == K_['schiuma']) & (sw == 1))
+    v = v[np.argsort(-(v @ LUM_))]
+    schiuma, schiuma2 = v[0], v[min(1, len(v) - 1)]
+    v, c = colori((cl == K_['bassa']) & (sw >= 1))
+    ch = (v @ LUM_) > 120
+    velo = v[ch][c[ch].argmax()] if ch.any() else schiuma2
+    v, c = colori(S & (sl <= 3))
+    top = np.argsort(-c)[:5]
+    bagnata = v[top[np.argmin(v[top] @ LUM_)]]
+    u = (X + Y).astype(float)                            # lungo la riva (dall'alto a sinistra al basso a destra)
+    P = np.rint(2.6 + np.sin(u / 53.0 + 0.7)).astype(int)            # fin dove arriva l'onda: 2..4 pixel
+    off = 0.15 * np.sin(u / 37.0) + 0.1 * np.sin(u / 23.0 + 1.3)
+    hg = np.array([[_h(i, j, 91) for i in range(W_ // 12 + 1)] for j in range(H // 12 + 1)])
+    hr = hg[Y // 12, X // 12]                            # (ogni sasso il suo momento, a celle di 12 pixel)
+    ys, xs = np.nonzero(spiaggia | sr)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    O = ONDA_RIVA
+    fot = []
+    for f in range(n):
+        t = f / float(n)
+        ph = (t - u / O['corre'] + off) % 1.0
+        # la cresta sale in fretta (da un pixel sotto il filo a P sulla sabbia) e torna giu' piano
+        e = np.where(ph < O['su'], -1 + (P + 1) * (1 - (1 - ph / O['su']) ** 2),
+                     np.where(ph < O['giu'], P - (P + 1) * ((ph - O['su']) / (O['giu'] - O['su'])) ** 2, -1.0))
+        bagnato = np.where(ph < O['su'], 0.0, np.where(ph < 0.6, P, P * (1 - (ph - 0.6) / 0.4)))
+        a = np.zeros((H, W_, 4), np.uint8)
+
+        def metti(q, col):
+            a[q, :3] = col
+            a[q, 3] = 255
+        fronte = spiaggia & (s <= e) & (s > e - 1)
+        dietro = spiaggia & (ph > 0.18) & (ph < 0.42) & (s <= e - 1) & (s > e - 2)
+        metti(spiaggia & (s > e) & ((s <= bagnato) | (s <= 0)), bagnata)
+        metti(spiaggia & (s >= 1) & (s <= e - 1) & ~dietro, velo)
+        metti(dietro, schiuma2)
+        metti(fronte, schiuma)
+        phr = (t - u / O['sassi'] + hr) % 1.0
+        metti(sr & (phr < 0.08), schiuma)
+        metti(sr & (phr >= 0.08) & (phr < 0.16), schiuma2)
+        fot.append(a[y0:y1, x0:x1])
+    return fot, (int(x0), int(y0))
+
+
 def posa_luci():
-    """le luci del lago, dalla mappa fatta: un pezzo a fotogrammi, sotto tutti gli altri (il piede in cima)"""
+    """le luci del lago, dalla mappa fatta: un pezzo a fotogrammi, sotto tutti gli altri (il piede in cima); e l'acqua
+    che lambisce la riva (riva_viva), un altro pezzo uguale"""
     img = np.asarray(Image.open(os.path.join(LIV, 'albero.png')).convert('RGB')).astype(int)
     fot, (x0, y0) = luci(img)
     nome = os.path.join(LIV, LUCI_LAGO)
     rr._salva(fot[0], nome)
     rr._salva(np.concatenate(fot, 1), nome.replace('.png', '_fotogrammi.png'))
+    nuovi = [[LUCI_LAGO, x0, y0, 0, 0]]
+    if os.path.exists(LAGO_BRU_CLASSI):
+        fr, (rx0, ry0) = riva_viva(img)
+        nome = os.path.join(LIV, RIVA_LUCI)
+        rr._salva(fr[0], nome)
+        rr._salva(np.concatenate(fr, 1), nome.replace('.png', '_fotogrammi.png'))
+        nuovi.append([RIVA_LUCI, rx0, ry0, 0, 0])
     fp = os.path.join(LIV, 'albero_pezzi.json')
     pj = json.load(open(fp, encoding='utf-8'))
-    pj['pezzi'] = [p for p in pj['pezzi'] if p[0] != LUCI_LAGO] + [[LUCI_LAGO, x0, y0, 0, 0]]
+    pj['pezzi'] = [p for p in pj['pezzi'] if p[0] not in (LUCI_LAGO, RIVA_LUCI)] + nuovi
     with open(fp, 'w', encoding='utf-8') as fo:
         json.dump(pj, fo, indent=1, ensure_ascii=False)
         fo.write('\n')
     fz = os.path.join(LIV, 'albero.json')
     pz = json.load(open(fz, encoding='utf-8'))
     pz['animati'][LUCI_LAGO] = {'file': LUCI_LAGO.replace('.png', '_fotogrammi.png'), 'n': N_LUCI, 'ms': MS_LUCI}
+    if len(nuovi) > 1:
+        pz['animati'][RIVA_LUCI] = {'file': RIVA_LUCI.replace('.png', '_fotogrammi.png'), 'n': N_RIVA, 'ms': MS_RIVA}
     with open(fz, 'w', encoding='utf-8') as fo:
         json.dump(pz, fo, indent=1, ensure_ascii=False)
         fo.write('\n')

@@ -240,13 +240,6 @@
    14
   ],
   [
-   "pezzi/pianure/lago_luci.png",
-   813,
-   290,
-   0,
-   0
-  ],
-  [
    "pezzi/pianure/lago_luci_fiume.png",
    1100,
    0,
@@ -257,6 +250,20 @@
    "pezzi/pianure/lago_luci_onde.png",
    1083,
    288,
+   0,
+   0
+  ],
+  [
+   "pezzi/pianure/lago_luci.png",
+   813,
+   290,
+   0,
+   0
+  ],
+  [
+   "pezzi/pianure/lago_luci_riva.png",
+   850,
+   300,
    0,
    0
   ]
