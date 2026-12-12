@@ -97,16 +97,11 @@ RIMESSI = [['pezzi/piante138/albero_alto_138_specchio.png', 54, 420, 92, 225],
 N_LUCI, MS_LUCI = 48, 100      # 4,8 secondi
 GIRI_LUCI = 4                  # le caustiche vicino alla riva: quattro giri per giro
 TRATTO_RIVA = 12               # la schiuma che lambisce le spiaggette: a tratti di tanti pixel, ognuno col suo tempo
-# le onde del vento: (lunghezza, angolo, ampiezza, giri per giro). Le creste vengono quasi orizzontali (la vista dall'alto
-# schiaccia le distanze in verticale: SCHIACCIA) e scendono piano verso valle; le RAFFICHE sono chiazze larghe che
-# passano: dove ci sono il lago s'increspa di piu'. Sotto la parete il vento non arriva: calmo
-ONDE_VENTO = [(13, -18, 1.0, 1), (17, 12, 0.9, 1), (23, -6, 0.8, 1), (31, 25, 0.7, 1), (41, -30, 0.5, 1)]
-SCHIACCIA = 1.35
-RAFFICHE = [(150, 30, 1, 0.3), (110, -40, 1, 2.1), (190, 75, 1, 4.0)]
-CRESTA, FORTE, VIVA, VALLE = 1.35, 1.75, 2.45, 1.7       # le soglie: cresta chiara, fianco in ombra, punta, valle
-ONDA_CHIARA = [(176, 240, 232), (158, 226, 228), (128, 204, 218), (104, 184, 210), (88, 166, 200)]   # per fascia
-ONDA_SCURA = [(106, 180, 175), (86, 160, 172), (62, 138, 168), (48, 118, 158), (38, 100, 148)]
-ONDA_VIVA = (196, 244, 240)
+# lo scintillio del lago (Bru: "lo stesso scintillio lo voglio nel lago al posto di quello attuale che e' orribile"): al
+# posto delle onde del vento (creste chiare e valli scure a trattini) i luccichii del fiume (LUCCICHIO), sparsi
+# sull'acqua fonda (non sotto la parete, non sulla riva), uno ogni tanti pixel d'acqua in un giro, che vanno piano
+# verso valle (pixel a fotogramma)
+SCINTILLE_LAGO = dict(ogni=200, vel=0.3)
 # il riflesso della parete nell'acqua fonda sotto di lei: la parete capovolta e schiacciata (PASSO righe di roccia per
 # riga d'acqua), scuro dove la roccia e' scura; vicino pieno, piu' in la' solo le crepe; trema con l'acqua
 RIFLESSO = dict(righe=26, passo=2.4, pieno=3, medio=12, lungo=22, cascata=(1098, 1160))
@@ -412,8 +407,8 @@ def _caustiche(X, Y, mm, f, n, rw):
 def luci(img, n=N_LUCI):
     """l'acqua viva del lago: i fotogrammi (RGBA, grandi come il riquadro dell'acqua sotto la parete, ruscello
     d'uscita compreso) e l'angolo. Dal basso in su: il riflesso della parete che trema, le caustiche dove l'acqua e'
-    bassa, le onde del vento (creste chiare col fianco in ombra, qualche valle scura), gli anelli della cascata, la
-    schiuma alla deriva, la corrente nel ruscello d'uscita, la schiuma che lambisce le spiaggette, i luccichii"""
+    bassa, gli anelli della cascata, la schiuma alla deriva, lo scintillio nel ruscello d'uscita, la schiuma che
+    lambisce le spiaggette, lo scintillio del lago"""
     import math
     import acque
     H = img.shape[0]
@@ -439,17 +434,10 @@ def luci(img, n=N_LUCI):
     tutta = tutta[y0:y1, x0:x1]
     suo = suo[y0:y1, x0:x1]
     prof = acque.distanza(tutta, 80)
-    disegni = tutta & ~mm
-    calmo = np.clip((acque.distanza(~disegni, 20) - 4) / 12.0, 0, 1)
-    fascia = np.clip(np.digitize(prof, acque.SOGLIE), 0, 4)
     Hh, Ww = mm.shape
     Y, X = np.mgrid[y0:y1, x0:x1].astype(float)
     rw = (np.asarray(__import__('prato').liscio(Hh, Ww, 20, 20, 61)) - 0.5) * 10
     sch = _riflesso(img)[y0:y1, x0:x1]
-    chiara, scura = np.array(ONDA_CHIARA), np.array(ONDA_SCURA)
-    fasi = np.random.default_rng(5).uniform(0, 2 * np.pi, len(ONDE_VENTO))
-    riva = np.minimum(np.clip((prof - 3) / 8.0, 0, 1), calmo)      # vicino alla riva le onde si spengono
-    calma = np.clip((Y - (top + 10)) / 60.0, 0.35, 1)               # sotto la parete il vento non arriva
     # la riva ricalcata (acque.RIVA): il filo chiaro, il ripiano e le righe sono fermi nella mappa; qui il filo luccica a
     # tratti (l'acqua che sale sui sassi e torna giu')
     filo0 = np.all(img == acque.FILO_RIVA[0], -1)
@@ -472,6 +460,13 @@ def luci(img, n=N_LUCI):
         return via[i] + (via[i + 1] - via[i]) * (s_ - tratti[i]) / (tratti[i + 1] - tratti[i])
 
     ang = np.arctan2((Y - acy) / ANELLI['schiaccia'], X - acx)
+    # dove nascono i luccichii del lago: l'acqua fonda, non sotto la parete, non vicino alla riva ne' sul ripiano
+    # ricalcato, non nel ruscello d'uscita (li' hanno i loro)
+    dove = mm & (prof >= 6) & (Y >= top + 14) & ~vicino_riva & ~suo & ~((Y >= SCINTILLE_USCITA['da'] - 6) &
+                                                                       (X >= USCITA[0] - 8) & (X <= USCITA[1] + 8))
+    cand = list(zip(*np.nonzero(dove)))
+    lampi = [(cand[int(_h(k, 1, 83) * len(cand))], int(_h(k, 2, 83) * n), _h(k, 3, 83) < 0.2)
+             for k in range(int(dove.sum()) // SCINTILLE_LAGO['ogni'])]
     fot = []
     for f in range(n):
         t = f / float(n)
@@ -493,28 +488,6 @@ def luci(img, n=N_LUCI):
         linea = _caustiche(X - x0, Y - y0, mm, f, n, rw) & (prof < 7) & (Y >= top + 4) & ~vicino_riva & ~suo
         # (nell'acqua bassa del disegno di Bru le luci sul fondo le ha disegnate lui)
         metti(linea, np.where((prof < 3)[..., None], np.array([212, 255, 242]), np.array([170, 236, 230])))
-        # le onde del vento
-        h = np.zeros((Hh, Ww))
-        for (lam, th, A, giri), p in zip(ONDE_VENTO, fasi):
-            r = math.radians(th)
-            h += A * np.cos(2 * np.pi * ((X * math.sin(r) + Y * SCHIACCIA * math.cos(r)) / lam - giri * t) + p)
-        e = np.zeros((Hh, Ww))
-        for (lam, th, giri, p) in RAFFICHE:
-            r = math.radians(th)
-            e += np.cos(2 * np.pi * ((X * math.sin(r) + Y * math.cos(r)) / lam - giri * t) + p)
-        h *= riva * (0.45 + 0.55 * np.clip(0.5 + e / 3.0, 0, 1)) * calma
-        su, giu = np.vstack([h[:1], h[:-1]]), np.vstack([h[1:], h[-1:]])
-        cresta = (h >= su) & (h > giu) & (h > CRESTA) & mm
-        valle = (h <= su) & (h < giu) & (h < -VALLE) & mm
-
-        def lunghi(q):
-            return q & (np.hstack([np.zeros((Hh, 1), bool), q[:, :-1]]) | np.hstack([q[:, 1:], np.zeros((Hh, 1), bool)]))
-        cresta, valle = lunghi(cresta), lunghi(valle)
-        metti(valle, scura[fascia])
-        sotto = np.vstack([np.zeros((1, Ww), bool), (cresta & (h > FORTE))[:-1]]) & ~cresta & mm
-        metti(sotto, scura[fascia])
-        metti(cresta, chiara[fascia])
-        metti(cresta & (h > VIVA), np.array(ONDA_VIVA))
         # gli anelli della cascata
         A_ = ANELLI
         for k in range(A_['n']):
@@ -570,17 +543,18 @@ def luci(img, n=N_LUCI):
         fase = (f + tempo) % n
         metti(filo2_b & (fase >= 1) & (fase <= 2), np.array(acque.FILO_RIVA[0]))
         metti(filo_b & (fase <= 3), np.array(acque.SCHIUMA))
-        # i luccichii del sole sulle creste piu' alte: un fotogramma, punto o stella
-        yv, xv = np.nonzero(cresta & (h > 1.9) & (prof >= 6))
-        for i in range(len(yv)):
-            q_ = _h(xv[i] // 7, yv[i] // 5, f, 81)
-            if q_ > 0.05:
+        # lo scintillio del lago: i luccichii del fiume, che si accendono, si aprono a stella, si spengono e intanto
+        # vanno piano verso valle
+        for (yv, xv), nasce, grande in lampi:
+            eta = (f - nasce) % n
+            pixel = luccichio(eta, grande)
+            if not pixel:
                 continue
-            forma = [(0, 0)] if q_ > 0.02 else [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)]
-            for (dx, dy) in forma:
-                j_, i_ = yv[i] + dy, xv[i] + dx
+            iy = yv + int(round(eta * SCINTILLE_LAGO['vel']))
+            for (dx, dy, col) in pixel:
+                j_, i_ = iy + dy, xv + dx
                 if 0 <= j_ < Hh and 0 <= i_ < Ww and mm[j_, i_]:
-                    a[j_, i_, :3] = (255, 255, 246) if (dx, dy) == (0, 0) else (214, 255, 244)
+                    a[j_, i_, :3] = col
                     a[j_, i_, 3] = 255
         fot.append(a)
     return fot, (int(x0), int(y0))
