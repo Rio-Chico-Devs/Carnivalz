@@ -653,6 +653,7 @@ def corrente():
     for c in acque.PAL.reshape(-1, 3):
         acq |= np.all(img == c, -1)
     acq |= acque.di_colori(img, acque.colori_acqua_riva())     # l'acqua della riva ricalcata (acque._riva_ricalco)
+    acq |= la.acqua_bru(acq.shape)                            # e l'acqua del disegno di Bru, coi suoi colori
     lin, u = rr.curva(la.FIUME)
     tg = np.gradient(lin, axis=0)
     tg /= np.linalg.norm(tg, axis=1)[:, None] + 1e-9
@@ -722,6 +723,8 @@ def onde():
     acq = np.zeros(img.shape[:2], bool)
     for c in acque.PAL.reshape(-1, 3):
         acq |= np.all(img == c, -1)
+    import lago_albero as la
+    acq |= la.acqua_bru(acq.shape)                            # e l'acqua del disegno di Bru, coi suoi colori
     pz = json.load(open(os.path.join(LIV, 'albero_pezzi.json'), encoding='utf-8'))['pezzi']
     c_ = [p for p in pz if p[0] == CASCATA][0]
     cx, cy = c_[1], c_[2] - 6                         # il piede della cascata: in fondo al suo pezzo

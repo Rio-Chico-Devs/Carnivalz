@@ -149,25 +149,25 @@
    29
   ],
   [
-   "pezzi/pianure/ninfee_lago_0.png",
-   1150,
-   420,
-   46,
+   "pezzi/pianure/ninfee_bru_0.png",
+   1148,
+   414,
+   45,
    81
   ],
   [
-   "pezzi/pianure/ninfee_lago_1.png",
-   1228,
-   592,
-   36,
-   77
+   "pezzi/pianure/ninfee_bru_1.png",
+   1227,
+   584,
+   34,
+   74
   ],
   [
-   "pezzi/pianure/ninfee_lago_2.png",
+   "pezzi/pianure/ninfee_bru_2.png",
    968,
-   540,
+   532,
    36,
-   77
+   73
   ],
   [
    "pezzi/ruscello/fusi/masso_muschio_1.png",
@@ -205,13 +205,6 @@
    10
   ],
   [
-   "pezzi/ruscello/fusi/masso_muschio_8.png",
-   1056,
-   324,
-   16,
-   22
-  ],
-  [
    "pezzi/piante138/cespuglio_138_7.png",
    838,
    396,
@@ -224,6 +217,13 @@
    322,
    15,
    15
+  ],
+  [
+   "pezzi/piante138/cespuglio_138_2.png",
+   880,
+   622,
+   22,
+   29
   ],
   [
    "pezzi/pianure/cascata_albero.png",
@@ -240,9 +240,9 @@
    14
   ],
   [
-   "pezzi/pianure/lago_luci_onde.png",
-   1083,
-   289,
+   "pezzi/pianure/lago_luci.png",
+   813,
+   290,
    0,
    0
   ],
@@ -254,9 +254,9 @@
    0
   ],
   [
-   "pezzi/pianure/lago_luci.png",
-   825,
-   290,
+   "pezzi/pianure/lago_luci_onde.png",
+   1083,
+   288,
    0,
    0
   ]

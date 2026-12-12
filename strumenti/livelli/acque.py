@@ -878,7 +878,7 @@ def incolla_bru(img, prato):
     suo = tr[..., 3] > 0
     img[sua & ~suo] = prato[sua & ~suo]
     img[suo] = tr[suo][:, :3]
-    return suo & (cl != rb.K['acqua']) & (cl != rb.K['schiuma'])
+    return suo & (cl != rb.K['acqua']) & (cl != rb.K['schiuma']) & (cl != rb.K['bassa'])
 
 
 def _prato_e_fiori(zona, via):

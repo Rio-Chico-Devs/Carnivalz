@@ -11,7 +11,8 @@ il laghetto sotto la cascata"; "rifacciamo proprio il fiume e la cascata sopra")
   - sul lago le luci del fondo che si muovono e i luccichii del sole: un pezzo a fotogrammi sopra la mappa (le linee
     delle celle, piu' chiare dove l'acqua e' bassa);
   - i pezzi: via quelli che finiscono nell'acqua o nella roccia (e l'albero in basso a destra, la chioma sul lago);
-    sulle rive sassi e cespugli, sull'acqua le ninfee del ruscello (gli stessi gruppi, coi loro colori).
+    sulle rive sassi e cespugli, sull'acqua le ninfee del disegno 166 di Bru (dal ricalco, ricalco_bru.py), cullate
+    foglia per foglia; senza il ricalco quelle del ruscello (gli stessi gruppi, coi loro colori).
 
 Lo chiama ombre_cose.rifai('albero') sulla mappa di base (lago()); i pezzi e le luci torrente_albero.py (posa()).
 """
@@ -101,13 +102,9 @@ TRATTO_RIVA = 12               # la schiuma che lambisce le spiaggette: a tratti
 # posto delle onde del vento (creste chiare e valli scure a trattini) i luccichii del fiume (LUCCICHIO), sparsi
 # sull'acqua fonda (non sotto la parete, non sulla riva), uno ogni tanti pixel d'acqua in un giro, che vanno piano
 # verso valle (pixel a fotogramma)
-SCINTILLE_LAGO = dict(ogni=200, vel=0.3)
-# il riflesso della parete nell'acqua fonda sotto di lei: la parete capovolta e schiacciata (PASSO righe di roccia per
-# riga d'acqua), scuro dove la roccia e' scura; vicino pieno, piu' in la' solo le crepe; trema con l'acqua
-RIFLESSO = dict(righe=26, passo=2.4, pieno=3, medio=12, lungo=22, cascata=(1098, 1160))
-RIFLESSO_COL = {1: (50, 112, 150), 2: (40, 92, 128)}
-ROCCIA_SCURA = {(55, 60, 82): 2, (73, 106, 104): 2, (30, 84, 53): 2, (124, 134, 122): 1, (59, 121, 67): 1,
-                (93, 155, 85): 1}
+SCINTILLE_LAGO = dict(ogni=260, vel=0.3)
+# (il riflesso della parete nell'acqua sotto di lei non c'e' piu': nel disegno 166 di Bru l'acqua sotto la parete e'
+# la sua, col filo di schiuma e i sassi del fondo, e la fascia blu del riflesso la copriva con una riga dritta)
 # gli anelli che la cascata allarga sul lago (ellissi: la vista schiaccia), si rompono invecchiando
 ANELLI = dict(n=3, r0=40, r1=84, schiaccia=0.42, pezzi=22, rompi=0.9, y=298)
 # la schiuma che dalla cascata va alla deriva verso il ruscello d'uscita, a ciuffetti che si sciolgono
@@ -190,7 +187,7 @@ def lago_bru(lago):
     yy, xx = np.mgrid[0:H, 0:W]
     a0, b0, a1, b1 = rb.CASCATA
     sua = (xx >= rb.X0) & ~((xx >= a0) & (xx < a1) & (yy >= b0) & (yy < b1))
-    acqua = ((cl == rb.K['acqua']) | (cl == rb.K['schiuma'])) & (yy >= CIMA + FACCIA)
+    acqua = ((cl == rb.K['acqua']) | (cl == rb.K['schiuma']) | (cl == rb.K['bassa'])) & (yy >= CIMA + FACCIA)
     return np.where(sua, acqua, lago)
 
 
@@ -356,30 +353,6 @@ def _parete_mask(H):
     return (yy < CIMA + FACCIA) & (xx >= RUPE_X0)
 
 
-def _riflesso(img):
-    """lo schema del riflesso della parete (0 niente, 1 scuro, 2 piu' scuro), grande come la mappa"""
-    H = img.shape[0]
-    sch = np.zeros((H, W), int)
-    top = CIMA + FACCIA
-    R = RIFLESSO
-    for d in range(R['righe']):
-        yr = top - 1 - int(d * R['passo'])
-        if yr < CIMA:
-            break
-        for x in range(RUPE_X0, W):
-            if R['cascata'][0] <= x < R['cascata'][1]:
-                continue
-            s_ = ROCCIA_SCURA.get(tuple(int(v) for v in img[yr, x]), 0)
-            if d < R['pieno']:
-                s_ = max(s_, 1)
-            if s_ == 1 and d >= R['medio']:
-                s_ = 0
-            if s_ == 2 and d >= R['lungo']:
-                s_ = 1 if d < R['righe'] - 2 else 0
-            sch[top + d, x] = s_
-    return sch
-
-
 def _caustiche(X, Y, mm, f, n, rw):
     """le luci del fondo dove l'acqua e' bassa: i bordi delle celle di Worley mossi dal rumore (linee di un pixel)"""
     tt = 2 * np.pi * GIRI_LUCI * f / n
@@ -404,11 +377,21 @@ def _caustiche(X, Y, mm, f, n, rw):
     return (f2 - f1 < 0.9) & mm
 
 
+def acqua_bru(forma):
+    """l'acqua del ricalco del disegno di Bru (le classi acqua e schiuma di ricalco_bru), coi suoi colori: per chi cerca
+    l'acqua nella mappa oltre ai colori della nostra tavolozza"""
+    if not os.path.exists(LAGO_BRU_CLASSI):
+        return np.zeros(forma, bool)
+    import ricalco_bru as rb
+    cl_ = np.asarray(Image.open(LAGO_BRU_CLASSI))
+    return (cl_ == rb.K['acqua']) | (cl_ == rb.K['schiuma'])
+
+
 def luci(img, n=N_LUCI):
     """l'acqua viva del lago: i fotogrammi (RGBA, grandi come il riquadro dell'acqua sotto la parete, ruscello
-    d'uscita compreso) e l'angolo. Dal basso in su: il riflesso della parete che trema, le caustiche dove l'acqua e'
-    bassa, gli anelli della cascata, la schiuma alla deriva, lo scintillio nel ruscello d'uscita, la schiuma che
-    lambisce le spiaggette, lo scintillio del lago"""
+    d'uscita compreso) e l'angolo. Dal basso in su: le caustiche dove l'acqua e' bassa, gli anelli della cascata, la
+    schiuma alla deriva, lo scintillio nel ruscello d'uscita, la schiuma che lambisce le spiaggette, lo scintillio del
+    lago"""
     import math
     import acque
     H = img.shape[0]
@@ -417,6 +400,7 @@ def luci(img, n=N_LUCI):
     for c in acque.PAL.reshape(-1, 3):
         m |= np.all(img == c, -1)
     m |= np.all(img == acque.SCHIUMA, -1)
+    m |= acqua_bru(m.shape)                          # l'acqua del disegno di Bru, coi suoi colori
     yy, xx = np.mgrid[0:H, 0:W]
     m &= (xx >= RUPE_X0) & (yy >= top)
     ys, xs = np.nonzero(m)
@@ -437,7 +421,6 @@ def luci(img, n=N_LUCI):
     Hh, Ww = mm.shape
     Y, X = np.mgrid[y0:y1, x0:x1].astype(float)
     rw = (np.asarray(__import__('prato').liscio(Hh, Ww, 20, 20, 61)) - 0.5) * 10
-    sch = _riflesso(img)[y0:y1, x0:x1]
     # la riva ricalcata (acque.RIVA): il filo chiaro, il ripiano e le righe sono fermi nella mappa; qui il filo luccica a
     # tratti (l'acqua che sale sui sassi e torna giu')
     filo0 = np.all(img == acque.FILO_RIVA[0], -1)
@@ -460,10 +443,11 @@ def luci(img, n=N_LUCI):
         return via[i] + (via[i + 1] - via[i]) * (s_ - tratti[i]) / (tratti[i + 1] - tratti[i])
 
     ang = np.arctan2((Y - acy) / ANELLI['schiaccia'], X - acx)
-    # dove nascono i luccichii del lago: l'acqua fonda, non sotto la parete, non vicino alla riva ne' sul ripiano
-    # ricalcato, non nel ruscello d'uscita (li' hanno i loro)
-    dove = mm & (prof >= 6) & (Y >= top + 14) & ~vicino_riva & ~suo & ~((Y >= SCINTILLE_USCITA['da'] - 6) &
-                                                                       (X >= USCITA[0] - 8) & (X <= USCITA[1] + 8))
+    # dove nascono i luccichii del lago: su tutta l'acqua (anche quella scura del disegno di Bru, dove e' fonda), ma
+    # non vicino alla riva, non sotto la parete, non nel ruscello d'uscita (li' hanno i loro)
+    superficie = mm | suo
+    dove = superficie & (prof >= 6) & (Y >= top + 14) & ~vicino_riva & ~((Y >= SCINTILLE_USCITA['da'] - 6) &
+                                                                        (X >= USCITA[0] - 8) & (X <= USCITA[1] + 8))
     cand = list(zip(*np.nonzero(dove)))
     lampi = [(cand[int(_h(k, 1, 83) * len(cand))], int(_h(k, 2, 83) * n), _h(k, 3, 83) < 0.2)
              for k in range(int(dove.sum()) // SCINTILLE_LAGO['ogni'])]
@@ -475,15 +459,6 @@ def luci(img, n=N_LUCI):
         def metti(q, col):
             a[q, :3] = col if np.ndim(col) == 1 else col[q]
             a[q, 3] = 255
-        # il riflesso della parete: ogni riga spostata di un pixel (due piu' lontano), un'onda che scende
-        for yv in np.nonzero(sch.any(1))[0]:
-            amp = 1 if Y[yv, 0] - top < 10 else 2
-            d = int(np.floor(amp * np.sin(2 * np.pi * (yv / 6.0 - 2 * t)) + 0.5))
-            v = sch[yv, np.clip(np.arange(Ww) - d, 0, Ww - 1)] * mm[yv]
-            for s_ in (1, 2):
-                q = np.zeros((Hh, Ww), bool)
-                q[yv] = v == s_
-                metti(q, np.array(RIFLESSO_COL[s_]))
         # le caustiche, solo dove l'acqua e' bassa
         linea = _caustiche(X - x0, Y - y0, mm, f, n, rw) & (prof < 7) & (Y >= top + 4) & ~vicino_riva & ~suo
         # (nell'acqua bassa del disegno di Bru le luci sul fondo le ha disegnate lui)
@@ -553,7 +528,7 @@ def luci(img, n=N_LUCI):
             iy = yv + int(round(eta * SCINTILLE_LAGO['vel']))
             for (dx, dy, col) in pixel:
                 j_, i_ = iy + dy, xv + dx
-                if 0 <= j_ < Hh and 0 <= i_ < Ww and mm[j_, i_]:
+                if 0 <= j_ < Hh and 0 <= i_ < Ww and superficie[j_, i_]:
                     a[j_, i_, :3] = col
                     a[j_, i_, 3] = 255
         fot.append(a)
@@ -566,18 +541,21 @@ RIVA = [('pezzi/ruscello/fusi/masso_muschio_1.png', 1050, 214),
         ('pezzi/ruscello/fusi/masso_muschio_9.png', 1180, 200), ('pezzi/pianure/masso_bagnato.png', 1140, 232),
         ('pezzi/pianure/sporgenza_bagnata_1.png', 1104, 268),
         ('pezzi/pianure/sporgenza_bagnata_2.png', 1139, 282),
-        ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324),
-        ('pezzi/piante138/cespuglio_138_7.png', 838, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 836, 322)]
+        ('pezzi/piante138/cespuglio_138_7.png', 838, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 836, 322),
+        # (nel disegno 166 il cespuglio sopra la spiaggia di sotto c'e' di nuovo, accanto ai suoi massi)
+        ('pezzi/piante138/cespuglio_138_2.png', 880, 622)]
 # dov'erano quelli della riva prima che il lago si allargasse (se sono ancora nei pezzi, via); i due sassolini chiari
 # della spiaggetta a ponente non servono piu': ora c'e' l'orlo di sassi. Col disegno di Bru via anche il cespuglio
 # sopra la spiaggia di sotto e i due sassi accanto all'uscita: li' ha disegnato i suoi massi
-RIVA_VECCHIA = [('pezzi/piante138/cespuglio_138_2.png', 880, 622), ('pezzi/pasto/fusi/masso_basso_4.png', 1004, 692),
+RIVA_VECCHIA = [('pezzi/pasto/fusi/masso_basso_4.png', 1004, 692),
                 ('pezzi/pasto/fusi/sasso_4.png', 1100, 690),
                 ('pezzi/piante138/cespuglio_138_7.png', 950, 396), ('pezzi/pasto/fusi/masso_basso_4.png', 928, 318),
                 ('pezzi/piante138/cespuglio_138_2.png', 968, 600), ('pezzi/pasto/fusi/sasso_5.png', 944, 452),
                 ('pezzi/pasto/fusi/sassolino_3.png', 938, 470), ('pezzi/pasto/fusi/masso_basso_4.png', 1012, 646),
                 ('pezzi/pasto/fusi/sasso_4.png', 1104, 650),
-                ('pezzi/pasto/fusi/sasso_5.png', 832, 452), ('pezzi/pasto/fusi/sassolino_3.png', 826, 470)]
+                ('pezzi/pasto/fusi/sasso_5.png', 832, 452), ('pezzi/pasto/fusi/sassolino_3.png', 826, 470),
+                # (col disegno 166 il masso col muschio davanti alla parete e' il suo)
+                ('pezzi/ruscello/fusi/masso_muschio_8.png', 1056, 324)]
 
 
 # i sassi nell'acqua della cascata: gli stessi sassi fusi, ma il contorno e' il blu piu' scuro del lago (non il verde
@@ -672,7 +650,7 @@ def posa(C, via):
         if k in SPOSTA:
             p[1], p[2] = SPOSTA[k]
         x, y = int(p[1]), int(p[2])
-        if 'cascat' in p[0] or 'lago' in p[0] or (p[0], x, y) in visti:      # e i doppioni
+        if 'cascat' in p[0] or 'lago' in p[0] or 'ninfee_bru' in p[0] or (p[0], x, y) in visti:      # e i doppioni
             continue
         if 0 <= y < via.shape[0] and 0 <= x < W and via[min(via.shape[0] - 1, y), x] and 'volante' not in p[0]:
             continue
@@ -699,7 +677,34 @@ def posa(C, via):
     # della pagina (culla(): un giro ogni 4,2 secondi), qui a fotogrammi (il giro in giu' lungo il doppio, cosi' i
     # fotogrammi tornano uguali)
     an = {}
-    for k, (n, fx, fy) in enumerate(NINFEE_LAGO):
+    suo = os.path.join(LIV, 'terreni', 'ninfee_bru.json')
+    for d in (json.load(open(suo, encoding='utf-8')) if os.path.exists(suo) else []):
+        # le sue ninfee (disegno 166, dal ricalco): ogni foglia e il fiore (l'ultimo, sopra) cullati a parte; il pezzo
+        # ha un pixel di margine ai lati e sotto, dove la foglia si sposta
+        k = d['k']
+        spr = np.asarray(Image.open(os.path.join(LIV, 'terreni', 'ninfee_bru_%d.png' % k)).convert('RGBA'))
+        fog = np.asarray(Image.open(os.path.join(LIV, 'terreni', 'ninfee_bru_%d_foglie.png' % k)))
+        hh, ww = fog.shape
+        nome = 'pezzi/pianure/ninfee_bru_%d.png' % k
+        foglie = []
+        for j in range(1, int(fog.max()) + 1):
+            ys, xs = np.nonzero(fog == j)
+            if len(ys):
+                foglie.append((j, ys, xs, d['x0'] + xs.mean(), d['y0'] + ys.mean()))
+        fot = []
+        for f in range(N_CULLA):
+            t = f * MS_CULLA / 1000.0
+            a = np.zeros((hh + 1, ww + 2, 4), np.uint8)
+            for (j, ys, xs, cx, cy) in foglie:
+                dx, dy = culla(k * 100 + j, cx, cy, t)
+                a[ys + dy, xs + 1 + dx] = spr[ys, xs]
+            fot.append(a)
+        Image.fromarray(fot[0], 'RGBA').save(os.path.join(LIV, nome))
+        Image.fromarray(np.concatenate(fot, 1), 'RGBA').save(os.path.join(LIV, nome.replace('.png', '_fotogrammi.png')))
+        px, py = (ww + 2) // 2, hh - 1
+        tieni.append([nome, d['x0'] - 1 + px, d['y0'] + py, px, py])
+        an[nome] = {'file': nome.replace('.png', '_fotogrammi.png'), 'n': N_CULLA, 'ms': MS_CULLA}
+    for k, (n, fx, fy) in enumerate(NINFEE_LAGO if not an else []):
         qq, gx0, gy0, Wg, Hg = gruppi[0 if 'loto' in n else 1]
         nome = 'pezzi/pianure/ninfee_lago_%d.png' % k
         X0, Y0 = fx - Wg // 2, fy - (Hg - 1)           # dove sta il gruppo nella mappa
@@ -719,7 +724,7 @@ def posa(C, via):
         an[nome] = {'file': nome.replace('.png', '_fotogrammi.png'), 'n': N_CULLA, 'ms': MS_CULLA}
     fz = os.path.join(LIV, 'albero.json')
     pz = json.load(open(fz, encoding='utf-8'))
-    pz['animati'] = {kk: v for kk, v in pz['animati'].items() if 'ninfee_lago' not in kk}
+    pz['animati'] = {kk: v for kk, v in pz['animati'].items() if 'ninfee_lago' not in kk and 'ninfee_bru' not in kk}
     pz['animati'].update(an)
     with open(fz, 'w', encoding='utf-8') as fo:
         json.dump(pz, fo, indent=1, ensure_ascii=False)
