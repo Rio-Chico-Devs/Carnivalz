@@ -70,9 +70,64 @@
    "n": 16,
    "ms": 70
   },
-  "pezzi/pianure/lago_luci_riva.png": {
-   "file": "pezzi/pianure/lago_luci_riva_fotogrammi.png",
-   "n": 48,
+  "pezzi/pianure/lago_luci_riva_0.png": {
+   "file": "pezzi/pianure/lago_luci_riva_0_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_1.png": {
+   "file": "pezzi/pianure/lago_luci_riva_1_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_2.png": {
+   "file": "pezzi/pianure/lago_luci_riva_2_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_3.png": {
+   "file": "pezzi/pianure/lago_luci_riva_3_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_4.png": {
+   "file": "pezzi/pianure/lago_luci_riva_4_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_5.png": {
+   "file": "pezzi/pianure/lago_luci_riva_5_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_6.png": {
+   "file": "pezzi/pianure/lago_luci_riva_6_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_7.png": {
+   "file": "pezzi/pianure/lago_luci_riva_7_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_8.png": {
+   "file": "pezzi/pianure/lago_luci_riva_8_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_9.png": {
+   "file": "pezzi/pianure/lago_luci_riva_9_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_10.png": {
+   "file": "pezzi/pianure/lago_luci_riva_10_fotogrammi.png",
+   "n": 96,
+   "ms": 100
+  },
+  "pezzi/pianure/lago_luci_riva_11.png": {
+   "file": "pezzi/pianure/lago_luci_riva_11_fotogrammi.png",
+   "n": 96,
    "ms": 100
   }
  },

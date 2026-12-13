@@ -868,15 +868,23 @@ def rifai_passi(chiusi):
     print('passi rifatti: si cammina su', int(ok.sum()), 'pixel')
 
 
-# l'acqua che lambisce la riva (Bru: "can we add a little animation of washing shore?"): sulla sua spiaggia l'onda sale
-# sulla sabbia col filo di schiuma davanti e un velo d'acqua dietro, poi torna giu' e lascia la sabbia bagnata, che si
-# asciuga; lungo la riva l'onda arriva un poco dopo l'altra (corre lungo la spiaggia), e arriva piu' o meno in su. Ai
-# sassi fuori dall'acqua (quelli col suo filo di schiuma) ogni tanto l'acqua sbatte: un giro di schiuma piu' largo.
-# I colori sono i suoi, dalla mappa: la schiuma, l'acqua bassa sulla sabbia, la sabbia bagnata (la piu' scura delle
-# sue sabbie vicino all'acqua)
-RIVA_LUCI = 'pezzi/pianure/lago_luci_riva.png'
-N_RIVA, MS_RIVA = 48, 100       # 4,8 secondi: un'onda
-ONDA_RIVA = {'su': 0.30, 'giu': 0.85, 'corre': 360.0, 'sassi': 300.0}
+# le onde che lambiscono la riva (Bru: "can we add a little animation of washing shore?", poi "the waves need to be
+# more realistic and better done"). Le onde vengono dal piede della cascata e arrivano alla riva un poco dopo l'altra,
+# secondo quanto e' lontana: prima, nell'acqua bassa, si vede la cresta chiara che arriva; poi l'acqua sale sulla
+# sabbia con la schiuma piena davanti, il merletto dietro e il velo d'acqua sopra la sabbia (piu' chiaro dov'e'
+# sottile); dove si ferma lascia un segno di schiuma che si rompe a puntini; torna giu' piano, scende un poco sotto il
+# filo di riposo e scopre la sabbia bagnata, che si asciuga dall'alto. Tre onde nel giro, di forza diversa, e ogni
+# tratto di riva arriva piu' o meno in su (a festoni). Ai sassi col suo filo di schiuma l'acqua sbatte: un giro di
+# schiuma che si allarga e si rompe. Solo le sue spiagge vere (non le teste delle canne o i granelli sparsi). I colori
+# sono i suoi, dalla mappa: la schiuma, l'acqua bassa vicino alla riva, le sue sabbie (la bagnata: due toni sotto).
+RIVA_LUCI = 'pezzi/pianure/lago_luci_riva_%d.png'
+ONDE_RIVA = dict(n=96, ms=100,                       # 9,6 secondi il giro
+                 onde=[(0.0, 4.6), (3.5, 2.6), (6.3, 3.6)],   # quando partono (s) e fin dove salgono (pixel)
+                 da=(1128.0, 296.0), vel=70.0,       # da dove vengono (il piede della cascata), pixel al secondo
+                 su=0.9, giu=2.1, torna=1.2,         # salita, discesa, ritorno al filo (s)
+                 sotto=1.6,                          # quanto l'acqua scende sotto il filo di riposo
+                 arrivo=1.5, lontano=15.0)           # la cresta nell'acqua: quanto prima (s), da quanto lontano (px)
+LARGO_STRISCIA = 30000                             # i fotogrammi in fila: non piu' larghi di cosi' (il browser)
 
 
 def _passi(sorg, dentro, n):
@@ -891,99 +899,359 @@ def _passi(sorg, dentro, n):
     return d
 
 
-def riva_viva(img, n=N_RIVA):
-    """i fotogrammi (RGBA, il riquadro della riva) dell'acqua che lambisce la spiaggia e sbatte sui sassi, e l'angolo"""
+def _h01(i, j, seme):
+    v = np.sin(np.asarray(i, float) * 12.9898 + np.asarray(j, float) * 78.233 + seme * 37.719) * 43758.5453
+    return v - np.floor(v)
+
+
+def _ruvido(x, y, scala, seme):
+    gx, gy = np.asarray(x, float) / scala, np.asarray(y, float) / scala
+    x0, y0 = np.floor(gx), np.floor(gy)
+    fx, fy = gx - x0, gy - y0
+    sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b = _h01(x0, y0, seme), _h01(x0 + 1, y0, seme)
+    c, d = _h01(x0, y0 + 1, seme), _h01(x0 + 1, y0 + 1, seme)
+    return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy
+
+
+def _dil(m):
+    P = np.pad(m, 1)
+    return m | P[:-2, 1:-1] | P[2:, 1:-1] | P[1:-1, :-2] | P[1:-1, 2:]
+
+
+def _piu_vicino(px, py, qx, qy, passo=4000):
+    """per ogni punto (px, py) l'indice del piu' vicino fra i (qx, qy) e la distanza"""
+    idx = np.zeros(len(px), int)
+    dd = np.zeros(len(px))
+    for a in range(0, len(px), passo):
+        d2 = (px[a:a + passo, None] - qx[None]) ** 2 + (py[a:a + passo, None] - qy[None]) ** 2
+        i = d2.argmin(1)
+        idx[a:a + passo] = i
+        dd[a:a + passo] = np.sqrt(d2[np.arange(len(i)), i])
+    return idx, dd
+
+
+def _ease_out(x):
+    x = np.clip(x, 0, 1)
+    return 1 - (1 - x) ** 2
+
+
+def _ease_io(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def onde_riva(img, cl):
+    """i fotogrammi (RGBA, il riquadro della riva) delle onde che lambiscono la sua spiaggia e sbattono sui sassi, e
+    l'angolo del riquadro"""
     import acque
     import ricalco_bru as rb
-    K_ = rb.K
-    LUM_ = np.array([0.299, 0.587, 0.114])
-    cl = np.asarray(Image.open(LAGO_BRU_CLASSI))
-    H, W_ = cl.shape
-    Y, X = np.mgrid[0:H, 0:W_]
+    K = rb.K
+    LUM = np.array([0.299, 0.587, 0.114])
+    O = ONDE_RIVA
+    N, MS = O['n'], O['ms']
+    T = N * MS / 1000.0
+    ONDE, F, V = O['onde'], O['da'], O['vel']
+    SU, GIU, TORNA = O['su'], O['giu'], O['torna']
+    SOTTO_FILO, ARRIVO, LONTANO = O['sotto'], O['arrivo'], O['lontano']
+    H, W = cl.shape
+    Y, X = np.mgrid[0:H, 0:W]
     sotto = Y >= CIMA + FACCIA + 10                      # il lago (non il fiume sopra la rupe)
-    S = (cl == K_['sabbia']) & sotto
-    acq = np.isin(cl, [K_['acqua'], K_['schiuma'], K_['bassa']]) & sotto
+    acq = np.isin(cl, [K['acqua'], K['schiuma'], K['bassa']]) & sotto
     semi = np.zeros_like(acq)
-    semi[500, 1100] = True                               # (nel mezzo del lago)
-    acq = rb._raggiunti(acq, semi)                       # solo il lago, non i pixel scuri del prato presi per acqua
-    sl = _passi(acq, S, 5)                               # sulla sabbia: 1 la prima fila asciutta
-    sw = _passi(S, acq, 3)                               # nell'acqua: 1 la prima fila (il suo filo di schiuma)
-    s = np.where(sl > 0, sl, np.where(sw > 0, 1 - sw, -99))
-    spiaggia = s > -99
-    sr = _passi((cl == K_['pietra']) & sotto, acq & ~spiaggia, 2)
-    sr = (sr == 2) & acque._entro((cl == K_['schiuma']) & (sr == 1), 1.5)
-
-    def colori(q):
+    semi[500, 1100] = True
+    acq = rb._raggiunti(acq, semi)
+    S = (cl == K['sabbia']) & sotto
+    # solo le sue spiagge: le macchie grandi e i pezzetti attaccati; non le teste delle canne o i granelli sparsi
+    lab_s, n_s = rb._componenti(S)
+    aree = np.bincount(lab_s.ravel(), minlength=n_s + 1)
+    grandi = (aree >= 40); grandi[0] = False
+    G = grandi[lab_s]
+    vicini = np.unique(lab_s[acque._entro(G, 3) & S & ~G])
+    S = G | (np.isin(lab_s, vicini[vicini > 0]))
+    # fra la sabbia e l'acqua il suo filo scuro (sassolini, legno, pozze staccate): e' riva anche lui
+    bordo_t = ~acq & sotto & np.isin(cl, [K['pietra'], K['legno'], K['bassa'], K['schiuma'], K['acqua']]) & \
+        acque._entro(S, 3) & acque._entro(acq, 3)
+    Lnd = S | bordo_t
+    # i punti della riva: a meta' fra un pixel di terra (sabbia o filo) e uno d'acqua accanto, dove c'e' sabbia vicino
+    mx, my, nx, ny = [], [], [], []
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        q = np.zeros_like(S)
+        sl = Lnd[max(0, -dy):H - max(0, dy), max(0, -dx):W - max(0, dx)]
+        al = acq[max(0, dy):H - max(0, -dy), max(0, dx):W - max(0, -dx)]
+        yy, xx = np.nonzero(sl & al)
+        yy, xx = yy + max(0, -dy), xx + max(0, -dx)          # il pixel di sabbia; l'acqua e' a (yy+dy, xx+dx)
+        mx.append(xx + dx / 2.0); my.append(yy + dy / 2.0)
+        nx.append(np.full(len(xx), -dx, float)); ny.append(np.full(len(xx), -dy, float))
+    mx, my, nx, ny = [np.concatenate(v) for v in (mx, my, nx, ny)]
+    vs = acque._entro(S, 4)
+    ok = vs[np.rint(my).astype(int).clip(0, H - 1), np.rint(mx).astype(int).clip(0, W - 1)]
+    mx, my, nx, ny = mx[ok], my[ok], nx[ok], ny[ok]
+    # la fascia: sulla sabbia fino a 7 pixel, nell'acqua fino a LONTANO+2
+    vic = np.zeros((H, W), bool)
+    vic[np.rint(my).astype(int).clip(0, H - 1), np.rint(mx).astype(int).clip(0, W - 1)] = True
+    vic = acque._entro(vic, LONTANO + 3)
+    cand = vic & (Lnd | acq)
+    cy, cx = np.nonzero(cand)
+    i_b, d = _piu_vicino(cx.astype(float), cy.astype(float), mx, my)
+    s = np.where(Lnd[cy, cx], d, -d)
+    sab_px = S[cy, cx]
+    tieni = ((s > 0) & (s <= 7.5)) | ((s < 0) & (s >= -(LONTANO + 2)))
+    cy, cx, i_b, s, sab_px = cy[tieni], cx[tieni], i_b[tieni], s[tieni], sab_px[tieni]
+    bx, by = mx[i_b], my[i_b]
+    # i colori dalla mappa
+    def unici(q):
         return np.unique(img[q].reshape(-1, 3), axis=0, return_counts=True)
-    v, c = colori((cl == K_['schiuma']) & (sw == 1))
-    v = v[np.argsort(-(v @ LUM_))]
-    schiuma, schiuma2 = v[0], v[min(1, len(v) - 1)]
-    v, c = colori((cl == K_['bassa']) & (sw >= 1))
-    ch = (v @ LUM_) > 120
-    velo = v[ch][c[ch].argmax()] if ch.any() else schiuma2
-    v, c = colori(S & (sl <= 3))
-    top = np.argsort(-c)[:5]
-    bagnata = v[top[np.argmin(v[top] @ LUM_)]]
-    u = (X + Y).astype(float)                            # lungo la riva (dall'alto a sinistra al basso a destra)
-    P = np.rint(2.6 + np.sin(u / 53.0 + 0.7)).astype(int)            # fin dove arriva l'onda: 2..4 pixel
-    off = 0.15 * np.sin(u / 37.0) + 0.1 * np.sin(u / 23.0 + 1.3)
-    hg = np.array([[_h(i, j, 91) for i in range(W_ // 12 + 1)] for j in range(H // 12 + 1)])
-    hr = hg[Y // 12, X // 12]                            # (ogni sasso il suo momento, a celle di 12 pixel)
-    ys, xs = np.nonzero(spiaggia | sr)
-    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    O = ONDA_RIVA
+    sw1 = np.zeros((H, W), bool); sw1[cy[(s < 0) & (s > -1)], cx[(s < 0) & (s > -1)]] = True
+    v, c = unici((cl == K['schiuma']) & sw1)
+    v = v[np.argsort(-(v @ LUM))]
+    sch1, sch2 = v[0].astype(int), v[min(1, len(v) - 1)].astype(int)
+    vic_s = np.zeros((H, W), bool); vic_s[cy[s > 0], cx[s > 0]] = True
+    sab, sab_n = unici(S & vic_s)
+    sab = sab[np.argsort(sab @ LUM)]
+    vic_a = np.zeros((H, W), bool); vic_a[cy[(s < 0) & (s > -6)], cx[(s < 0) & (s > -6)]] = True
+    bas, bas_n = unici((cl == K['bassa']) & vic_a)
+    bas = bas[bas_n >= 3]
+    bas = bas[np.argsort(bas @ LUM)]
+    acqc, _ = unici(acq & vic)
+    # la sabbia bagnata: lo stesso disegno della sabbia, due toni piu' scura (fra le sue sabbie)
+    Ls = sab @ LUM
+
+    def piu_scura(c_, quanto):
+        l = c_ @ LUM - quanto
+        j = np.abs(Ls[None] - l[:, None]).argmin(1)
+        return sab[j]
+    # il velo d'acqua sulla sabbia: i suoi colori dell'acqua bassa, in ordine di chiaro come la sabbia sotto
+    Lb = bas @ LUM
+
+    def velo(c_, chiaro=0):
+        r = np.searchsorted(Ls, c_ @ LUM).clip(0, len(Ls) - 1) / max(1, len(Ls) - 1)
+        j = np.rint(r * (len(bas) - 1)).astype(int) + chiaro
+        return bas[j.clip(0, len(bas) - 1)]
+    La = acqc @ LUM
+
+    tav_ch = np.concatenate([acqc, bas, sch2[None]])
+
+    def schiarisci(c_, t_):
+        meta = c_ + (sch2[None] - c_) * t_
+        return tav_ch[((meta[:, None] - tav_ch[None]) ** 2).sum(-1).argmin(1)]
+
+    def scurisci(c_, t_):
+        meta = c_ * (1 - t_)
+        return acqc[((meta[:, None] - acqc[None]) ** 2).sum(-1).argmin(1)]
+    base = img[cy, cx]
+    col_bagn = piu_scura(base, 24)
+    col_bagn2 = piu_scura(base, 12)
+    col_velo = np.where(sab_px[:, None], velo(base), bas[len(bas) // 2])
+    col_velo_ch = np.where(sab_px[:, None], velo(base, 2), bas[min(len(bas) - 1, len(bas) // 2 + 2)])
+    col_cresta = schiarisci(base, 0.45)
+    col_cresta2 = schiarisci(base, 0.7)
+    col_scoperta = sab[0]                         # sotto il filo, scoperto dall'acqua che torna: la sabbia bagnata
+    col_cavo = scurisci(base, 0.12)
+    # per ogni punto della riva: quando arriva ogni onda, quanto sale, il merletto
+    dist_f = np.hypot(bx - F[0], by - F[1])
+    ritardo = dist_f / V + (_ruvido(bx, by, 40, 3) - 0.5) * 0.5
+    scallop = [(_ruvido(bx, by, 6.5, 10 + k) - 0.5) * 2.2 + (_ruvido(bx, by, 23, 20 + k) - 0.5) * 1.6 for k in range(len(ONDE))]
+    forza = [A * (0.8 + 0.4 * _ruvido(bx, by, 30, 30 + k)) for k, (_, A) in enumerate(ONDE)]
+    pizzo = _h01(cx * 7 + 1, cy * 13 + 5, 1.7)           # per i puntini di schiuma
+    # i sassi: lo spruzzo
+    R = (cl == K['pietra']) & sotto
+    sr = _passi(R, acq & ~vic_s, 4)
+    bordo = acque._entro((cl == K['schiuma']) & (sr == 1), 2.5)
+    ry, rx = np.nonzero((sr >= 2) & (sr <= 4) & bordo & ~cand)
+    rr_ = sr[ry, rx]
+    lab, nl = rb._componenti(R & acque._entro(np.isin(cl, [K['schiuma']]) & sotto, 1.5))
+    # (il sasso di ogni pixel dello spruzzo: il piu' vicino fra i pixel dei sassi col filo)
+    sy_, sx_ = np.nonzero(lab > 0)
+    j_, _ = _piu_vicino(rx.astype(float), ry.astype(float), sx_.astype(float), sy_.astype(float))
+    quale = lab[sy_[j_], sx_[j_]]
+    cen = {q: (sx_[lab[sy_, sx_] == q].mean(), sy_[lab[sy_, sx_] == q].mean()) for q in np.unique(quale)}
+    rit_r = np.array([np.hypot(cen[q][0] - F[0], cen[q][1] - F[1]) / V for q in quale]) + _h01(quale, 3, 5.5) * 0.3
+    pizzo_r = _h01(rx * 5 + 3, ry * 11 + 7, 2.9)
+    print('onde della riva: punti', len(mx), 'fascia', len(cy), 'sassi', len(cen))
+    # il riquadro di lavoro
+    tutti_y = np.concatenate([cy, ry]); tutti_x = np.concatenate([cx, rx])
+    y0, y1, x0, x1 = tutti_y.min(), tutti_y.max() + 1, tutti_x.min(), tutti_x.max() + 1
+    hh, ww = y1 - y0, x1 - x0
+    ly, lx = cy - y0, cx - x0
+    sabbia_loc = np.zeros((hh, ww), bool); sabbia_loc[ly[s > 0], lx[s > 0]] = True
+    fascia = np.zeros((hh, ww), bool); fascia[ly, lx] = True
     fot = []
-    for f in range(n):
-        t = f / float(n)
-        ph = (t - u / O['corre'] + off) % 1.0
-        # la cresta sale in fretta (da un pixel sotto il filo a P sulla sabbia) e torna giu' piano
-        e = np.where(ph < O['su'], -1 + (P + 1) * (1 - (1 - ph / O['su']) ** 2),
-                     np.where(ph < O['giu'], P - (P + 1) * ((ph - O['su']) / (O['giu'] - O['su'])) ** 2, -1.0))
-        bagnato = np.where(ph < O['su'], 0.0, np.where(ph < 0.6, P, P * (1 - (ph - 0.6) / 0.4)))
-        a = np.zeros((H, W_, 4), np.uint8)
+    for f in range(N):
+        t = f * MS / 1000.0
+        # l'onda di ogni punto: l'ultima arrivata (tau >= 0) e la prossima (per la cresta)
+        E = np.zeros(len(cy))
+        attiva = np.zeros(len(cy), bool)
+        fase = np.full(len(cy), -1)                # 0 sale, 1 scende, 2 torna
+        tau_a = np.full(len(cy), 99.0)
+        k_a = np.zeros(len(cy), int)
+        bagn_top = np.full(len(cy), -99.0)
+        segno = np.full(len(cy), -99.0)            # dove e' arrivata (per il segno di schiuma)
+        tau_seg = np.full(len(cy), 99.0)
+        cresta = np.full(len(cy), np.nan)
+        for k, (t0, _) in enumerate(ONDE):
+            tau = (t - t0 - ritardo) % T
+            tau = np.where(tau > T - ARRIVO, tau - T, tau)          # poco prima dell'arrivo: negativo
+            A = forza[k] + scallop[k]
+            # la cresta nell'acqua prima dell'arrivo
+            pre = (tau < 0) & (tau >= -ARRIVO)
+            cresta = np.where(pre, -LONTANO * (-tau / ARRIVO), cresta)
+            # piu' recente
+            nuova = (tau >= 0) & (tau < tau_a)
+            tau_a = np.where(nuova, tau, tau_a)
+            k_a = np.where(nuova, k, k_a)
+            # la sabbia bagnata di quest'onda: dalla cima giu', asciuga piano
+            dopo = tau >= SU
+            secca = np.clip(tau - SU - 0.8, 0, None) * 1.0
+            bagn_top = np.where(dopo, np.maximum(bagn_top, A - secca), bagn_top)
+            seg = (tau >= SU) & (tau < SU + 1.6)
+            segno = np.where(seg & (tau - SU < tau_seg), A, segno)
+            tau_seg = np.where(seg & (tau - SU < tau_seg), tau - SU, tau_seg)
+        for k, (t0, _) in enumerate(ONDE):
+            m = k_a == k
+            if not m.any():
+                continue
+            tau = tau_a[m]
+            A = (forza[k] + scallop[k])[m]
+            # il livello da cui parte: quello lasciato dall'onda prima (se torna ancora)
+            kp = (k - 1) % len(ONDE)
+            dt_ = (ONDE[k][0] - ONDE[kp][0]) % T
+            tp = dt_ + 0.0
+            Ap = (forza[kp] + scallop[kp])[m]
+            Lp = np.where(tp < SU, Ap * _ease_out(tp / SU),
+                          np.where(tp < SU + GIU, Ap - (Ap + SOTTO_FILO) * _ease_io((tp - SU) / GIU),
+                                   np.where(tp < SU + GIU + TORNA, -SOTTO_FILO * (1 - _ease_io((tp - SU - GIU) / TORNA)), 0.0)))
+            L0 = np.minimum(Lp, 0)
+            e = np.where(tau < SU, L0 + (A - L0) * _ease_out(tau / SU),
+                         np.where(tau < SU + GIU, A - (A + SOTTO_FILO) * _ease_io((tau - SU) / GIU),
+                                  np.where(tau < SU + GIU + TORNA, -SOTTO_FILO * (1 - _ease_io((tau - SU - GIU) / TORNA)),
+                                           0.0)))
+            E[m] = e
+            attiva[m] = tau < SU + GIU + TORNA
+            fase[m] = np.where(tau < SU, 0, np.where(tau < SU + GIU, 1, 2))
+        a = np.zeros((hh, ww, 4), np.uint8)
 
         def metti(q, col):
-            a[q, :3] = col
-            a[q, 3] = 255
-        fronte = spiaggia & (s <= e) & (s > e - 1)
-        dietro = spiaggia & (ph > 0.18) & (ph < 0.42) & (s <= e - 1) & (s > e - 2)
-        metti(spiaggia & (s > e) & ((s <= bagnato) | (s <= 0)), bagnata)
-        metti(spiaggia & (s >= 1) & (s <= e - 1) & ~dietro, velo)
-        metti(dietro, schiuma2)
-        metti(fronte, schiuma)
-        phr = (t - u / O['sassi'] + hr) % 1.0
-        metti(sr & (phr < 0.08), schiuma)
-        metti(sr & (phr >= 0.08) & (phr < 0.16), schiuma2)
-        fot.append(a[y0:y1, x0:x1])
+            a[ly[q], lx[q], :3] = col if np.ndim(col) == 1 else col[q]
+            a[ly[q], lx[q], 3] = 255
+        coperto = attiva & (s <= E)
+        scoperto = ~coperto
+        C = np.zeros((hh, ww), bool); C[ly[coperto], lx[coperto]] = True
+        U = np.zeros((hh, ww), bool); U[ly[scoperto], lx[scoperto]] = True
+        fr_ = C & _dil(U)                                 # il pixel d'acqua sul bordo: la schiuma davanti
+        fr2 = C & _dil(fr_) & ~fr_
+        fronte = fr_[ly, lx] & attiva
+        dietro = fr2[ly, lx] & attiva
+        q_ = E - s                                       # quanto dietro il bordo
+        # 1. la sabbia bagnata (e sotto il filo, scoperta dall'acqua che torna giu')
+        bag = ~coperto & (((s > 0) & sab_px & (s <= bagn_top)) | (attiva & (s <= 0) & (s > E)))
+        metti(bag & (s > bagn_top - 1.2) & (s > 0), col_bagn2)
+        metti(bag & ~((s > bagn_top - 1.2) & (s > 0)) & (s > 0), col_bagn)
+        metti(bag & (s <= 0), col_scoperta)
+        # 2. il segno della schiuma dove l'onda e' arrivata, che si rompe a puntini
+        seg = (~coperto) & (s > 0) & sab_px & (np.abs(s - segno) < 0.75) & (pizzo > 0.25 + tau_seg / 1.6 * 0.75)
+        metti(seg, sch2)
+        # 3. il velo d'acqua sulla sabbia (e sul filo di schiuma di riposo)
+        vel = coperto & (s > -1.2) & ~fronte
+        metti(vel & (q_ > 1.6), col_velo)
+        metti(vel & (q_ <= 1.6), col_velo_ch)
+        # 4. la schiuma: davanti piena quando sale, a pezzi quando torna giu'; dietro il merletto
+        sale = fase == 0
+        metti(fronte & sale, sch1)
+        metti(dietro & sale & (pizzo > 0.25), sch2)
+        pizzo_q = sale & coperto & (q_ > 1.5) & (q_ < 4.5) & (pizzo > 0.55 + 0.1 * q_)
+        metti(pizzo_q, sch2)
+        torna = fase >= 1
+        metti(fronte & torna & (_ruvido(bx + E * 3, by, 3.0, 7) > 0.38), sch2)
+        metti(coperto & torna & (q_ > 0.5) & (q_ < 2.5) & (pizzo > 0.86), sch2)
+        # 5. la cresta che arriva nell'acqua (chiara; davanti un filo piu' scuro)
+        cr = ~np.isnan(cresta) & (s < 0) & (s > -LONTANO - 1)
+        vicino = cr & (np.abs(s - cresta) < 0.6)
+        lontano_ = cresta < -LONTANO * 0.55
+        tratti = _ruvido(bx, by, 4.0, 11) > 0.45
+        metti(vicino & lontano_ & tratti, col_cresta)
+        metti(vicino & ~lontano_ & (cresta < -3), col_cresta)
+        metti(vicino & ~lontano_ & (cresta >= -3), col_cresta2)
+        metti(cr & (s > cresta + 0.6) & (s < cresta + 1.6) & ~lontano_ & (cresta < -2) & (base @ LUM < 110), col_cavo)
+        # i sassi: lo spruzzo quando arriva l'onda
+        for k, (t0, A0) in enumerate(ONDE):
+            tau = (t - t0 - rit_r) % T
+            forte = A0 >= 3.0
+            q1 = (tau < 0.3) & (rr_ <= 2)
+            q2 = (tau >= 0.3) & (tau < 0.7) & (((rr_ <= 2)) | ((rr_ == 3) & (pizzo_r > 0.35) & forte))
+            q3 = (tau >= 0.7) & (tau < 1.2) & (rr_ >= 3) & (pizzo_r > 0.6) & forte
+            a[ry[q1] - y0, rx[q1] - x0, :3] = sch1 if forte else sch2
+            a[ry[q1] - y0, rx[q1] - x0, 3] = 255
+            for qq in (q2, q3):
+                a[ry[qq] - y0, rx[qq] - x0, :3] = sch2
+                a[ry[qq] - y0, rx[qq] - x0, 3] = 255
+        fot.append(a)
     return fot, (int(x0), int(y0))
 
 
+def pezzi_riva(fot, x0, y0):
+    """i fotogrammi della riva divisi in pezzi: i gruppi di pixel che si muovono, ognuno nel suo riquadro (cosi' le
+    strisce dei fotogrammi restano strette); [(fotogrammi, x, y)]"""
+    import ricalco_bru as rb
+    F_ = np.stack(fot)
+    tocca = (F_[..., 3] > 0).any(0)
+    lab, n = rb._componenti((_passi(tocca, np.ones_like(tocca), 6) > 0) | tocca)
+    out = []
+    for q in range(1, n + 1):
+        ys, xs = np.nonzero((lab == q) & tocca)
+        if not len(ys):
+            continue
+        a0, a1, b0, b1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        largo = max(1, LARGO_STRISCIA // len(fot))
+        for c0 in range(b0, b1, largo):
+            c1 = min(b1, c0 + largo)
+            sub = F_[:, a0:a1, c0:c1] * ((lab[a0:a1, c0:c1] == q)[None, ..., None])
+            m = (sub[..., 3] > 0).any(0)
+            if not m.any():
+                continue
+            yy, xx = np.nonzero(m)
+            sub = sub[:, yy.min():yy.max() + 1, xx.min():xx.max() + 1]
+            out.append((list(sub), int(x0 + c0 + xx.min()), int(y0 + a0 + yy.min())))
+    out.sort(key=lambda p: (p[2], p[1]))
+    return out
+
+
 def posa_luci():
-    """le luci del lago, dalla mappa fatta: un pezzo a fotogrammi, sotto tutti gli altri (il piede in cima); e l'acqua
-    che lambisce la riva (riva_viva), un altro pezzo uguale"""
+    """le luci del lago, dalla mappa fatta: un pezzo a fotogrammi, sotto tutti gli altri (il piede in cima); e le onde
+    che lambiscono la riva (onde_riva), in pezzi uguali (pezzi_riva)"""
     img = np.asarray(Image.open(os.path.join(LIV, 'albero.png')).convert('RGB')).astype(int)
     fot, (x0, y0) = luci(img)
     nome = os.path.join(LIV, LUCI_LAGO)
     rr._salva(fot[0], nome)
     rr._salva(np.concatenate(fot, 1), nome.replace('.png', '_fotogrammi.png'))
     nuovi = [[LUCI_LAGO, x0, y0, 0, 0]]
+    riva = []
+    vecchi = os.path.join(LIV, os.path.dirname(RIVA_LUCI))
+    for f in os.listdir(vecchi):
+        if f.startswith('lago_luci_riva'):
+            os.remove(os.path.join(vecchi, f))
     if os.path.exists(LAGO_BRU_CLASSI):
-        fr, (rx0, ry0) = riva_viva(img)
-        nome = os.path.join(LIV, RIVA_LUCI)
-        rr._salva(fr[0], nome)
-        rr._salva(np.concatenate(fr, 1), nome.replace('.png', '_fotogrammi.png'))
-        nuovi.append([RIVA_LUCI, rx0, ry0, 0, 0])
+        cl = np.asarray(Image.open(LAGO_BRU_CLASSI))
+        fr, (rx0, ry0) = onde_riva(img, cl)
+        for k, (fp_, px_, py_) in enumerate(pezzi_riva(fr, rx0, ry0)):
+            nome = RIVA_LUCI % k
+            rr._salva(fp_[0], os.path.join(LIV, nome))
+            rr._salva(np.concatenate(fp_, 1), os.path.join(LIV, nome.replace('.png', '_fotogrammi.png')))
+            nuovi.append([nome, px_, py_, 0, 0])
+            riva.append(nome)
     fp = os.path.join(LIV, 'albero_pezzi.json')
     pj = json.load(open(fp, encoding='utf-8'))
-    pj['pezzi'] = [p for p in pj['pezzi'] if p[0] not in (LUCI_LAGO, RIVA_LUCI)] + nuovi
+    pj['pezzi'] = [p for p in pj['pezzi'] if p[0] != LUCI_LAGO and not p[0].startswith('pezzi/pianure/lago_luci_riva')]
+    pj['pezzi'] += nuovi
     with open(fp, 'w', encoding='utf-8') as fo:
         json.dump(pj, fo, indent=1, ensure_ascii=False)
         fo.write('\n')
     fz = os.path.join(LIV, 'albero.json')
     pz = json.load(open(fz, encoding='utf-8'))
     pz['animati'][LUCI_LAGO] = {'file': LUCI_LAGO.replace('.png', '_fotogrammi.png'), 'n': N_LUCI, 'ms': MS_LUCI}
-    if len(nuovi) > 1:
-        pz['animati'][RIVA_LUCI] = {'file': RIVA_LUCI.replace('.png', '_fotogrammi.png'), 'n': N_RIVA, 'ms': MS_RIVA}
+    pz['animati'] = {k: v for k, v in pz['animati'].items() if not k.startswith('pezzi/pianure/lago_luci_riva')}
+    for nome in riva:
+        pz['animati'][nome] = {'file': nome.replace('.png', '_fotogrammi.png'), 'n': ONDE_RIVA['n'], 'ms': ONDE_RIVA['ms']}
     with open(fz, 'w', encoding='utf-8') as fo:
         json.dump(pz, fo, indent=1, ensure_ascii=False)
         fo.write('\n')
