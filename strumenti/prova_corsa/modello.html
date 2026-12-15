@@ -385,7 +385,8 @@ kbd {
         luce: z.luce ? await immagine(z.luce) : null, guado: null, GW: 0 };
       if (z.vita) {                 // la vita della palude: l'acqua, le piante sopra, i raggi
         q.vita = { acquaImg: await immagine(z.vita.acqua), ninfeeImg: await immagine(z.vita.ninfee),
-          raggiImg: await immagine(z.vita.raggi), piante: z.vita.piante, lampi: z.vita.lampi };
+          raggiImg: await immagine(z.vita.raggi), piante: z.vita.piante, lampi: z.vita.lampi,
+          nebbiaImg: z.vita.nebbia ? await immagine(z.vita.nebbia) : null, foschia: z.vita.foschia || null };
         preparaVita(q, z, q.mappa.height, q.mappa.width);
       }
       if (z.guado) {                // dove Lei guada l'acqua (la palude): i piedi sott'acqua e i cerchi
@@ -1428,11 +1429,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   // con la polvere. Prima del buio la nebbiolina, veli chiari a toni netti distesi in orizzontale che scorrono piano: si
   // vede dove arriva la luce. I numeri sono nella zona (caverna.json, "buio", da caverna.py)
   const GROTTA = { can: null, cc: null, sag: null, sc: null, W: 0, H: 0, veli: null, giorno: null };
-  function velo(seme, T) {
+  function velo(seme, T, ottave) {
     // rumore a valori che si ripete ogni T pixel (tre ottave), piu' largo che alto
     let s = seme;
     const caso = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-    const ottave = [[4, 9, 0.55], [8, 18, 0.3], [16, 36, 0.15]];
+    ottave = ottave || [[4, 9, 0.55], [8, 18, 0.3], [16, 36, 0.15]];
     const griglie = ottave.map(([nx, ny]) => Float32Array.from({ length: nx * ny }, caso));
     const liscio = (t) => t * t * (3 - 2 * t);
     const val = new Float32Array(T * T);
@@ -1455,7 +1456,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const T = N.lato, out = [];
     N.semi.forEach((seme) => {
       // a gradini: quanto[i] e' la parte della tessera velata almeno veli[i] (piu' fitto, meno posto)
-      const val = velo(seme, T), ord = Float32Array.from(val).sort();
+      const val = velo(seme, T, N.ottave), ord = Float32Array.from(val).sort();
       const soglie = N.quanto.map((q) => ord[Math.floor(ord.length * (1 - q))]);
       const c = document.createElement("canvas");
       c.width = T; c.height = T;
@@ -1471,9 +1472,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     });
     return out;
   }
-  function nebbiolina(g, cx, cy, N) {
-    if (!GROTTA.veli) GROTTA.veli = veli(N);
-    GROTTA.veli.forEach((c, i) => {
+  function nebbiolina(g, cx, cy, N, vv) {
+    if (!vv && !GROTTA.veli) GROTTA.veli = veli(N);
+    (vv || GROTTA.veli).forEach((c, i) => {
       const T = c.width, [vx, vy] = N.vento[i];
       const ox = Math.floor(OROLOGIO * vx), oy = Math.floor(OROLOGIO * vy);
       const sx0 = (((ox - cx) % T) + T) % T - T, sy0 = (((oy - cy) % T) + T) % T - T;
@@ -2411,10 +2412,27 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       }
     }
   }
+  const FOSCHIA = { veli: null, c: null, g: null };
+  function foschia(g, cx, cy, v) {
+    // Bru: "una leggerissima nebbiolina come nella caverna ma meno e piu' a modo di nebbiolina del lago": i veli della
+    // grotta, lunghi e bassi, che scorrono piano; tenuti solo dove dice la maschera (sull'acqua, a gradini sulle rive)
+    if (!FOSCHIA.veli) FOSCHIA.veli = veli(v.foschia);
+    if (!FOSCHIA.c) { FOSCHIA.c = document.createElement("canvas"); FOSCHIA.g = FOSCHIA.c.getContext("2d"); }
+    if (FOSCHIA.c.width !== gw || FOSCHIA.c.height !== gh) { FOSCHIA.c.width = gw; FOSCHIA.c.height = gh; }
+    const q = FOSCHIA.g;
+    q.imageSmoothingEnabled = false;
+    q.globalCompositeOperation = "source-over";
+    q.clearRect(0, 0, gw, gh);
+    nebbiolina(q, cx, cy, v.foschia, FOSCHIA.veli);
+    q.globalCompositeOperation = "destination-in";
+    q.drawImage(v.nebbiaImg, LX0 - cx, LY0 - cy);
+    g.drawImage(FOSCHIA.c, 0, 0);
+  }
   function vitaSopra(g, cx, cy) {
-    // i raggi di luce (sopra a tutto, anche a Lei, che ci passa dentro), che respirano a gradini, ognuno col suo
-    // ritmo; poi il pulviscolo nell'aria e le lucciole
+    // la nebbiolina sull'acqua; i raggi di luce (sopra a tutto, anche a Lei, che ci passa dentro), che respirano a
+    // gradini, ognuno col suo ritmo; poi il pulviscolo nell'aria e le lucciole
     const v = IM.zone[VITA.zona].vita;
+    if (v.nebbiaImg && v.foschia) foschia(g, cx, cy, v);
     if (LUCI.on) {
       g.save();
       g.globalCompositeOperation = "screen";

@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v98).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v99).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -105,9 +105,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Pozze: `/usr/bin/python3 -I strumenti/livelli/pozze.py DRAWING.jpg [preview.png]` (2 min). Scale 1280/1408: their
   little twisted trees and bushes are our `piante138` pieces at the same spots (found by template matching), with
   `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map: grass in our 5-tone ramp, the rest
-  the drawing area-averaged (BOX) to 1280x640, light unsharp, a 64-colour palette (the old blur + point sampling
-  lost bark, moss, ferns and lily flowers). The 5 pieces in `VIA` (Bru: "non devono esserci") and their drawn tree
-  under them are removed in the same run: the forest part refilled with OpenCV's shift-map (whole trunks), the rest
+  the drawing area-averaged (BOX) to 1280x640, unsharp 40, a 64-colour palette, then pixels with at most 2 equal in
+  their 3x3 take the commonest (Bru: less noise; the old blur + point sampling lost bark, moss, ferns and lilies). The 5 pieces in `VIA` (Bru: "non devono esserci") and their drawn tree
+  under them are removed in the same run, on the v98 trace (`PRIMA`, then carried over colour by colour: on the
+  less noisy trace the refill came out in straight blocks): the forest part refilled with OpenCV's shift-map (whole trunks), the rest
   with `rammendo.py` (PatchMatch in numpy, best patch wins, palette pixels only), by zones: forest from forest,
   mud and water from below the forest without grass, the white stone or green bushes, grass from nearby grass.
   Needs `/usr/bin/python3 -m pip install --break-system-packages --no-deps opencv-contrib-python-headless`.
@@ -131,7 +132,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   plants, used as the page map), `_acqua.png`, `_ninfee.png` (plant atlas), `_raggi.png` (light rays, hand-placed
   in `RAGGI`) and `_vita.json`. In `modello.html` (`VITA`): water rows shift by 1 px in slow bands, plants rocked
   with `culla` (reeds bend at the top), rays breathe in 3 steps with `screen` over everything, water glints, dust
-  motes (bright in the rays) and fireflies.
+  motes (bright in the rays) and fireflies. Mist (v99, Bru: "leggerissima, come nella caverna ma meno, come sul
+  lago"): `FOSCHIA` (the cave's stepped veils, alpha 0.03-0.08, wide and low, drifting) kept by `<zona>_nebbia.png`
+  (the water, fading in 2 steps over the banks), drawn by `foschia()` in `modello.html` over everything.
 - Exits: `entrata` x can be `null` (keep Lei's x), a number, or `[from, to]` (keep it, clamped).
 
 ## Rules learned the hard way
@@ -155,8 +158,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     - wooden signs removed.
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
-- Pozze (v98): retraced sharper from the drawing, the 3 yellow-circled pieces removed. No feedback yet. A few
-  refilled water patches are still flat with straight edges.
+- Pozze (v98): retraced sharper from the drawing, the 3 yellow-circled pieces removed. A few refilled water
+  patches are still flat with straight edges. v99: less noise, and mist on the water in pozze and palude. No
+  feedback yet.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

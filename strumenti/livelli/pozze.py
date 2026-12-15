@@ -31,7 +31,8 @@ W, H = 1280, 640
 LUM = np.array([0.299, 0.587, 0.114])
 RAMPA = np.asarray(rr.PRATO_RAMPA, float)          # profondo, scuro, medio, base, luce
 SFUMA = 0.7                                       # quanto si leva il rumore del disegno (per il prato)
-NITIDO = 60                                       # quanto si ridanno i contorni dopo la riduzione
+NITIDO = 40                                       # quanto si ridanno i contorni dopo la riduzione (Bru: meno disturbo)
+PRIMA = (60, 1)                                   # il ricalco della v98 (NITIDO, pulizia): ci si fa il rammendo
 COLORI = 64                                       # la tavolozza del resto (terra, acqua, bosco), dal disegno
 P = 'pezzi/piante138/'
 # le piante del disegno, trovate confrontando i nostri pezzi col disegno in scala (l'angolo in alto a sinistra)
@@ -128,7 +129,7 @@ def coperto(tutte):
     return m
 
 
-def ricalca(disegno):
+def ricalca(disegno, nitido=NITIDO, pulisci=2):
     """la mappa: il prato sulla nostra rampa, il resto il disegno ridotto per aree nella sua tavolozza"""
     d = Image.open(disegno).convert('RGB')
     DW, DH = d.size
@@ -156,14 +157,14 @@ def ricalca(disegno):
     # il resto (fuori dai pezzi): il disegno ridotto per aree, cioe' ogni pixel la media dei punti del disegno che
     # copre (niente sfocatura, nessun punto perso), appena piu' netto; poi la tavolozza dal disegno e via solo i pixel
     # rimasti soli. Prima (sfocato, tavolozza sul disegno, moda 3x3) corteccia, muschio, felci e ninfee si impastavano
-    a = np.asarray(d.resize((W, H), Image.BOX).filter(ImageFilter.UnsharpMask(1, NITIDO, 1))).astype(float)
+    a = np.asarray(d.resize((W, H), Image.BOX).filter(ImageFilter.UnsharpMask(1, nitido, 1))).astype(float)
     resto = ~prato & ~cop
     rng = np.random.default_rng(5)
     campione = a[resto][rng.choice(resto.sum(), 60000, replace=False)]
     tav = kmeans(campione, COLORI)
     q = vicino(a, tav) + len(RAMPA)
     q[prato] = tono[prato]
-    q = moda(q, 1, 1)
+    q = moda(q, pulisci, 1)                         # via i pixel soli (e le coppie: Bru, "riduciamo ancora un po il disturbo")
     colori = np.concatenate([RAMPA, tav])
     return q, colori, prato, tutte, cop, a
 
@@ -222,12 +223,16 @@ POZZA = [(530, 272), (530, 190), (570, 140), (590, 100), (700, 100), (730, 150),
 
 
 def main(disegno, anteprima=None):
-    q, colori, prato, tutte, cop, a = ricalca(disegno)
-    # Bru: via i pezzi in VIA e, sotto, il loro albero nel disegno
+    # Bru: via i pezzi in VIA e, sotto, il loro albero nel disegno. Il rammendo si fa sul ricalco della v98 (quello che
+    # Bru ha visto: sul ricalco con meno disturbo veniva a blocchi dritti), poi passa, colore per colore, nel ricalco nuovo
+    q0, colori0, _, tutte, cop, _ = ricalca(disegno, *PRIMA)
     via = [t for t in tutte if any(n in t[1] and (t[2], t[3]) == (x, y) for n, x, y in VIA)]
     tutte = [t for t in tutte if t not in via]
     cop = coperto(tutte)
-    q, buco = ricuci(q, colori, via, cop)
+    q0, buco = ricuci(q0, colori0, via, cop)
+    q, colori, prato, _, _, a = ricalca(disegno)
+    q[buco] = vicino(colori0[q0[buco]][:, None], colori)[:, 0]
+    q = np.where(gonfia(buco, 2), moda(q, 2, 1), q)
     prato = np.where(buco, q < len(RAMPA), prato)
     # sotto i pezzi: l'orlo attorno a ognuno (dove il disegno ha ancora un po' del suo albero) prende la terra attorno
     q = riempi(q, gonfia(cop, 2) & ~cop)

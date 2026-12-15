@@ -210,6 +210,34 @@ def chiaro(c, k=0.22, verso=(255, 246, 214)):
     return np.clip(np.rint(c + (np.array(verso, float) - c) * k), 0, 255).astype(np.uint8)
 
 
+# Bru: "possiamo mettere una leggerissima nebbiolina come nella caverna ma meno e piu' a modo di nebbiolina del lago
+# nelle scene della palude? anche all'entrata". I veli della grotta (modello.html, velo), piu' schiacciati (lunghi e
+# bassi, come la nebbia sull'acqua), piu' radi e piu' leggeri, che scorrono piano in orizzontale; solo sull'acqua e a
+# gradini poco sulle rive (<zona>_nebbia.png)
+FOSCHIA = {'lato': 256, 'semi': [5151, 8282], 'ottave': [[3, 14, 0.55], [6, 28, 0.3], [12, 56, 0.15]],
+           'quanto': [0.46, 0.26, 0.11], 'veli': [0.03, 0.055, 0.08], 'colore': [198, 214, 208],
+           'vento': [[6.0, 0.4], [-4.0, 0.25]]}
+RIVA = [(8, 150), (18, 70)]          # fuori dall'acqua: fino a 8 pixel la nebbiolina a 150/255, fino a 18 a 70/255
+
+
+def nebbia_di(nome, img, acqua):
+    """dove sta la nebbiolina: sull'acqua (nella palude anche le pozze profonde, per colore), e a gradini sulle rive"""
+    m = acqua.copy()
+    if nome.startswith('palude'):                   # le pozze profonde: chiuse dentro l'acqua del guado
+        m |= pz.pezzetti(~acqua, 20000)
+    m = pz.gonfia(pz.stringi(m, 2), 2)
+    m &= ~pz.pezzetti(m, 400)
+    a = np.where(m, 255, 0).astype(np.uint8)
+    d = m.copy()
+    fatto = 0
+    for passi, val in RIVA:
+        for _ in range(passi - fatto):
+            d = pz.gonfia(d, 1)
+        fatto = passi
+        a[d & (a == 0)] = val
+    return a
+
+
 def fai(nome, anteprime=None):
     img = np.asarray(Image.open(os.path.join(LIV, nome + '.png')).convert('RGB'))
     H, W = img.shape[:2]
@@ -251,10 +279,12 @@ def fai(nome, anteprime=None):
     pz_.rr._salva(m, os.path.join(LIV, nome + '_acqua.png'))
     pz_.rr._salva(tav, os.path.join(LIV, nome + '_ninfee.png'))
     pz_.rr._salva(tr, os.path.join(LIV, nome + '_raggi.png'))
+    nb = nebbia_di(nome, img, acqua)
+    pz_.rr._salva(np.dstack([np.full((H, W, 3), 255, np.uint8), nb]), os.path.join(LIV, nome + '_nebbia.png'))
     vita = {"_nota": "Scritto da strumenti/livelli/vita_palude.py: non toccare a mano.",
             "fondo": nome + "_fondo.png", "acqua": nome + "_acqua.png",
             "ninfee": nome + "_ninfee.png", "piante": pezzi,
-            "raggi": nome + "_raggi.png", "lampi": lampi}
+            "raggi": nome + "_raggi.png", "lampi": lampi, "nebbia": nome + "_nebbia.png", "foschia": FOSCHIA}
     with open(os.path.join(LIV, nome + '_vita.json'), 'w') as f:
         json.dump(vita, f, separators=(',', ':')); f.write('\n')
     fp = os.path.join(LIV, nome + '.json')

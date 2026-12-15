@@ -91,6 +91,8 @@ def zona(nome):
             v = json.load(f)
         vita = {'acqua': uri(os.path.join(LIV, v['acqua'])), 'ninfee': uri(os.path.join(LIV, v['ninfee'])),
                 'piante': v['piante'], 'raggi': uri(os.path.join(LIV, v['raggi'])), 'lampi': v['lampi']}
+        if v.get('nebbia'):                         # la nebbiolina sull'acqua
+            vita['nebbia'] = uri(os.path.join(LIV, v['nebbia'])); vita['foschia'] = v['foschia']
     z = {
         'nome': pianta['nome'],
         'mappa': uri(os.path.join(LIV, vita and v['fondo'] or pianta['mappa'])),
