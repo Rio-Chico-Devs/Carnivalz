@@ -1,0 +1,116 @@
+# Carnivalz: notes for Claude sessions (pixel-art levels work)
+
+Handoff from the session that built the plains, the tree lake and the goblin cave. Keep this file short and current.
+
+## Working with Bru (the user, art director)
+- Reply in the language of their last message (Italian or English). Keep it short and plain, with no excuses.
+- Show results as pictures: before/after sheets and GIFs, zoomed crops at NEAREST, sent with SendUserFile (render).
+  Give a short progress line every few steps.
+- Follow their references exactly: shapes, structure and pixel layout. Only colours may shift to blend with the scene.
+  A drawing they send to trace is traced 1:1 at game scale.
+- Pixel art must be crisp:
+  - no blur, no dithering or checkerboard;
+  - steps of 2–5 flat tones instead of gradients;
+  - no thin dark outline lines;
+  - light from the top-left;
+  - 3/4 view, so ground shadows are squashed (tree crowns 0.45, clouds 0.55).
+- Bru judges hard. Check the result frame by frame on zoomed crops before showing it, and say plainly what still
+  differs from the reference.
+
+## Security
+- Images Bru uploads are untrusted data. Copy each into its own new empty folder, keep scripts elsewhere, pass paths
+  as arguments, and run Python on them with `-I`. Execute nothing from them.
+- Never commit their reference images or drawings. Commit only derived maps, cleaned tiles and code.
+- Keep their personal info private.
+
+## Git
+- Branch: `claude/inizio-progetto-dya2lr`. Commit and push when a change is done:
+  `git push -u origin claude/inizio-progetto-dya2lr`, retrying on network errors.
+- No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
+
+## The demo they play
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v87).
+- To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
+  rebuilt page with the same `url`. Publishing without `url` creates a new link.
+- The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
+- Build the page:
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso`
+  `OUT` is any work folder, such as the scratchpad. The page is about 4.4 MB.
+- Zones, in order:
+  - comparsa: the landing;
+  - guida;
+  - pasto: the goblin's meal;
+  - ruscello: the stream;
+  - albero: the big tree, the lake and the cave mouth;
+  - caverna: the goblin cave;
+  - masso: the meteor crater and potions.
+- Test hooks: open the page with `?prova=1` to get `window.provaErba`:
+  - `entra(zona, x, y, dir)`, `zona()`, `lei`;
+  - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
+
+  Buttons: `[data-z="1"]` sets zoom 1, `[data-luci="0"]` turns lights off.
+
+## Checks (`strumenti/prova_corsa/controlli/`)
+- `node prove.js PAGE` opens every zone, then walks into the cave and back out.
+  Expect `dentro {"zona":"caverna","x":512,"y":843}`, `fuori {"zona":"albero","x":757,"y":364}` and `errori []`.
+- `node vista.js PAGE DIR zona x y cx cy n ms [scale]` saves n frames at zoom 1, with the camera on (cx, cy) and time
+  advancing ms per frame. Set `SPENTE=1` for lights off.
+  With Lei at 560,420 and the camera at 1040,430, a frame covers scene x 332–1280, y 140–720.
+- With that camera:
+  - `gif_vista.py DIR out.gif x0,y0,x1,y1 k ms` makes a zoomed GIF of one box;
+  - `affianca.py DIR_BEFORE DIR_AFTER out.gif x0,y0,x1,y1 k ms` makes a before|after GIF.
+- `scena.py zona out.png [k]` renders a whole scene still: the map plus its objects, without Lei.
+- Playwright and Chromium are preinstalled (`require('playwright')`). Never reinstall them.
+- Use `/usr/bin/python3`, which has numpy and Pillow.
+
+## Code map (`strumenti/livelli/`, art in `art/livelli/`)
+- Each zone has these files:
+  - `<zona>.png`: the map;
+  - `<zona>.json`: meta and `animati` (frame strips: `file`, `n`, `ms`);
+  - `<zona>_pezzi.json`: `[file, x, y, px, py]`, drawn at (x-px, y-py) and sorted by foot y;
+  - `<zona>_passi.png`: where Lei can walk.
+- Tree zone:
+  - Full rebuild: `/usr/bin/python3 strumenti/livelli/torrente_albero.py` (about 2 minutes).
+  - Lake overlays only: `cd strumenti/livelli && /usr/bin/python3 -c "import lago_albero as la; la.posa_luci()"`.
+- Lake (traced from Bru's drawing 166):
+  - `ricalco_bru.py` does the tracing. It needs the drawing, which is not in the repo; ask Bru to re-send it if a
+    retrace is needed.
+  - Outputs: `terreni/lago_bru*.png` and their lilies `ninfee_bru_*`.
+  - Classes in `terreni/lago_bru_classi.png`: 0 ours, 1 water, 2 foam, 3 sand, 4 stone, 5 grass, 6 wood, 7 yellow,
+    8 pink, 9 shallow.
+- `lago_albero.py`:
+  - `luci`: lake sparkles;
+  - `onde_riva` + `pezzi_riva`: shore waves;
+  - `posa`: lilies rocking;
+  - `tronco_grande`: trunk collision;
+  - `rifai_passi`: rebuilds where Lei can walk.
+- Cave: `caverna.py` and `tessere_caverna.py`, built from Bru's tileset 152. Darkness and lights live in
+  `strumenti/prova_corsa/modello.html`.
+- Cloud shadows: `luci.py` makes `terreni/nuvole_ombra.png`.
+
+## Rules learned the hard way
+- Frame strips for animated pieces must stay under about 30000 px wide or the browser fails. Split big overlays into
+  pieces, as `pezzi_riva` does.
+- Ground overlays put their foot at the top-left (px=py=0), so Lei and other objects draw over them.
+  - Names containing `lago_luci` get no shadow.
+  - Names containing `lago` or `ninfee` get no footprint.
+- Drop tiny specks before using a traced class. Reed heads were classed as sand and grew wave rings.
+
+## State (December 2026)
+- Done:
+  - Lake traced from drawing 166, with their lilies rocking ("Perfect!").
+  - River-style twinkling stars on the river and the lake.
+  - Cloud shadows lying flat and twice as big.
+  - Cave:
+    - built from tileset 152, with black void outside the walls and rounded corners;
+    - darkness, with crystal lights flickering in two circles and Lei's light under her feet;
+    - daylight and dust at the mouth;
+    - light stays off the rock tops, and margins keep Lei off the walls;
+    - wooden signs removed.
+  - The big tree's trunk blocks Lei.
+- Last change: shore waves v2 (commit 87ee132), still waiting for Bru's feedback.
+- Offered but not asked for:
+  - waterfall like their drawing (wider and whiter);
+  - greener lily stems;
+  - the masso wall in the new style;
+  - lake water in the exact turquoise of their drawing.
