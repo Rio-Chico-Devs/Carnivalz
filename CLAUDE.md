@@ -29,7 +29,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v93).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v94).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -106,6 +106,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Perspective: a zone with `prospettiva` `{y0, y1, s1}` (only pozze: the back pond into the forest) shrinks Lei
   linearly from 1 at y0 to s1 at y1, in steps of 1/40, and slows her walk to match (`scalaLei` in `modello.html`).
 - Speed slider in the controls goes up to 480 px/s (default 185).
+- Scene life (pozze and the three palude zones): `/usr/bin/python3 strumenti/livelli/vita_palude.py [preview_dir]`
+  (30 s, rerun after pozze.py or palude.py). From the maps it writes `<zona>_fondo.png` (map without the floating
+  plants, used as the page map), `_acqua.png`, `_ninfee.png` (plant atlas), `_raggi.png` (light rays, hand-placed
+  in `RAGGI`) and `_vita.json`. In `modello.html` (`VITA`): water rows shift by 1 px in slow bands, plants rocked
+  with `culla` (reeds bend at the top), rays breathe in 3 steps with `screen` over everything, water glints, dust
+  motes (bright in the rays) and fireflies.
 - Exits: `entrata` x can be `null` (keep Lei's x), a number, or `[from, to]` (keep it, clamped).
 
 ## Rules learned the hard way
@@ -130,7 +136,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze zone: no feedback yet (static, no water animation).
-- Palude scenes: "perfetto". Wading effect: approved (ring when still,
+- Palude scenes: "perfetto". Scene life (v94): no feedback yet. Wading effect: approved (ring when still,
   leg foam and ripples when walking). Waiting for the
   turtle drawing.
 - Offered but not asked for:

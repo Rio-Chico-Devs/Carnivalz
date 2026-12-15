@@ -383,6 +383,11 @@ kbd {
     for (const n of Object.keys(D.zone)) {
       const z = D.zone[n], q = { mappa: await immagine(z.mappa), passi: null, PW: 0, prato: null, mappaPx: null,
         luce: z.luce ? await immagine(z.luce) : null, guado: null, GW: 0 };
+      if (z.vita) {                 // la vita della palude: l'acqua, le piante sopra, i raggi
+        q.vita = { acquaImg: await immagine(z.vita.acqua), ninfeeImg: await immagine(z.vita.ninfee),
+          raggiImg: await immagine(z.vita.raggi), piante: z.vita.piante, lampi: z.vita.lampi };
+        preparaVita(q, z, q.mappa.height, q.mappa.width);
+      }
       if (z.guado) {                // dove Lei guada l'acqua (la palude): i piedi sott'acqua e i cerchi
         const gi = await immagine(z.guado);
         q.guado = maschera(gi); q.GW = gi.width;
@@ -434,6 +439,7 @@ kbd {
     Z = D.zone[n];
     const q = IM.zone[n];
     IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx; IM.luce = q.luce;
+    VITA.zona = n; VITA.chiave = ""; vitaNuova();
     GUADO.m = q.guado; GUADO.W = q.GW; GUADO.cerchi = []; GUADO.gocce = []; GUADO.corone = []; GUADO.tonfi = [];
     GUADO.t = 0;
     limiti();
@@ -2271,6 +2277,181 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       g.drawImage(foglio, i * 40, 0, 40, h, sx, sy, 40, h);
     }
   }
+  // ---------------------------------------------------------------- la vita della palude
+  // Bru: "ora tocca alle animazioni delle scene appena create, delle piante sull'acqua, della luce da sopra, delle
+  // particelle nell'aria che rendono la scena piu' viva, del leggero muoversi della superficie dell'acqua". Nelle
+  // zone con la vita (le pozze e la palude, da vita_palude.py): la mappa e' quella senza le piante sull'acqua;
+  // l'acqua si muove a righe di un pixel, piano, a gradini; le piante sopra cullate (le canne si piegano in cima);
+  // i raggi di luce che respirano (anche su Lei); i luccichii sull'acqua, piu' fitti nei raggi; nell'aria il
+  // pulviscolo che brilla nella luce e qualche lucciola.
+  const VITA = { t: 0, passo: -1, chiave: "", c: null, g: null, polvere: [], lucciole: [], luccichii: [], zona: "" };
+  const PASSO_ONDE = 0.16;                                // l'acqua cambia ogni 0,16 s
+  const LUCE_ARIA = ["rgb(255,250,226)", "rgb(214,226,200)", "rgb(150,170,150)"];
+  function preparaVita(q, z, H, W) {
+    // l'acqua da sola (i pixel della mappa dove si muove) e quanto c'e' luce in ogni punto (per il pulviscolo)
+    const v = q.vita;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    g.drawImage(v.acquaImg, 0, 0);
+    g.globalCompositeOperation = "source-in";
+    g.drawImage(q.mappa, 0, 0);
+    v.strato = c;
+    const m = maschera(v.acquaImg), punti = [];
+    for (let i = 0; i < m.length; i += 7) if (m[i]) punti.push(i);
+    v.acquaPunti = punti;                                 // dove possono nascere i luccichii
+    const luce = new Uint8Array(W * H), r = pixelDi(v.raggiImg), RW = v.raggiImg.width;
+    for (const [x, y, w, h, ax, ay] of v.lampi) {
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          const a = r[((ay + j) * RW + ax + i) * 4 + 3];
+          if (a && y + j < H && x + i < W) luce[(y + j) * W + x + i] = Math.max(luce[(y + j) * W + x + i], a);
+        }
+      }
+    }
+    v.luce = luce; v.W = W; v.H = H;
+  }
+  function vitaNuova() {
+    // il pulviscolo e le lucciole della zona: sempre gli stessi per la stessa zona
+    const v = IM.zone[VITA.zona] && IM.zone[VITA.zona].vita;
+    VITA.polvere = []; VITA.lucciole = []; VITA.luccichii = [];
+    if (!v) return;
+    const W = v.W, H = v.H, n = Math.round(W * H / 12000);
+    for (let k = 0; k < n; k++) {
+      VITA.polvere.push({ x: rnd(k, 1, 7) * W, y: rnd(k, 2, 7) * H, vx: 2 + rnd(k, 3, 7) * 5, vy: 1 + rnd(k, 4, 7) * 4,
+        f: rnd(k, 5, 7) * 6.28, T: 2.5 + rnd(k, 6, 7) * 3 });
+    }
+    // piu' pulviscolo dentro i raggi, dove si vede
+    for (const [x, y, w, h] of v.lampi) {
+      for (let k = 0; k < Math.round(w * h / 1300); k++) {
+        const s = 1000 + k + x;
+        VITA.polvere.push({ x: x + rnd(s, 1, 9) * w, y: y + rnd(s, 2, 9) * h, vx: 2 + rnd(s, 3, 9) * 4,
+          vy: 2 + rnd(s, 4, 9) * 4, f: rnd(s, 5, 9) * 6.28, T: 2.5 + rnd(s, 6, 9) * 3 });
+      }
+    }
+    for (let k = 0; k < Math.round(W * H / 90000); k++) {
+      VITA.lucciole.push({ x: rnd(k, 1, 11) * W, y: H * 0.1 + rnd(k, 2, 11) * H * 0.85, a: rnd(k, 3, 11) * 6.28,
+        acceso: rnd(k, 4, 11) * 4, ciclo: 3 + rnd(k, 5, 11) * 3 });
+    }
+  }
+  function avanzaVita(dt) {
+    if (!Z || !Z.vita) return;
+    VITA.t += dt;
+    const v = IM.zone[VITA.zona].vita, W = v.W, H = v.H;
+    for (const p of VITA.polvere) {                       // va piano in giu' a destra, come la luce, e ondeggia
+      p.x += (p.vx + Math.sin(VITA.t * 6.28 / p.T + p.f) * 3) * dt;
+      p.y += (p.vy * 0.5 + Math.cos(VITA.t * 6.28 / p.T + p.f) * 2) * dt;
+      if (p.x > W) p.x -= W; if (p.y > H) p.y -= H; if (p.y < 0) p.y += H;
+    }
+    for (const l of VITA.lucciole) {                      // vaga girando piano; si accende e si spegne
+      l.a += (Math.sin(VITA.t * 0.7 + l.ciclo) * 1.5) * dt;
+      l.x += Math.cos(l.a) * 9 * dt; l.y += Math.sin(l.a) * 6 * dt;
+      if (l.x < 0) l.x += W; if (l.x > W) l.x -= W; if (l.y < H * 0.05) l.a = 1.57; if (l.y > H * 0.97) l.a = -1.57;
+    }
+    // i luccichii sull'acqua: nascono a caso, di piu' dove c'e' il raggio; vivono mezzo secondo
+    for (const s of VITA.luccichii) s.t += dt;
+    VITA.luccichii = VITA.luccichii.filter((s) => s.t < s.vita);
+    const quanti = v.acquaPunti.length / 9000 * dt * 4;
+    let k = Math.floor(quanti) + (Math.random() < quanti % 1 ? 1 : 0);
+    while (k-- > 0) {
+      const i = v.acquaPunti[Math.floor(Math.random() * v.acquaPunti.length)], x = i % W, y = Math.floor(i / W);
+      if (v.luce[i] || Math.random() < 0.35) VITA.luccichii.push({ x, y, t: 0, vita: 0.45 + Math.random() * 0.3,
+        forte: v.luce[i] > 0 });
+    }
+  }
+  function ondaRiga(y, k) {
+    // di quanto si sposta la riga y al passo k: -1, 0 o 1, a fasce che salgono piano (due onde lente insieme)
+    const s = Math.sin(y * 0.19 + k * 0.5) * 0.55 + Math.sin(y * 0.047 - k * 0.23) * 0.5;
+    return s > 0.62 ? 1 : s < -0.62 ? -1 : 0;
+  }
+  function vitaSotto(g, cx, cy) {
+    // l'acqua che si muove e le piante sopra (sotto Lei e tutto il resto)
+    const v = IM.zone[VITA.zona].vita;
+    const k = Math.floor(VITA.t / PASSO_ONDE);
+    const x0 = Math.max(0, cx - LX0 - 2), y0 = Math.max(0, cy - LY0), x1 = Math.min(v.W, cx - LX0 + gw + 2);
+    const y1 = Math.min(v.H, cy - LY0 + gh), chiave = k + ":" + x0 + ":" + y0 + ":" + VITA.zona;
+    if (!VITA.c) {
+      VITA.c = document.createElement("canvas"); VITA.g = VITA.c.getContext("2d");
+    }
+    if (VITA.c.width !== v.W || VITA.c.height !== v.H) { VITA.c.width = v.W; VITA.c.height = v.H; VITA.chiave = ""; }
+    if (chiave !== VITA.chiave && x1 > x0 && y1 > y0) {
+      VITA.chiave = chiave;
+      const q = VITA.g;
+      q.globalCompositeOperation = "source-over";
+      q.clearRect(x0, y0, x1 - x0, y1 - y0);
+      for (let y = y0; y < y1; y++) {
+        const d = ondaRiga(y, k);
+        if (d) q.drawImage(v.strato, x0, y, x1 - x0, 1, x0 + d, y, x1 - x0, 1);
+      }
+      q.globalCompositeOperation = "destination-in";      // solo dentro l'acqua: le rive non si muovono
+      q.drawImage(v.acquaImg, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    }
+    if (x1 > x0 && y1 > y0) g.drawImage(VITA.c, x0, y0, x1 - x0, y1 - y0, LX0 + x0 - cx, LY0 + y0 - cy, x1 - x0, y1 - y0);
+    // le piante sull'acqua, cullate (come le ninfee del ruscello); le canne si piegano: la cima va, il piede no
+    v.piante.forEach(([x, y, w, h, ax, ay, canna], i) => {
+      if (LX0 + x - cx >= gw + 2 || LY0 + y - cy >= gh + 2 || LX0 + x + w - cx < -2 || LY0 + y + h - cy < -2) return;
+      const [dx, dy] = culla(500 + i, x + w / 2, y + h / 2, VITA.t);
+      if (canna) {
+        const m = Math.floor(h / 2);
+        g.drawImage(v.ninfeeImg, ax, ay, w, m, LX0 + x + dx - cx, LY0 + y - cy, w, m);
+        g.drawImage(v.ninfeeImg, ax, ay + m, w, h - m, LX0 + x - cx, LY0 + y + m - cy, w, h - m);
+      } else {
+        g.drawImage(v.ninfeeImg, ax, ay, w, h, LX0 + x + dx - cx, LY0 + y + dy - cy, w, h);
+      }
+    });
+    // i luccichii: un punto, poi una crocetta, poi un punto (nei raggi piu' chiari)
+    for (const s of VITA.luccichii) {
+      const f = s.t / s.vita, px = LX0 + s.x - cx, py = LY0 + s.y - cy;
+      if (px < -2 || py < -2 || px > gw + 2 || py > gh + 2) continue;
+      g.fillStyle = s.forte ? LUCE_ARIA[0] : LUCE_ARIA[1];
+      g.fillRect(px, py, 1, 1);
+      if (f > 0.25 && f < 0.65) {
+        g.fillStyle = s.forte ? LUCE_ARIA[1] : LUCE_ARIA[2];
+        g.fillRect(px - 1, py, 1, 1); g.fillRect(px + 1, py, 1, 1);
+        if (s.forte) { g.fillRect(px, py - 1, 1, 1); g.fillRect(px, py + 1, 1, 1); }
+      }
+    }
+  }
+  function vitaSopra(g, cx, cy) {
+    // i raggi di luce (sopra a tutto, anche a Lei, che ci passa dentro), che respirano a gradini, ognuno col suo
+    // ritmo; poi il pulviscolo nell'aria e le lucciole
+    const v = IM.zone[VITA.zona].vita;
+    if (LUCI.on) {
+      g.save();
+      g.globalCompositeOperation = "screen";
+      v.lampi.forEach(([x, y, w, h, ax, ay], i) => {
+        const s = 0.5 + 0.5 * Math.sin(VITA.t * 6.28 / (5 + i * 1.3) + i * 2.1);
+        const a = Math.round(s * 3) / 3;
+        if (a <= 0) return;
+        g.globalAlpha = a;
+        g.drawImage(v.raggiImg, ax, ay, w, h, LX0 + x - cx, LY0 + y - cy, w, h);
+      });
+      g.restore();
+    }
+    for (const p of VITA.polvere) {
+      const px = Math.round(LX0 + p.x - cx), py = Math.round(LY0 + p.y - cy);
+      if (px < 0 || py < 0 || px >= gw || py >= gh) continue;
+      const i = Math.floor(p.y) * v.W + Math.floor(p.x), nella = v.luce[i] || 0;
+      const brilla = Math.sin(VITA.t * 6.28 / p.T * 1.7 + p.f);
+      if (nella > 30 && LUCI.on) g.fillStyle = brilla > 0.2 ? LUCE_ARIA[0] : LUCE_ARIA[1];
+      else if (brilla > 0.55) g.fillStyle = LUCE_ARIA[2];
+      else continue;
+      g.fillRect(px, py, 1, 1);
+    }
+    for (const l of VITA.lucciole) {
+      const f = ((VITA.t + l.acceso) % l.ciclo) / l.ciclo;       // accesa nel primo terzo del suo giro
+      if (f > 0.36) continue;
+      const px = Math.round(LX0 + l.x - cx), py = Math.round(LY0 + l.y - cy);
+      if (px < -2 || py < -2 || px >= gw + 2 || py >= gh + 2) continue;
+      const forte = f > 0.08 && f < 0.28;
+      if (forte) {
+        g.fillStyle = "rgb(150,196,86)";
+        g.fillRect(px - 1, py, 3, 1); g.fillRect(px, py - 1, 1, 3);
+      }
+      g.fillStyle = forte ? "rgb(236,255,150)" : "rgb(176,214,104)";
+      g.fillRect(px, py, 1, 1);
+    }
+  }
+
   function disegna() {
     const g = mctx;
     g.imageSmoothingEnabled = false;
@@ -2300,6 +2481,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const P = IM.pozza;
       g.drawImage(P.img, fotogramma(P) * P.w, 0, P.w, P.h, LX0 + P.x - cx, LY0 + P.y - cy, P.w, P.h);
     }
+    if (Z.vita) vitaSotto(g, cx, cy);
     disegnaGuado(g, cx, cy);
     if (PRATERIA.on) prateria(g, cx, cy);
     if (ERBA.on) impronte(g, cx, cy);
@@ -2331,6 +2513,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     lista.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     for (const voce of lista) voce[3]();
+    if (Z.vita) vitaSopra(g, cx, cy);
     if (luci) nuvole(g, cx, cy);
     if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
     ctx.imageSmoothingEnabled = false;
@@ -2403,6 +2586,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       aggiorna(dt);
       avanzaTransizione(dt);
       avanzaGuado(dt);
+      avanzaVita(dt);
       OROLOGIO += dt;
       avanzaAcqua(dt);
       if (LUCI.on) LUCI.t += dt;
@@ -2429,7 +2613,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         accesi: () => PRATERIA.accesi,
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            aggiorna(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            aggiorna(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

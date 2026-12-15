@@ -83,9 +83,18 @@ def zona(nome):
     assert pianta.get('scala', 1) == 1 and pianta.get('pixel', 1) == 1
     with open(os.path.join(LIV, pianta['fiori']), encoding='utf-8') as f:
         fiori = json.load(f)['fiori']
+    # la vita della palude (strumenti/livelli/vita_palude.py): la mappa senza le piante sull'acqua, che la pagina
+    # disegna cullate sopra; dove l'acqua si muove; i raggi di luce
+    vita = None
+    if pianta.get('vita'):
+        with open(os.path.join(LIV, pianta['vita']), encoding='utf-8') as f:
+            v = json.load(f)
+        vita = {'acqua': uri(os.path.join(LIV, v['acqua'])), 'ninfee': uri(os.path.join(LIV, v['ninfee'])),
+                'piante': v['piante'], 'raggi': uri(os.path.join(LIV, v['raggi'])), 'lampi': v['lampi']}
     z = {
         'nome': pianta['nome'],
-        'mappa': uri(os.path.join(LIV, pianta['mappa'])),
+        'mappa': uri(os.path.join(LIV, vita and v['fondo'] or pianta['mappa'])),
+        'vita': vita,
         'passi': uri(os.path.join(LIV, pianta['passi'])),
         'prato': uri(os.path.join(LIV, pianta['prato'])),
         'pezzi': [[p[0], int(p[1]), int(p[2]), int(p[3]), int(p[4])] for p in pezzi],
