@@ -29,7 +29,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v91).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v92).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -100,8 +100,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   Scale 1280/1344, one 80-colour palette from the three drawings. Water by colour, plus underwater stones and light
   rays closed in; deep = dark around (`PROFONDA`); lilies, reeds and flowers are obstacles.
 - Wading: a zone with `guado` (`<zona>_guado.png`) hides Lei's feet below the waterline (`IMMERSA` in
-  `modello.html`), tints her legs under it, puts foam on each leg at the waterline (follows the legs), sends broken ripples out from
-  her (no fixed ring), and on each footstep a splash crown, droplets
+  `modello.html`), tints her legs under it, standing still: the breathing ring at her legs; walking: foam on each leg at the
+  waterline and broken ripples trailing behind (no fixed ring). On each footstep a splash crown, droplets
   and a ripple (tones sampled from the water under her).
 - Exits: `entrata` x can be `null` (keep Lei's x), a number, or `[from, to]` (keep it, clamped).
 
@@ -127,8 +127,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze zone: no feedback yet (static, no water animation).
-- Palude scenes: "perfetto". Wading effect v2: liked; the fixed ring at
-  the feet was replaced by leg foam and moving ripples (v91), no feedback yet. Waiting for the
+- Palude scenes: "perfetto". Wading effect: approved (ring when still,
+  leg foam and ripples when walking). Waiting for the
   turtle drawing.
 - Offered but not asked for:
   - waterfall like their drawing (wider and whiter);
