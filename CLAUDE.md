@@ -18,6 +18,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   17-25 colours, 3-4 flat tones per material, light from the top-left, no black outline (the edge is the darkest
   tone of the same colour), clean clusters, no dithering or noise. Every scene and piece must match her pixel size
   and detail. Bru's drawings use soft fake pixels of about 2.5 px, so filters can't reach this: redraw at her scale.
+  Bru (December 2026): one style only, one pixel size, everything at her scale, even when they send a drawing. No
+  smears, nothing fake: a pixel artist's work, precise to their drawings, turned into real pixel art.
 - Our tree style is only `pezzi/piante138` (twisted trunk, round leaf clumps, pink-flower vines) and the purple
   `alberi/albero_contorto`. Bru called the others "merda" and they were deleted: the snake and straight
   `ruscello/albero_alto_*`, `pianure/albero_alto_gigante`, `standard/albero_grande`, `standard/muro_di_bosco`,
