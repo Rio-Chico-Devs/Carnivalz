@@ -22,7 +22,7 @@ import sys
 from collections import deque
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
@@ -65,6 +65,22 @@ def colori(c, scuro=False):
     bianco = lum >= 175
     luce = (lum >= 95) & (np.abs(R - G) <= 16) & (B < G) & (G - B >= 8)
     return acqua, verde, bianco, luce, lum
+
+
+def onde_di(nome, img, acqua):
+    """dove la superficie si muove: all'ingresso il contorno di Bru (<zona>_onde.png, dalla sua schermata: "ti ho
+    anche delineato i confini per l'effetto wavy siccome hai sbagliato e va sopra a zone dove non dovrebbe esserci");
+    nelle altre della palude la stessa regola che li' gli somiglia di piu': 8 pixel dentro dalle rive e via i sassi del
+    guado (dove in media e' bruno); nelle pozze l'acqua un poco dentro dall'orlo"""
+    f = os.path.join(LIV, nome + '_onde.png')
+    if os.path.exists(f):
+        return np.asarray(Image.open(f))[..., 3] > 0
+    if nome.startswith('palude'):
+        g = np.asarray(Image.open(os.path.join(LIV, nome + '_guado.png')))[..., 3] > 0
+        a = np.asarray(Image.fromarray(img).filter(ImageFilter.BoxBlur(6))).astype(int)
+        m = pz.stringi(g, 8) & ~pz.gonfia(a[..., 0] - a[..., 1] >= -10, 4)
+        return m & ~pz.pezzetti(m, 800)
+    return pz.stringi(acqua, 2)
 
 
 def acqua_di(nome, img):
@@ -199,6 +215,7 @@ def fai(nome, anteprime=None):
     H, W = img.shape[:2]
     acqua = acqua_di(nome, img)
     pia = piante(img, acqua, nome)
+    onde = onde_di(nome, img, acqua)
     # le piante: ritagliate col margine di un pixel, e sotto l'acqua
     lab, n = etichette(pia)
     ritagli = []
@@ -230,7 +247,7 @@ def fai(nome, anteprime=None):
         lampi.append([x0, y0, w, h, ax, ay])
     pz_ = pz
     pz_.rr._salva(np.dstack([fondo, np.full((H, W), 255, np.uint8)]), os.path.join(LIV, nome + '_fondo.png'))
-    m = np.zeros((H, W, 4), np.uint8); m[acqua & ~pz.gonfia(pia, 1)] = 255
+    m = np.zeros((H, W, 4), np.uint8); m[onde & ~pz.gonfia(pia, 1)] = 255
     pz_.rr._salva(m, os.path.join(LIV, nome + '_acqua.png'))
     pz_.rr._salva(tav, os.path.join(LIV, nome + '_ninfee.png'))
     pz_.rr._salva(tr, os.path.join(LIV, nome + '_raggi.png'))
@@ -249,7 +266,7 @@ def fai(nome, anteprime=None):
           'raggi', nr, 'tavole', tav.shape[:2], tr.shape[:2])
     if anteprime:
         v = img.astype(float).copy()
-        v[acqua] = v[acqua] * 0.6 + np.array([0, 60, 255]) * 0.4
+        v[onde] = v[onde] * 0.6 + np.array([0, 60, 255]) * 0.4
         for x0, y0, a in rr_:
             h, w = a.shape[:2]
             k = a[..., 3:4] / 255.0 * 3

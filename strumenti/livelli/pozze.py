@@ -314,7 +314,131 @@ def main(disegno, anteprima=None):
             im.paste(p_, (int(t[2] - t[4][0]), int(t[3] - t[4][1])), p_)
         im.convert('RGB').save(anteprima)
     print('%s: %dx%d, %d pezzi, %d pixel dove si cammina' % (NOME, W, H, len(tutte), ok.sum()))
+    togli()
+
+
+# Bru: "togli l'albero e l'arbusto che sono dentro le pozze dell'entrata che stonano": in basso, vicino all'entrata
+# dal masso (i piedi nel mondo)
+VIA = [('albero_alto_138_specchio', 300, 636), ('cespuglio_138_4', 380, 626)]
+
+
+def etichette(m):
+    """pezzi connessi (8-vicini) di m: (etichette, quanti)"""
+    lab = np.zeros(m.shape, np.int32); n = 0
+    h, w = m.shape
+    for y, x in zip(*np.nonzero(m)):
+        if lab[y, x]:
+            continue
+        n += 1; pila = [(y, x)]; lab[y, x] = n
+        while pila:
+            cy, cx = pila.pop()
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = cy + dy, cx + dx
+                    if 0 <= ny < h and 0 <= nx < w and m[ny, nx] and not lab[ny, nx]:
+                        lab[ny, nx] = n; pila.append((ny, nx))
+    return lab, n
+
+
+def togli():
+    """leva i pezzi in VIA e, sotto, il loro ricalco del disegno: ci mette l'acqua, la terra o il prato dei vicini
+    (ogni pixel prende la specie che gli arriva dall'orlo; poi pezzi grandi copiati da poco piu' in la' dove la
+    specie e' la stessa, cosi' la trama resta quella del disegno); rifa' dove si cammina e il prato li'"""
+    fp = os.path.join(LIV, NOME + '_pezzi.json')
+    pj = json.load(open(fp, encoding='utf-8'))
+    via = [p for p in pj['pezzi'] if any(n in p[0] and (p[1], p[2]) == (x, y) for n, x, y in VIA)]
+    if not via:
+        return
+    img = np.asarray(Image.open(os.path.join(LIV, NOME + '.png')).convert('RGB'))
+
+    def coperto(pezzi):
+        m = np.zeros((H, W), bool)
+        for f, x, y, px, py in pezzi:
+            a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))[..., 3] > 0
+            x0, y0 = x - px, y - py; h, w = a.shape
+            ya, yb, xa, xb = max(0, y0), min(H, y0 + h), max(0, x0), min(W, x0 + w)
+            m[ya:yb, xa:xb] |= a[ya - y0:yb - y0, xa - x0:xb - x0]
+        return m
+    resto = [p for p in pj['pezzi'] if p not in via]
+    buco = gonfia(coperto(via), 3)
+    altri = coperto(resto)
+    prato = np.asarray(Image.open(os.path.join(LIV, NOME + '_prato.png')))[..., 3] > 0
+    c = img.astype(int); R, G, B = c[..., 0], c[..., 1], c[..., 2]; lum = (R * 3 + G * 6 + B) / 10
+    acqua = (B - R >= 6) & (G - B < 9) & ~prato & (lum < 95)
+    terra = ~prato & ~acqua & (R >= G - 4) & (R - B >= 8) & (lum < 105)
+    specie = np.full((H, W), 3, np.int32)                 # 0 terra, 1 acqua, 2 prato, 3 altro (chiome, tronchi)
+    specie[terra] = 0; specie[acqua] = 1; specie[prato] = 2
+    cl = riempi(specie, buco | ((specie == 3) & gonfia(buco, 40)))
+    for _ in range(3):                                # orli tondi: ogni pixel la specie piu' presente nei 15x15
+        conta = np.stack([np.asarray(Image.fromarray((cl == k).astype(np.uint8) * 255).filter(
+            ImageFilter.BoxBlur(7))) for k in range(3)], -1)
+        cl = np.where(buco, conta.argmax(-1), cl)
+    poca = buco & (cl == 1) & pezzetti(buco & (cl == 1), 2500)      # pozzette sole nel buco: erano ombre
+    cl = np.where(poca, 0, cl)
+    yy = np.arange(H)[:, None] * np.ones((1, W), bool)
+    sorgente = ~buco & ~gonfia(altri, 2) & (yy >= 280)    # sotto il bosco: niente tronchi da copiare
+    out = img.copy(); im = img.astype(np.float64)
+    F = lambda a: np.fft.rfft2(a.astype(np.float64), s=(H, W))     # noqa: E731
+    Fbad = F(~sorgente); Fq = F((im ** 2).sum(-1)); Fc = [F(im[..., k]) for k in range(3)]
+    Fdiv = [F((specie != k) & (specie != 3)) for k in range(3)]; F3 = F(specie == 3)
+    # come un timbro, a riquadri di 40 dall'orlo verso dentro: per ogni riquadro un pezzo della stessa specie preso
+    # altrove (sotto il bosco, lontano dai pezzi), quello che attorno somiglia di piu' a cio' che c'e' gia'
+    noto = ~buco; usato = np.zeros((H, W), bool)
+    dist = np.zeros((H, W), np.int32); m = noto.copy(); d = 0
+    while not m.all():
+        d += 1; g = gonfia(m, 1); dist[g & ~m] = d; m = g
+    T = 40
+    pezzi = []
+    for k in range(3):
+        t = 400 if k == 1 else T                      # l'acqua scura, quasi piatta, tutta d'un pezzo: a riquadri
+        for y0 in range(0, H, t):                     # si vedeva la quadrettatura
+            for x0 in range(0, W, t):
+                b = np.zeros((H, W), bool); b[y0:y0 + t, x0:x0 + t] = True; b &= buco & (cl == k)
+                if b.any():
+                    pezzi.append((dist[b].min(), k, b))
+    pezzi.sort(key=lambda t: t[0])
+    for _, k, b in pezzi:
+        tutto = gonfia(b, 4)
+        ty, tx = np.nonzero(tutto)
+        y0, y1, x0, x1 = ty.min(), ty.max() + 1, tx.min(), tx.max() + 1
+        h, w = y1 - y0, x1 - x0
+        corr = lambda Fa, m: np.fft.irfft2(Fa * np.conj(F(m)), s=(H, W))[:H - h + 1, :W - w + 1]  # noqa: E731
+        bb = gonfia(b, 2)[y0:y1, x0:x1]
+        costo = (1e9 * (corr(Fbad, tutto[y0:y1, x0:x1]) > 0.5) + 3000 * corr(Fdiv[k], bb) + 300 * corr(F3, bb)
+                 + 40 * corr(F(usato), bb))           # lo stesso pezzo una volta sola: niente trama ripetuta
+        orlo = (tutto & ~b & noto)[y0:y1, x0:x1].astype(np.float64)
+        if orlo.sum() > 10:
+            ssd = corr(Fq, orlo)
+            for ch in range(3):
+                ssd -= 2 * corr(Fc[ch], orlo * out[y0:y1, x0:x1, ch].astype(np.float64))
+            costo += ssd / orlo.sum()
+        ty0, tx0 = np.unravel_index(np.argmin(costo), costo.shape)
+        dy, dx = ty0 - y0, tx0 - x0
+        ys, xs = np.nonzero(b)
+        out[ys, xs] = img[ys + dy, xs + dx]; noto[ys, xs] = True; usato[ys + dy, xs + dx] = True
+    cols, inv = np.unique(out.reshape(-1, 3), axis=0, return_inverse=True)       # via le giunture sottili
+    q = inv.reshape(H, W).astype(np.int32)
+    q = np.where(buco, moda(q, 3, 3), q)
+    out = cols[q].astype(np.uint8)
+    rr._salva(out, os.path.join(LIV, NOME + '.png'))
+    pj['pezzi'] = resto
+    with open(fp, 'w') as f:
+        json.dump(pj, f, indent=1, ensure_ascii=False)
+        f.write('\n')
+    ps = np.asarray(Image.open(os.path.join(LIV, NOME + '_passi.png'))).copy()
+    ok = ps[..., 3] > 0
+    ok = np.where(buco, cl != 1, ok)                  # sulla terra e sul prato si cammina, nell'acqua no
+    ok &= ~pezzetti(ok, 20000)
+    ps[:] = 0; ps[ok] = 255
+    rr._salva(ps, os.path.join(LIV, NOME + '_passi.png'))
+    pr = np.zeros((H, W, 4), np.uint8)
+    pr[np.where(buco, cl == 2, prato)] = 255
+    rr._salva(pr, os.path.join(LIV, NOME + '_prato.png'))
+    print('tolti', len(via), 'pezzi; rifatti', int(buco.sum()), 'pixel')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    if sys.argv[1] == '--togli':
+        togli()
+    else:
+        main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

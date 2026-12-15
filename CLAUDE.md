@@ -29,7 +29,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v94).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v95).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -93,11 +93,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `strumenti/prova_corsa/modello.html`.
 - Cloud shadows: `luci.py` makes `terreni/nuvole_ombra.png`.
 - Pozze: `/usr/bin/python3 -I strumenti/livelli/pozze.py DRAWING.jpg [preview.png]` (10 s). Scale 1280/1408: their
-  little twisted trees and bushes are our `piante138` pieces at the same spots (found by template matching), with
+  little twisted trees and bushes are our `piante138` pieces at the same spots (found by template matching); the tree
+  and bush at the bottom left (`VIA`) are removed by `pozze.py --togli` (ground under them cloned per species from
+  clean spots below the forest; run it on the HEAD map before the removal, it does nothing once they're gone), with
   `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map is the drawing in flat tones: grass
   in our 5-tone ramp, the rest a 64-colour palette from the drawing. The drawing is not in the repo.
-- Palude: `/usr/bin/python3 -I strumenti/livelli/palude.py INGRESSO.jpg RANE.jpg TARTARUGA.jpg [preview_dir]` (30 s).
-  Scale 1280/1344, one 80-colour palette from the three drawings. Water by colour, plus underwater stones and light
+- Palude: `/usr/bin/python3 -I strumenti/livelli/palude.py INGRESSO.jpg RANE.jpg TARTARUGA.jpg [preview_dir]` (2.5 min).
+  Each drawing is area-averaged (BOX) to 1280x720 first, then a light unsharp, 1.12 saturation, one 56-colour palette
+  from the three drawings, lone pixels removed. Working at the drawing size and point-sampling made jagged roots. Water by colour, plus underwater stones and light
   rays closed in; deep = dark around (`PROFONDA`); lilies, reeds and flowers are obstacles.
 - Wading: a zone with `guado` (`<zona>_guado.png`) hides Lei's feet below the waterline (`IMMERSA` in
   `modello.html`), tints her legs under it, standing still: the breathing ring at her legs; walking: foam on each leg at the
@@ -107,7 +110,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   linearly from 1 at y0 to s1 at y1, in steps of 1/40, and slows her walk to match (`scalaLei` in `modello.html`).
 - Speed slider in the controls goes up to 480 px/s (default 185).
 - Scene life (pozze and the three palude zones): `/usr/bin/python3 strumenti/livelli/vita_palude.py [preview_dir]`
-  (30 s, rerun after pozze.py or palude.py). From the maps it writes `<zona>_fondo.png` (map without the floating
+  (30 s, rerun after pozze.py or palude.py). The wavy water is `<zona>_onde.png` when present (palude_ingresso: Bru's
+  own outline), else 8 px inside the wading mask minus the stone fords. From the maps it writes `<zona>_fondo.png` (map without the floating
   plants, used as the page map), `_acqua.png`, `_ninfee.png` (plant atlas), `_raggi.png` (light rays, hand-placed
   in `RAGGI`) and `_vita.json`. In `modello.html` (`VITA`): water rows shift by 1 px in slow bands, plants rocked
   with `culla` (reeds bend at the top), rays breathe in 3 steps with `screen` over everything, water glints, dust
@@ -136,7 +140,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze zone: no feedback yet (static, no water animation).
-- Palude scenes: "perfetto". Scene life (v94): no feedback yet. Wading effect: approved (ring when still,
+- Palude scenes: "perfetto"; v95 retraced sharper ("rimanere fedele alla grafica data"), waves inside Bru's outline.
+  Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,
   leg foam and ripples when walking). Waiting for the
   turtle drawing.
 - Offered but not asked for:

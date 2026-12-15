@@ -4,6 +4,10 @@ che lei blocca).
 
 Ogni disegno (1344x756) sta sulla scena 1280x720 con una scala sola (1280/1344). La mappa e' il disegno a toni piatti
 come alle pozze: una tavolozza sola presa dai tre disegni (cosi' i bordi fra le scene tornano), i puntini isolati via.
+Bru: "possiamo dare piu' definizione alla pixel art, in modo che sembri fatta da un umano?" ... "devi rimanere fedele
+alla grafica data": il disegno e' ridotto a media d'area alla misura della scena (lavorarlo alla sua misura e poi
+campionarlo a punti seghettava radici e bordi), poi bordi un poco rinforzati, un poco piu' di colore, la tavolozza
+(con i colori piccoli ma forti, come il giallo dei fiori) e via i pixel soli (non le luci).
 Lei qui guada: si cammina nell'acqua bassa (dove si vede il fondo coi sassi), non nelle pozze profonde, non sulle rive
 alte, sulle pareti di terra e sotto gli alberi. Dove si guada la pagina le nasconde i piedi e fa i cerchi nell'acqua
 (<zona>_guado.png).
@@ -29,32 +33,44 @@ import pozze as pz                # noqa: E402
 LIV = rr.LIV
 W, H = 1280, 720
 LUM = pz.LUM
-SFUMA = 0.7
-COLORI = 80
+COLORI = 52              # i colori presi dai disegni, piu' FORTI dai pixel piu' colorati
+FORTI = 4
 NOMI = ['palude_ingresso', 'palude_rane', 'palude_tartaruga']
 
 
 def disegni(percorsi):
-    """i disegni senza il rumore del jpeg (float, alla loro misura)"""
-    return [np.asarray(Image.open(p).convert('RGB').filter(ImageFilter.GaussianBlur(SFUMA))).astype(float)
-            for p in percorsi]
+    """i disegni pronti al ricalco (float, alla misura della scena): media d'area, bordi un poco rinforzati, un poco
+    piu' di colore"""
+    ds = []
+    for p in percorsi:
+        im = Image.open(p).convert('RGB').resize((W, H), Image.BOX)
+        a = np.asarray(im.filter(ImageFilter.UnsharpMask(radius=1, percent=60, threshold=1))).astype(float)
+        m = a.mean(2, keepdims=True)
+        ds.append(np.clip(m + (a - m) * 1.12, 0, 255))
+    return ds
 
 
 def tavolozza(ds):
     rng = np.random.default_rng(7)
     campione = np.concatenate([d.reshape(-1, 3)[rng.choice(d.shape[0] * d.shape[1], 30000, replace=False)]
                                for d in ds])
-    return pz.kmeans(campione, COLORI)
+    tav = pz.kmeans(campione, COLORI)
+    # i colori piccoli ma forti (il giallo dei fiori, i fiori rosa): dai pixel piu' colorati, lontani dalla tavolozza
+    tutti = np.concatenate([d.reshape(-1, 3) for d in ds])
+    sat = tutti.max(1) - tutti.min(1)
+    forti = tutti[sat >= np.percentile(sat, 99.5)]
+    lontani = forti[((forti[:, None, :] - tav[None]) ** 2).sum(-1).min(1) > 30 ** 2]
+    if len(lontani) >= FORTI:
+        tav = np.concatenate([tav, pz.kmeans(lontani[rng.choice(len(lontani), min(4000, len(lontani)),
+                                                                replace=False)], FORTI)])
+    return tav
 
 
 def ricalca(a, tav):
-    """gli indici della tavolozza alla misura della scena: ricalcati sui pixel del disegno, senza puntini, poi il
-    pixel piu' vicino"""
-    DH, DW = a.shape[:2]
-    q = pz.moda(pz.vicino(a, tav), 3)
-    ys = ((np.arange(H) + 0.5) * DH / H).astype(int)
-    xs = ((np.arange(W) + 0.5) * DW / W).astype(int)
-    return pz.moda(q[np.ix_(ys, xs)], 1, 1), a[np.ix_(ys, xs)]
+    """gli indici della tavolozza: il colore piu' vicino, poi i pixel soli presi dai vicini (non le luci)"""
+    q = pz.vicino(a, tav).astype(np.int32)
+    luce = (tav @ LUM)[q] > 200
+    return np.where(luce, q, pz.moda(q, 1, 1)), a
 
 
 def acqua_di(tav):
