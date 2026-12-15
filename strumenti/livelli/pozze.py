@@ -245,6 +245,22 @@ def passaggio(ok):
     return bool(vis[b:d, a:c_].any())
 
 
+def principale(ok):
+    """dove si cammina, solo dove Lei arriva coi piedi dal pezzo piu' grande: niente tasche dove, entrando da un'altra
+    zona, resterebbe chiusa (Bru: "tornando indietro spesso si rimane bloccati")"""
+    lib = np.ones_like(ok)
+    for dx, dy in ANGOLI:
+        lib &= np.roll(np.roll(ok, -dy, 0), -dx, 1)
+    lib &= ~pezzetti(lib, int(lib.sum() * 0.3) + 1)
+    box = np.zeros_like(ok)
+    for dx in range(-5, 5):
+        box |= np.roll(lib, dx, 1)
+    piede = np.zeros_like(ok)
+    for dy in range(-3, 3):
+        piede |= np.roll(box, dy, 0)
+    return ok & piede
+
+
 def main(disegno, anteprima=None):
     # Bru: via i pezzi in VIA e, sotto, il loro albero nel disegno. Il rammendo si fa sul ricalco della v98 (quello che
     # Bru ha visto: sul ricalco con meno disturbo veniva a blocchi dritti), poi passa, colore per colore, nel ricalco nuovo
@@ -292,8 +308,8 @@ def main(disegno, anteprima=None):
     rr._salva(out, os.path.join(LIV, NOME + '.png'))
     # dove si cammina: sotto il bosco, fuori dall'acqua e dalle impronte; solo il pezzo che tocca l'entrata
     cammino = pg.passi(tutte, misura=(H, W))
-    ok = (cammino[..., 3] > 0) & ~acqua & ~bosco
-    ok[H - 40:, 450:560] = ~acqua[H - 40:, 450:560]            # l'entrata dal masso, fino al bordo
+    # Bru: "nell'entrata tutto il pavimento percorribile fino agli alberi solidi": tutto sotto il bosco, l'acqua si guada
+    ok = (cammino[..., 3] > 0) & ~bosco
     from PIL import ImageDraw
     pol = Image.new('L', (W, H), 0)
     ImageDraw.Draw(pol).polygon(POZZA, fill=1)
@@ -309,13 +325,13 @@ def main(disegno, anteprima=None):
     ok |= pozza & stringi(pozza | ok, 2)
     buchi = pol & ~ok
     ok |= buchi & pezzetti(buchi, 150)              # i bastoncini nell'acqua: si guadano (Bru: "non riesco a passare")
-    ok &= ~pezzetti(ok, 20000)
+    ok = principale(ok)
     passa = passaggio(ok)
     cammino[:] = 0
     cammino[ok] = (255, 255, 255, 255)
     rr._salva(cammino, os.path.join(LIV, NOME + '_passi.png'))
     gu = np.zeros((H, W, 4), np.uint8)
-    gu[gonfia(pol & acqua, 2)] = (255, 255, 255, 255)
+    gu[gonfia((pol | ~bosco) & acqua & ~pezzetti(acqua, 200), 2)] = (255, 255, 255, 255)   # tutta l'acqua si guada
     rr._salva(gu, os.path.join(LIV, NOME + '_guado.png'))
     pr = np.zeros((H, W, 4), np.uint8)
     pr[prato & ~cop] = (255, 255, 255, 255)

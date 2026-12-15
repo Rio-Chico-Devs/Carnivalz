@@ -449,9 +449,28 @@ kbd {
     preparaFiori();
     ERBA.foglie = []; ERBA.impronte = []; ERBA.ciuffi = [];
   }
+  function inUscita(x, y) {
+    return (Z.uscite || []).some(({ rett: [a, b, c, d] }) => x >= a && x < c && y >= b && y < d);
+  }
+  function liberoVicino(x, y) {
+    // Lei appena entrata su un punto chiuso (un ostacolo, una riva): il punto libero piu' vicino, fuori dalle uscite
+    // (Bru: "tornando indietro spesso si rimane bloccati")
+    if (libero(x, y) && !inUscita(x, y)) return [x, y];
+    for (let r = 1; r <= 120; r++) {
+      let meglio = null, dm = 1e9;
+      for (let k = -r; k <= r; k++) {
+        for (const [dx, dy] of [[k, -r], [k, r], [-r, k], [r, k]]) {
+          const d = dx * dx + dy * dy;
+          if (d < dm && libero(x + dx, y + dy) && !inUscita(x + dx, y + dy)) { meglio = [x + dx, y + dy]; dm = d; }
+        }
+      }
+      if (meglio) return meglio;
+    }
+    return [x, y];
+  }
   function entraZona(n, x, y, verso) {
     usaZona(n);
-    lei.x = x; lei.y = y;
+    [lei.x, lei.y] = liberoVicino(x, y);
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
     lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1;
   }
@@ -467,7 +486,7 @@ kbd {
     return true;
   }
   function scivola(x, y, avx, avy, lx, ly, max) {
-    for (let k = 1; k < 8; k++) {
+    for (let k = 1; k < 25; k++) {
       for (const v of [-1, 1]) {
         const qx = x + lx * k * v, qy = y + ly * k * v;
         if (libero(qx, qy) && libero(qx + avx, qy + avy)) return v * Math.min(max, k);

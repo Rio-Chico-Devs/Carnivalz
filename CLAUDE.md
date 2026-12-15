@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v101).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v102).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -67,7 +67,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 
 ## Checks (`strumenti/prova_corsa/controlli/`)
 - `node prove.js PAGE` opens every zone, then walks into the cave and back out.
-  Expect `dentro {"zona":"caverna","x":512,"y":843}`, `fuori {"zona":"albero","x":757,"y":364}` and `errori []`.
+  Expect `dentro {"zona":"caverna","x":512,"y":840-846}`, `fuori {"zona":"albero","x":708,"y":386}` (since v102 Lei
+  slides round the trunk) and `errori []`.
 - `node vista.js PAGE DIR zona x y cx cy n ms [scale]` saves n frames at zoom 1, with the camera on (cx, cy) and time
   advancing ms per frame. Set `SPENTE=1` for lights off.
   With Lei at 560,420 and the camera at 1040,430, a frame covers scene x 332–1280, y 140–720.
@@ -140,6 +141,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   lago"): `FOSCHIA` (the cave's stepped veils, alpha 0.03-0.08, wide and low, drifting) kept by `<zona>_nebbia.png`
   (the water, fading in 2 steps over the banks), drawn by `foschia()` in `modello.html` over everything.
 - Exits: `entrata` x can be `null` (keep Lei's x), a number, or `[from, to]` (keep it, clamped).
+- Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
+  the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
+  lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
+  to the nearest free spot outside the exits (`liberoVicino`); blocked, she slides up to 24 px. In pozze all the
+  floor below the forest is walkable and all water wadeable (Bru: "tutto il pavimento percorribile fino agli
+  alberi solidi").
 
 ## Rules learned the hard way
 - Frame strips for animated pieces must stay under about 30000 px wide or the browser fails. Split big overlays into
@@ -163,7 +170,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze: v99 less noise and mist on the water (pozze and palude); v100 passage to the palude reopened, mist
-  thicker (alpha 0.05-0.12); v101 all our trees and bushes removed. No feedback yet. Some refilled water in the
+  thicker (alpha 0.05-0.12); v101 all our trees and bushes removed; v102 walking fixed (see Walking). No
+  feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

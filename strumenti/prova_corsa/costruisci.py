@@ -58,16 +58,16 @@ COLLEGAMENTI = {
     # le pozze, ricalcate dal disegno di Bru: in fondo si torna in cima al masso; guadando la pozza in fondo si va
     # nella palude (strumenti/livelli/palude.py): l'ingresso, le pozze delle rane, la pozza della tartaruga
     'pozze': [{'rett': [470, 632, 560, 640], 'zona': 'masso', 'entrata': [None, 100], 'verso': [0, 1]},
-              {'rett': [590, 98, 700, 110], 'zona': 'palude_ingresso', 'entrata': [[560, 740], 704], 'verso': [0, -1]}],
-    'palude_ingresso': [{'rett': [520, 712, 762, 720], 'zona': 'pozze', 'entrata': [[595, 680], 118], 'verso': [0, 1]},
-                        {'rett': [522, 0, 760, 12], 'zona': 'palude_rane', 'entrata': [[560, 745], 704],
+              {'rett': [590, 98, 700, 110], 'zona': 'palude_ingresso', 'entrata': [[540, 745], 690], 'verso': [0, -1]}],
+    'palude_ingresso': [{'rett': [500, 700, 780, 720], 'zona': 'pozze', 'entrata': [[615, 665], 118], 'verso': [0, 1]},
+                        {'rett': [500, 0, 840, 30], 'zona': 'palude_rane', 'entrata': [[535, 745], 690],
                          'verso': [0, -1]}],
-    'palude_rane': [{'rett': [520, 712, 762, 720], 'zona': 'palude_ingresso', 'entrata': [[560, 760], 84],
+    'palude_rane': [{'rett': [500, 700, 780, 720], 'zona': 'palude_ingresso', 'entrata': [[592, 800], 84],
                      'verso': [0, 1]},
-                    {'rett': [522, 0, 763, 12], 'zona': 'palude_tartaruga', 'entrata': [[565, 745], 704],
+                    {'rett': [540, 0, 850, 30], 'zona': 'palude_tartaruga', 'entrata': [[545, 740], 690],
                      'verso': [0, -1]}],
     # in fondo alla pozza della tartaruga la grotta: l'uscita, che la tartaruga blocca (il suo disegno verra')
-    'palude_tartaruga': [{'rett': [530, 712, 750, 720], 'zona': 'palude_rane', 'entrata': [[480, 820], 84],
+    'palude_tartaruga': [{'rett': [500, 700, 780, 720], 'zona': 'palude_rane', 'entrata': [[622, 815], 84],
                           'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
     'caverna': [{'rett': [480, 1108, 544, 1120], 'zona': 'albero', 'entrata': [760, 312], 'verso': [0, 1]}],

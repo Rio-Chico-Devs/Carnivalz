@@ -147,7 +147,13 @@ def passi(acqua, bassa, ostacoli, aperti):
     ok[:60] = False
     for (x0, y0, x1, y1) in aperti:
         ok[y0:y1, x0:x1] = bassa[y0:y1, x0:x1] & ~pz.gonfia(ostacoli, 3)[y0:y1, x0:x1]
-    return piu_grande(ok)
+    # Bru: "ci sono ostacoli invisibili": i buchi piccoli (l'acqua appena piu' scura, gli orli) si guadano; restano le
+    # ninfee, le canne e i fiori, che si vedono, con 2 pixel attorno. Poi gli orli lisciati (Lei non s'impunta)
+    ok |= pz.pezzetti(~ok, 600) & ~pz.gonfia(ostacoli, 2)
+    ok = pz.stringi(pz.gonfia(ok, 2), 2)
+    ok = pz.gonfia(pz.stringi(ok, 2), 2)
+    ok[:, :22] = ok[:, -22:] = False
+    return pz.principale(ok)
 
 
 def salva(nome, out, ok, guado, pianta):
