@@ -14,6 +14,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - no thin dark outline lines;
   - light from the top-left;
   - 3/4 view, so ground shadows are squashed (tree crowns 0.45, clouds 0.55).
+- The target style is Lei (`strumenti/protagonisti/lei_chibi`): hand-placed pixel art at 1:1, frame 40x74, chibi,
+  17-25 colours, 3-4 flat tones per material, light from the top-left, no black outline (the edge is the darkest
+  tone of the same colour), clean clusters, no dithering or noise. Every scene and piece must match her pixel size
+  and detail. Bru's drawings use soft fake pixels of about 2.5 px, so filters can't reach this: redraw at her scale.
 - Our tree style is only `pezzi/piante138` (twisted trunk, round leaf clumps, pink-flower vines) and the purple
   `alberi/albero_contorto`. Bru called the others "merda" and they were deleted: the snake and straight
   `ruscello/albero_alto_*`, `pianure/albero_alto_gigante`, `standard/albero_grande`, `standard/muro_di_bosco`,
