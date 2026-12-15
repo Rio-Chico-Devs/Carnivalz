@@ -32,6 +32,7 @@ LUM = np.array([0.299, 0.587, 0.114])
 RAMPA = np.asarray(rr.PRATO_RAMPA, float)          # profondo, scuro, medio, base, luce
 SFUMA = 0.7                                       # quanto si leva il rumore del disegno (per il prato)
 NITIDO = 40                                       # quanto si ridanno i contorni dopo la riduzione (Bru: meno disturbo)
+SU = 340                                          # fin qui il rammendo dei pezzi tolti e' a shift-map
 PRIMA = (60, 1)                                   # il ricalco della v98 (NITIDO, pulizia): ci si fa il rammendo
 COLORI = 64                                       # la tavolozza del resto (terra, acqua, bosco), dal disegno
 P = 'pezzi/piante138/'
@@ -248,8 +249,8 @@ def main(disegno, anteprima=None):
     # Bru: via i pezzi in VIA e, sotto, il loro albero nel disegno. Il rammendo si fa sul ricalco della v98 (quello che
     # Bru ha visto: sul ricalco con meno disturbo veniva a blocchi dritti), poi passa, colore per colore, nel ricalco nuovo
     q0, colori0, _, tutte, cop, _ = ricalca(disegno, *PRIMA)
-    via = [t for t in tutte if any(n in t[1] and (t[2], t[3]) == (x, y) for n, x, y in VIA)]
-    tutte = [t for t in tutte if t not in via]
+    # Bru (dopo i VIA): "togli i nostri alberi dall'entrata della palude, tutti, stonano troppo": via tutti
+    via, tutte = list(tutte), []
     cop = coperto(tutte)
     q0, buco = ricuci(q0, colori0, via, cop)
     q, colori, prato, _, _, a = ricalca(disegno)
@@ -375,6 +376,27 @@ def _cv2():
     return cv2
 
 
+def ondula(q, m, ampio=4, passo=24, seme=11):
+    """dentro m ogni pixel preso un po' piu' in la', di uno spostamento liscio (una griglia di numeri a caso,
+    ingrandita morbida) che va a zero verso il bordo di m: le rive dritte diventano storte, senza rumore"""
+    rng = np.random.default_rng(seme)
+    gy, gx = H // passo + 2, W // passo + 2
+
+    def campo():
+        g = Image.fromarray(rng.uniform(-1, 1, (gy, gx)).astype(np.float32))
+        return np.asarray(g.resize((gx * passo, gy * passo), Image.BICUBIC))[:H, :W]
+    dentro, cur = np.zeros((H, W)), m.copy()
+    for _ in range(8):
+        cur = stringi(cur, 1); dentro += cur
+    f = dentro / 8 * ampio
+    yy, xx = np.mgrid[0:H, 0:W]
+    sy = np.clip(yy + np.rint(campo() * f).astype(int), 0, H - 1)
+    sx = np.clip(xx + np.rint(campo() * f).astype(int), 0, W - 1)
+    out = q.copy()
+    out[m] = q[sy[m], sx[m]]
+    return out
+
+
 def ricuci(q, colori, via, cop):
     """il buco dei pezzi tolti riempito col disegno stesso. Il bosco (sopra la linea del bosco) a pezzi interi copiati
     da altrove nel bosco e cuciti dove si somigliano (lo shift-map di OpenCV: i tronchi restano interi); poi il resto
@@ -402,23 +424,31 @@ def ricuci(q, colori, via, cop):
     noto[:250, 530:770] = False
     alto = buco & (yy < linea - 20)
     erba &= ~alto
-    # il bosco: shift-map nel bosco
-    a = np.ascontiguousarray(img[:300, :, ::-1])
+    c = colori[q]
+    chiaro = ((c @ LUM) >= 140) & (c.max(-1) - c.min(-1) < 40)  # il sasso bianco (non i riflessi dell'acqua)
+    chiaro = gonfia(chiaro & ~pezzetti(chiaro, 15), 4)
+    # nella terra niente pezzetti che toccano il prato (porterebbero macchie d'erba) ne' cespugli verdi (doppi)
+    vivo = (c[..., 1] - c[..., 0] >= 30) & ((c @ LUM) >= 75)
+    vivo = gonfia(vivo & ~pezzetti(vivo, 20), 3)
+    terra_ok = (yy >= linea - 20) & ~gonfia(prato, 4) & ~chiaro & ~vivo
+    # il bosco e la terra appena sotto (fino a SU): insieme, shift-map dal bosco e dalla terra (cuciture storte, non la
+    # riga dritta fra bosco e terra; i tronchi restano interi)
+    su = buco & ~erba & (yy < SU)
+    r = SU + 40
+    a = np.ascontiguousarray(img[:r, :, ::-1])
     d = np.zeros_like(a)
-    cv2.xphoto.inpaint(a, ((noto & (yy < linea))[:300] * 255).astype(np.uint8), d, cv2.xphoto.INPAINT_SHIFTMAP)
+    fonte = noto & ((yy < linea - 20) | terra_ok)
+    cv2.xphoto.inpaint(a, (fonte[:r] * 255).astype(np.uint8), d, cv2.xphoto.INPAINT_SHIFTMAP)
     pal = np.clip(np.rint(colori), 0, 255).astype(np.int64)
     chiave = lambda c: (c[..., 0].astype(np.int64) << 16) | (c[..., 1].astype(np.int64) << 8) | c[..., 2]
     indice = {}
     for i, k in enumerate(chiave(pal).tolist()):
         indice.setdefault(k, i)
     q = q.copy()
-    m = alto[:300]
-    q[:300][m] = [indice.get(k, -1) for k in chiave(d[..., ::-1][m]).tolist()]
+    m = su[:r]
+    q[:r][m] = [indice.get(k, -1) for k in chiave(d[..., ::-1][m]).tolist()]
     q = riempi(q, q < 0)                            # i pochi pixel che nessuno spostamento raggiunge: dai vicini
-    # il resto: il rammendo, per zone (0 bosco, 1 terra e acqua, 2 prato)
-    c = colori[q]
-    chiaro = ((c @ LUM) >= 140) & (c.max(-1) - c.min(-1) < 40)  # il sasso bianco (non i riflessi dell'acqua)
-    chiaro = gonfia(chiaro & ~pezzetti(chiaro, 15), 4)
+    # il resto (il prato e la terra piu' giu'): il rammendo, per zone (0 bosco, 1 terra e acqua, 2 prato)
     vicino = np.zeros((H, W), bool)
     if erba.any():
         ys, xs = np.nonzero(erba)
@@ -426,16 +456,16 @@ def ricuci(q, colori, via, cop):
     zona = np.where(yy < linea - 20, 0, np.where(prato, 2, 1))
     zona[buco & ~alto] = 1
     zona[erba] = 2
-    # nella terra e nell'acqua niente pezzetti che toccano il prato (porterebbero macchie d'erba); nel bosco e nella
-    # terra niente cespugli verdi (verrebbero doppi)
-    vivo = (c[..., 1] - c[..., 0] >= 30) & ((c @ LUM) >= 75)
-    vivo = gonfia(vivo & ~pezzetti(vivo, 20), 3)
-    fonti = np.stack([noto & (yy < linea) & ~vivo, noto & (yy >= linea - 20) & ~gonfia(prato, 4) & ~chiaro & ~vivo,
-                      noto & prato & vicino])
+    # i tronchi col muschio, nella terra, non si copiano (venivano tre volte uguali)
+    muschio = (c[..., 1] - c[..., 2] >= 30) & ((c @ LUM) >= 70) & ~prato
+    muschio = gonfia(muschio & ~pezzetti(muschio, 20), 5)
+    fonti = np.stack([noto & (yy < linea) & ~vivo, noto & terra_ok & ~muschio, noto & prato & vicino])
     contesto = ~sotto
     contesto[:250, 530:770] = False
-    # si rifa' anche la striscia di bosco appena sopra, perche' il passaggio alla terra non sia una riga dritta
-    q = rammendo.rammenda(q, colori, buco & (yy >= linea - 44), contesto, zona, fonti, lato=9)
+    q = rammendo.rammenda(q, colori, buco & ~su, contesto, zona, fonti, lato=9)
+    # la terra e l'acqua rammendate, e 6 pixel attorno (le rive dritte stavano sull'orlo del buco): rese storte
+    giu_ = gonfia(buco & ~su & ~erba, 6) & (yy >= SU)
+    q = np.where(giu_, moda(ondula(q, giu_), 2, 1), q)
     return q, buco
 
 

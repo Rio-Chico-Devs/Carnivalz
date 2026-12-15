@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v99).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v101).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -107,10 +107,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map: grass in our 5-tone ramp, the rest
   the drawing area-averaged (BOX) to 1280x640, unsharp 40, a 64-colour palette, then pixels with at most 2 equal in
   their 3x3 take the commonest (Bru: less noise; the old blur + point sampling lost bark, moss, ferns and lilies). The 5 pieces in `VIA` (Bru: "non devono esserci") and their drawn tree
-  under them are removed in the same run, on the v98 trace (`PRIMA`, then carried over colour by colour: on the
-  less noisy trace the refill came out in straight blocks): the forest part refilled with OpenCV's shift-map (whole trunks), the rest
-  with `rammendo.py` (PatchMatch in numpy, best patch wins, palette pixels only), by zones: forest from forest,
-  mud and water from below the forest without grass, the white stone or green bushes, grass from nearby grass.
+  under them are removed in the same run. Since v101 ALL our pieces are removed (Bru: "togli i nostri alberi
+  dall'entrata della palude, tutti, stonano troppo"; the drawing's trees are the same as ours), so pozze has no
+  pieces. The refill runs on the v98 trace (`PRIMA`, then carried over colour by colour): above `SU` (y 340) forest
+  and ground together with OpenCV's shift-map (whole trunks, crooked seams); below, `rammendo.py` (PatchMatch in
+  numpy, best patch wins, palette pixels only) by zones (mud and water from below the forest without grass, the
+  white stone, green bushes or mossy logs; grass from nearby grass), then `ondula` bends straight edges with a
+  smooth warp. The walk mask: lilies must be truly green (pale teal water made fake lilies that closed the back
+  pond), small specks in the pond are wadeable, and the script prints whether the palude exit is reachable.
   Needs `/usr/bin/python3 -m pip install --break-system-packages --no-deps opencv-contrib-python-headless`.
   The drawing is not in the repo.
 - Palude: `/usr/bin/python3 -I strumenti/livelli/palude.py INGRESSO.jpg RANE.jpg TARTARUGA.jpg [preview_dir]` (2.5 min).
@@ -158,9 +162,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     - wooden signs removed.
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
-- Pozze (v98): retraced sharper from the drawing, the 3 yellow-circled pieces removed. A few refilled water
-  patches are still flat with straight edges. v99: less noise, and mist on the water in pozze and palude. No
-  feedback yet.
+- Pozze: v99 less noise and mist on the water (pozze and palude); v100 passage to the palude reopened, mist
+  thicker (alpha 0.05-0.12); v101 all our trees and bushes removed. No feedback yet. Some refilled water in the
+  bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,
