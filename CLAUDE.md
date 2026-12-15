@@ -29,7 +29,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v92).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v93).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -103,6 +103,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `modello.html`), tints her legs under it, standing still: the breathing ring at her legs; walking: foam on each leg at the
   waterline and broken ripples trailing behind (no fixed ring). On each footstep a splash crown, droplets
   and a ripple (tones sampled from the water under her).
+- Perspective: a zone with `prospettiva` `{y0, y1, s1}` (only pozze: the back pond into the forest) shrinks Lei
+  linearly from 1 at y0 to s1 at y1, in steps of 1/40, and slows her walk to match (`scalaLei` in `modello.html`).
+- Speed slider in the controls goes up to 480 px/s (default 185).
 - Exits: `entrata` x can be `null` (keep Lei's x), a number, or `[from, to]` (keep it, clamped).
 
 ## Rules learned the hard way

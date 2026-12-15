@@ -97,6 +97,7 @@ def zona(nome):
         'buio': pianta.get('buio'),                       # sotto terra: il buio e le luci (caverna.py)
         'luce': uri(os.path.join(LIV, pianta['luce'])) if pianta.get('luce') else None,   # dove arriva la luce
         'guado': uri(os.path.join(LIV, pianta['guado'])) if pianta.get('guado') else None,  # dove Lei guada
+        'prospettiva': pianta.get('prospettiva'),        # dove Lei rimpicciolisce andando lontano (le pozze)
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],

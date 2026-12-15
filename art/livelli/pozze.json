@@ -10,6 +10,11 @@
  "prato": "pozze_prato.png",
  "fiori": "pozze_fiori.json",
  "guado": "pozze_guado.png",
+ "prospettiva": {
+  "y0": 215,
+  "y1": 100,
+  "s1": 0.5
+ },
  "limiti": [
   0,
   0,

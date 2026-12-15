@@ -295,6 +295,8 @@ def main(disegno, anteprima=None):
         "mappa": NOME + ".png", "scala": 1, "pixel": 1, "ingrandimento": 2,
         "pezzi": NOME + "_pezzi.json", "passi": NOME + "_passi.png", "prato": NOME + "_prato.png",
         "fiori": NOME + "_fiori.json", "guado": NOME + "_guado.png",
+        # salendo nella pozza in fondo Lei rimpicciolisce (da 1 a y0 fino a s1 a y1), l'illusione della prospettiva
+        "prospettiva": {"y0": 215, "y1": 100, "s1": 0.5},
         "limiti": [0, 0, W, H], "partenza": [ENTRATA[0], ENTRATA[1]], "verso": [0, -1],
         "stanze": [{"nome": "Dal masso", "rett": [400, 520, 640, 640]},
                    {"nome": "Verso la palude", "rett": [530, 60, 770, 272]},

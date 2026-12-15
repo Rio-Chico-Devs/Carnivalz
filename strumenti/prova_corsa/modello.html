@@ -247,7 +247,7 @@ kbd {
   <section class="comandi">
     <div class="regola">
       <label>Velocità <output id="vVel">185 px/s</output>
-        <input type="range" id="vel" min="40" max="260" step="5" value="185">
+        <input type="range" id="vel" min="40" max="480" step="5" value="185">
       </label>
       <label>Ritmo delle gambe <output id="vRit">115%</output>
         <input type="range" id="rit" min="20" max="150" step="5" value="115">
@@ -470,7 +470,7 @@ kbd {
   }
   // come nel gioco: prima di lato, poi in su o in giu', e contro uno spigolo si scivola
   function cammina(dx, dy, dt) {
-    const l = Math.hypot(dx, dy), nx = dx / l, ny = dy / l, strada = velocita * dt;
+    const l = Math.hypot(dx, dy), nx = dx / l, ny = dy / l, strada = velocita * dt * scalaLei(lei.y);
     const sx = nx * strada, sy = ny * strada;
     if (libero(lei.x + sx, lei.y)) lei.x += sx;
     else if (Math.abs(ny) < 0.3) lei.y += scivola(lei.x, lei.y, sx, 0, 0, 1, strada);
@@ -638,7 +638,7 @@ kbd {
     const x0 = lei.x, y0 = lei.y;
     cammina(dx, dy, dt);
     // le gambe vanno con la strada fatta: contro un muro si fermano
-    lei.tempo += Math.hypot(lei.x - x0, lei.y - y0) / velocita * 1000 * ritmo;
+    lei.tempo += Math.hypot(lei.x - x0, lei.y - y0) / scalaLei(lei.y) / velocita * 1000 * ritmo;
     lei.corre = lei.tempo > 0;
     if (lei.corre) passo(VISTE[lei.verso]);
   }
@@ -651,7 +651,7 @@ kbd {
     for (let k = (prima + 1) % v.n; ; k = (k + 1) % v.n) {
       for (const [f, dx, w] of (D.appoggi && D.appoggi[v.foglio]) || []) {
         if (f === k) {
-          const px = Math.round(lei.x) + (v.specchio ? -dx - 1 : dx);
+          const px = Math.round(lei.x + (v.specchio ? -dx - 1 : dx) * scalaLei(lei.y));
           ERBA.tocchi++; pesta(px, Math.round(lei.y) + 2, w);
           if (nelGuado(lei.x, lei.y)) schizzo(px, Math.round(lei.y));          // nell'acqua lo spruzzo
         }
@@ -2042,13 +2042,13 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   function schizzo(x, y) {
     // il piede entra nell'acqua: la coroncina dello spruzzo, il cerchio dal piede e le goccioline (verso l'alto, un
     // po' di lato, e ricadono)
-    const yl = y - IMMERSA + 1;
+    const k = scalaLei(y), yl = y - Math.round((IMMERSA - 1) * k);       // piu' lontana, tutto piu' piccolo
     GUADO.corone.push({ x, y: yl, t: 0 });
-    cerchio(x, yl + 1, 4, 15, 0.8);
+    cerchio(x, yl + 1, 4 * k, 15 * k, 0.8);
     const n = 4 + Math.floor(caso() * 3);
     for (let i = 0; i < n; i++) {
-      GUADO.gocce.push({ x: x + (caso() - 0.5) * 8, y: yl, z: 2, vx: (caso() - 0.5) * 80, vz: 70 + caso() * 50,
-        grossa: i < 2 });
+      GUADO.gocce.push({ x: x + (caso() - 0.5) * 8 * k, y: yl, z: 2 * k, vx: (caso() - 0.5) * 80 * k,
+        vz: (70 + caso() * 50) * Math.sqrt(k), grossa: i < 2 && k > 0.7 });
     }
   }
   function avanzaGuado(dt) {
@@ -2068,7 +2068,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     GUADO.t += dt;
     if (dentro && !lei.corre) {                // da ferma: ogni tanto un cerchio lento dalle gambe
       GUADO.fermo += dt;
-      if (GUADO.fermo >= 1.6) { GUADO.fermo = 0; cerchio(lei.x, lei.y - IMMERSA + 1, 8, 17, 1.4); }
+      if (GUADO.fermo >= 1.6) { GUADO.fermo = 0; const k = scalaLei(lei.y);
+        cerchio(lei.x, lei.y - Math.round((IMMERSA - 1) * k), 8 * k, 17 * k, 1.4); }
     } else {
       GUADO.fermo = 1.0;
     }
@@ -2085,7 +2086,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const T = toniAcqua(lei.x, lei.y);
     for (const c of GUADO.cerchi) {
       const f = c.t / c.durata;
-      const rx = Math.round(c.r0 + (c.r1 - c.r0) * Math.sqrt(f)), ry = Math.max(1, Math.round(rx * 0.42));
+      const rx = Math.max(1, Math.round(c.r0 + (c.r1 - c.r0) * Math.sqrt(f))), ry = Math.max(1, Math.round(rx * 0.42));
       if (f < 0.35) {
         punti(g, c.x, c.y, anello(rx, ry, 200, 340), T.mezza, cx, cy);
         punti(g, c.x, c.y + 1, anello(rx, ry, 25, 155), T.scura, cx, cy);
@@ -2117,7 +2118,36 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const buco = f < 0.33 ? 5 : f < 0.66 ? 3 : 2;
     return lista.filter((p, i) => (Math.floor(i / 2) + seme) % buco !== 0);
   }
+  // Bru: "quando entri verso la palude il personaggio si rimpicciolisca man mano che entra verso dentro ... solo
+  // all'entrata, cosi' diamo l'illusione della prospettiva": nelle zone con la prospettiva (le pozze: la pozza in
+  // fondo che entra nel bosco) Lei salendo rimpicciolisce, come su un piano che va lontano (lineare con la y), a
+  // gradini di un pixel della sua altezza; e cammina piu' piano, con le gambe allo stesso ritmo
+  function scalaLei(y) {
+    const P = Z && Z.prospettiva;
+    if (!P) return 1;
+    const t = Math.min(1, Math.max(0, (P.y0 - (y - LY0)) / (P.y0 - P.y1)));
+    return Math.round((1 - t * (1 - P.s1)) * 40) / 40;
+  }
+  const SCALA_C = document.createElement("canvas");
+  SCALA_C.width = 200; SCALA_C.height = 240;
+  const SCALA_G = SCALA_C.getContext("2d");
+  SCALA_G.imageSmoothingEnabled = false;
   function disegnaLei(g, x, y) {
+    const k = scalaLei(lei.y);
+    if (k < 1) {
+      SCALA_G.clearRect(0, 0, 200, 240);
+      leiNelGuado(SCALA_G, 100, 210);
+      const sm = g.imageSmoothingEnabled;
+      g.imageSmoothingEnabled = false;
+      g.drawImage(SCALA_C, 0, 0, 200, 240, x - Math.round(100 * k), y - Math.round(210 * k), Math.round(200 * k),
+        Math.round(240 * k));
+      g.imageSmoothingEnabled = sm;
+    } else {
+      leiNelGuado(g, x, y);
+    }
+    if (nelGuado(lei.x, lei.y)) spruzzo(g, x, y);
+  }
+  function leiNelGuado(g, x, y) {
     if (!nelGuado(lei.x, lei.y)) { disegnaLeiTutta(g, x, y); return; }
     const T = toniAcqua(lei.x, lei.y);
     const [vx, vy] = VERSO_XY[lei.verso] || [0, 0];
@@ -2201,7 +2231,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       }
       if (lei.corre && vy > 0) { g.fillStyle = T.mezza; g.fillRect(x - 4, yl + 4, 9, 1); }  // l'onda che spinge
     }
+  }
+  function spruzzo(g, x, y) {
     // lo spruzzo davanti a Lei (e' vicino ai piedi): la coroncina e le goccioline in aria, chiare con la coda a meta'
+    const T = toniAcqua(lei.x, lei.y);
     const X = (wx) => Math.round(wx) - Math.round(lei.x) + x, Y = (wy) => Math.round(wy) - Math.round(lei.y) + y;
     for (const c of GUADO.corone) {
       const pts = CORONA[c.t < 0.07 ? 0 : 1];
