@@ -5,7 +5,8 @@ raggi di luce; a sinistra l'acqua scura fra la terra bagnata; a destra il prato.
 Il disegno sta sulla scena con una scala sola, 1280/1408 (1408x704 -> 1280x640): cosi' i suoi alberelli a serpente e i
 cespugli sono esattamente i nostri (piante138), che diventano pezzi in piedi negli stessi posti (Lei ci passa dietro).
 La mappa e' il disegno a toni piatti: il prato nei cinque toni del nostro (lo stesso del masso), il resto in una
-tavolozza presa dal disegno; i puntini isolati vanno via; sotto i pezzi la terra attorno.
+tavolozza presa dal disegno; i puntini isolati vanno via; sotto i pezzi la terra attorno. I pezzi in VIA (Bru: "non
+devono esserci") vanno via col loro albero nel disegno: il buco si ricuce col disegno stesso (ricuci, OpenCV).
 
   /usr/bin/python3 strumenti/livelli/pozze.py DISEGNO.jpg [anteprima.png]
 
@@ -26,11 +27,11 @@ import pasto_goblin as pg         # noqa: E402
 
 LIV = rr.LIV
 NOME = 'pozze'
-BOSCO_Y = 300            # sopra, nel ricalco, il bosco in fondo
 W, H = 1280, 640
 LUM = np.array([0.299, 0.587, 0.114])
 RAMPA = np.asarray(rr.PRATO_RAMPA, float)          # profondo, scuro, medio, base, luce
-SFUMA = 0.7                                       # quanto si leva il rumore del disegno, prima
+SFUMA = 0.7                                       # quanto si leva il rumore del disegno (per il prato)
+NITIDO = 60                                       # quanto si ridanno i contorni dopo la riduzione
 COLORI = 64                                       # la tavolozza del resto (terra, acqua, bosco), dal disegno
 P = 'pezzi/piante138/'
 # le piante del disegno, trovate confrontando i nostri pezzi col disegno in scala (l'angolo in alto a sinistra)
@@ -128,8 +129,7 @@ def coperto(tutte):
 
 
 def ricalca(disegno):
-    """la mappa a toni piatti: si ricalca sui pixel del disegno (i colori della tavolozza, via i puntini), poi si
-    scala prendendo il pixel piu' vicino, senza mescolare i colori"""
+    """la mappa: il prato sulla nostra rampa, il resto il disegno ridotto per aree nella sua tavolozza"""
     d = Image.open(disegno).convert('RGB')
     DW, DH = d.size
     a = np.asarray(d.filter(ImageFilter.GaussianBlur(SFUMA))).astype(float)    # via il rumore del jpeg
@@ -143,23 +143,27 @@ def ricalca(disegno):
     # i toni del prato: la rampa per luminosita' (le soglie a meta' fra i toni)
     soglie = (RAMPA[1:] @ LUM + RAMPA[:-1] @ LUM) / 2
     tono = np.searchsorted(soglie, lum)
-    # il resto: la tavolozza dal disegno (fuori dai pezzi)
+    # il prato a toni puliti (i puntini via), sul disegno, prima di ridurlo
+    t = np.where(prato, tono, -1)
+    t = moda(t, 3)
+    tono = np.where(prato & (t >= 0), t, tono)
     tutte = pezzi()
     cop = coperto(tutte)
     ys = ((np.arange(H) + 0.5) * DH / H).astype(int)
     xs = ((np.arange(W) + 0.5) * DW / W).astype(int)
-    cop_d = np.zeros((DH, DW), bool)
-    cop_d[np.ix_(ys, xs)] = cop
-    resto = ~prato & ~cop_d
+    prato = prato[np.ix_(ys, xs)]
+    tono = tono[np.ix_(ys, xs)]
+    # il resto (fuori dai pezzi): il disegno ridotto per aree, cioe' ogni pixel la media dei punti del disegno che
+    # copre (niente sfocatura, nessun punto perso), appena piu' netto; poi la tavolozza dal disegno e via solo i pixel
+    # rimasti soli. Prima (sfocato, tavolozza sul disegno, moda 3x3) corteccia, muschio, felci e ninfee si impastavano
+    a = np.asarray(d.resize((W, H), Image.BOX).filter(ImageFilter.UnsharpMask(1, NITIDO, 1))).astype(float)
+    resto = ~prato & ~cop
     rng = np.random.default_rng(5)
-    campione = a[resto][rng.choice(resto.sum(), 50000, replace=False)]
+    campione = a[resto][rng.choice(resto.sum(), 60000, replace=False)]
     tav = kmeans(campione, COLORI)
     q = vicino(a, tav) + len(RAMPA)
     q[prato] = tono[prato]
-    q = moda(q, 3)
-    q = moda(q[np.ix_(ys, xs)], 1, 1)
-    prato = prato[np.ix_(ys, xs)]
-    a = a[np.ix_(ys, xs)]
+    q = moda(q, 1, 1)
     colori = np.concatenate([RAMPA, tav])
     return q, colori, prato, tutte, cop, a
 
@@ -219,6 +223,12 @@ POZZA = [(530, 272), (530, 190), (570, 140), (590, 100), (700, 100), (730, 150),
 
 def main(disegno, anteprima=None):
     q, colori, prato, tutte, cop, a = ricalca(disegno)
+    # Bru: via i pezzi in VIA e, sotto, il loro albero nel disegno
+    via = [t for t in tutte if any(n in t[1] and (t[2], t[3]) == (x, y) for n, x, y in VIA)]
+    tutte = [t for t in tutte if t not in via]
+    cop = coperto(tutte)
+    q, buco = ricuci(q, colori, via, cop)
+    prato = np.where(buco, q < len(RAMPA), prato)
     # sotto i pezzi: l'orlo attorno a ognuno (dove il disegno ha ancora un po' del suo albero) prende la terra attorno
     q = riempi(q, gonfia(cop, 2) & ~cop)
     # l'acqua: i colori verde-azzurri scuri sotto il bosco, con le ninfee e le foglioline che ci galleggiano
@@ -314,139 +324,89 @@ def main(disegno, anteprima=None):
             p_ = Image.open(os.path.join(LIV, t[1])).convert('RGBA')
             im.paste(p_, (int(t[2] - t[4][0]), int(t[3] - t[4][1])), p_)
         im.convert('RGB').save(anteprima)
-    print('%s: %dx%d, %d pezzi, %d pixel dove si cammina' % (NOME, W, H, len(tutte), ok.sum()))
-    togli()
+    print('%s: %dx%d, %d pezzi, %d pixel dove si cammina; tolti %d pezzi, rifatti %d pixel'
+          % (NOME, W, H, len(tutte), ok.sum(), len(via), buco.sum()))
 
 
 # Bru: "togli l'albero e l'arbusto che sono dentro le pozze dell'entrata che stonano": in basso, vicino all'entrata
 # dal masso (i piedi nel mondo)
-VIA = [('albero_alto_138_specchio', 300, 636), ('cespuglio_138_4', 380, 626),      # Bru: "togli l'albero e l'arbusto"
-       ('albero_alto_138', 62, 420), ('albero_alto_138', 316, 299), ('cespuglio_138_4', 236, 290)]   # "non devono esserci"
+VIA = [('albero_alto_138_specchio', 300, 636), ('cespuglio_138_4', 380, 626),
+       # Bru, cerchiati in giallo: "non devono esserci"
+       ('albero_alto_138', 62, 420), ('albero_alto_138', 316, 299), ('cespuglio_138_4', 236, 290)]
 
 
-def etichette(m):
-    """pezzi connessi (8-vicini) di m: (etichette, quanti)"""
-    lab = np.zeros(m.shape, np.int32); n = 0
-    h, w = m.shape
-    for y, x in zip(*np.nonzero(m)):
-        if lab[y, x]:
-            continue
-        n += 1; pila = [(y, x)]; lab[y, x] = n
-        while pila:
-            cy, cx = pila.pop()
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    ny, nx = cy + dy, cx + dx
-                    if 0 <= ny < h and 0 <= nx < w and m[ny, nx] and not lab[ny, nx]:
-                        lab[ny, nx] = n; pila.append((ny, nx))
-    return lab, n
+def _cv2():
+    try:
+        import cv2
+    except ImportError:
+        sys.exit("serve OpenCV con xphoto: /usr/bin/python3 -m pip install --break-system-packages --no-deps "
+                 "opencv-contrib-python-headless")
+    return cv2
 
 
-def togli():
-    """leva i pezzi in VIA e, sotto, il loro ricalco del disegno: ci mette l'acqua, la terra o il prato dei vicini
-    (ogni pixel prende la specie che gli arriva dall'orlo; poi pezzi grandi copiati da poco piu' in la' dove la
-    specie e' la stessa, cosi' la trama resta quella del disegno); rifa' dove si cammina e il prato li'"""
-    fp = os.path.join(LIV, NOME + '_pezzi.json')
-    pj = json.load(open(fp, encoding='utf-8'))
-    via = [p for p in pj['pezzi'] if any(n in p[0] and (p[1], p[2]) == (x, y) for n, x, y in VIA)]
-    if not via:
-        return
-    img = np.asarray(Image.open(os.path.join(LIV, NOME + '.png')).convert('RGB'))
-
-    def coperto(pezzi):
-        m = np.zeros((H, W), bool)
-        for f, x, y, px, py in pezzi:
-            a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))[..., 3] > 0
-            x0, y0 = x - px, y - py; h, w = a.shape
-            ya, yb, xa, xb = max(0, y0), min(H, y0 + h), max(0, x0), min(W, x0 + w)
-            m[ya:yb, xa:xb] |= a[ya - y0:yb - y0, xa - x0:xb - x0]
-        return m
-    resto = [p for p in pj['pezzi'] if p not in via]
-    buco = gonfia(coperto(via), 3)
-    altri = coperto(resto)
-    prato = np.asarray(Image.open(os.path.join(LIV, NOME + '_prato.png')))[..., 3] > 0
-    c = img.astype(int); R, G, B = c[..., 0], c[..., 1], c[..., 2]; lum = (R * 3 + G * 6 + B) / 10
-    acqua = (B - R >= 6) & (G - B < 9) & ~prato & (lum < 95)
-    terra = ~prato & ~acqua & (R >= G - 4) & (R - B >= 8) & (lum < 105)
-    specie = np.full((H, W), 3, np.int32)                 # 0 terra, 1 acqua, 2 prato, 3 altro (chiome, tronchi)
-    specie[terra] = 0; specie[acqua] = 1; specie[prato] = 2
-    yy = np.arange(H)[:, None] * np.ones((1, W), int)
-    specie[(specie == 3) & (yy < BOSCO_Y)] = 4         # 4 il bosco in fondo (tronchi e buio)
-    cl = riempi(specie, buco | ((specie == 3) & gonfia(buco, 40)))
-    for _ in range(3):                                # orli tondi: ogni pixel la specie piu' presente nei 15x15
-        conta = np.stack([np.asarray(Image.fromarray((cl == k).astype(np.uint8) * 255).filter(
-            ImageFilter.BoxBlur(7))) for k in range(5)], -1)
-        cl = np.where(buco, conta.argmax(-1), cl)
-    poca = buco & (cl == 1) & pezzetti(buco & (cl == 1), 2500)      # pozzette sole nel buco: erano ombre
-    cl = np.where(poca, 0, cl)
-    sorgente = ~buco & ~gonfia(altri, 2)
-    sorgente[:260, 400:900] = False                   # non la pozza in fondo col bosco aperto: non va ripetuta
-    bosco = sorgente & (yy < BOSCO_Y)                 # il bosco si copia solo dal bosco, alla stessa altezza
-    sorgente &= yy >= 280                             # il resto sotto il bosco: niente tronchi da copiare
-    out = img.copy(); im = img.astype(np.float64)
-    F = lambda a: np.fft.rfft2(a.astype(np.float64), s=(H, W))     # noqa: E731
-    Fbad = F(~sorgente); Fbad_b = F(~bosco); Fq = F((im ** 2).sum(-1)); Fc = [F(im[..., k]) for k in range(3)]
-    Fdiv = [F((specie != k) & (specie != 3)) for k in range(5)]; F3 = F(specie == 3)
-    # come un timbro, a riquadri di 40 dall'orlo verso dentro: per ogni riquadro un pezzo della stessa specie preso
-    # altrove (sotto il bosco, lontano dai pezzi), quello che attorno somiglia di piu' a cio' che c'e' gia'
-    noto = ~buco; usato = np.zeros((H, W), bool)
-    dist = np.zeros((H, W), np.int32); m = noto.copy(); d = 0
-    while not m.all():
-        d += 1; g = gonfia(m, 1); dist[g & ~m] = d; m = g
-    T = 40
-    pezzi = []
-    for k in (0, 1, 2, 4):
-        t = 400 if k == 1 else T                      # l'acqua scura, quasi piatta, tutta d'un pezzo: a riquadri
-        for y0 in range(0, H, t):                     # si vedeva la quadrettatura
-            for x0 in range(0, W, t):
-                b = np.zeros((H, W), bool); b[y0:y0 + t, x0:x0 + t] = True; b &= buco & (cl == k)
-                if b.any():
-                    pezzi.append((dist[b].min(), k, b))
-    pezzi.sort(key=lambda t: t[0])
-    for _, k, b in pezzi:
-        tutto = gonfia(b, 4)
-        ty, tx = np.nonzero(tutto)
-        y0, y1, x0, x1 = ty.min(), ty.max() + 1, tx.min(), tx.max() + 1
-        h, w = y1 - y0, x1 - x0
-        corr = lambda Fa, m: np.fft.irfft2(Fa * np.conj(F(m)), s=(H, W))[:H - h + 1, :W - w + 1]  # noqa: E731
-        bb = gonfia(b, 2)[y0:y1, x0:x1]
-        costo = (1e9 * (corr(Fbad_b if k == 4 else Fbad, tutto[y0:y1, x0:x1]) > 0.5) + 3000 * corr(Fdiv[k], bb)
-                 + 300 * corr(F3, bb) + 40 * corr(F(usato), bb))   # lo stesso pezzo una volta sola
-        if k == 4:
-            costo[np.abs(np.arange(H - h + 1) - y0) > 24] = np.inf
-        orlo = (tutto & ~b & noto)[y0:y1, x0:x1].astype(np.float64)
-        if orlo.sum() > 10:
-            ssd = corr(Fq, orlo)
-            for ch in range(3):
-                ssd -= 2 * corr(Fc[ch], orlo * out[y0:y1, x0:x1, ch].astype(np.float64))
-            costo += ssd / orlo.sum()
-        ty0, tx0 = np.unravel_index(np.argmin(costo), costo.shape)
-        dy, dx = ty0 - y0, tx0 - x0
-        ys, xs = np.nonzero(b)
-        out[ys, xs] = img[ys + dy, xs + dx]; noto[ys, xs] = True; usato[ys + dy, xs + dx] = True
-    cols, inv = np.unique(out.reshape(-1, 3), axis=0, return_inverse=True)       # via le giunture sottili
-    q = inv.reshape(H, W).astype(np.int32)
-    q = np.where(buco, moda(q, 3, 3), q)
-    out = cols[q].astype(np.uint8)
-    rr._salva(out, os.path.join(LIV, NOME + '.png'))
-    pj['pezzi'] = resto
-    with open(fp, 'w') as f:
-        json.dump(pj, f, indent=1, ensure_ascii=False)
-        f.write('\n')
-    ps = np.asarray(Image.open(os.path.join(LIV, NOME + '_passi.png'))).copy()
-    ok = ps[..., 3] > 0
-    ok = np.where(buco, (cl == 0) | (cl == 2), ok)    # sulla terra e sul prato si cammina, nell'acqua e nel bosco no
-    ok &= ~pezzetti(ok, 20000)
-    ps[:] = 0; ps[ok] = 255
-    rr._salva(ps, os.path.join(LIV, NOME + '_passi.png'))
-    pr = np.zeros((H, W, 4), np.uint8)
-    pr[np.where(buco, cl == 2, prato)] = 255
-    rr._salva(pr, os.path.join(LIV, NOME + '_prato.png'))
-    print('tolti', len(via), 'pezzi; rifatti', int(buco.sum()), 'pixel')
+def ricuci(q, colori, via, cop):
+    """il buco dei pezzi tolti riempito col disegno stesso. Il bosco (sopra la linea del bosco) a pezzi interi copiati
+    da altrove nel bosco e cuciti dove si somigliano (lo shift-map di OpenCV: i tronchi restano interi); poi il resto
+    col rammendo (rammendo.py): la terra e l'acqua da sotto il bosco (con le sue radici), fuori dal prato e senza le
+    cose chiare (il sasso bianco: verrebbe doppio); dove il pezzo stava sul prato, dal prato li' vicino. Mai da sotto i
+    pezzi (li' c'e' il ricalco dei nostri alberi) ne' dalla pozza in fondo (le ninfee, i raggi). I pixel restano quelli
+    della tavolozza: torna l'indice, e il buco"""
+    import rammendo
+    cv2 = _cv2()
+    img = np.clip(np.rint(colori[q]), 0, 255).astype(np.uint8)
+    yy, xx = np.mgrid[0:H, 0:W]
+    bx, by = zip(*BOSCO)
+    linea = np.interp(xx, bx, by)
+    prato = q < len(RAMPA)
+    sotto = gonfia(cop, 3)
+    buco = np.zeros((H, W), bool)
+    erba = np.zeros((H, W), bool)
+    for t in via:
+        b = gonfia(coperto([t]), 3)
+        buco |= b
+        anello = gonfia(b, 6) & ~b & ~sotto
+        if prato[anello].mean() > 0.5:
+            erba |= b
+    noto = ~buco & ~sotto
+    noto[:250, 530:770] = False
+    alto = buco & (yy < linea - 20)
+    erba &= ~alto
+    # il bosco: shift-map nel bosco
+    a = np.ascontiguousarray(img[:300, :, ::-1])
+    d = np.zeros_like(a)
+    cv2.xphoto.inpaint(a, ((noto & (yy < linea))[:300] * 255).astype(np.uint8), d, cv2.xphoto.INPAINT_SHIFTMAP)
+    pal = np.clip(np.rint(colori), 0, 255).astype(np.int64)
+    chiave = lambda c: (c[..., 0].astype(np.int64) << 16) | (c[..., 1].astype(np.int64) << 8) | c[..., 2]
+    indice = {}
+    for i, k in enumerate(chiave(pal).tolist()):
+        indice.setdefault(k, i)
+    q = q.copy()
+    m = alto[:300]
+    q[:300][m] = [indice.get(k, -1) for k in chiave(d[..., ::-1][m]).tolist()]
+    q = riempi(q, q < 0)                            # i pochi pixel che nessuno spostamento raggiunge: dai vicini
+    # il resto: il rammendo, per zone (0 bosco, 1 terra e acqua, 2 prato)
+    c = colori[q]
+    chiaro = ((c @ LUM) >= 140) & (c.max(-1) - c.min(-1) < 40)  # il sasso bianco (non i riflessi dell'acqua)
+    chiaro = gonfia(chiaro & ~pezzetti(chiaro, 15), 4)
+    vicino = np.zeros((H, W), bool)
+    if erba.any():
+        ys, xs = np.nonzero(erba)
+        vicino[max(0, ys.min() - 160):ys.max() + 160, max(0, xs.min() - 160):xs.max() + 160] = True
+    zona = np.where(yy < linea - 20, 0, np.where(prato, 2, 1))
+    zona[buco & ~alto] = 1
+    zona[erba] = 2
+    # nella terra e nell'acqua niente pezzetti che toccano il prato (porterebbero macchie d'erba); nel bosco e nella
+    # terra niente cespugli verdi (verrebbero doppi)
+    vivo = (c[..., 1] - c[..., 0] >= 30) & ((c @ LUM) >= 75)
+    vivo = gonfia(vivo & ~pezzetti(vivo, 20), 3)
+    fonti = np.stack([noto & (yy < linea) & ~vivo, noto & (yy >= linea - 20) & ~gonfia(prato, 4) & ~chiaro & ~vivo,
+                      noto & prato & vicino])
+    contesto = ~sotto
+    contesto[:250, 530:770] = False
+    # si rifa' anche la striscia di bosco appena sopra, perche' il passaggio alla terra non sia una riga dritta
+    q = rammendo.rammenda(q, colori, buco & (yy >= linea - 44), contesto, zona, fonti, lato=9)
+    return q, buco
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == '--togli':
-        togli()
-    else:
-        main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

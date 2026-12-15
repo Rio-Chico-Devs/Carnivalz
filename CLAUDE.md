@@ -39,14 +39,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v97, same as v95).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v98).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
   `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze palude_ingresso palude_rane palude_tartaruga`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
-  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 7.1 MB.
+  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 8.7 MB.
 - Zones, in order:
   - comparsa: the landing;
   - guida;
@@ -102,12 +102,16 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Cave: `caverna.py` and `tessere_caverna.py`, built from Bru's tileset 152. Darkness and lights live in
   `strumenti/prova_corsa/modello.html`.
 - Cloud shadows: `luci.py` makes `terreni/nuvole_ombra.png`.
-- Pozze: `/usr/bin/python3 -I strumenti/livelli/pozze.py DRAWING.jpg [preview.png]` (10 s). Scale 1280/1408: their
-  little twisted trees and bushes are our `piante138` pieces at the same spots (found by template matching); the tree
-  and bush at the bottom left (`VIA`) are removed by `pozze.py --togli` (ground under them cloned per species from
-  clean spots below the forest; run it on the HEAD map before the removal, it does nothing once they're gone), with
-  `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map is the drawing in flat tones: grass
-  in our 5-tone ramp, the rest a 64-colour palette from the drawing. The drawing is not in the repo.
+- Pozze: `/usr/bin/python3 -I strumenti/livelli/pozze.py DRAWING.jpg [preview.png]` (2 min). Scale 1280/1408: their
+  little twisted trees and bushes are our `piante138` pieces at the same spots (found by template matching), with
+  `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map: grass in our 5-tone ramp, the rest
+  the drawing area-averaged (BOX) to 1280x640, light unsharp, a 64-colour palette (the old blur + point sampling
+  lost bark, moss, ferns and lily flowers). The 5 pieces in `VIA` (Bru: "non devono esserci") and their drawn tree
+  under them are removed in the same run: the forest part refilled with OpenCV's shift-map (whole trunks), the rest
+  with `rammendo.py` (PatchMatch in numpy, best patch wins, palette pixels only), by zones: forest from forest,
+  mud and water from below the forest without grass, the white stone or green bushes, grass from nearby grass.
+  Needs `/usr/bin/python3 -m pip install --break-system-packages --no-deps opencv-contrib-python-headless`.
+  The drawing is not in the repo.
 - Palude: `/usr/bin/python3 -I strumenti/livelli/palude.py INGRESSO.jpg RANE.jpg TARTARUGA.jpg [preview_dir]` (2.5 min).
   Each drawing is area-averaged (BOX) to 1280x720 first, then a light unsharp, 1.12 saturation, one 56-colour palette
   from the three drawings, lone pixels removed. Working at the drawing size and point-sampling made jagged roots.
@@ -151,15 +155,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     - wooden signs removed.
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
-- Pozze zone: no feedback yet (static, no water animation).
+- Pozze (v98): retraced sharper from the drawing, the 3 yellow-circled pieces removed. No feedback yet. A few
+  refilled water patches are still flat with straight edges.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,
   leg foam and ripples when walking). Waiting for the
   turtle drawing.
-- Pozze WIP (not in the demo): the three elements Bru circled in yellow are removed from the map, but the fill is
-  still bad (blotches in the forest, blocky mud). Redo the fill, or restore the pozze files from 335eeb7, before
-  publishing the demo again.
 - Offered but not asked for:
   - waterfall like their drawing (wider and whiter);
   - greener lily stems;
