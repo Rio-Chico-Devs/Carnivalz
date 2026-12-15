@@ -215,7 +215,7 @@ def chiaro(c, k=0.22, verso=(255, 246, 214)):
 # bassi, come la nebbia sull'acqua), piu' radi e piu' leggeri, che scorrono piano in orizzontale; solo sull'acqua e a
 # gradini poco sulle rive (<zona>_nebbia.png)
 FOSCHIA = {'lato': 256, 'semi': [5151, 8282], 'ottave': [[3, 14, 0.55], [6, 28, 0.3], [12, 56, 0.15]],
-           'quanto': [0.46, 0.26, 0.11], 'veli': [0.03, 0.055, 0.08], 'colore': [198, 214, 208],
+           'quanto': [0.5, 0.3, 0.14], 'veli': [0.05, 0.085, 0.12], 'colore': [198, 214, 208],
            'vento': [[6.0, 0.4], [-4.0, 0.25]]}
 RIVA = [(8, 150), (18, 70)]          # fuori dall'acqua: fino a 8 pixel la nebbiolina a 150/255, fino a 18 a 70/255
 

@@ -222,6 +222,28 @@ ENTRATA = (503, 630)                              # dal masso (la sua strada esc
 POZZA = [(530, 272), (530, 190), (570, 140), (590, 100), (700, 100), (730, 150), (770, 200), (770, 272)]
 
 
+ANGOLI = [(-5, -3), (4, -3), (-5, 2), (4, 2), (0, 0)]   # i piedi di Lei (ANGOLI nella pagina)
+USCITA = (590, 98, 700, 110)                      # verso la palude (costruisci.py)
+
+
+def passaggio(ok):
+    """se Lei, coi suoi piedi, va dall'entrata del masso all'uscita verso la palude"""
+    from collections import deque
+    lib = np.ones_like(ok)
+    for dx, dy in ANGOLI:
+        lib &= np.roll(np.roll(ok, -dy, 0), -dx, 1)
+    vis = np.zeros_like(ok); q = deque()
+    for x in range(470, 560):
+        if lib[H - 12, x]: vis[H - 12, x] = True; q.append((x, H - 12))
+    while q:
+        x, y = q.popleft()
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < W and 0 <= ny < H and lib[ny, nx] and not vis[ny, nx]:
+                vis[ny, nx] = True; q.append((nx, ny))
+    a, b, c_, d = USCITA
+    return bool(vis[b:d, a:c_].any())
+
+
 def main(disegno, anteprima=None):
     # Bru: via i pezzi in VIA e, sotto, il loro albero nel disegno. Il rammendo si fa sul ricalco della v98 (quello che
     # Bru ha visto: sul ricalco con meno disturbo veniva a blocchi dritti), poi passa, colore per colore, nel ricalco nuovo
@@ -276,14 +298,18 @@ def main(disegno, anteprima=None):
     ImageDraw.Draw(pol).polygon(POZZA, fill=1)
     pol = np.asarray(pol) > 0
     lum_ = colori @ LUM
-    vivo = ((c[:, 1] - c[:, 0] >= 20) & (lum_ >= 55)) | (lum_ >= 150)       # le foglie verdi e i fiori bianchi
+    # le foglie verdi (verdi davvero: l'acqua chiara, verde-azzurra, faceva finte ninfee e chiudeva la pozza) e i fiori
+    vivo = ((c[:, 1] - c[:, 0] >= 20) & (c[:, 1] - c[:, 2] >= 12) & (lum_ >= 55)) | (lum_ >= 150)
     ninfee = pol & stringi(gonfia(vivo[q], 2), 2)
     ninfee &= pezzetti(ninfee, 600)                 # non i raggi di luce, lunghi
     ninfee[:135] = False                            # lassu' solo i raggi
     ninfee &= ~pezzetti(ninfee, 15)
     pozza = pol & acqua & ~gonfia(ninfee, 3)
     ok |= pozza & stringi(pozza | ok, 2)
+    buchi = pol & ~ok
+    ok |= buchi & pezzetti(buchi, 150)              # i bastoncini nell'acqua: si guadano (Bru: "non riesco a passare")
     ok &= ~pezzetti(ok, 20000)
+    passa = passaggio(ok)
     cammino[:] = 0
     cammino[ok] = (255, 255, 255, 255)
     rr._salva(cammino, os.path.join(LIV, NOME + '_passi.png'))
@@ -329,8 +355,8 @@ def main(disegno, anteprima=None):
             p_ = Image.open(os.path.join(LIV, t[1])).convert('RGBA')
             im.paste(p_, (int(t[2] - t[4][0]), int(t[3] - t[4][1])), p_)
         im.convert('RGB').save(anteprima)
-    print('%s: %dx%d, %d pezzi, %d pixel dove si cammina; tolti %d pezzi, rifatti %d pixel'
-          % (NOME, W, H, len(tutte), ok.sum(), len(via), buco.sum()))
+    print('%s: %dx%d, %d pezzi, %d pixel dove si cammina; tolti %d pezzi, rifatti %d pixel; verso la palude: %s'
+          % (NOME, W, H, len(tutte), ok.sum(), len(via), buco.sum(), 'si passa' if passa else 'CHIUSO'))
 
 
 # Bru: "togli l'albero e l'arbusto che sono dentro le pozze dell'entrata che stonano": in basso, vicino all'entrata
