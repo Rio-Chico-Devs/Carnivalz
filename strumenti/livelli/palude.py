@@ -5,11 +5,9 @@ che lei blocca).
 Ogni disegno (1344x756) sta sulla scena 1280x720 con una scala sola (1280/1344). La mappa e' il disegno a toni piatti
 come alle pozze: una tavolozza sola presa dai tre disegni (cosi' i bordi fra le scene tornano), i puntini isolati via.
 Bru: "possiamo dare piu' definizione alla pixel art, in modo che sembri fatta da un umano?" ... "devi rimanere fedele
-alla grafica data" ... "ancora troppi colori troppi pixel ... un lavoro molto piu' pulito vai con 32 colori": il
-disegno e' ridotto a media d'area alla misura della scena (lavorarlo alla sua misura e poi campionarlo a punti
-seghettava radici e bordi), bordi un poco rinforzati, un poco piu' di colore, appena appiattito (Kuwahara); poi 32
-colori presi in Lab (gradini netti di luce e di tinta) piu' i pochi forti (il giallo dei fiori), via le macchie piu'
-piccole di PULITO pixel e i bordi smussati. Serve scipy (pip install scipy) per le macchie.
+alla grafica data": il disegno e' ridotto a media d'area alla misura della scena (lavorarlo alla sua misura e poi
+campionarlo a punti seghettava radici e bordi), poi bordi un poco rinforzati, un poco piu' di colore, la tavolozza
+(con i colori piccoli ma forti, come il giallo dei fiori) e via i pixel soli (non le luci).
 Lei qui guada: si cammina nell'acqua bassa (dove si vede il fondo coi sassi), non nelle pozze profonde, non sulle rive
 alte, sulle pareti di terra e sotto gli alberi. Dove si guada la pagina le nasconde i piedi e fa i cerchi nell'acqua
 (<zona>_guado.png).
@@ -35,53 +33,20 @@ import pozze as pz                # noqa: E402
 LIV = rr.LIV
 W, H = 1280, 720
 LUM = pz.LUM
-COLORI = 32              # i colori presi dai disegni, piu' FORTI dai pixel piu' colorati
-PULITO = 12              # le macchie di un colore piu' piccole di cosi' prendono il colore attorno
-PESO_LAB = np.array([1.0, 1.4, 1.4])   # in Lab la tinta conta un poco piu' della luce
+COLORI = 52              # i colori presi dai disegni, piu' FORTI dai pixel piu' colorati
 FORTI = 4
 NOMI = ['palude_ingresso', 'palude_rane', 'palude_tartaruga']
 
 
-def lab(rgb):
-    """sRGB (0-255) in CIE Lab"""
-    c = rgb / 255.0
-    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
-    M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
-    xyz = c @ M.T / np.array([0.9505, 1.0, 1.089])
-    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
-    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
-
-
-
-def kuwahara(a, r):
-    """per ogni pixel la media del quadrante (r+1)x(r+1) attorno piu' uniforme"""
-    L = a @ LUM
-    h, w = L.shape
-    k = r + 1
-    def finestre(x):
-        p = np.pad(x, [(k, k), (k, k)] + [(0, 0)] * (x.ndim - 2), mode='edge')
-        c = np.pad(p.cumsum(0).cumsum(1), [(1, 0), (1, 0)] + [(0, 0)] * (x.ndim - 2))
-        return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
-    mL, mL2, mC = finestre(L), finestre(L * L), finestre(a)
-    var = mL2 - mL * mL
-    meglio = np.full((h, w), np.inf); out = np.zeros_like(a)
-    for oy in (1, k):
-        for ox in (1, k):
-            v = var[oy:oy + h, ox:ox + w]; c = mC[oy:oy + h, ox:ox + w]
-            b = v < meglio
-            meglio[b] = v[b]; out[b] = c[b]
-    return out
-
-
 def disegni(percorsi):
     """i disegni pronti al ricalco (float, alla misura della scena): media d'area, bordi un poco rinforzati, un poco
-    piu' di colore, appena appiattiti"""
+    piu' di colore"""
     ds = []
     for p in percorsi:
         im = Image.open(p).convert('RGB').resize((W, H), Image.BOX)
         a = np.asarray(im.filter(ImageFilter.UnsharpMask(radius=1, percent=60, threshold=1))).astype(float)
         m = a.mean(2, keepdims=True)
-        ds.append(kuwahara(np.clip(m + (a - m) * 1.12, 0, 255), 1))
+        ds.append(np.clip(m + (a - m) * 1.12, 0, 255))
     return ds
 
 
@@ -89,9 +54,7 @@ def tavolozza(ds):
     rng = np.random.default_rng(7)
     campione = np.concatenate([d.reshape(-1, 3)[rng.choice(d.shape[0] * d.shape[1], 30000, replace=False)]
                                for d in ds])
-    cl = lab(campione) * PESO_LAB
-    k = pz.vicino(cl[:, None], pz.kmeans(cl, COLORI)).ravel()
-    tav = np.array([campione[k == i].mean(0) for i in range(COLORI) if (k == i).any()])
+    tav = pz.kmeans(campione, COLORI)
     # i colori piccoli ma forti (il giallo dei fiori, i fiori rosa): dai pixel piu' colorati, lontani dalla tavolozza
     tutti = np.concatenate([d.reshape(-1, 3) for d in ds])
     sat = tutti.max(1) - tutti.min(1)
@@ -103,32 +66,11 @@ def tavolozza(ds):
     return tav
 
 
-def via_piccole(q, n, minimo):
-    """le macchie (8-vicini) di un colore piu' piccole di 'minimo' prendono il colore piu' frequente attorno"""
-    import scipy.ndimage as nd
-    h, w = q.shape
-    for _ in range(4):
-        piccole = np.zeros((h, w), bool)
-        for k in range(n):
-            et, quante = nd.label(q == k, structure=np.ones((3, 3), int))
-            if quante:
-                piccole |= (np.bincount(et.ravel())[et] < minimo) & (et > 0)
-        if not piccole.any():
-            break
-        v = pz._vicini(q, 1); ok = ~pz._vicini(piccole, 1)
-        meglio = np.zeros((h, w), np.int32); conta = np.zeros((h, w), np.int32)
-        for k in range(n):
-            c = ((v == k) & ok).sum(-1); b = c > conta; meglio[b] = k; conta[b] = c[b]
-        q = np.where(piccole & (conta > 0), meglio, q)
-    return q
-
-
 def ricalca(a, tav):
-    """gli indici della tavolozza: il colore piu' vicino in Lab, via le macchie piccole, bordi smussati"""
-    q = pz.vicino(lab(a) * PESO_LAB, lab(tav) * PESO_LAB).astype(np.int32)
-    q = via_piccole(q, len(tav), PULITO)
-    q = pz.moda(q, 3, 2)
-    return via_piccole(q, len(tav), PULITO), a
+    """gli indici della tavolozza: il colore piu' vicino, poi i pixel soli presi dai vicini (non le luci)"""
+    q = pz.vicino(a, tav).astype(np.int32)
+    luce = (tav @ LUM)[q] > 200
+    return np.where(luce, q, pz.moda(q, 1, 1)), a
 
 
 def acqua_di(tav):

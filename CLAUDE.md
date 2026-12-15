@@ -29,7 +29,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v96).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v97, same as v95).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -99,11 +99,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map is the drawing in flat tones: grass
   in our 5-tone ramp, the rest a 64-colour palette from the drawing. The drawing is not in the repo.
 - Palude: `/usr/bin/python3 -I strumenti/livelli/palude.py INGRESSO.jpg RANE.jpg TARTARUGA.jpg [preview_dir]` (2.5 min).
-  Each drawing is area-averaged (BOX) to 1280x720 first, then a light unsharp, 1.12 saturation, Kuwahara r=1; one
-  palette of 32 colours (k-means in Lab) + 4 strong ones (flower yellow) from the three drawings; colour patches under
-  `PULITO` (12) px merged into their surroundings, edges smoothed. Bru: "troppi colori troppi pixel ... molto più
-  pulito, vai con 32 colori". Needs scipy (`/usr/bin/python3 -m pip install scipy`). Working at the drawing size and
-  point-sampling made jagged roots. Water by colour, plus underwater stones and light
+  Each drawing is area-averaged (BOX) to 1280x720 first, then a light unsharp, 1.12 saturation, one 56-colour palette
+  from the three drawings, lone pixels removed. Working at the drawing size and point-sampling made jagged roots.
+  Filters alone don't satisfy Bru: v95 "sfocato, troppo IA"; a 32-colour posterized version (commit 25737b5, v96)
+  "fa schifo" and was reverted. Water by colour, plus underwater stones and light
   rays closed in; deep = dark around (`PROFONDA`); lilies, reeds and flowers are obstacles.
 - Wading: a zone with `guado` (`<zona>_guado.png`) hides Lei's feet below the waterline (`IMMERSA` in
   `modello.html`), tints her legs under it, standing still: the breathing ring at her legs; walking: foam on each leg at the
@@ -143,8 +142,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze zone: no feedback yet (static, no water animation).
-- Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline; v95 was still "sfocato, troppo IA",
-  so v96 is the clean 32-colour tracing. No feedback yet on v96.
+- Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
+  pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,
   leg foam and ripples when walking). Waiting for the
   turtle drawing.
