@@ -14,6 +14,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - no thin dark outline lines;
   - light from the top-left;
   - 3/4 view, so ground shadows are squashed (tree crowns 0.45, clouds 0.55).
+- Our tree style is only `pezzi/piante138` (twisted trunk, round leaf clumps, pink-flower vines) and the purple
+  `alberi/albero_contorto`. Bru called the others "merda" and they were deleted: the snake and straight
+  `ruscello/albero_alto_*`, `pianure/albero_alto_gigante`, `standard/albero_grande`, `standard/muro_di_bosco`,
+  `bru/salice`, `alberi/albero_1-4`. Never use or regenerate them (`rr.pezzo` hands out `albero_alto_138` instead).
 - Bru judges hard. Check the result frame by frame on zoomed crops before showing it, and say plainly what still
   differs from the reference.
 

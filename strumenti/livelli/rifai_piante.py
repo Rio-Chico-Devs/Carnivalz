@@ -1,6 +1,6 @@
 """Rifa' i pezzi delle piante (piante.py, coi semi di sempre) e aggiorna tutte le zone che li usano, senza rifare le
 mappe: gli alberi a serpente e dritti e i cespugli (pezzi/ruscello/ e le copie fuse in pezzi/ruscello/fusi/), il grande
-albero (pezzi/pianure/albero_alto_gigante.png). Il posto delle piante nelle zone resta quello; se il disegno di un pezzo
+albero (cancellato: Bru l'ha bocciato). Il posto delle piante nelle zone resta quello; se il disegno di un pezzo
 e' cambiato di misura (le punte delle foglie che escono), in ogni art/livelli/<zona>_pezzi.json il suo piede nel
 disegno diventa quello nuovo.
 
@@ -19,14 +19,13 @@ import scene_pianure as sp        # noqa: E402
 
 rr.prepara_piante()
 rr.prepara_fusi()
-sp.albero_gigante()
 piedi = {}
 for (n, che, alto, seme) in rr.PIANTE:
+    if n in rr.RIFIUTATI:
+        continue
     f, piede, misura = rr.pezzo(n)
     piedi['pezzi/ruscello/fusi/' + os.path.basename(f)] = piede
     piedi[f] = piede
-with open(os.path.join(rr.LIV, 'pezzi', 'pianure', 'albero_alto_gigante.json')) as fj:
-    piedi['pezzi/pianure/albero_alto_gigante.png'] = tuple(json.load(fj)['piede'])
 for zona in sorted(glob.glob(os.path.join(rr.LIV, '*_pezzi.json'))):
     with open(zona, encoding='utf-8') as fj:
         dati = json.load(fj)

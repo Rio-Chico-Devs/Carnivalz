@@ -659,8 +659,19 @@ _CAT = json.load(open(os.path.join(PEZ, 'catalogo.json')))['pezzi']
 SPECCHIATI = ['colonna_rovina', 'pino_1', 'pino_2']   # copie girate (nome_s)
 
 
+# alberi a serpente e dritti: Bru li ha bocciati (non sono il nostro stile) e sono stati cancellati; chi li chiede
+# riceve il nostro albero contorto (piante138), come fa ricalco138/metti.py nelle zone
+RIFIUTATI = {'albero_alto_1', 'albero_alto_2', 'albero_alto_3', 'albero_alto_4',
+             'albero_alto_dritto_1', 'albero_alto_dritto_2', 'albero_alto_dritto_3'}
+
+
 def pezzo(nome):
     # file (da art/livelli/), piede nel disegno e misura di un pezzo: dal catalogo, o tra i pezzi nuovi
+    if nome in RIFIUTATI:
+        f = os.path.join(LIV, 'pezzi', 'piante138', 'albero_alto_138')
+        with open(f + '.json') as fj:
+            piede = tuple(json.load(fj)['piede'])
+        return 'pezzi/piante138/albero_alto_138.png', piede, Image.open(f + '.png').size
     if nome in _CAT:
         return 'pezzi/' + _CAT[nome]['file'], tuple(_CAT[nome]['piede']), tuple(_CAT[nome]['misura'])
     f = os.path.join(NUOVI, nome + '.png')
@@ -800,6 +811,8 @@ def fondi(a, natura):
 def prepara_piante():
     # le piante nuove (strumenti/livelli/piante.py), coi semi fissi: sempre le stesse
     for (n, che, alto, seme) in PIANTE:
+        if n in RIFIUTATI:
+            continue
         f = getattr(_piante, che)
         if che in ('albero_esotico', 'albero_serpente'):
             # l'albero sa dov'e' il suo piede (il mezzo del tronco a terra: le radici e le felci vanno piu' in la')
