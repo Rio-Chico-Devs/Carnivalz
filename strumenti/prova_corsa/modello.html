@@ -2077,10 +2077,6 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.fillStyle = col;
     for (const [dx, dy] of lista) g.fillRect(x + dx - cx, y + dy - cy, 1, 1);
   }
-  function arco(g, x, y, rx, ry, davanti, col, cx, cy) {
-    // davanti: l'arco sotto (verso chi guarda), aperto ai lati; se no quello dietro
-    punti(g, x, y, davanti ? anello(rx, ry, 20, 160) : anello(rx, ry, 205, 335), col, cx, cy);
-  }
   function disegnaGuado(g, cx, cy) {
     // i cerchi sull'acqua (piatti, sotto Lei e le cose in piedi): l'onda e' una cresta chiara con l'ombra sotto (la
     // luce viene dall'alto); si allarga, scende di tono a gradini e si rompe, finche' resta l'arco davanti a pezzi.
@@ -2116,16 +2112,29 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   const SOTTO_C = document.createElement("canvas");
   SOTTO_C.width = 160; SOTTO_C.height = 12;
   const SOTTO_G = SOTTO_C.getContext("2d");
+  function spezza(lista, seme, f) {
+    // un'onda a trattini: buchi fissi per tutta la sua vita (seme), che crescono mentre si spegne
+    const buco = f < 0.33 ? 5 : f < 0.66 ? 3 : 2;
+    return lista.filter((p, i) => (Math.floor(i / 2) + seme) % buco !== 0);
+  }
   function disegnaLei(g, x, y) {
     if (!nelGuado(lei.x, lei.y)) { disegnaLeiTutta(g, x, y); return; }
     const T = toniAcqua(lei.x, lei.y);
     const [vx, vy] = VERSO_XY[lei.verso] || [0, 0];
-    // l'anello: dietro (prima di Lei) e davanti (dopo); camminando l'onda va avanti, da ferma respira
-    const respiro = !lei.corre && Math.floor(GUADO.t / 0.8) % 2 ? 1 : 0;
-    const avanti = lei.corre ? 2 : 0;
-    const ax = x + vx * avanti, ay = y - IMMERSA + 1 + (vy > 0 ? 1 : 0) * avanti;
-    const rx = (vx ? 7 : 9) + respiro + (lei.corre && vx ? 2 : 0), ry = 3;
-    arco(g, ax, ay, rx, ry, false, T.scura, 0, 0);
+    // niente anello fisso: le onde partono dalle gambe, si allargano spezzate e si spengono, una dopo l'altra (da
+    // ferma piano, due alla volta; camminando piu' svelte e restano indietro). Il pezzo dietro va prima di Lei
+    const ay = y - IMMERSA + 1, onde = [];
+    const P = lei.corre ? 0.5 : 1.3, quante = lei.corre ? 1 : 2;
+    for (let k = 0; k < quante; k++) {
+      const u = GUADO.t / P + k / quante, f = u % 1, giro = Math.floor(u);
+      const rx = (vx ? 5 : 6) + Math.round(f * (lei.corre ? 6 : 9)), ry = Math.max(2, Math.round(rx * 0.42));
+      const via = lei.corre ? Math.round(f * 9) : 0;
+      onde.push({ x: x - vx * via, y: ay - vy * Math.round(via / 2), rx, ry, f, seme: giro * 7 + k * 3 });
+    }
+    for (const o of onde) {
+      if (o.f < 0.66) punti(g, o.x, o.y, spezza(anello(o.rx, o.ry, 200, 340), o.seme, o.f), o.f < 0.33 ? T.mezza :
+        T.scura, 0, 0);
+    }
     // Lei intera su una tela a parte, coi piedi in (80, 180): sopra la linea com'e', sotto velata
     LEI_G.clearRect(0, 0, 160, 200);
     disegnaLeiTutta(LEI_G, 80, 180);
@@ -2151,13 +2160,41 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     SOTTO_G.putImageData(out, 0, 0);
     g.drawImage(SOTTO_C, 0, 0, 160, 6, x - 80, y - IMMERSA, 160, 6);
-    // la linea dell'acqua sulle gambe e l'arco davanti, chiari
-    arco(g, ax, ay, rx, ry, true, T.chiara, 0, 0);
-    if (lei.corre) {                                   // l'onda che spinge: due pixel chiari davanti, nel verso
-      g.fillStyle = T.mezza;
-      if (vx) g.fillRect(ax + vx * (rx + 1), ay - 1, 1, 2);
-      else if (vy > 0) g.fillRect(ax - 3, ay + ry + 1, 7, 1);
+    // le onde, il pezzo davanti: chiaro appena partite, poi a meta', poi pochi trattini
+    for (const o of onde) {
+      punti(g, o.x, o.y, spezza(anello(o.rx, o.ry, 20, 160), o.seme, o.f), o.f < 0.4 ? T.chiara : T.mezza, 0, 0);
     }
+    // la schiuma attaccata a ogni gamba, dove entra nell'acqua: segue le gambe mentre camminano. Una riga chiara sulla
+    // gamba, che sborda di un pixel e luccica alternando i lati, e la coda a meta' che si allarga sull'acqua
+    const yl = y - IMMERSA, lato = Math.floor(GUADO.t / 0.14) % 2;
+    const corse = [];
+    for (let c = 0; c < 160; c++) {
+      if (d[c * 4 + 3] < 128) continue;
+      const u = corse[corse.length - 1];
+      if (u && c - u[1] <= 2) u[1] = c; else corse.push([c, c]);
+    }
+    for (const [a, b] of corse) {
+      const sx = x - 80 + a, w = b - a + 1;
+      g.fillStyle = T.chiara;
+      if (w <= 6) {
+        g.fillRect(sx - 1 + lato, yl, w + 1, 1);
+      } else {                                         // un piede steso: chiaro ai capi, in mezzo a meta' spezzata
+        g.fillRect(sx - 1, yl, 3, 1);
+        g.fillRect(sx + w - 2, yl, 3, 1);
+        g.fillStyle = T.mezza;
+        for (let c = 2; c < w - 2; c++) if ((c + lato) % 3) g.fillRect(sx + c, yl, 1, 1);
+        g.fillStyle = T.chiara;
+      }
+      g.fillRect(lato ? sx + w : sx - 2, yl, 1, 1);
+      g.fillStyle = T.mezza;
+      g.fillRect(sx - 2 - lato, yl + 1, 1, 1);
+      g.fillRect(sx + w + 1 - lato, yl + 1, 1, 1);
+      if (lei.corre && vx) {                           // l'acqua che sale sul davanti della gamba
+        g.fillStyle = T.chiara;
+        g.fillRect(vx > 0 ? sx + w : sx - 1, yl - 1, 1, 1);
+      }
+    }
+    if (lei.corre && vy > 0) { g.fillStyle = T.mezza; g.fillRect(x - 4, yl + 4, 9, 1); }  // l'onda che spinge
     // lo spruzzo davanti a Lei (e' vicino ai piedi): la coroncina e le goccioline in aria, chiare con la coda a meta'
     const X = (wx) => Math.round(wx) - Math.round(lei.x) + x, Y = (wy) => Math.round(wy) - Math.round(lei.y) + y;
     for (const c of GUADO.corone) {
