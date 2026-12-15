@@ -26,6 +26,7 @@ import pasto_goblin as pg         # noqa: E402
 
 LIV = rr.LIV
 NOME = 'pozze'
+BOSCO_Y = 300            # sopra, nel ricalco, il bosco in fondo
 W, H = 1280, 640
 LUM = np.array([0.299, 0.587, 0.114])
 RAMPA = np.asarray(rr.PRATO_RAMPA, float)          # profondo, scuro, medio, base, luce
@@ -319,7 +320,8 @@ def main(disegno, anteprima=None):
 
 # Bru: "togli l'albero e l'arbusto che sono dentro le pozze dell'entrata che stonano": in basso, vicino all'entrata
 # dal masso (i piedi nel mondo)
-VIA = [('albero_alto_138_specchio', 300, 636), ('cespuglio_138_4', 380, 626)]
+VIA = [('albero_alto_138_specchio', 300, 636), ('cespuglio_138_4', 380, 626),      # Bru: "togli l'albero e l'arbusto"
+       ('albero_alto_138', 62, 420), ('albero_alto_138', 316, 299), ('cespuglio_138_4', 236, 290)]   # "non devono esserci"
 
 
 def etichette(m):
@@ -368,19 +370,23 @@ def togli():
     terra = ~prato & ~acqua & (R >= G - 4) & (R - B >= 8) & (lum < 105)
     specie = np.full((H, W), 3, np.int32)                 # 0 terra, 1 acqua, 2 prato, 3 altro (chiome, tronchi)
     specie[terra] = 0; specie[acqua] = 1; specie[prato] = 2
+    yy = np.arange(H)[:, None] * np.ones((1, W), int)
+    specie[(specie == 3) & (yy < BOSCO_Y)] = 4         # 4 il bosco in fondo (tronchi e buio)
     cl = riempi(specie, buco | ((specie == 3) & gonfia(buco, 40)))
     for _ in range(3):                                # orli tondi: ogni pixel la specie piu' presente nei 15x15
         conta = np.stack([np.asarray(Image.fromarray((cl == k).astype(np.uint8) * 255).filter(
-            ImageFilter.BoxBlur(7))) for k in range(3)], -1)
+            ImageFilter.BoxBlur(7))) for k in range(5)], -1)
         cl = np.where(buco, conta.argmax(-1), cl)
     poca = buco & (cl == 1) & pezzetti(buco & (cl == 1), 2500)      # pozzette sole nel buco: erano ombre
     cl = np.where(poca, 0, cl)
-    yy = np.arange(H)[:, None] * np.ones((1, W), bool)
-    sorgente = ~buco & ~gonfia(altri, 2) & (yy >= 280)    # sotto il bosco: niente tronchi da copiare
+    sorgente = ~buco & ~gonfia(altri, 2)
+    sorgente[:260, 400:900] = False                   # non la pozza in fondo col bosco aperto: non va ripetuta
+    bosco = sorgente & (yy < BOSCO_Y)                 # il bosco si copia solo dal bosco, alla stessa altezza
+    sorgente &= yy >= 280                             # il resto sotto il bosco: niente tronchi da copiare
     out = img.copy(); im = img.astype(np.float64)
     F = lambda a: np.fft.rfft2(a.astype(np.float64), s=(H, W))     # noqa: E731
-    Fbad = F(~sorgente); Fq = F((im ** 2).sum(-1)); Fc = [F(im[..., k]) for k in range(3)]
-    Fdiv = [F((specie != k) & (specie != 3)) for k in range(3)]; F3 = F(specie == 3)
+    Fbad = F(~sorgente); Fbad_b = F(~bosco); Fq = F((im ** 2).sum(-1)); Fc = [F(im[..., k]) for k in range(3)]
+    Fdiv = [F((specie != k) & (specie != 3)) for k in range(5)]; F3 = F(specie == 3)
     # come un timbro, a riquadri di 40 dall'orlo verso dentro: per ogni riquadro un pezzo della stessa specie preso
     # altrove (sotto il bosco, lontano dai pezzi), quello che attorno somiglia di piu' a cio' che c'e' gia'
     noto = ~buco; usato = np.zeros((H, W), bool)
@@ -389,7 +395,7 @@ def togli():
         d += 1; g = gonfia(m, 1); dist[g & ~m] = d; m = g
     T = 40
     pezzi = []
-    for k in range(3):
+    for k in (0, 1, 2, 4):
         t = 400 if k == 1 else T                      # l'acqua scura, quasi piatta, tutta d'un pezzo: a riquadri
         for y0 in range(0, H, t):                     # si vedeva la quadrettatura
             for x0 in range(0, W, t):
@@ -404,8 +410,10 @@ def togli():
         h, w = y1 - y0, x1 - x0
         corr = lambda Fa, m: np.fft.irfft2(Fa * np.conj(F(m)), s=(H, W))[:H - h + 1, :W - w + 1]  # noqa: E731
         bb = gonfia(b, 2)[y0:y1, x0:x1]
-        costo = (1e9 * (corr(Fbad, tutto[y0:y1, x0:x1]) > 0.5) + 3000 * corr(Fdiv[k], bb) + 300 * corr(F3, bb)
-                 + 40 * corr(F(usato), bb))           # lo stesso pezzo una volta sola: niente trama ripetuta
+        costo = (1e9 * (corr(Fbad_b if k == 4 else Fbad, tutto[y0:y1, x0:x1]) > 0.5) + 3000 * corr(Fdiv[k], bb)
+                 + 300 * corr(F3, bb) + 40 * corr(F(usato), bb))   # lo stesso pezzo una volta sola
+        if k == 4:
+            costo[np.abs(np.arange(H - h + 1) - y0) > 24] = np.inf
         orlo = (tutto & ~b & noto)[y0:y1, x0:x1].astype(np.float64)
         if orlo.sum() > 10:
             ssd = corr(Fq, orlo)
@@ -427,7 +435,7 @@ def togli():
         f.write('\n')
     ps = np.asarray(Image.open(os.path.join(LIV, NOME + '_passi.png'))).copy()
     ok = ps[..., 3] > 0
-    ok = np.where(buco, cl != 1, ok)                  # sulla terra e sul prato si cammina, nell'acqua no
+    ok = np.where(buco, (cl == 0) | (cl == 2), ok)    # sulla terra e sul prato si cammina, nell'acqua e nel bosco no
     ok &= ~pezzetti(ok, 20000)
     ps[:] = 0; ps[ok] = 255
     rr._salva(ps, os.path.join(LIV, NOME + '_passi.png'))

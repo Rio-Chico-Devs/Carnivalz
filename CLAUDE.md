@@ -155,6 +155,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,
   leg foam and ripples when walking). Waiting for the
   turtle drawing.
+- Pozze WIP (not in the demo): the three elements Bru circled in yellow are removed from the map, but the fill is
+  still bad (blotches in the forest, blocky mud). Redo the fill, or restore the pozze files from 335eeb7, before
+  publishing the demo again.
 - Offered but not asked for:
   - waterfall like their drawing (wider and whiter);
   - greener lily stems;
