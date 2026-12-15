@@ -434,7 +434,8 @@ kbd {
     Z = D.zone[n];
     const q = IM.zone[n];
     IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx; IM.luce = q.luce;
-    GUADO.m = q.guado; GUADO.W = q.GW; GUADO.cerchi = []; GUADO.t = 0;
+    GUADO.m = q.guado; GUADO.W = q.GW; GUADO.cerchi = []; GUADO.gocce = []; GUADO.corone = []; GUADO.tonfi = [];
+    GUADO.t = 0;
     limiti();
     FILI = preparaPrateria(q);
     preparaMacchie();
@@ -649,7 +650,11 @@ kbd {
     if (prima < 0 || i === prima) return;
     for (let k = (prima + 1) % v.n; ; k = (k + 1) % v.n) {
       for (const [f, dx, w] of (D.appoggi && D.appoggi[v.foglio]) || []) {
-        if (f === k) { ERBA.tocchi++; pesta(Math.round(lei.x) + (v.specchio ? -dx - 1 : dx), Math.round(lei.y) + 2, w); }
+        if (f === k) {
+          const px = Math.round(lei.x) + (v.specchio ? -dx - 1 : dx);
+          ERBA.tocchi++; pesta(px, Math.round(lei.y) + 2, w);
+          if (nelGuado(lei.x, lei.y)) schizzo(px, Math.round(lei.y));          // nell'acqua lo spruzzo
+        }
       }
       if (k === i) break;
     }
@@ -1978,66 +1983,194 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     return Math.max(inizio, Math.min(inizio + lato - vista, p - Math.floor(vista / 2)));
   }
   // ---------------------------------------------------------------- il guado (la palude)
-  // Dove la zona ha l'acqua da guadare (<zona>_guado.png) Lei ha i piedi sott'acqua: non si disegna sotto la linea
-  // dell'acqua (IMMERSA pixel sopra il piede), e attorno alle gambe c'e' l'anello dell'acqua; camminando lascia
-  // cerchi che si allargano e si spengono in due toni. Tutto a pixel pieni, sull'acqua (sotto le cose in piedi)
-  const GUADO = { m: null, W: 0, cerchi: [], t: 0 };
-  const IMMERSA = 7, ACQUA_CHIARA = "#a9dccf", ACQUA_MEZZA = "#5d9c94";
+  // Dove la zona ha l'acqua da guadare (<zona>_guado.png) Lei ci cammina dentro (Bru: "miglioriamo l'effetto
+  // camminata sull'acqua"). Tutto a pixel pieni, in pochi toni presi dall'acqua sotto di lei:
+  // - sopra la linea dell'acqua (IMMERSA pixel sopra il piede) Lei e' com'e'; sotto, le gambe si vedono velate
+  //   dall'acqua in due gradini (poi niente), e le righe tremolano di un pixel;
+  // - l'anello attorno alle gambe: l'arco dietro scuro, quello davanti chiaro; camminando si sposta avanti (l'onda che
+  //   spinge), da ferma respira e ogni tanto parte un cerchio lento;
+  // - a ogni appoggio del piede (gli stessi fotogrammi dell'erba) lo spruzzo: goccioline che saltano e ricadono, e un
+  //   cerchio che parte dal piede; i cerchi in 3/4 (schiacciati), aperti ai lati, si allargano e si spengono a gradini
+  const GUADO = { m: null, W: 0, cerchi: [], gocce: [], corone: [], tonfi: [], fermo: 0, t: 0, seme: 1, toni: null,
+    chiave: "" };
+  const IMMERSA = 7;
   const ANELLI = {};
-  function anello(rx, ry) {
-    // i pixel di un'ellisse vuota (una volta per misura)
-    const k = rx + "," + ry;
+  function anello(rx, ry, da, a) {
+    // i pixel di un arco d'ellisse (gradi da..a, 0 = destra, 90 = davanti), una volta per misura
+    const k = rx + "," + ry + "," + da + "," + a;
     if (ANELLI[k]) return ANELLI[k];
     const pts = new Set();
-    for (let i = 0; i < 360; i += 2) {
-      const a = i * Math.PI / 180;
-      pts.add(Math.round(Math.cos(a) * rx) + "," + Math.round(Math.sin(a) * ry));
+    for (let i = da; i <= a; i += 1) {
+      const t = i * Math.PI / 180;
+      pts.add(Math.round(Math.cos(t) * rx) + "," + Math.round(Math.sin(t) * ry));
     }
-    return (ANELLI[k] = [...pts].map((t) => t.split(",").map(Number)));
+    return (ANELLI[k] = [...pts].map((v) => v.split(",").map(Number)));
+  }
+  function caso() {                            // sempre gli stessi numeri a caso (le prove rifanno gli stessi spruzzi)
+    GUADO.seme = (GUADO.seme * 1103515245 + 12345) % 2147483648;
+    return GUADO.seme / 2147483648;
   }
   function nelGuado(x, y) {
     if (!GUADO.m) return false;
     const mx = Math.floor(x - LX0), my = Math.floor(y - LY0);
     return mx >= 0 && my >= 0 && mx < GUADO.W && GUADO.m[my * GUADO.W + mx] === 1;
   }
+  function toniAcqua(x, y) {
+    // i toni dall'acqua attorno ai piedi: la sua media (a gradini di 12, cosi' non sfarfalla), la schiuma chiara,
+    // il mezzo, lo scuro dell'ombra
+    let r = 0, gg = 0, b = 0, n = 0;
+    if (mappaPx) {
+      for (let dy = -3; dy <= 4; dy++) for (let dx = -10; dx <= 10; dx += 2) {
+        const mx = Math.floor(x - LX0 + dx), my = Math.floor(y - LY0 + dy);
+        if (mx < 0 || my < 0 || mx >= PW || my >= LH || !nelGuado(x + dx, y + dy)) continue;
+        const v = mappaPx[my * PW + mx];
+        r += v & 255; gg += (v >>> 8) & 255; b += (v >>> 16) & 255; n++;
+      }
+    }
+    const base = n ? [r / n, gg / n, b / n].map((c) => Math.round(c / 12) * 12) : [48, 96, 90];
+    const k = base.join(",");
+    if (k === GUADO.chiave) return GUADO.toni;
+    const mix = (f) => base.map((c, i) => Math.round(c + ([228, 250, 240][i] - c) * f));
+    const css = (c) => "rgb(" + c.join(",") + ")";
+    GUADO.chiave = k;
+    GUADO.toni = { base, chiara: css(mix(0.62)), mezza: css(mix(0.3)), scura: css(base.map((c) => Math.round(c * 0.7))) };
+    return GUADO.toni;
+  }
+  function cerchio(x, y, r0, r1, durata) {
+    GUADO.cerchi.push({ x: Math.round(x), y: Math.round(y), t: 0, r0, r1, durata });
+  }
+  function schizzo(x, y) {
+    // il piede entra nell'acqua: la coroncina dello spruzzo, il cerchio dal piede e le goccioline (verso l'alto, un
+    // po' di lato, e ricadono)
+    const yl = y - IMMERSA + 1;
+    GUADO.corone.push({ x, y: yl, t: 0 });
+    cerchio(x, yl + 1, 4, 15, 0.8);
+    const n = 4 + Math.floor(caso() * 3);
+    for (let i = 0; i < n; i++) {
+      GUADO.gocce.push({ x: x + (caso() - 0.5) * 8, y: yl, z: 2, vx: (caso() - 0.5) * 80, vz: 70 + caso() * 50,
+        grossa: i < 2 });
+    }
+  }
   function avanzaGuado(dt) {
     if (!GUADO.m) return;
     for (const c of GUADO.cerchi) c.t += dt;
-    GUADO.cerchi = GUADO.cerchi.filter((c) => c.t < 0.7);
-    const dentro = nelGuado(lei.x, lei.y);
-    GUADO.t = dentro && lei.corre ? GUADO.t + dt : 0.3;
-    if (dentro && lei.corre && GUADO.t >= 0.3) {
-      GUADO.t = 0;
-      GUADO.cerchi.push({ x: Math.round(lei.x), y: Math.round(lei.y - IMMERSA + 1), t: 0 });
+    GUADO.cerchi = GUADO.cerchi.filter((c) => c.t < c.durata);
+    for (const c of GUADO.corone) c.t += dt;
+    GUADO.corone = GUADO.corone.filter((c) => c.t < 0.15);
+    for (const c of GUADO.tonfi) c.t += dt;
+    GUADO.tonfi = GUADO.tonfi.filter((c) => c.t < 0.16);
+    for (const d of GUADO.gocce) {
+      d.x += d.vx * dt; d.z += d.vz * dt; d.vz -= 520 * dt;
+      if (d.z <= 0 && !d.giu) { d.giu = true; GUADO.tonfi.push({ x: Math.round(d.x), y: d.y + 1, t: 0 }); }
     }
+    GUADO.gocce = GUADO.gocce.filter((d) => !d.giu);
+    const dentro = nelGuado(lei.x, lei.y);
+    GUADO.t += dt;
+    if (dentro && !lei.corre) {                // da ferma: ogni tanto un cerchio lento dalle gambe
+      GUADO.fermo += dt;
+      if (GUADO.fermo >= 1.6) { GUADO.fermo = 0; cerchio(lei.x, lei.y - IMMERSA + 1, 8, 17, 1.4); }
+    } else {
+      GUADO.fermo = 1.0;
+    }
+  }
+  function punti(g, x, y, lista, col, cx, cy) {
+    g.fillStyle = col;
+    for (const [dx, dy] of lista) g.fillRect(x + dx - cx, y + dy - cy, 1, 1);
+  }
+  function arco(g, x, y, rx, ry, davanti, col, cx, cy) {
+    // davanti: l'arco sotto (verso chi guarda), aperto ai lati; se no quello dietro
+    punti(g, x, y, davanti ? anello(rx, ry, 20, 160) : anello(rx, ry, 205, 335), col, cx, cy);
   }
   function disegnaGuado(g, cx, cy) {
+    // i cerchi sull'acqua (piatti, sotto Lei e le cose in piedi): l'onda e' una cresta chiara con l'ombra sotto (la
+    // luce viene dall'alto); si allarga, scende di tono a gradini e si rompe, finche' resta l'arco davanti a pezzi.
+    // Poi i tonfi delle goccioline che ricadono: un trattino chiaro
     if (!GUADO.m) return;
-    const punti = (x, y, rx, ry, col) => {
-      g.fillStyle = col;
-      for (const [dx, dy] of anello(rx, ry)) g.fillRect(x + dx - cx, y + dy - cy, 1, 1);
-    };
+    const T = toniAcqua(lei.x, lei.y);
     for (const c of GUADO.cerchi) {
-      const f = c.t / 0.7;
-      punti(c.x, c.y, Math.round(10 + 9 * f), Math.round(3 + 3 * f), f < 0.5 ? ACQUA_CHIARA : ACQUA_MEZZA);
+      const f = c.t / c.durata;
+      const rx = Math.round(c.r0 + (c.r1 - c.r0) * Math.sqrt(f)), ry = Math.max(1, Math.round(rx * 0.42));
+      if (f < 0.35) {
+        punti(g, c.x, c.y, anello(rx, ry, 200, 340), T.mezza, cx, cy);
+        punti(g, c.x, c.y + 1, anello(rx, ry, 25, 155), T.scura, cx, cy);
+        punti(g, c.x, c.y, anello(rx, ry, 15, 165), T.chiara, cx, cy);
+      } else if (f < 0.7) {
+        punti(g, c.x, c.y, anello(rx, ry, 215, 325), T.scura, cx, cy);
+        punti(g, c.x, c.y, anello(rx, ry, 20, 160), T.mezza, cx, cy);
+      } else {
+        punti(g, c.x, c.y, anello(rx, ry, 30, 75), T.mezza, cx, cy);
+        punti(g, c.x, c.y, anello(rx, ry, 105, 150), T.mezza, cx, cy);
+      }
     }
-    if (nelGuado(lei.x, lei.y)) {
-      const x = Math.round(lei.x), y = Math.round(lei.y) - IMMERSA + 1;
-      punti(x, y, 9, 2, ACQUA_CHIARA);
-      g.fillStyle = ACQUA_MEZZA;               // l'ombra delle gambe nell'acqua, appena sotto la linea
-      g.fillRect(x - 5 - cx, y + 1 - cy, 10, 1);
+    for (const c of GUADO.tonfi) {
+      g.fillStyle = c.t < 0.08 ? T.chiara : T.mezza;
+      g.fillRect(c.x - 1 - cx, c.y - cy, 3, 1);
     }
   }
+  // la coroncina dello spruzzo, due fotogrammi: le punte che salgono e si aprono
+  const CORONA = [[[-2, -1], [2, -1], [-1, -2], [1, -2], [0, -1]], [[-3, -2], [3, -2], [-2, -3], [2, -3], [-1, -1],
+    [1, -1]]];
+  const LEI_C = document.createElement("canvas");
+  LEI_C.width = 160; LEI_C.height = 200;
+  const LEI_G = LEI_C.getContext("2d", { willReadFrequently: true });
+  const SOTTO_C = document.createElement("canvas");
+  SOTTO_C.width = 160; SOTTO_C.height = 12;
+  const SOTTO_G = SOTTO_C.getContext("2d");
   function disegnaLei(g, x, y) {
-    if (nelGuado(lei.x, lei.y)) {             // sotto la linea dell'acqua non si vede
-      g.save();
-      g.beginPath();
-      g.rect(x - 60, y - 220, 120, 220 - IMMERSA);
-      g.clip();
-      disegnaLeiTutta(g, x, y);
-      g.restore();
-    } else {
-      disegnaLeiTutta(g, x, y);
+    if (!nelGuado(lei.x, lei.y)) { disegnaLeiTutta(g, x, y); return; }
+    const T = toniAcqua(lei.x, lei.y);
+    const [vx, vy] = VERSO_XY[lei.verso] || [0, 0];
+    // l'anello: dietro (prima di Lei) e davanti (dopo); camminando l'onda va avanti, da ferma respira
+    const respiro = !lei.corre && Math.floor(GUADO.t / 0.8) % 2 ? 1 : 0;
+    const avanti = lei.corre ? 2 : 0;
+    const ax = x + vx * avanti, ay = y - IMMERSA + 1 + (vy > 0 ? 1 : 0) * avanti;
+    const rx = (vx ? 7 : 9) + respiro + (lei.corre && vx ? 2 : 0), ry = 3;
+    arco(g, ax, ay, rx, ry, false, T.scura, 0, 0);
+    // Lei intera su una tela a parte, coi piedi in (80, 180): sopra la linea com'e', sotto velata
+    LEI_G.clearRect(0, 0, 160, 200);
+    disegnaLeiTutta(LEI_G, 80, 180);
+    const L = 180 - IMMERSA;
+    g.drawImage(LEI_C, 0, 0, 160, L, x - 80, y - 180, 160, L);
+    const sotto = LEI_G.getImageData(0, L, 160, 6);
+    const d = sotto.data, [br, bg, bb] = T.base;
+    const fase = Math.floor(GUADO.t / 0.16) % 4;
+    const out = SOTTO_G.createImageData(160, 6), o = out.data;
+    for (let r = 0; r < 6; r++) {
+      const vela = r < 3 ? 0.5 : 0.78;                 // due gradini, poi l'acqua copre tutto
+      const sp = ((r + fase) % 4) < 2 ? 0 : 1;          // le righe tremolano di un pixel
+      for (let c = 0; c < 160; c++) {
+        const i = (r * 160 + c) * 4, sc_ = c - sp;
+        if (sc_ < 0) continue;
+        const j = (r * 160 + sc_) * 4;
+        if (d[j + 3] < 128) continue;
+        o[i] = Math.round((d[j] + (br - d[j]) * vela) / 6) * 6;
+        o[i + 1] = Math.round((d[j + 1] + (bg - d[j + 1]) * vela) / 6) * 6;
+        o[i + 2] = Math.round((d[j + 2] + (bb - d[j + 2]) * vela) / 6) * 6;
+        o[i + 3] = 255;
+      }
+    }
+    SOTTO_G.putImageData(out, 0, 0);
+    g.drawImage(SOTTO_C, 0, 0, 160, 6, x - 80, y - IMMERSA, 160, 6);
+    // la linea dell'acqua sulle gambe e l'arco davanti, chiari
+    arco(g, ax, ay, rx, ry, true, T.chiara, 0, 0);
+    if (lei.corre) {                                   // l'onda che spinge: due pixel chiari davanti, nel verso
+      g.fillStyle = T.mezza;
+      if (vx) g.fillRect(ax + vx * (rx + 1), ay - 1, 1, 2);
+      else if (vy > 0) g.fillRect(ax - 3, ay + ry + 1, 7, 1);
+    }
+    // lo spruzzo davanti a Lei (e' vicino ai piedi): la coroncina e le goccioline in aria, chiare con la coda a meta'
+    const X = (wx) => Math.round(wx) - Math.round(lei.x) + x, Y = (wy) => Math.round(wy) - Math.round(lei.y) + y;
+    for (const c of GUADO.corone) {
+      const pts = CORONA[c.t < 0.07 ? 0 : 1];
+      g.fillStyle = c.t < 0.07 ? T.chiara : T.mezza;
+      for (const [dx, dy] of pts) g.fillRect(X(c.x) + dx, Y(c.y) + dy, 1, 1);
+    }
+    for (const gc of GUADO.gocce) {
+      const px = X(gc.x), py = Y(gc.y - gc.z), w = gc.grossa ? 2 : 1;
+      g.fillStyle = T.mezza;
+      g.fillRect(px, py + (gc.vz > 0 ? 1 : -1), w, 1);
+      g.fillStyle = T.chiara;
+      g.fillRect(px, py, w, 1);
     }
   }
   function disegnaLeiTutta(g, x, y) {

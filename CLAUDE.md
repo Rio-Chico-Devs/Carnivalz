@@ -29,7 +29,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v89).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v90).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -100,7 +100,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   Scale 1280/1344, one 80-colour palette from the three drawings. Water by colour, plus underwater stones and light
   rays closed in; deep = dark around (`PROFONDA`); lilies, reeds and flowers are obstacles.
 - Wading: a zone with `guado` (`<zona>_guado.png`) hides Lei's feet below the waterline (`IMMERSA` in
-  `modello.html`), draws the ring at her legs and ripples as she walks.
+  `modello.html`), tints her legs under it, draws the ring at her legs, and on each footstep a splash crown, droplets
+  and a ripple (tones sampled from the water under her).
 - Exits: `entrata` x can be `null` (keep Lei's x), a number, or `[from, to]` (keep it, clamped).
 
 ## Rules learned the hard way
@@ -125,7 +126,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze zone: no feedback yet (static, no water animation).
-- Last change: the three palude scenes with wading, waiting for Bru's feedback and the turtle drawing.
+- Palude scenes: "perfetto". Wading effect v2 (splashes, droplets, tinted legs): no feedback yet. Waiting for the
+  turtle drawing.
 - Offered but not asked for:
   - waterfall like their drawing (wider and whiter);
   - greener lily stems;
