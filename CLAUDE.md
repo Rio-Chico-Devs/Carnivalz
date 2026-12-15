@@ -34,8 +34,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso`
-  `OUT` is any work folder, such as the scratchpad. The page is about 4.4 MB.
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze`
+  `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
+  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 5.2 MB.
 - Zones, in order:
   - comparsa: the landing;
   - guida;
@@ -43,7 +44,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - ruscello: the stream;
   - albero: the big tree, the lake and the cave mouth;
   - caverna: the goblin cave;
-  - masso: the meteor crater and potions.
+  - masso: the meteor crater and potions;
+  - pozze: the swamp pools, traced from Bru's swamp drawing (entered from the top of masso). Going right will lead
+    to an empty plain, then the hilltop entrance (Bru will send the drawings).
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
   - `entra(zona, x, y, dir)`, `zona()`, `lei`;
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
@@ -87,6 +90,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Cave: `caverna.py` and `tessere_caverna.py`, built from Bru's tileset 152. Darkness and lights live in
   `strumenti/prova_corsa/modello.html`.
 - Cloud shadows: `luci.py` makes `terreni/nuvole_ombra.png`.
+- Pozze: `/usr/bin/python3 -I strumenti/livelli/pozze.py DRAWING.jpg [preview.png]` (10 s). Scale 1280/1408: their
+  little twisted trees and bushes are our `piante138` pieces at the same spots (found by template matching), with
+  `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map is the drawing in flat tones: grass
+  in our 5-tone ramp, the rest a 64-colour palette from the drawing. The drawing is not in the repo.
 
 ## Rules learned the hard way
 - Frame strips for animated pieces must stay under about 30000 px wide or the browser fails. Split big overlays into
@@ -108,7 +115,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     - light stays off the rock tops, and margins keep Lei off the walls;
     - wooden signs removed.
   - The big tree's trunk blocks Lei.
-- Last change: shore waves v2 (commit 87ee132), still waiting for Bru's feedback.
+- Shore waves v2 (commit 87ee132): no feedback yet.
+- Last change: the pozze zone, static (no water animation yet), waiting for Bru's feedback.
 - Offered but not asked for:
   - waterfall like their drawing (wider and whiter);
   - greener lily stems;

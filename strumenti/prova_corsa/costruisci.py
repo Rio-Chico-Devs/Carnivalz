@@ -52,7 +52,11 @@ COLLEGAMENTI = {
                {'rett': [744, 284, 777, 298], 'zona': 'caverna', 'entrata': [512, 1096], 'verso': [0, -1]},
                # in cima la strada sale al masso (strumenti/livelli/scene_pianure.py, 'masso')
                {'rett': [470, 0, 540, 92], 'zona': 'masso', 'entrata': [None, 690], 'verso': [0, -1]}],
-    'masso': [{'rett': [450, 710, 560, 720], 'zona': 'albero', 'entrata': [None, 100], 'verso': [0, 1]}],
+    'masso': [{'rett': [450, 710, 560, 720], 'zona': 'albero', 'entrata': [None, 100], 'verso': [0, 1]},
+              # in cima la strada esce verso le pozze (strumenti/livelli/pozze.py)
+              {'rett': [470, 0, 560, 92], 'zona': 'pozze', 'entrata': [None, 628], 'verso': [0, -1]}],
+    # le pozze, ricalcate dal disegno di Bru: in fondo si torna in cima al masso
+    'pozze': [{'rett': [470, 632, 560, 640], 'zona': 'masso', 'entrata': [None, 100], 'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
     'caverna': [{'rett': [480, 1108, 544, 1120], 'zona': 'albero', 'entrata': [760, 312], 'verso': [0, 1]}],
 }

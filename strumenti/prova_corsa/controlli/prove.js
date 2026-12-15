@@ -14,7 +14,8 @@ const { chromium } = require('playwright');
   await p.click('#campo');
   const stato = () => p.evaluate(() => ({ zona: window.provaErba.zona(), x: Math.round(window.provaErba.lei.x), y: Math.round(window.provaErba.lei.y) }));
   for (const [z, x, y] of [['comparsa', 640, 600], ['guida', 640, 500], ['pasto', 640, 700], ['ruscello', 640, 650],
-    ['albero', 640, 650], ['caverna', 512, 1096], ['masso', 500, 650]]) {
+    ['albero', 640, 650], ['caverna', 512, 1096], ['masso', 500, 650],
+    ['pozze', 503, 600]]) {
     await p.evaluate(([z_, a, b_]) => window.provaErba.entra(z_, a, b_, [0, -1]), [z, x, y]);
     await p.waitForTimeout(400);
     await p.evaluate(() => window.provaErba.avanti(2000));
@@ -29,6 +30,15 @@ const { chromium } = require('playwright');
   await p.keyboard.down('ArrowDown'); await p.waitForTimeout(2500); await p.keyboard.up('ArrowDown');
   await p.waitForTimeout(900);
   console.log('fuori', JSON.stringify(await stato()));
+  // dal masso alle pozze: su in cima alla strada; e giu' si torna
+  await p.evaluate(() => window.provaErba.entra('masso', 510, 130, [0, -1]));
+  await p.waitForTimeout(400);
+  await p.keyboard.down('ArrowUp'); await p.waitForTimeout(1500); await p.keyboard.up('ArrowUp');
+  await p.waitForTimeout(900);
+  console.log('pozze', JSON.stringify(await stato()));
+  await p.keyboard.down('ArrowDown'); await p.waitForTimeout(1500); await p.keyboard.up('ArrowDown');
+  await p.waitForTimeout(900);
+  console.log('masso', JSON.stringify(await stato()));
   console.log('errori', JSON.stringify(errori));
   await b.close();
 })();

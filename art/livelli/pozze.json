@@ -1,0 +1,73 @@
+{
+ "_nota": "Le pozze, ricalcate dal disegno di Bru da strumenti/livelli/pozze.py: dopo il masso; in fondo il bosco scuro e la pozza con le ninfee, a sinistra l'acqua fra la terra bagnata, a destra il prato (di la' la pianura vuota, poi la salita alla collina).",
+ "nome": "Le pozze",
+ "mappa": "pozze.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "pozze_pezzi.json",
+ "passi": "pozze_passi.png",
+ "prato": "pozze_prato.png",
+ "fiori": "pozze_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  640
+ ],
+ "partenza": [
+  503,
+  630
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "stanze": [
+  {
+   "nome": "Dal masso",
+   "rett": [
+    400,
+    520,
+    640,
+    640
+   ]
+  },
+  {
+   "nome": "La pozza delle ninfee",
+   "rett": [
+    440,
+    60,
+    840,
+    300
+   ]
+  },
+  {
+   "nome": "L'acqua fra la terra",
+   "rett": [
+    0,
+    230,
+    560,
+    640
+   ]
+  },
+  {
+   "nome": "Verso la pianura",
+   "rett": [
+    1100,
+    360,
+    1280,
+    640
+   ]
+  },
+  {
+   "nome": "Le pozze",
+   "rett": [
+    0,
+    0,
+    1280,
+    640
+   ]
+  }
+ ]
+}
