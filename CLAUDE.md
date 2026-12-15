@@ -29,14 +29,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v88).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v89).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze palude_ingresso palude_rane palude_tartaruga`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
-  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 5.2 MB.
+  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 7.1 MB.
 - Zones, in order:
   - comparsa: the landing;
   - guida;
@@ -46,7 +46,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - caverna: the goblin cave;
   - masso: the meteor crater and potions;
   - pozze: the swamp pools, traced from Bru's swamp drawing (entered from the top of masso). Going right will lead
-    to an empty plain, then the hilltop entrance (Bru will send the drawings).
+    to an empty plain, then the hilltop entrance (Bru will send the drawings). Wading up the back pond leads to:
+  - palude_ingresso, palude_rane (deep pools, frogs attack), palude_tartaruga (the cave exit, blocked by the giant
+    turtle: Bru will send its drawing). Lei wades the shallow water there; deep pools, banks and cliffs block her.
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
   - `entra(zona, x, y, dir)`, `zona()`, `lei`;
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
@@ -94,6 +96,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   little twisted trees and bushes are our `piante138` pieces at the same spots (found by template matching), with
   `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map is the drawing in flat tones: grass
   in our 5-tone ramp, the rest a 64-colour palette from the drawing. The drawing is not in the repo.
+- Palude: `/usr/bin/python3 -I strumenti/livelli/palude.py INGRESSO.jpg RANE.jpg TARTARUGA.jpg [preview_dir]` (30 s).
+  Scale 1280/1344, one 80-colour palette from the three drawings. Water by colour, plus underwater stones and light
+  rays closed in; deep = dark around (`PROFONDA`); lilies, reeds and flowers are obstacles.
+- Wading: a zone with `guado` (`<zona>_guado.png`) hides Lei's feet below the waterline (`IMMERSA` in
+  `modello.html`), draws the ring at her legs and ripples as she walks.
+- Exits: `entrata` x can be `null` (keep Lei's x), a number, or `[from, to]` (keep it, clamped).
 
 ## Rules learned the hard way
 - Frame strips for animated pieces must stay under about 30000 px wide or the browser fails. Split big overlays into
@@ -116,7 +124,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     - wooden signs removed.
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
-- Last change: the pozze zone, static (no water animation yet), waiting for Bru's feedback.
+- Pozze zone: no feedback yet (static, no water animation).
+- Last change: the three palude scenes with wading, waiting for Bru's feedback and the turtle drawing.
 - Offered but not asked for:
   - waterfall like their drawing (wider and whiter);
   - greener lily stems;

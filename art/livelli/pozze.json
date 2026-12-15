@@ -9,6 +9,7 @@
  "passi": "pozze_passi.png",
  "prato": "pozze_prato.png",
  "fiori": "pozze_fiori.json",
+ "guado": "pozze_guado.png",
  "limiti": [
   0,
   0,
@@ -34,12 +35,12 @@
    ]
   },
   {
-   "nome": "La pozza delle ninfee",
+   "nome": "Verso la palude",
    "rett": [
-    440,
+    530,
     60,
-    840,
-    300
+    770,
+    272
    ]
   },
   {

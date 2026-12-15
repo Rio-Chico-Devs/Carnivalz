@@ -1,0 +1,47 @@
+{
+ "mappa": "palude_rane.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "palude_rane_pezzi.json",
+ "passi": "palude_rane_passi.png",
+ "prato": "palude_rane_prato.png",
+ "fiori": "palude_rane_fiori.json",
+ "guado": "palude_rane_guado.png",
+ "limiti": [
+  0,
+  0,
+  1280,
+  720
+ ],
+ "_nota": "Le pozze profonde dove attaccano le rane, ricalcate dal disegno di Bru da strumenti/livelli/palude.py: l'acqua bassa coi sassi sul fondo fra le pozze scure.",
+ "nome": "Le pozze delle rane",
+ "partenza": [
+  650,
+  700
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "stanze": [
+  {
+   "nome": "Le pozze profonde",
+   "rett": [
+    240,
+    300,
+    1060,
+    640
+   ]
+  },
+  {
+   "nome": "Le pozze delle rane",
+   "rett": [
+    0,
+    0,
+    1280,
+    720
+   ]
+  }
+ ]
+}

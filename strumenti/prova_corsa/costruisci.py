@@ -55,8 +55,20 @@ COLLEGAMENTI = {
     'masso': [{'rett': [450, 710, 560, 720], 'zona': 'albero', 'entrata': [None, 100], 'verso': [0, 1]},
               # in cima la strada esce verso le pozze (strumenti/livelli/pozze.py)
               {'rett': [470, 0, 560, 92], 'zona': 'pozze', 'entrata': [None, 628], 'verso': [0, -1]}],
-    # le pozze, ricalcate dal disegno di Bru: in fondo si torna in cima al masso
-    'pozze': [{'rett': [470, 632, 560, 640], 'zona': 'masso', 'entrata': [None, 100], 'verso': [0, 1]}],
+    # le pozze, ricalcate dal disegno di Bru: in fondo si torna in cima al masso; guadando la pozza in fondo si va
+    # nella palude (strumenti/livelli/palude.py): l'ingresso, le pozze delle rane, la pozza della tartaruga
+    'pozze': [{'rett': [470, 632, 560, 640], 'zona': 'masso', 'entrata': [None, 100], 'verso': [0, 1]},
+              {'rett': [590, 98, 700, 110], 'zona': 'palude_ingresso', 'entrata': [[560, 740], 704], 'verso': [0, -1]}],
+    'palude_ingresso': [{'rett': [520, 712, 762, 720], 'zona': 'pozze', 'entrata': [[595, 680], 118], 'verso': [0, 1]},
+                        {'rett': [522, 0, 760, 12], 'zona': 'palude_rane', 'entrata': [[560, 745], 704],
+                         'verso': [0, -1]}],
+    'palude_rane': [{'rett': [520, 712, 762, 720], 'zona': 'palude_ingresso', 'entrata': [[560, 760], 84],
+                     'verso': [0, 1]},
+                    {'rett': [522, 0, 763, 12], 'zona': 'palude_tartaruga', 'entrata': [[565, 745], 704],
+                     'verso': [0, -1]}],
+    # in fondo alla pozza della tartaruga la grotta: l'uscita, che la tartaruga blocca (il suo disegno verra')
+    'palude_tartaruga': [{'rett': [530, 712, 750, 720], 'zona': 'palude_rane', 'entrata': [[480, 820], 84],
+                          'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
     'caverna': [{'rett': [480, 1108, 544, 1120], 'zona': 'albero', 'entrata': [760, 312], 'verso': [0, 1]}],
 }
@@ -84,6 +96,7 @@ def zona(nome):
         'grotta': bool(pianta.get('grotta')),             # sotto terra: niente nuvole e niente sole fra le foglie
         'buio': pianta.get('buio'),                       # sotto terra: il buio e le luci (caverna.py)
         'luce': uri(os.path.join(LIV, pianta['luce'])) if pianta.get('luce') else None,   # dove arriva la luce
+        'guado': uri(os.path.join(LIV, pianta['guado'])) if pianta.get('guado') else None,  # dove Lei guada
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],

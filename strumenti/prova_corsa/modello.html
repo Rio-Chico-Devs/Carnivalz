@@ -382,7 +382,11 @@ kbd {
     // fotogrammi (l'acqua del ruscello, il goblin che mangia) e la pozza, disegnata dentro la mappa
     for (const n of Object.keys(D.zone)) {
       const z = D.zone[n], q = { mappa: await immagine(z.mappa), passi: null, PW: 0, prato: null, mappaPx: null,
-        luce: z.luce ? await immagine(z.luce) : null };
+        luce: z.luce ? await immagine(z.luce) : null, guado: null, GW: 0 };
+      if (z.guado) {                // dove Lei guada l'acqua (la palude): i piedi sott'acqua e i cerchi
+        const gi = await immagine(z.guado);
+        q.guado = maschera(gi); q.GW = gi.width;
+      }
       try {
         const p = await immagine(z.passi);
         q.passi = maschera(p);
@@ -430,6 +434,7 @@ kbd {
     Z = D.zone[n];
     const q = IM.zone[n];
     IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx; IM.luce = q.luce;
+    GUADO.m = q.guado; GUADO.W = q.GW; GUADO.cerchi = []; GUADO.t = 0;
     limiti();
     FILI = preparaPrateria(q);
     preparaMacchie();
@@ -1972,7 +1977,70 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (vista >= lato) return inizio - Math.floor((vista - lato) / 2);
     return Math.max(inizio, Math.min(inizio + lato - vista, p - Math.floor(vista / 2)));
   }
+  // ---------------------------------------------------------------- il guado (la palude)
+  // Dove la zona ha l'acqua da guadare (<zona>_guado.png) Lei ha i piedi sott'acqua: non si disegna sotto la linea
+  // dell'acqua (IMMERSA pixel sopra il piede), e attorno alle gambe c'e' l'anello dell'acqua; camminando lascia
+  // cerchi che si allargano e si spengono in due toni. Tutto a pixel pieni, sull'acqua (sotto le cose in piedi)
+  const GUADO = { m: null, W: 0, cerchi: [], t: 0 };
+  const IMMERSA = 7, ACQUA_CHIARA = "#a9dccf", ACQUA_MEZZA = "#5d9c94";
+  const ANELLI = {};
+  function anello(rx, ry) {
+    // i pixel di un'ellisse vuota (una volta per misura)
+    const k = rx + "," + ry;
+    if (ANELLI[k]) return ANELLI[k];
+    const pts = new Set();
+    for (let i = 0; i < 360; i += 2) {
+      const a = i * Math.PI / 180;
+      pts.add(Math.round(Math.cos(a) * rx) + "," + Math.round(Math.sin(a) * ry));
+    }
+    return (ANELLI[k] = [...pts].map((t) => t.split(",").map(Number)));
+  }
+  function nelGuado(x, y) {
+    if (!GUADO.m) return false;
+    const mx = Math.floor(x - LX0), my = Math.floor(y - LY0);
+    return mx >= 0 && my >= 0 && mx < GUADO.W && GUADO.m[my * GUADO.W + mx] === 1;
+  }
+  function avanzaGuado(dt) {
+    if (!GUADO.m) return;
+    for (const c of GUADO.cerchi) c.t += dt;
+    GUADO.cerchi = GUADO.cerchi.filter((c) => c.t < 0.7);
+    const dentro = nelGuado(lei.x, lei.y);
+    GUADO.t = dentro && lei.corre ? GUADO.t + dt : 0.3;
+    if (dentro && lei.corre && GUADO.t >= 0.3) {
+      GUADO.t = 0;
+      GUADO.cerchi.push({ x: Math.round(lei.x), y: Math.round(lei.y - IMMERSA + 1), t: 0 });
+    }
+  }
+  function disegnaGuado(g, cx, cy) {
+    if (!GUADO.m) return;
+    const punti = (x, y, rx, ry, col) => {
+      g.fillStyle = col;
+      for (const [dx, dy] of anello(rx, ry)) g.fillRect(x + dx - cx, y + dy - cy, 1, 1);
+    };
+    for (const c of GUADO.cerchi) {
+      const f = c.t / 0.7;
+      punti(c.x, c.y, Math.round(10 + 9 * f), Math.round(3 + 3 * f), f < 0.5 ? ACQUA_CHIARA : ACQUA_MEZZA);
+    }
+    if (nelGuado(lei.x, lei.y)) {
+      const x = Math.round(lei.x), y = Math.round(lei.y) - IMMERSA + 1;
+      punti(x, y, 9, 2, ACQUA_CHIARA);
+      g.fillStyle = ACQUA_MEZZA;               // l'ombra delle gambe nell'acqua, appena sotto la linea
+      g.fillRect(x - 5 - cx, y + 1 - cy, 10, 1);
+    }
+  }
   function disegnaLei(g, x, y) {
+    if (nelGuado(lei.x, lei.y)) {             // sotto la linea dell'acqua non si vede
+      g.save();
+      g.beginPath();
+      g.rect(x - 60, y - 220, 120, 220 - IMMERSA);
+      g.clip();
+      disegnaLeiTutta(g, x, y);
+      g.restore();
+    } else {
+      disegnaLeiTutta(g, x, y);
+    }
+  }
+  function disegnaLeiTutta(g, x, y) {
     const f = ferma();
     if (f) {
       const a = f.a;
@@ -2023,6 +2091,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const P = IM.pozza;
       g.drawImage(P.img, fotogramma(P) * P.w, 0, P.w, P.h, LX0 + P.x - cx, LY0 + P.y - cy, P.w, P.h);
     }
+    disegnaGuado(g, cx, cy);
     if (PRATERIA.on) prateria(g, cx, cy);
     if (ERBA.on) impronte(g, cx, cy);
     const luci = LUCI.on && IM.nuvole && !Z.grotta;      // sotto terra niente nuvole
@@ -2101,7 +2170,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     TRANS.t += dt;
     if (TRANS.fase === "esce" && TRANS.t >= BUIO) {
       const u = TRANS.u;
-      entraZona(u.zona, u.entrata[0] === null ? lei.x : u.entrata[0], u.entrata[1], u.verso);
+      // la x: la stessa di Lei, o fissa, o la sua tenuta dentro [da, a] (dove l'altra zona ha il passaggio)
+      const e = u.entrata[0];
+      const ex = e === null ? lei.x : Array.isArray(e) ? Math.max(e[0], Math.min(e[1], lei.x)) : e;
+      entraZona(u.zona, ex, u.entrata[1], u.verso);
       TRANS.fase = "entra"; TRANS.t = 0;
     } else if (TRANS.fase === "entra" && TRANS.t >= BUIO) {
       TRANS.fase = null;
@@ -2121,6 +2193,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (pronto && !inPausa) {
       aggiorna(dt);
       avanzaTransizione(dt);
+      avanzaGuado(dt);
       OROLOGIO += dt;
       avanzaAcqua(dt);
       if (LUCI.on) LUCI.t += dt;
@@ -2147,7 +2220,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         accesi: () => PRATERIA.accesi,
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            aggiorna(1 / 60); avanzaTransizione(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60); LUCI.t += 1 / 60;
+            aggiorna(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }
           disegna();

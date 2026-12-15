@@ -1,0 +1,47 @@
+{
+ "mappa": "palude_tartaruga.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "palude_tartaruga_pezzi.json",
+ "passi": "palude_tartaruga_passi.png",
+ "prato": "palude_tartaruga_prato.png",
+ "fiori": "palude_tartaruga_fiori.json",
+ "guado": "palude_tartaruga_guado.png",
+ "limiti": [
+  0,
+  0,
+  1280,
+  720
+ ],
+ "_nota": "La pozza della tartaruga gigante, ricalcata dal disegno di Bru da strumenti/livelli/palude.py: in fondo la grotta, l'uscita, che la tartaruga blocca.",
+ "nome": "La pozza della tartaruga",
+ "partenza": [
+  650,
+  700
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "stanze": [
+  {
+   "nome": "La grotta",
+   "rett": [
+    540,
+    100,
+    760,
+    260
+   ]
+  },
+  {
+   "nome": "La pozza della tartaruga",
+   "rett": [
+    0,
+    0,
+    1280,
+    720
+   ]
+  }
+ ]
+}

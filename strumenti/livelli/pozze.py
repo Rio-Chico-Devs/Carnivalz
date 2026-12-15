@@ -211,6 +211,9 @@ def riempi(q, buco):
 BOSCO = [(0, 215), (120, 228), (200, 242), (300, 222), (400, 212), (560, 205), (700, 205), (880, 212), (1000, 222),
          (1080, 240), (1160, 250), (1280, 250)]
 ENTRATA = (503, 630)                              # dal masso (la sua strada esce in cima a x 503)
+# il passaggio verso la palude: la pozza in fondo fra i due grandi alberi, coi raggi di luce; Lei la guada fino in
+# cima (y 100-112), di la' l'ingresso della palude (palude.py). Fuori dalle ninfee
+POZZA = [(530, 272), (530, 190), (570, 140), (590, 100), (700, 100), (730, 150), (770, 200), (770, 272)]
 
 
 def main(disegno, anteprima=None):
@@ -252,10 +255,25 @@ def main(disegno, anteprima=None):
     cammino = pg.passi(tutte, misura=(H, W))
     ok = (cammino[..., 3] > 0) & ~acqua & ~bosco
     ok[H - 40:, 450:560] = ~acqua[H - 40:, 450:560]            # l'entrata dal masso, fino al bordo
+    from PIL import ImageDraw
+    pol = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(pol).polygon(POZZA, fill=1)
+    pol = np.asarray(pol) > 0
+    lum_ = colori @ LUM
+    vivo = ((c[:, 1] - c[:, 0] >= 20) & (lum_ >= 55)) | (lum_ >= 150)       # le foglie verdi e i fiori bianchi
+    ninfee = pol & stringi(gonfia(vivo[q], 2), 2)
+    ninfee &= pezzetti(ninfee, 600)                 # non i raggi di luce, lunghi
+    ninfee[:135] = False                            # lassu' solo i raggi
+    ninfee &= ~pezzetti(ninfee, 15)
+    pozza = pol & acqua & ~gonfia(ninfee, 3)
+    ok |= pozza & stringi(pozza | ok, 2)
     ok &= ~pezzetti(ok, 20000)
     cammino[:] = 0
     cammino[ok] = (255, 255, 255, 255)
     rr._salva(cammino, os.path.join(LIV, NOME + '_passi.png'))
+    gu = np.zeros((H, W, 4), np.uint8)
+    gu[gonfia(pol & acqua, 2)] = (255, 255, 255, 255)
+    rr._salva(gu, os.path.join(LIV, NOME + '_guado.png'))
     pr = np.zeros((H, W, 4), np.uint8)
     pr[prato & ~cop] = (255, 255, 255, 255)
     rr._salva(pr, os.path.join(LIV, NOME + '_prato.png'))
@@ -276,10 +294,10 @@ def main(disegno, anteprima=None):
         "nome": "Le pozze",
         "mappa": NOME + ".png", "scala": 1, "pixel": 1, "ingrandimento": 2,
         "pezzi": NOME + "_pezzi.json", "passi": NOME + "_passi.png", "prato": NOME + "_prato.png",
-        "fiori": NOME + "_fiori.json",
+        "fiori": NOME + "_fiori.json", "guado": NOME + "_guado.png",
         "limiti": [0, 0, W, H], "partenza": [ENTRATA[0], ENTRATA[1]], "verso": [0, -1],
         "stanze": [{"nome": "Dal masso", "rett": [400, 520, 640, 640]},
-                   {"nome": "La pozza delle ninfee", "rett": [440, 60, 840, 300]},
+                   {"nome": "Verso la palude", "rett": [530, 60, 770, 272]},
                    {"nome": "L'acqua fra la terra", "rett": [0, 230, 560, 640]},
                    {"nome": "Verso la pianura", "rett": [1100, 360, 1280, 640]},
                    {"nome": "Le pozze", "rett": [0, 0, W, H]}],
