@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v104).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v105).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -103,8 +103,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Masso crater (v104, Bru's drawing, not in the repo): `/usr/bin/python3 -I strumenti/livelli/cratere_bru.py
   DRAWING.jpg [preview_dir]` (30 s). The drawing is our scene at zoom 2: half size from `OFF` (625,18) matches 1:1.
   The plateau, cliff and ladder are gone: a dirt clearing with the crater in the ground. Grass = our prato from the
-  zone seed (identical to the grass around); dirt in 2 flat tones without the darker marks and cracks (Bru); crater
-  with its own palette; the meteor (`pezzi/pianure/meteora_bru.png`, foot 883,290) is a piece so Lei passes behind
+  zone seed (identical to the grass around); dirt in 2 flat tones without the darker marks and cracks (Bru). Crater
+  (v105, Bru: "migliora la grafica del meteorite", the trace was blotchy): our crisp `pezzi/pianure/cratere.png` (the
+  drawing is a copy of it) in the drawing's colours (`RAMPA_CRATERE`), without the dark rim line and the dark cracks
+  reaching into the dirt; the meteor (`pezzi/pianure/meteora_bru.png`, foot 883,290) is a piece so Lei passes behind
   it. Starts from the masso files of commit `BASE`, so rerun it after scene_pianure/ombre_cose touch masso.
 - Cave: `caverna.py` and `tessere_caverna.py`, built from Bru's tileset 152. Darkness and lights live in
   `strumenti/prova_corsa/modello.html`.
@@ -178,7 +180,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze: v99 less noise and mist on the water (pozze and palude); v100 passage to the palude reopened, mist
   thicker (alpha 0.05-0.12); v101 all our trees and bushes removed; v102 walking fixed (see Walking); v103 the ray obstacle in palude_ingresso removed. Masso: v104 crater redone from Bru's drawing (dirt clearing,
-  no plateau); no feedback yet. No
+  no plateau); v105 crisper meteor; no feedback yet. No
   feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a

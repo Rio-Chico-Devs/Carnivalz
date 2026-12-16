@@ -6,8 +6,12 @@ scena (il cratere, le fiale, il sasso che levita) a partire da OFF. Al posto del
 rupe, la scaletta) c'e' la sua radura di terra col cratere e la meteora, nel terreno.
   - l'erba e' la nostra: il prato della zona rifatto dal suo seme (sotto la piattaforma non c'era), uguale pixel per
     pixel al prato attorno;
-  - la terra e il cratere sono il disegno ridotto a meta' (BOX) a toni piatti: la terra senza le macchie e le crepe
-    piu' scure (rifatte con la terra attorno), il cratere con la sua tavolozza, i sassolini coi nostri grigi;
+  - la terra e' il disegno ridotto a meta' (BOX) a toni piatti, senza le macchie e le crepe piu' scure (rifatte con
+    la terra attorno); i sassolini coi nostri grigi;
+  - il cratere e la meteora (Bru: "migliora la grafica del meteorite"; il ricalco veniva a chiazze): il nostro
+    cratere, pixel art netta con la stessa forma del disegno (che ne e' la copia), coi colori del disegno
+    (RAMPA_CRATERE: i suoi azzurri e verdi, piu' contrasto), senza il filo scuro attorno all'orlo e senza le crepe
+    scure che escono nella terra;
   - la meteora (le due meta' che spuntano dal cratere) e' anche un pezzo, col piede alla base: Lei ci passa dietro;
   - le fiale e il sasso che levita restano i nostri pezzi: nel disegno al loro posto va la terra o l'erba attorno;
   - dove si cammina: la radura e il prato, tranne il cratere e sotto il sasso che levita.
@@ -45,6 +49,11 @@ SAGOMA = [(836, 253), (836, 240), (842, 231), (849, 224), (855, 220), (860, 223)
           (900, 229), (905, 224), (910, 220), (916, 224), (924, 231), (930, 238), (936, 245), (936, 253)]
 PIEDE = (883, 290)
 DIETRO = 241                      # sopra questa riga, fra le due meta', si passa dietro la meteora
+X0C, Y0C = 788, 220               # dove sta il nostro cratere (cratere.png) nella scena
+RAMPA_CRATERE = {(47, 41, 67): (28, 40, 48), (55, 60, 82): (46, 66, 72), (30, 84, 53): (38, 74, 60),
+                 (73, 106, 104): (78, 108, 104), (124, 134, 122): (122, 140, 132), (161, 162, 156): (162, 174, 167),
+                 (191, 192, 186): (198, 210, 202), (222, 223, 216): (234, 248, 238), (255, 186, 210): (78, 108, 104)}
+SCURI = [(28, 40, 48), (46, 66, 72), (38, 74, 60)]
 SCURO = 108                       # la terra piu' scura di cosi' (le macchie, le crepe) non c'e' (Bru)
 LUM = np.array([0.299, 0.587, 0.114])
 
@@ -121,6 +130,38 @@ def vicini_noti(c, buco):
     """i pixel nel buco prendono la classe del pixel noto piu' vicino"""
     _, (iy, ix) = nd.distance_transform_edt(buco, return_indices=True)
     return c[iy, ix]
+
+
+def cratere_netto():
+    """il nostro cratere coi colori del disegno, senza il filo scuro attorno all'orlo e le crepe che escono (la
+    sagoma della meteora in alto resta col suo bordo scuro)"""
+    a = np.asarray(Image.open(os.path.join(LIV, CRATERE)).convert('RGBA'))
+    op = a[..., 3] > 0
+    h, w = op.shape
+    v = np.zeros((h, w, 3), np.uint8)
+    for k, t in RAMPA_CRATERE.items():
+        v[np.all(a[..., :3] == k, -1) & op] = t
+    scuri = np.zeros((h, w), bool)
+    for k in SCURI:
+        scuri |= np.all(v == k, -1)
+    yy, xx = np.mgrid[0:h, 0:w]
+    tieni = (yy + Y0C < 250) & (xx + X0C >= 834) & (xx + X0C <= 938)
+    croce = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+    for giro in range(5):
+        if giro == 0:
+            via = op & ~nd.binary_erosion(op, croce)
+        else:
+            via = op & (nd.convolve(op.astype(int), np.ones((3, 3), int), mode='constant') - 1 <= 2)
+        via &= scuri & ~tieni
+        if not via.any():
+            break
+        op = op & ~via
+    lab, n = nd.label(op, np.ones((3, 3), bool))          # i pezzetti rimasti staccati (le punte delle crepe) via
+    if n > 1:
+        op = lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1
+    sc = np.zeros((H, W, 3), np.uint8); m = np.zeros((H, W), bool)
+    sc[Y0C:Y0C + h, X0C:X0C + w] = v; m[Y0C:Y0C + h, X0C:X0C + w] = op
+    return sc, m
 
 
 def pulisci(q, quanti, volte):
@@ -257,6 +298,15 @@ def main(percorso, anteprima=None):
     qp[pietra] = pz.vicino(D[pietra][:, None], tav_p)[:, 0]
     qp = np.where(pietra, pulisci(qp, 1, 1), -1)
     out[pietra] = np.rint(tav_p[qp[pietra]]).astype(np.uint8)
+    # il cratere e la meteora: i nostri, netti, coi colori del disegno; dove il ricalco era cratere e il nostro no, terra
+    col, nuovo = cratere_netto()
+    buco = R & cratere & ~nuovo
+    qt2 = np.where(buco, -1, qt)
+    qt2 = pz.riempi(qt2, buco)
+    ok = buco & (qt2 >= 0)
+    out[ok] = np.rint(tav_t[qt2[ok]]).astype(np.uint8)
+    out[nuovo] = col[nuovo]
+    cratere = nuovo
     print('terra', [tuple(int(v) for v in t) for t in tav_t])
     print('regione', R.sum(), 'erba', (R & (c == 0)).sum(), 'terra', terra.sum(), 'cratere', (R & cratere).sum(),
           'sassolini', ss.sum())
