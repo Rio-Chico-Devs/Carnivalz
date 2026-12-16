@@ -39,12 +39,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v116).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v117).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita palude_ingresso palude_rane palude_tartaruga`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
   `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 8.7 MB.
 - Zones, in order:
@@ -57,7 +57,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - masso: the meteor crater and potions;
   - pozze: the swamp pools, traced from Bru's swamp drawing (entered from the top of masso). Going right:
   - pianura (the swamp continues on its left, terraces on its right), then right again salita (the dirt path up
-    the hill; its top-left end will lead to the hilltop: waiting for Bru's drawing). Wading up the pozze back pond:
+    the hill; since v117 Bru's redrawn salita: the path climbs with steps to the top edge), then up cima (the
+    hilltop, 756x1134: narrower than the view, dark bands at the sides). Wading up the pozze back pond:
   - palude_ingresso, palude_rane (deep pools, frogs attack), palude_tartaruga (the cave exit, blocked by the giant
     turtle: Bru will send its drawing). Lei wades the shallow water there; deep pools, banks and cliffs block her.
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
@@ -162,6 +163,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   as in pozze. Walking: grass, the
   `SENTIERO` corridor (all of it), the swamp below `BOSCO`; the hidden cliff under the two bottom-left crowns
   (`PARETE`) blocks. It also opens the right edge of pozze (`pz.apri`, also in pozze.py). Drawings not in the repo.
+- Salita and cima (v117, Bru: "ti mando le sezioni della collina, hai quella successiva e la collina"):
+  `/usr/bin/python3 -I strumenti/livelli/collina.py SALITA.jpg CIMA.jpg [preview_dir]` (2 min). Drawing 13 has the old
+  salita's bottom-left pixel for pixel, so it replaced the salita (pianura_salita.py no longer writes it). Same trace as
+  pianura_salita, the cima at the same scale (1280/1408). Our piante138 where the drawings have them (salita: template
+  matching; cima: its trees aren't ours, placed by eye on their trunks, orientation by local matching). Walking: grass,
+  the `sentiero` polygons, dirt patches closed by grass; cliffs, rocks, sky block. Exits: salita top (x 735-885) <->
+  cima bottom (x 288-484). Pieces never draw outside a map narrower or shorter than the view (band fill in
+  `disegna`). Drawings not in the repo.
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
   the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
   lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
@@ -223,7 +232,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108-v110 grass sparkle
   changes rejected, v111 = v107; v112 Lei's appearance; v113 smoother, stronger flash
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
-  shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; no feedback yet. Some refilled water in the
+  shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

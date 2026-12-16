@@ -324,6 +324,8 @@ def main(pianura, salita, anteprima=None):
         os.makedirs(anteprima, exist_ok=True)
     mappe, colori = ricalchi([pianura, salita])
     for nome, (q, prato, _) in zip(('pianura', 'salita'), mappe):
+        if nome == 'salita':
+            continue          # la salita ora e' il disegno nuovo, col sentiero fino alla cima (collina.py)
         scena(nome, q, prato, colori, anteprima)
     pozze_a_destra()
 

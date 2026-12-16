@@ -65,9 +65,11 @@ COLLEGAMENTI = {
     # la pianura: a sinistra si torna nelle pozze, a destra (sotto il terrazzo piu' basso) la salita
     'pianura': [{'rett': [0, 240, 14, 640], 'zona': 'pozze', 'entrata': [1246, [262, 628]], 'verso': [-1, 0]},
                 {'rett': [1266, 455, 1280, 640], 'zona': 'salita', 'entrata': [34, [520, 628]], 'verso': [1, 0]}],
-    # la salita: a sinistra in basso si torna nella pianura; il sentiero esce in alto a sinistra verso la cima
-    # (chiuso: aspetta il disegno)
-    'salita': [{'rett': [0, 500, 14, 640], 'zona': 'pianura', 'entrata': [1246, [470, 628]], 'verso': [-1, 0]}],
+    # la salita (strumenti/livelli/collina.py): a sinistra in basso si torna nella pianura; il sentiero sale coi
+    # gradini fino al bordo in alto: di la' la cima della collina (larga 756, il suo sentiero entra dal fondo)
+    'salita': [{'rett': [0, 500, 14, 640], 'zona': 'pianura', 'entrata': [1246, [470, 628]], 'verso': [-1, 0]},
+               {'rett': [735, 0, 885, 92], 'zona': 'cima', 'entrata': [[300, 470], 1100], 'verso': [0, -1]}],
+    'cima': [{'rett': [288, 1108, 484, 1134], 'zona': 'salita', 'entrata': [[765, 860], 100], 'verso': [0, 1]}],
     'palude_ingresso': [{'rett': [500, 700, 780, 720], 'zona': 'pozze', 'entrata': [[615, 665], 118], 'verso': [0, 1]},
                         {'rett': [500, 0, 840, 30], 'zona': 'palude_rane', 'entrata': [[535, 745], 690],
                          'verso': [0, -1]}],

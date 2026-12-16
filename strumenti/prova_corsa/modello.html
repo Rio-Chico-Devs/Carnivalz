@@ -2649,6 +2649,16 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (Z.vita) vitaSopra(g, cx, cy);
     if (luci) nuvole(g, cx, cy);
     if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
+    // una zona piu' stretta o piu' bassa della vista (la cima e' larga 756): fuori dalla mappa il fondo, senza le
+    // chiome che sporgono nelle bande
+    if (!Z.buio) {
+      const bx0 = LX0 - cx, bx1 = LX0 + LW - cx, by0 = LY0 - cy, by1 = LY0 + LH - cy;
+      g.fillStyle = "#0b0e14";
+      if (bx0 > 0) g.fillRect(0, 0, bx0, gh);
+      if (bx1 < gw) g.fillRect(bx1, 0, gw - bx1, gh);
+      if (by0 > 0) g.fillRect(0, 0, gw, by0);
+      if (by1 < gh) g.fillRect(0, by1, gw, gh - by1);
+    }
     const lampo = apparizioneLampo();
     if (lampo > 0) {
       g.fillStyle = "rgba(255, 255, 255, " + lampo + ")";

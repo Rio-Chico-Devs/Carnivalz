@@ -1,0 +1,46 @@
+{
+ "nome": "La cima della collina",
+ "partenza": [
+  380,
+  1080
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "_nota": "La cima della collina, ricalcata dal disegno di Bru da strumenti/livelli/collina.py: il prato in cima col sentiero che sale dal fondo (di la' la salita), i terrazzi coi nostri alberi ai lati, in fondo le montagne nella nebbia.",
+ "stanze": [
+  {
+   "nome": "Il belvedere",
+   "rett": [
+    150,
+    250,
+    610,
+    450
+   ]
+  },
+  {
+   "nome": "La cima",
+   "rett": [
+    0,
+    0,
+    756,
+    1134
+   ]
+  }
+ ],
+ "mappa": "cima.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "cima_pezzi.json",
+ "passi": "cima_passi.png",
+ "prato": "cima_prato.png",
+ "fiori": "cima_fiori.json",
+ "limiti": [
+  0,
+  0,
+  756,
+  1134
+ ]
+}

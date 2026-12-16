@@ -1,13 +1,6 @@
 {
- "_nota": "Scritto da strumenti/livelli/pianura_salita.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. Le nostre piante (piante138) dove il disegno le ha.",
+ "_nota": "Scritto da strumenti/livelli/collina.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. Le nostre piante (piante138) dove il disegno le ha.",
  "pezzi": [
-  [
-   "pezzi/piante138/cespuglio_138_5.png",
-   207,
-   79,
-   24,
-   34
-  ],
   [
    "pezzi/piante138/albero_alto_138_specchio.png",
    322,
@@ -16,11 +9,18 @@
    225
   ],
   [
-   "pezzi/piante138/albero_alto_138.png",
-   958,
-   134,
-   104,
+   "pezzi/piante138/albero_alto_138_specchio.png",
+   434,
+   153,
+   92,
    225
+  ],
+  [
+   "pezzi/piante138/cespuglio_138_3.png",
+   529,
+   153,
+   34,
+   50
   ],
   [
    "pezzi/piante138/albero_alto_138.png",
@@ -30,27 +30,6 @@
    225
   ],
   [
-   "pezzi/piante138/albero_alto_138_specchio.png",
-   1178,
-   168,
-   92,
-   225
-  ],
-  [
-   "pezzi/piante138/cespuglio_138_6.png",
-   453,
-   210,
-   38,
-   55
-  ],
-  [
-   "pezzi/piante138/cespuglio_138_5.png",
-   880,
-   222,
-   24,
-   34
-  ],
-  [
    "pezzi/piante138/cespuglio_138_8.png",
    400,
    230,
@@ -58,31 +37,66 @@
    37
   ],
   [
+   "pezzi/piante138/cespuglio_138_3.png",
+   1033,
+   270,
+   34,
+   50
+  ],
+  [
    "pezzi/piante138/cespuglio_138_4.png",
-   236,
-   290,
+   235,
+   294,
    32,
    44
   ],
   [
-   "pezzi/piante138/cespuglio_138_6.png",
-   1060,
-   290,
-   38,
-   55
+   "pezzi/piante138/cespuglio_138_8.png",
+   855,
+   307,
+   26,
+   37
   ],
   [
-   "pezzi/piante138/albero_alto_138_specchio.png",
-   1226,
-   380,
-   92,
+   "pezzi/piante138/albero_alto_138.png",
+   1148,
+   308,
+   104,
    225
+  ],
+  [
+   "pezzi/piante138/cespuglio_138_6.png",
+   739,
+   335,
+   38,
+   55
   ],
   [
    "pezzi/piante138/albero_alto_138.png",
    62,
    420,
    104,
+   225
+  ],
+  [
+   "pezzi/piante138/cespuglio_138_6.png",
+   905,
+   607,
+   38,
+   55
+  ],
+  [
+   "pezzi/piante138/cespuglio_138_8.png",
+   1099,
+   607,
+   26,
+   37
+  ],
+  [
+   "pezzi/piante138/albero_alto_138_specchio.png",
+   1216,
+   616,
+   92,
    225
   ],
   [
@@ -98,13 +112,6 @@
    628,
    104,
    225
-  ],
-  [
-   "pezzi/piante138/cespuglio_138_5.png",
-   900,
-   628,
-   24,
-   34
   ],
   [
    "pezzi/piante138/albero_alto_138_specchio.png",
