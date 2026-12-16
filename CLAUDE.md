@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v110).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v111).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -168,13 +168,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   to the nearest free spot outside the exits (`liberoVicino`); blocked, she slides up to 24 px. In pozze all the
   floor below the forest is walkable and all water wadeable (Bru: "tutto il pavimento percorribile fino agli
   alberi solidi").
-- Grass wind sparkle (`prateria` in `modello.html`, v108, Bru: "lavoriamo ancora di piu' sullo scintillio"): the
-  small single-colour grass leaves light up as the wind crest passes (`ondata`, shared with the flowers: fronts bent
-  across the wind, gusts in patches). Each leaf goes in steps: lit, then leaning 1 px downwind (the uncovered pixel
-  takes the colour from upwind), then a warm flash, and back. Under cloud shadows leaves only lean. In the crest core
-  in the sun a few leaves sparkle (`SCINTILLA`): point, small cross, point. About 1.5 ms more per frame than v107.
-  v109 tried a wheat-field band (all grass one tone lighter in the crest core, commit cf64709): Bru "no dai meglio
-  come all'inizio", so v110 is v108 again.
+- Grass wind sparkle (`prateria` in `modello.html`): keep the v107 one (the small grass leaves light one step as the
+  wind crest passes). Tried and rejected in December 2026: v108 (leaves in steps, leaning 1 px, curved fronts, glints;
+  commit 07236b5, about 1.5 ms more per frame) and v109 (all grass one tone lighter in the crest core, commit
+  cf64709). Bru: "no dai meglio come all'inizio", "quello che non costava 1,5 ms di piu'": v111 is v107 again.
 
 ## Rules learned the hard way
 - Frame strips for animated pieces must stay under about 30000 px wide or the browser fails. Split big overlays into
@@ -199,8 +196,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze: v99 less noise and mist on the water (pozze and palude); v100 passage to the palude reopened, mist
   thicker (alpha 0.05-0.12); v101 all our trees and bushes removed; v102 walking fixed (see Walking); v103 the ray obstacle in palude_ingresso removed. Masso: v104 crater redone from Bru's drawing (dirt clearing,
-  no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108 grass sparkle
-  redone; v109 wheat-field band rejected, v110 = v108; no feedback yet. Some refilled water in the
+  no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108-v110 grass sparkle
+  changes rejected, v111 = v107; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
