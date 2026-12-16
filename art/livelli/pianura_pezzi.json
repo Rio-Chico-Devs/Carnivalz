@@ -1,29 +1,64 @@
 {
- "_nota": "Scritto da strumenti/livelli/pianura_salita.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. Ritagliati dal ricalco: le piante dove Lei passa dietro.",
+ "_nota": "Scritto da strumenti/livelli/pianura_salita.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. Le nostre piante (piante138) dove il disegno le ha.",
  "pezzi": [
   [
-   "pezzi/pianura/cespuglio_8_3.png",
+   "pezzi/piante138/albero_alto_138.png",
+   958,
+   134,
+   104,
+   225
+  ],
+  [
+   "pezzi/piante138/albero_alto_138_specchio.png",
+   1178,
+   168,
+   92,
+   225
+  ],
+  [
+   "pezzi/piante138/cespuglio_138_5.png",
+   880,
+   222,
+   24,
+   34
+  ],
+  [
+   "pezzi/pozze/cespuglio_138_8_scuro.png",
    400,
    230,
    26,
-   38
+   37
   ],
   [
-   "pezzi/pianura/cespuglio_4_2.png",
+   "pezzi/pozze/cespuglio_138_4_scuro.png",
    236,
    290,
-   33,
-   45
+   32,
+   44
   ],
   [
-   "pezzi/pianura/cespuglio_4_0.png",
+   "pezzi/piante138/cespuglio_138_6.png",
+   1060,
+   290,
+   38,
+   55
+  ],
+  [
+   "pezzi/piante138/albero_alto_138_specchio.png",
+   1226,
+   380,
+   92,
+   225
+  ],
+  [
+   "pezzi/piante138/cespuglio_138_4.png",
    380,
    626,
    32,
    44
   ],
   [
-   "pezzi/pianura/cespuglio_5_1.png",
+   "pezzi/piante138/cespuglio_138_5.png",
    900,
    628,
    24,

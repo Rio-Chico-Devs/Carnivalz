@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v106).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v107).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -153,10 +153,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Exits: `entrata` x and y can each be `null` (keep Lei's), a number, or `[from, to]` (keep it, clamped). Side
   exits (pozze/pianura/salita) keep y.
 - Pianura and salita: `/usr/bin/python3 -I strumenti/livelli/pianura_salita.py PIANURA.jpg SALITA.jpg [preview_dir]`
-  (25 s), then `vita_palude.py` (it also animates the pianura swamp). Same trace as pozze (one palette for both, plus
+  (3 min), then `vita_palude.py` (it also animates the pianura swamp). Same trace as pozze (one palette for both, plus
   2 pink tones kept even alone: the flowers on the vines). The drawings have our piante138 at the same spots as
-  pozze (`PIANTE`, found by template matching, also on the trunk alone); where Lei can pass behind them they become
-  pieces cut from the trace with our sprite's silhouette (`pezzi/pianura/`, `pezzi/salita/`). Walking: grass, the
+  pozze (`PIANTE`, found by template matching, also on the trunk alone): since v107 they are OUR pieces standing
+  there (Bru: "perche' non hai usato i nostri alberi e arbusti?"; v106 had them cut from the trace), `_scuro` copies
+  on the dark swamp ground. The drawn plant under each (plus up to 6 px of its colours around) is removed: the
+  visible ring refilled with `rammendo.py` (flat with the mode, striped with the nearest pixel), plus foot shadows
+  as in pozze. Walking: grass, the
   `SENTIERO` corridor (all of it), the swamp below `BOSCO`; the hidden cliff under the two bottom-left crowns
   (`PARETE`) blocks. It also opens the right edge of pozze (`pz.apri`, also in pozze.py). Drawings not in the repo.
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
@@ -189,7 +192,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze: v99 less noise and mist on the water (pozze and palude); v100 passage to the palude reopened, mist
   thicker (alpha 0.05-0.12); v101 all our trees and bushes removed; v102 walking fixed (see Walking); v103 the ray obstacle in palude_ingresso removed. Masso: v104 crater redone from Bru's drawing (dirt clearing,
-  no plateau); v105 crisper meteor; v106 pianura and salita; no feedback yet. No
+  no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; no feedback yet. No
   feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a

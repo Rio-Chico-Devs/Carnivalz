@@ -7,8 +7,8 @@ La pianura: a sinistra la palude continua dalle pozze (il bosco, la terra bagnat
 prato, a destra i terrazzi della collina. La salita: il sentiero di terra che sale coi gradini fra i terrazzi.
 Il ricalco e' quello delle pozze (pozze.py): i disegni ridotti per aree a 1280x640 (la stessa scala, 1280/1408), il
 prato sui cinque toni del nostro, il resto in una tavolozza dai due disegni, via i pixel soli e le coppie. I disegni
-hanno le stesse piante delle pozze negli stessi posti (piante138): dove Lei ci puo' passare dietro diventano pezzi,
-ritagliati dal ricalco con la sagoma del nostro pezzo (Bru: "facciamo tutto creando i pezzi dai ricalchi").
+hanno le stesse piante delle pozze negli stessi posti (piante138): sono i nostri pezzi, in piedi negli stessi posti
+(Bru: "perche' non hai usato i nostri alberi e arbusti?"); sotto, il disegno della pianta prende il terreno attorno.
 
   /usr/bin/python3 -I strumenti/livelli/pianura_salita.py PIANURA.jpg SALITA.jpg [anteprime/]
 
@@ -27,6 +27,7 @@ sys.path.insert(0, QUI)
 sys.path.insert(0, os.path.join(QUI, '..'))
 import ruscello_radenna as rr     # noqa: E402
 import pozze as pz                # noqa: E402
+import pasto_goblin as pg         # noqa: E402
 
 LIV = rr.LIV
 W, H = 1280, 640
@@ -142,17 +143,60 @@ def sotto(linea):
 
 
 def scena(nome, q, prato, colori, anteprima):
-    out = colori[q]
-    verde = verdi(colori)[q]
-    # le piante: sagoma del nostro pezzo, piu' l'orlo disegnato attorno (non il prato)
+    # Bru: "perche' non hai usato i nostri alberi e arbusti?": le piante del disegno sono i nostri pezzi (piante138),
+    # che stanno in piedi negli stessi posti; sotto, il disegno della pianta va via (anche l'orlo fino a 6 pixel che
+    # ha i suoi colori: chiome, tronchi viola, fiori; non il buio, che nella palude e' la terra) e prende il terreno
+    c = colori.astype(int)
+    albero = ((c[:, 1] - c[:, 0] >= 8) & (c[:, 1] >= c[:, 2])) | ((c[:, 0] > c[:, 1]) & (c[:, 2] >= c[:, 1] - 8))
+    albero[:len(RAMPA)] = False
+    albero[len(c) - ROSA:] = True
     piante = []
+    tolto = np.zeros((H, W), bool)
     for (n, x, y, sp) in PIANTE[nome]:
         m, piede = sagoma(n, x, y, sp)
-        m |= pz.gonfia(m, 1) & ~verde
+        via = m.copy()
+        for _ in range(6):
+            via |= pz.gonfia(via, 1) & albero[q]
+        tolto |= via
         w = Image.open(os.path.join(LIV, P + n + '.png')).size[0]
-        piante.append((n, m, piede, rr.impronta(n, w, 0)))
+        piante.append((n, sp, m, piede, rr.impronta(n, w, 0), w))
+    # il buco: dove si vede (l'orlo fuori dai nostri pezzi) col rammendo delle pozze (pezzetti veri della mappa, dalla
+    # palude per la palude, dal resto per il resto: la trama continua; la moda lo faceva piatto, il pixel piu' vicino
+    # a righe); sotto i pezzi, che non si vede, il pixel piu' vicino
+    from scipy import ndimage
+    import rammendo
+    sagome = np.zeros((H, W), bool)
+    for (_, _, m, _, _, _) in piante:
+        sagome |= m
+    _, (iy, ix) = ndimage.distance_transform_edt(tolto, return_indices=True)
+    vicino = q[iy, ix]
+    orlo = tolto & ~pz.stringi(sagome, 2)
+    yy, xx = np.mgrid[0:H, 0:W]
+    zona = (sotto(BOSCO) & (xx < PALUDE_X)).astype(int) if nome == 'pianura' else np.zeros((H, W), int)
+    fuori = ~pz.gonfia(tolto, 4)
+    fonti = np.stack([fuori & (zona == z) for z in range(zona.max() + 1)])
+    q = rammendo.rammenda(vicino, colori, orlo, ~tolto, zona, fonti, lato=7)
+    # le ombre ai piedi (come nelle pozze): sul prato lungo la sua rampa, sul resto un tono piu' scuro
+    yy, xx = np.mgrid[0:H, 0:W]
+    giu = np.zeros((H, W), int)
+    for (n, sp, m, (fx, fy), _, w) in piante:
+        rx = max(5.0, 0.32 * w); ry = max(2.5, rx * 0.32)
+        if 'albero_alto' in n:
+            rx, ry = max(13.0, 0.13 * w), 6.0
+        e = ((xx - fx - 3) / rx) ** 2 + ((yy - fy + 1) / ry) ** 2
+        giu += np.where(e < 0.55, 2, np.where(e <= 1, 1, 0))
+    out = pg.scendi(colori[q].astype(float), giu)
+    lum_c = colori @ LUM
+    scuro = np.array([int(np.argmin(np.where(lum_c < lum_c[i] - 6, ((colori - colori[i] * 0.78) ** 2).sum(-1), 1e9)))
+                      if lum_c[i] > lum_c.min() + 6 else i for i in range(len(colori))])
+    fuori = (giu > 0) & (q >= len(RAMPA))
+    q2 = q.copy()
+    for k in range(2):
+        q2 = np.where(fuori & (giu > k), scuro[q2], q2)
+    out[fuori] = colori[q2][fuori]
+    verde = verdi(colori)[q]
     coperto = np.zeros((H, W), bool)
-    for (_, m, _, _) in piante:
+    for (_, _, m, _, _, _) in piante:
         coperto |= m
     # il terreno: 0 prato (si cammina), 1 sentiero, 2 palude (terra bagnata e acqua), 3 il resto (rocce, pareti...)
     terra = np.full((H, W), 3)
@@ -174,7 +218,7 @@ def scena(nome, q, prato, colori, anteprima):
     # i puntini (sassolini, ciuffi strani) dentro dove si cammina: si camminano
     ok |= ~ok & pz.pezzetti(~ok, 80)
     yy, xx = np.ogrid[:H, :W]
-    for (n, m, (fx, fy), (rx, ry)) in piante:
+    for (n, _, m, (fx, fy), (rx, ry), _) in piante:
         ok &= ((xx - fx) / rx) ** 2 + ((yy - fy) / ry) ** 2 > 1
     ok[:76] = False
     ok[:, :22] = ok[:, -22:] = False
@@ -184,22 +228,19 @@ def scena(nome, q, prato, colori, anteprima):
     else:
         ok = pz.apri(ok, 'sinistra', *SALITA_SINISTRA)
     ok = pz.principale(ok)
-    # i pezzi: solo le piante dove Lei puo' passare dietro (sopra il piede, dentro la sagoma)
+    # i pezzi: i nostri, in piedi; sulla terra scura (la palude) la copia senza le punte chiare delle foglie (pozze.py)
     pezzi = []
-    cartella = 'pezzi/' + nome + '/'
-    os.makedirs(os.path.join(LIV, cartella), exist_ok=True)
-    for i, (n, m, (fx, fy), _) in enumerate(piante):
-        dietro = m & ok & (np.arange(H)[:, None] < fy)
-        if dietro.sum() < 20:
-            continue
-        ys, xs = np.nonzero(m)
-        x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-        im = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
-        im[..., :3] = np.clip(np.rint(out[y0:y1, x0:x1]), 0, 255)
-        im[..., 3] = np.where(m[y0:y1, x0:x1], 255, 0)
-        f = cartella + '%s_%d.png' % (n.replace('_138', ''), i)
-        Image.fromarray(im, 'RGBA').save(os.path.join(LIV, f))
-        pezzi.append([f, int(fx), int(fy), int(fx - x0), int(fy - y0)])
+    lum = out @ LUM
+    for (n, sp, m, (fx, fy), _, _) in piante:
+        nf = n + ('_specchio' if sp else '')
+        if sp and not os.path.exists(os.path.join(LIV, P + nf + '.png')):
+            raise SystemExit('manca ' + nf)
+        with open(os.path.join(LIV, P + nf + '.json')) as f:
+            px, py = json.load(f)['piede']
+        attorno = pz.gonfia(m, 5) & ~pz.gonfia(m, 1) & (np.arange(H)[:, None] > fy - 40)
+        scura = attorno.any() and lum[attorno].mean() < 70
+        f = pz.scuro(nf)[0] if scura else P + nf + '.png'
+        pezzi.append([f, int(fx), int(fy), int(px), int(py)])
     pezzi.sort(key=lambda p: p[2])
     rr._salva(out, os.path.join(LIV, nome + '.png'))
     cammino = np.zeros((H, W, 4), np.uint8)
@@ -227,7 +268,7 @@ def scena(nome, q, prato, colori, anteprima):
         f.write('\n')
     with open(os.path.join(LIV, nome + '_pezzi.json'), 'w') as f:
         json.dump({"_nota": nota + " Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede "
-                                   "nel disegno]. Ritagliati dal ricalco: le piante dove Lei passa dietro.",
+                                   "nel disegno]. Le nostre piante (piante138) dove il disegno le ha.",
                    "pezzi": pezzi}, f, indent=1, ensure_ascii=False)
         f.write('\n')
     if nome == 'pianura':
