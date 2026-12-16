@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v109).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v110).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -173,11 +173,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   across the wind, gusts in patches). Each leaf goes in steps: lit, then leaning 1 px downwind (the uncovered pixel
   takes the colour from upwind), then a warm flash, and back. Under cloud shadows leaves only lean. In the crest core
   in the sun a few leaves sparkle (`SCINTILLA`): point, small cross, point. About 1.5 ms more per frame than v107.
-  v109 (Bru: "schiarendo di un tono tutta l'erba nel cuore della cresta, come il vento su un campo di grano"):
-  `fascia` lifts every grass pixel one step of `SCALA` (ramp, then the flash tone) where the crest light passes
-  `FASCIA` (0.58), in the sun only; baked flowers stay. The light is computed every 8 px and interpolated; the edge
-  follows the grass (`ORLO`: light pixels enter a few px earlier, dark ones later). Leaves stay one step above it.
-  About 1.2 ms more per frame than v108.
+  v109 tried a wheat-field band (all grass one tone lighter in the crest core, commit cf64709): Bru "no dai meglio
+  come all'inizio", so v110 is v108 again.
 
 ## Rules learned the hard way
 - Frame strips for animated pieces must stay under about 30000 px wide or the browser fails. Split big overlays into
@@ -203,7 +200,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Pozze: v99 less noise and mist on the water (pozze and palude); v100 passage to the palude reopened, mist
   thicker (alpha 0.05-0.12); v101 all our trees and bushes removed; v102 walking fixed (see Walking); v103 the ray obstacle in palude_ingresso removed. Masso: v104 crater redone from Bru's drawing (dirt clearing,
   no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108 grass sparkle
-  redone; v109 wheat-field band; no feedback yet. Some refilled water in the
+  redone; v109 wheat-field band rejected, v110 = v108; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
