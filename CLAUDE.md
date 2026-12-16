@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v102).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v103).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -123,7 +123,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   from the three drawings, lone pixels removed. Working at the drawing size and point-sampling made jagged roots.
   Filters alone don't satisfy Bru: v95 "sfocato, troppo IA"; a 32-colour posterized version (commit 25737b5, v96)
   "fa schifo" and was reverted. Water by colour, plus underwater stones and light
-  rays closed in; deep = dark around (`PROFONDA`); lilies, reeds and flowers are obstacles.
+  rays closed in; deep = dark around (`PROFONDA`); lilies, reeds and flowers are obstacles. Reeds need G-B >= 38 (v103: the light
+  ray on the water was taken for reeds and made an invisible obstacle); the top channel (`cima`) reaches y 110.
 - Wading: a zone with `guado` (`<zona>_guado.png`) hides Lei's feet below the waterline (`IMMERSA` in
   `modello.html`), tints her legs under it, standing still: the breathing ring at her legs; walking: foam on each leg at the
   waterline and broken ripples trailing behind (no fixed ring). On each footstep a splash crown, droplets
@@ -170,7 +171,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - The big tree's trunk blocks Lei.
 - Shore waves v2 (commit 87ee132): no feedback yet.
 - Pozze: v99 less noise and mist on the water (pozze and palude); v100 passage to the palude reopened, mist
-  thicker (alpha 0.05-0.12); v101 all our trees and bushes removed; v102 walking fixed (see Walking). No
+  thicker (alpha 0.05-0.12); v101 all our trees and bushes removed; v102 walking fixed (see Walking); v103 the ray obstacle in palude_ingresso removed. No
   feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a

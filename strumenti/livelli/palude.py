@@ -123,7 +123,9 @@ def classi(q, a, tav, cima=None):
     # profonda: dove l'acqua attorno (25 px) e' scura
     L = Image.fromarray(np.clip(a @ LUM, 0, 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(12))
     bassa = acqua & (np.asarray(L).astype(float) >= PROFONDA)
-    verde = (c[:, 1] - c[:, 0] >= 25) & (c[:, 1] - c[:, 2] >= 32) & (lum >= 60)     # le foglie, le canne
+    # le foglie e le canne (verde-gialle: il raggio di luce sull'acqua, verde chiaro con piu' azzurro, faceva un
+    # ostacolo invisibile, Bru)
+    verde = (c[:, 1] - c[:, 0] >= 25) & (c[:, 1] - c[:, 2] >= 38) & (lum >= 60)
     bianco = pz.stringi(pz.gonfia((lum >= 175)[q], 2), 2)                         # i fiori, la schiuma
     bianco &= pz.pezzetti(bianco, 600)              # ma non i raggi di luce, lunghi
     ostacoli = acqua & (pz.stringi(pz.gonfia(verde[q], 2), 2) | bianco)
@@ -179,7 +181,7 @@ def salva(nome, out, ok, guado, pianta):
 SCENE = {
     'palude_ingresso': {
         'nome': "L'ingresso della palude", 'aperti': [(560, 650, 740, 720), (500, 0, 780, 80)],
-        'cima': (522, 760, 70),
+        'cima': (522, 760, 110),
         'partenza': [650, 700],
         'stanze': [{"nome": "Dalle pozze", "rett": [500, 560, 800, 720]},
                    {"nome": "Il canale delle ninfee", "rett": [420, 0, 880, 560]},
@@ -188,7 +190,7 @@ SCENE = {
                 "le rive alte coi grandi alberi, le pozze scure ai lati; Lei guada l'acqua bassa."},
     'palude_rane': {
         'nome': "Le pozze delle rane", 'aperti': [(560, 650, 740, 720), (480, 0, 800, 80)],
-        'cima': (522, 760, 70),
+        'cima': (522, 760, 110),
         'partenza': [650, 700],
         'stanze': [{"nome": "Le pozze profonde", "rett": [240, 300, 1060, 640]},
                    {"nome": "Le pozze delle rane", "rett": [0, 0, W, H]}],
