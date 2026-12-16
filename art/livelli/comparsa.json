@@ -63,5 +63,36 @@
    "n": 48,
    "ms": 70
   }
+ },
+ "apparizione": {
+  "_nota": "Scritto da strumenti/livelli/apparizione.py: il prato mentre si torce (s = torsione, 1 = la mappa), a fotogrammi in fila, solo il riquadro [x, y, w, h] che cambia.",
+  "file": "comparsa_apparizione.png",
+  "n": 14,
+  "rett": [
+   256,
+   167,
+   766,
+   548
+  ],
+  "s": [
+   0.0,
+   0.016,
+   0.048,
+   0.092,
+   0.146,
+   0.208,
+   0.279,
+   0.357,
+   0.441,
+   0.533,
+   0.631,
+   0.735,
+   0.845,
+   0.96
+  ],
+  "centro": [
+   640,
+   440
+  ]
  }
 }

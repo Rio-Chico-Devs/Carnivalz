@@ -117,6 +117,9 @@ def zona(nome):
         'luce': uri(os.path.join(LIV, pianta['luce'])) if pianta.get('luce') else None,   # dove arriva la luce
         'guado': uri(os.path.join(LIV, pianta['guado'])) if pianta.get('guado') else None,  # dove Lei guada
         'prospettiva': pianta.get('prospettiva'),        # dove Lei rimpicciolisce andando lontano (le pozze)
+        # l'apparizione di Lei (la comparsa): il prato che si torce, a fotogrammi (strumenti/livelli/apparizione.py)
+        'apparizione': ({'img': uri(os.path.join(LIV, pianta['apparizione']['file'])), 'n': pianta['apparizione']['n'],
+                         'rett': pianta['apparizione']['rett']} if pianta.get('apparizione') else None),
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],
