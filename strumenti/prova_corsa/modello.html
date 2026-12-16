@@ -2599,10 +2599,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     TRANS.t += dt;
     if (TRANS.fase === "esce" && TRANS.t >= BUIO) {
       const u = TRANS.u;
-      // la x: la stessa di Lei, o fissa, o la sua tenuta dentro [da, a] (dove l'altra zona ha il passaggio)
-      const e = u.entrata[0];
-      const ex = e === null ? lei.x : Array.isArray(e) ? Math.max(e[0], Math.min(e[1], lei.x)) : e;
-      entraZona(u.zona, ex, u.entrata[1], u.verso);
+      // la x e la y: la stessa di Lei, o fissa, o la sua tenuta dentro [da, a] (dove l'altra zona ha il passaggio;
+      // la y per le uscite di lato, fra le pozze, la pianura e la salita)
+      const tieni = (e, v) => e === null ? v : Array.isArray(e) ? Math.max(e[0], Math.min(e[1], v)) : e;
+      entraZona(u.zona, tieni(u.entrata[0], lei.x), tieni(u.entrata[1], lei.y), u.verso);
       TRANS.fase = "entra"; TRANS.t = 0;
     } else if (TRANS.fase === "entra" && TRANS.t >= BUIO) {
       TRANS.fase = null;

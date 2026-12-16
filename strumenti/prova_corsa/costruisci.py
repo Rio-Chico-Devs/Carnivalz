@@ -58,7 +58,15 @@ COLLEGAMENTI = {
     # le pozze, ricalcate dal disegno di Bru: in fondo si torna in cima al masso; guadando la pozza in fondo si va
     # nella palude (strumenti/livelli/palude.py): l'ingresso, le pozze delle rane, la pozza della tartaruga
     'pozze': [{'rett': [470, 632, 560, 640], 'zona': 'masso', 'entrata': [None, 100], 'verso': [0, 1]},
-              {'rett': [590, 98, 700, 110], 'zona': 'palude_ingresso', 'entrata': [[540, 745], 690], 'verso': [0, -1]}],
+              {'rett': [590, 98, 700, 110], 'zona': 'palude_ingresso', 'entrata': [[540, 745], 690], 'verso': [0, -1]},
+              # a destra la pianura (strumenti/livelli/pianura_salita.py): Lei tiene la sua y
+              {'rett': [1266, 250, 1280, 640], 'zona': 'pianura', 'entrata': [34, [256, 628]], 'verso': [1, 0]}],
+    # la pianura: a sinistra si torna nelle pozze, a destra (sotto il terrazzo piu' basso) la salita
+    'pianura': [{'rett': [0, 240, 14, 640], 'zona': 'pozze', 'entrata': [1246, [262, 628]], 'verso': [-1, 0]},
+                {'rett': [1266, 455, 1280, 640], 'zona': 'salita', 'entrata': [34, [520, 628]], 'verso': [1, 0]}],
+    # la salita: a sinistra in basso si torna nella pianura; il sentiero esce in alto a sinistra verso la cima
+    # (chiuso: aspetta il disegno)
+    'salita': [{'rett': [0, 500, 14, 640], 'zona': 'pianura', 'entrata': [1246, [470, 628]], 'verso': [-1, 0]}],
     'palude_ingresso': [{'rett': [500, 700, 780, 720], 'zona': 'pozze', 'entrata': [[615, 665], 118], 'verso': [0, 1]},
                         {'rett': [500, 0, 840, 30], 'zona': 'palude_rane', 'entrata': [[535, 745], 690],
                          'verso': [0, -1]}],

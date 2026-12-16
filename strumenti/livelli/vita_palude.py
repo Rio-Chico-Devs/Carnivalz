@@ -27,10 +27,12 @@ from PIL import Image, ImageFilter
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import pozze as pz           # noqa: E402
+import pianura_salita as ps  # noqa: E402
 
 LIV = pz.LIV
 LUM = pz.LUM
-ZONE = ['pozze', 'palude_ingresso', 'palude_rane', 'palude_tartaruga']
+ZONE = ['pozze', 'pianura', 'palude_ingresso', 'palude_rane', 'palude_tartaruga']
+BOSCHI = ('pozze', 'pianura')       # col bosco scuro sopra l'acqua (la pianura: la palude a sinistra, pianura_salita.py)
 
 
 def etichette(m):
@@ -93,8 +95,11 @@ def acqua_di(nome, img):
     H, W = acqua.shape
     sotto = np.zeros((H, W), bool)
     xs = np.arange(W)
-    by = np.interp(xs, [p[0] for p in pz.BOSCO], [p[1] for p in pz.BOSCO])
+    linea = ps.BOSCO if nome == 'pianura' else pz.BOSCO
+    by = np.interp(xs, [p[0] for p in linea], [p[1] for p in linea])
     sotto[np.arange(H)[:, None] >= by[None, :] - 10] = True
+    if nome == 'pianura':
+        sotto[:, ps.PALUDE_X:] = False
     pozza = np.asarray(Image.open(os.path.join(LIV, nome + '_guado.png')))[..., 3] > 0
     m = (acqua & sotto & ~pz.gonfia(coperto(nome, H, W), 3)) | pozza
     m = pz.gonfia(pz.stringi(m, 1), 1)
@@ -118,9 +123,9 @@ def coperto(nome, H, W):
 def piante(img, acqua, nome):
     """le piante sull'acqua: le foglie verdi e i fiori bianchi che le toccano, dentro l'acqua o al suo orlo; ogni
     pezzo connesso e' una pianta. Le canne (alte e strette) si piegano invece di cullarsi"""
-    _, verde, bianco, luce, lum = colori(img, nome == 'pozze')
+    _, verde, bianco, luce, lum = colori(img, nome in BOSCHI)
     vicino = pz.gonfia(acqua, 3)
-    if nome == 'pozze':                             # non il prato e i cespugli all'orlo dell'acqua
+    if nome in BOSCHI:                              # non il prato e i cespugli all'orlo dell'acqua
         H, W = acqua.shape
         prato = np.asarray(Image.open(os.path.join(LIV, nome + '_prato.png')).convert('RGBA'))[..., 3] > 0
         vicino &= ~pz.gonfia(prato | coperto(nome, H, W), 2)
@@ -156,7 +161,7 @@ def piante(img, acqua, nome):
 # della tartaruga, sotto la roccia, nessuno
 RAGGI_INGRESSO = [(0, 290, 512, 548, 0.27, 0.29), (0, 300, 560, 632, 0.40, 0.29), (0, 210, 660, 712, 0.40, 0.25)]
 RAGGI = {'pozze': [(60, 152, 603, 622, 0.45, 0.47), (55, 147, 628, 648, 0.47, 0.47)],
-         'palude_ingresso': RAGGI_INGRESSO, 'palude_rane': RAGGI_INGRESSO, 'palude_tartaruga': []}
+         'palude_ingresso': RAGGI_INGRESSO, 'palude_rane': RAGGI_INGRESSO, 'palude_tartaruga': [], 'pianura': []}
 LUCE = (255, 244, 205)                              # il colore della luce che scende
 FORZA = [0, 22, 38, 56]                             # quanto copre (su 255), a gradini: coda, meta', pieno
 

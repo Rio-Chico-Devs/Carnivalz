@@ -1,0 +1,33 @@
+{
+ "_nota": "Scritto da strumenti/livelli/pianura_salita.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. Ritagliati dal ricalco: le piante dove Lei passa dietro.",
+ "pezzi": [
+  [
+   "pezzi/pianura/cespuglio_8_3.png",
+   400,
+   230,
+   26,
+   38
+  ],
+  [
+   "pezzi/pianura/cespuglio_4_2.png",
+   236,
+   290,
+   33,
+   45
+  ],
+  [
+   "pezzi/pianura/cespuglio_4_0.png",
+   380,
+   626,
+   32,
+   44
+  ],
+  [
+   "pezzi/pianura/cespuglio_5_1.png",
+   900,
+   628,
+   24,
+   34
+  ]
+ ]
+}

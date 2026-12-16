@@ -245,6 +245,17 @@ def passaggio(ok):
     return bool(vis[b:d, a:c_].any())
 
 
+def apri(ok, lato, y0, y1, largo=26):
+    """il bordo della mappa si apre fra y0 e y1: dove Lei arriva a largo pixel dal bordo, arriva fino al bordo (verso
+    la zona accanto: le pozze a destra verso la pianura, pianura_salita.py)"""
+    ok = ok.copy()
+    if lato == 'destra':
+        ok[y0:y1, W - largo:] = ok[y0:y1, W - largo - 1][:, None]
+    else:
+        ok[y0:y1, :largo] = ok[y0:y1, largo][:, None]
+    return ok
+
+
 def principale(ok):
     """dove si cammina, solo dove Lei arriva coi piedi dal pezzo piu' grande: niente tasche dove, entrando da un'altra
     zona, resterebbe chiusa (Bru: "tornando indietro spesso si rimane bloccati")"""
@@ -325,6 +336,7 @@ def main(disegno, anteprima=None):
     ok |= pozza & stringi(pozza | ok, 2)
     buchi = pol & ~ok
     ok |= buchi & pezzetti(buchi, 150)              # i bastoncini nell'acqua: si guadano (Bru: "non riesco a passare")
+    ok = apri(ok, 'destra', 250, H)                 # a destra la pianura (pianura_salita.py)
     ok = principale(ok)
     passa = passaggio(ok)
     cammino[:] = 0

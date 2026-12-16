@@ -1,0 +1,57 @@
+{
+ "_nota": "La pianura, ricalcata dal disegno di Bru da strumenti/livelli/pianura_salita.py: a sinistra la palude continua dalle pozze (il bosco, la terra bagnata, l'acqua che si guada), in mezzo il prato, a destra i terrazzi della collina; di la' la salita.",
+ "nome": "La pianura",
+ "partenza": [
+  60,
+  520
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "stanze": [
+  {
+   "nome": "La palude",
+   "rett": [
+    0,
+    150,
+    680,
+    420
+   ]
+  },
+  {
+   "nome": "Verso la salita",
+   "rett": [
+    1100,
+    440,
+    1280,
+    640
+   ]
+  },
+  {
+   "nome": "La pianura",
+   "rett": [
+    0,
+    0,
+    1280,
+    640
+   ]
+  }
+ ],
+ "mappa": "pianura.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "pianura_pezzi.json",
+ "passi": "pianura_passi.png",
+ "prato": "pianura_prato.png",
+ "fiori": "pianura_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  640
+ ],
+ "guado": "pianura_guado.png",
+ "vita": "pianura_vita.json"
+}

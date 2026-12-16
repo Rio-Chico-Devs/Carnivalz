@@ -1,0 +1,46 @@
+{
+ "_nota": "La salita, ricalcata dal disegno di Bru da strumenti/livelli/pianura_salita.py: il sentiero di terra sale coi gradini fra i terrazzi della collina, dal prato in basso fino in alto a sinistra (di la' la cima, quando c'e' il disegno).",
+ "nome": "La salita",
+ "partenza": [
+  60,
+  590
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "stanze": [
+  {
+   "nome": "Il sentiero",
+   "rett": [
+    0,
+    40,
+    880,
+    500
+   ]
+  },
+  {
+   "nome": "La salita",
+   "rett": [
+    0,
+    0,
+    1280,
+    640
+   ]
+  }
+ ],
+ "mappa": "salita.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "salita_pezzi.json",
+ "passi": "salita_passi.png",
+ "prato": "salita_prato.png",
+ "fiori": "salita_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  640
+ ]
+}
