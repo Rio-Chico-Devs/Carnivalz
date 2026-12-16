@@ -1816,11 +1816,23 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   function preparaFiori() {
     FIORI.lista = D.fiori && Z.fiori ? Z.fiori.map(([x, y, s], i) => ({ x, y, s, fase: rnd(i, 7, 3) * 2 * Math.PI, p: 0, v: 0 })) : [];
   }
+  const VENTO_N = [-VENTO_U[1], VENTO_U[0]];             // di traverso al vento
+  const SENO = new Float32Array(1024);                   // il seno a tabella (le ondate costano poco)
+  for (let i = 0; i < 1024; i++) SENO[i] = Math.sin(2 * Math.PI * i / 1024);
+  const seno = (giri) => SENO[(Math.floor(giri * 1024) % 1024 + 1024) % 1024];
+  // l'ondata in un punto: d quanto e' avanti nel verso del vento, p quanto e' di traverso. La cresta passa ogni 230 px;
+  // il suo fronte non e' una riga dritta ma si piega (due pieghe lente che scorrono anche loro), e la forza va a
+  // chiazze: folate lungo il vento e di traverso. Fiori e prato usano la stessa
+  const ONDATA = new Float32Array(2);
+  function ondata(d, p, t) {
+    const dd = d + 26 * seno(p / 410 + t / 23) + 11 * seno(p / 157 - t / 31);
+    ONDATA[0] = 0.5 + 0.5 * seno(dd / 230 - t / 2.9);
+    ONDATA[1] = 0.55 + 0.45 * (0.5 + 0.5 * (0.65 * seno(d / 610 - t / 7.7 + 0.207) + 0.35 * seno(p / 530 + d / 1400 - t / 19)));
+    return ONDATA;
+  }
   function piegaVento(f, t) {
-    const d = f.x * VENTO_U[0] + f.y * VENTO_U[1];                 // quanto e' avanti nel verso del vento
-    const onda = 0.5 + 0.5 * Math.sin(2 * Math.PI * (d / 230 - t / 2.9));
-    const forza = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(2 * Math.PI * (d / 610 - t / 7.7) + 1.3));
-    return -0.4 + 2.4 * forza * onda + 0.25 * Math.sin(2 * Math.PI * t / 0.9 + f.fase);
+    const o = ondata(f.x * VENTO_U[0] + f.y * VENTO_U[1], f.x * VENTO_N[0] + f.y * VENTO_N[1], t);
+    return -0.4 + 2.4 * o[1] * o[0] + 0.25 * Math.sin(2 * Math.PI * t / 0.9 + f.fase);
   }
   // ---------------------------------------------------------------- il vento sul prato
   // Bru: "un effetto prateria: quando passa il vento scintilla il prato nella direzione del vento"; poi: "puoi
@@ -1832,10 +1844,13 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   // chiare fanno il lampo. Ogni foglia ha la sua soglia e il suo tremito, cosi' la fascia di luce e' fatta di foglie
   // che si accendono e si spengono. Sotto l'ombra di una nuvola il sole non c'e': niente lampi. Sulle strade, sulle
   // lastre, nell'acqua, sotto le cose in piedi: niente (non e' prato, o lo coprono)
-  const PRATERIA = { on: true, accesi: 0 };
-  const SENO = new Float32Array(1024);                   // il seno a tabella (le ondate costano poco)
-  for (let i = 0; i < 1024; i++) SENO[i] = Math.sin(2 * Math.PI * i / 1024);
-  const seno = (giri) => SENO[(Math.floor(giri * 1024) % 1024 + 1024) % 1024];
+  // Poi (dicembre 2026, "lavoriamo ancora di piu' sullo scintillio"): ogni foglia passa a gradini (accesa, poi piegata
+  // di un pixel sottovento, poi il lampo, e indietro), cosi' non sfarfalla; il pixel che lascia scoperto prende il
+  // colore che aveva a monte, come se l'erba scorresse. All'ombra delle nuvole si piega senza accendersi. Nel cuore
+  // della cresta, al sole, qualche foglia fa la scintilla: un punto, una crocetta, un punto.
+  const PRATERIA = { on: true, accesi: 0, scintille: 0 };
+  const PIEGA = [Math.round(VENTO_U[0]), Math.round(VENTO_U[1])];  // di quanto si sposta la foglia piegata
+  const SCINTILLA = 0.05;                                // quante foglie del cuore della cresta scintillano (a turno)
   let FILI = null;
   const lampi = document.createElement("canvas"), lctx = lampi.getContext("2d");
   let lampiDati = null, lampiPx = null;
@@ -1846,7 +1861,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (q.fili !== undefined) return q.fili;
     if (!q.prato || !q.mappaPx) return (q.fili = null);
     const W = q.PW, H = q.prato.length / W, N = W * H, chiaro = RAMPA.length - 1;
-    const luce = RAMPA[chiaro], LAMPO = luce.map((v) => Math.round(v + (255 - v) * 0.38));
+    const luce = RAMPA[chiaro], CALDO = [255, 246, 200];   // il lampo e la scintilla vanno verso il sole, un po' caldi
+    const LAMPO = luce.map((v, i) => Math.round(v + (CALDO[i] - v) * 0.4));
+    const BRACCIA = luce.map((v, i) => Math.round(v + (CALDO[i] - v) * 0.6));
+    const SCINT = [250, 250, 226];
     const giro = new Int32Array(N).fill(-1);             // a quale pezzetto e' gia' stato visto il pixel
     const pila = new Int32Array(64), pezzo = new Int32Array(64);
     const foglie = [];
@@ -1891,9 +1909,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const cx = ax / nk, cy = ay / nk;
       // in ombra (attorno lo scuro o il fondo) si accendono di meno: la soglia sale
       const ombra = bg <= 1 ? 0.3 : bg === 2 ? 0.12 : 0;
-      foglie.push({ y: Math.round(cy), x: Math.round(cx), px: Array.from(pezzo.subarray(0, nk)),
-        d: (cx + LX0) * VENTO_U[0] + (cy + LY0) * VENTO_U[1], s: Math.min(0.97, 0.04 + ombra + 0.45 * caso()),
-        f: caso(), c1: chiaveColore(RAMPA[acceso]), c2: chiaveColore(acceso === chiaro ? LAMPO : RAMPA[Math.min(chiaro, acceso + 1)]) });
+      foglie.push({ y: Math.round(cy), x: Math.round(cx), px: Array.from(pezzo.subarray(0, nk)), c0: col, sole: bg >= 3,
+        d: (cx + LX0) * VENTO_U[0] + (cy + LY0) * VENTO_U[1], p: (cx + LX0) * VENTO_N[0] + (cy + LY0) * VENTO_N[1],
+        s: Math.min(0.97, 0.04 + ombra + 0.45 * caso()),
+        f: caso(), bgc: chiaveColore(RAMPA[bg]), c1: chiaveColore(RAMPA[acceso]), c2: chiaveColore(acceso === chiaro ? LAMPO : RAMPA[Math.min(chiaro, acceso + 1)]) });
     }
     foglie.sort((a, b) => a.y - b.y || a.x - b.x);
     const righe = new Int32Array(H + 1);                 // dove comincia ogni riga
@@ -1902,23 +1921,44 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       while (k < foglie.length && foglie[k].y < y) k++;
       righe[y] = k;
     }
-    // i pixel di tutte le foglie in fila (x, y nella mappa), e per ogni foglia dove cominciano
+    // i pixel di tutte le foglie in fila (x, y nella mappa), e per ogni foglia dove cominciano; per la foglia piegata:
+    // se il pixel spostato cade ancora sul prato (PS), e i pixel che lascia scoperti col colore che avevano a monte
+    // (VX, VY, VC; fuori dal prato il colore attorno alla foglia)
+    const [ex, ey] = PIEGA, prato = (x, y) => x >= 0 && y >= 0 && x < W && y < H && q.prato[y * W + x];
     let tot = 0;
     for (const f of foglie) tot += f.px.length;
-    const PX = new Uint16Array(tot), PY = new Uint16Array(tot), inizio = new Int32Array(foglie.length + 1);
+    const PX = new Uint16Array(tot), PY = new Uint16Array(tot), PS = new Uint8Array(tot), inizio = new Int32Array(foglie.length + 1);
+    const VX = [], VY = [], VC = [], vinizio = new Int32Array(foglie.length + 1);
     let t = 0;
     foglie.forEach((f, n) => {
-      inizio[n] = t;
-      for (const i of f.px) { PX[t] = i % W; PY[t] = (i - (i % W)) / W; t++; }
+      inizio[n] = t; vinizio[n] = VX.length;
+      const sua = new Set(f.px);
+      for (const i of f.px) {
+        const x = i % W, y = (i - x) / W;
+        PX[t] = x; PY[t] = y; PS[t] = prato(x + ex, y + ey) ? 1 : 0; t++;
+        if (sua.has(i - ey * W - ex) && x - ex >= 0 && x - ex < W) continue;
+        VX.push(x); VY.push(y);
+        VC.push(prato(x - ex, y - ey) ? q.mappaPx[(y - ey) * W + x - ex] : f.bgc);
+      }
     });
-    inizio[foglie.length] = t;
-    q.fili = { n: foglie.length, H, righe, inizio, PX, PY,
+    inizio[foglie.length] = t; vinizio[foglie.length] = VX.length;
+    q.fili = { n: foglie.length, H, W, prato: q.prato, righe, inizio, PX, PY, PS, vinizio,
+      VX: Uint16Array.from(VX), VY: Uint16Array.from(VY), VC: Uint32Array.from(VC),
+      p: Float32Array.from(foglie.map((f) => f.p)), c0: Uint32Array.from(foglie.map((f) => f.c0)),
+      sole: Uint8Array.from(foglie.map((f) => (f.sole ? 1 : 0))), braccia: chiaveColore(BRACCIA), scint: chiaveColore(SCINT),
       x: Uint16Array.from(foglie.map((f) => f.x)), y: Uint16Array.from(foglie.map((f) => f.y)),
       d: Float32Array.from(foglie.map((f) => f.d)), s: Float32Array.from(foglie.map((f) => f.s)),
       f: Float32Array.from(foglie.map((f) => f.f)), c1: Uint32Array.from(foglie.map((f) => f.c1)),
       c2: Uint32Array.from(foglie.map((f) => f.c2)) };
     return q.fili;
   }
+  function caso2(a, b) {                                 // un numero a caso fisso per (a, b), fra 0 e 1
+    let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  const ACCESE = { k: new Int32Array(4096), c: new Uint32Array(4096), piega: new Uint8Array(4096) };
+  const SCINT = { n: 0, k: new Int32Array(256), fase: new Uint8Array(256) };
   function prateria(g, cx, cy) {
     const F = FILI;
     if (!F) return;
@@ -1928,31 +1968,70 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       lampiPx = new Uint32Array(lampiDati.data.buffer);
     }
     lampiPx.fill(0);
-    // la cresta e' una fascia d'una settantina di pixel che corre col vento (l'onda dei fiori, un poco stretta),
-    // piu' accesa nelle folate; ogni foglia ha un tremito suo (un secondo e mezzo), piu' lento di prima: si accende,
-    // resta un momento, si spegne
+    // per ogni foglia la luce L della cresta che passa (l'ondata, piu' forte nelle folate) e la sua soglia s: sopra s si
+    // accende, sopra s + 0.08 si piega di un pixel sottovento, sopra s + 0.26 fa il lampo (con un piccolo tremito
+    // suo), e cosi' indietro quando la cresta se ne va
     const t = FIORI.t, y0 = Math.max(0, cy - LY0 - 12), y1 = Math.min(F.H, cy - LY0 + gh + 13);
-    const ta = t / 2.9, tb = t / 7.7 - 1.3 / (2 * Math.PI), tc = t / 1.5;
     const nuvole = LUCI.on && IM.nuvole && !Z.grotta;
-    let accesi = 0;
+    const [ex, ey] = PIEGA, ox = LX0 - cx, oy = LY0 - cy;
+    const metti = (x, y, c) => { if (x >= 0 && y >= 0 && x < gw && y < gh) lampiPx[y * gw + x] = c; };
+    let n = 0;
     for (let k = F.righe[y0]; k < F.righe[y1]; k++) {
-      const xc = F.x[k] + LX0 - cx;
+      const xc = F.x[k] + ox;
       if (xc < -12 || xc >= gw + 12) continue;
-      const onda = 0.5 + 0.5 * seno(F.d[k] / 230 - ta);
+      const d = F.d[k], p = F.p[k];
+      const dd = d + 26 * seno(p / 410 + t / 23) + 11 * seno(p / 157 - t / 31);
+      const onda = 0.5 + 0.5 * seno(dd / 230 - t / 2.9);
       if (onda < 0.45) continue;
-      const folata = 0.5 + 0.5 * seno(F.d[k] / 610 - tb);
-      const v = onda * onda * (0.55 + 0.45 * folata) * (0.85 + 0.25 * seno(tc + F.f[k]));
-      if (v <= F.s[k]) continue;
-      if (nuvole && inNuvola(F.x[k] + LX0, F.y[k] + LY0)) continue;    // all'ombra della nuvola niente sole
-      const c = v > F.s[k] + 0.28 ? F.c2[k] : F.c1[k];
-      for (let q = F.inizio[k]; q < F.inizio[k + 1]; q++) {
-        const x = F.PX[q] + LX0 - cx, y = F.PY[q] + LY0 - cy;
-        if (x < 0 || y < 0 || x >= gw || y >= gh) continue;
-        lampiPx[y * gw + x] = c;
+      const forza = 0.55 + 0.45 * (0.5 + 0.5 * (0.65 * seno(d / 610 - t / 7.7 + 0.207) + 0.35 * seno(p / 530 + d / 1400 - t / 19)));
+      const L = 0.85 * onda * onda * forza, sk = F.s[k];
+      if (L <= sk) continue;
+      const piega = L > sk + 0.08;
+      let c;
+      if (nuvole && inNuvola(F.x[k] + LX0, F.y[k] + LY0)) {   // all'ombra della nuvola niente sole: si piega e basta
+        if (!piega) continue;
+        c = F.c0[k];
+      } else {
+        c = L + 0.05 * seno(t / 0.8 + F.f[k]) > sk + 0.26 ? F.c2[k] : F.c1[k];
+        if (F.sole[k] && L > sk + 0.34) {
+          const u = t / 0.27 + F.f[k] * 7, turno = Math.floor(u);
+          if (caso2(k, turno) < SCINTILLA && SCINT.n < 256) {
+            SCINT.k[SCINT.n] = k; SCINT.fase[SCINT.n] = Math.min(2, Math.floor((u - turno) * 3)); SCINT.n++;
+          }
+        }
       }
-      accesi++;
+      if (n === ACCESE.k.length) {                       // tante foglie accese: piu' posto
+        const m = 2 * n, kk = new Int32Array(m), cc = new Uint32Array(m), pp = new Uint8Array(m);
+        kk.set(ACCESE.k); cc.set(ACCESE.c); pp.set(ACCESE.piega);
+        ACCESE.k = kk; ACCESE.c = cc; ACCESE.piega = pp;
+      }
+      ACCESE.k[n] = k; ACCESE.c[n] = c; ACCESE.piega[n] = piega ? 1 : 0; n++;
     }
-    PRATERIA.accesi = accesi;
+    // prima i pixel lasciati scoperti dalle foglie piegate, poi le foglie (cosi' una foglia non copre la vicina)
+    for (let i = 0; i < n; i++) {
+      if (!ACCESE.piega[i]) continue;
+      const k = ACCESE.k[i];
+      for (let v = F.vinizio[k]; v < F.vinizio[k + 1]; v++) metti(F.VX[v] + ox, F.VY[v] + oy, F.VC[v]);
+    }
+    for (let i = 0; i < n; i++) {
+      const k = ACCESE.k[i], c = ACCESE.c[i], pg = ACCESE.piega[i];
+      for (let q = F.inizio[k]; q < F.inizio[k + 1]; q++) {
+        if (pg && !F.PS[q]) continue;
+        metti(F.PX[q] + ox + (pg ? ex : 0), F.PY[q] + oy + (pg ? ey : 0), c);
+      }
+    }
+    // le scintille sopra a tutto: un punto, una crocetta, un punto
+    for (let i = 0; i < SCINT.n; i++) {
+      const k = SCINT.k[i], fase = SCINT.fase[i], x = F.x[k] + ox + ex, y = F.y[k] + oy + ey;
+      if (fase === 1) {
+        for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const mx = F.x[k] + ex + a, my = F.y[k] + ey + b;
+          if (mx >= 0 && my >= 0 && mx < F.W && my < F.H && F.prato[my * F.W + mx]) metti(x + a, y + b, F.braccia);
+        }
+        metti(x, y, F.scint);
+      } else metti(x, y, fase === 0 ? F.braccia : F.scint);
+    }
+    PRATERIA.accesi = n; PRATERIA.scintille = SCINT.n; SCINT.n = 0;
     lctx.putImageData(lampiDati, 0, 0);
     g.drawImage(lampi, 0, 0);
   }
