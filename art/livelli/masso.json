@@ -1,5 +1,5 @@
 {
- "_nota": "La scena del masso gigante, fatta da strumenti/livelli/scene_pianure.py: la strada sale dall'albero verso il bivio; accanto, sulla piattaforma tonda (ci si sale dalla scaletta), il cratere col masso spaccato, che e' una capsula da trasporto caduta dallo spazio, e le due fiale.",
+ "_nota": "La scena del masso gigante: la strada sale dall'albero verso il bivio; accanto, nella radura di terra (ricalcata dal disegno di Bru da strumenti/livelli/cratere_bru.py), il cratere col masso spaccato, che e' una capsula da trasporto caduta dallo spazio, e le due fiale.",
  "nome": "Il masso gigante",
  "mappa": "masso.png",
  "scala": 1,

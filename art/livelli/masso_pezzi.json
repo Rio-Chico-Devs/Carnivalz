@@ -1,5 +1,5 @@
 {
- "_nota": "Scritto da strumenti/livelli/scene_pianure.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. I sassi che levitano li mette strumenti/livelli/sassi_volanti.py.",
+ "_nota": "Scritto da strumenti/livelli/scene_pianure.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. I sassi che levitano li mette strumenti/livelli/sassi_volanti.py. Il cratere e la meteora li rifa' strumenti/livelli/cratere_bru.py (dal disegno di Bru).",
  "pezzi": [
   [
    "pezzi/piante138/albero_alto_138.png",
@@ -63,13 +63,6 @@
    330,
    32,
    44
-  ],
-  [
-   "pezzi/pianure/cratere.png",
-   880,
-   330,
-   92,
-   110
   ],
   [
    "pezzi/pianure/fiala_2.png",
@@ -196,6 +189,13 @@
    300,
    33,
    86
+  ],
+  [
+   "pezzi/pianure/meteora_bru.png",
+   883,
+   290,
+   47,
+   68
   ]
  ]
 }
