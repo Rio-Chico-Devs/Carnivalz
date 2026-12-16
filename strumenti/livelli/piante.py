@@ -31,7 +31,7 @@ import numpy as np
 # Bru (1 dicembre, con gli alberi ricalcati dall'immagine 138): "rendere la scala di verde degli alberi piu' simile
 # alla scala di verde terreno": i cinque verdi del prato (prato.TINTE['A']: l'ombra fonda, lo scuro, il medio, la
 # base, la luce) e sotto due scuri sulla stessa curva (la tinta che gira verso il verde acqua), per i contorni
-CHIOMA = [(6, 35, 25), (15, 57, 39), (30, 84, 53), (59, 121, 67), (93, 155, 85), (133, 194, 100), (159, 228, 129)]
+CHIOMA = [(6, 35, 25), (15, 57, 39), (50, 90, 29), (76, 125, 45), (93, 146, 55), (127, 174, 69), (153, 196, 87)]
 # il tronco (Bru: "dobbiamo migliorare i tronchi degli alberi a livello di colori"): prima i colori degli esempi 110,
 # viola, magenta e cremisi; ora un marrone caldo, con l'ombra appena fredda (bruno-viola, mai viola acceso) e la luce
 # che tira al nocciola

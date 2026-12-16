@@ -33,6 +33,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import scene_pianure as sp        # noqa: E402
 import pozze as pz                # noqa: E402
+import erba_collina                # noqa: E402
 
 LIV = sp.LIV
 REPO = os.path.abspath(os.path.join(QUI, '..', '..'))
@@ -224,6 +225,7 @@ def scrivi(out, c, R, cratere):
 
 def main(percorso, anteprima=None):
     vecchia = np.asarray(Image.open(io.BytesIO(dal_git('masso.png'))).convert('RGB'))
+    vecchia = erba_collina.ricolora(vecchia)          # il prato di BASE coi toni di oggi (erba_collina.py)
     segni = []
     p4, _ = sp._prato.prato(H, W, seme=sp.config_masso()['seme'], tav=sp.PRATO, fiori=segni)
     prato = np.rint(p4[3]).astype(np.uint8)

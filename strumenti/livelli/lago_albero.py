@@ -567,8 +567,8 @@ BAGNATI = {'pezzi/pianure/masso_bagnato.png': ('pezzi/pasto/fusi/sasso_2.png', T
            'pezzi/pianure/sporgenza_bagnata_1.png': ('pezzi/pasto/fusi/sassolino_3.png', True, False),
            'pezzi/pianure/sporgenza_bagnata_2.png': ('pezzi/pasto/fusi/sassolino_2.png', False, False)}
 OMBRA_ROCCIA = (73, 106, 104)
-CONTORNO_PRATO, CONTORNO_LAGO = (30, 84, 53), (46, 115, 162)
-ERBA = [(59, 121, 67), (133, 194, 100), (93, 155, 85)]
+CONTORNO_PRATO, CONTORNO_LAGO = (50, 90, 29), (46, 115, 162)
+ERBA = [(76, 125, 45), (127, 174, 69), (93, 146, 55)]
 ACQUA_CHIARA = (120, 196, 186)
 MUSCHIO = [(209, 218, 123), (164, 189, 98), (109, 160, 103), (73, 106, 104)]   # luce, chiaro, medio, ombra
 

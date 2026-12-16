@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v115).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v116).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -188,6 +188,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   have no panels in the demo and do the game's refusal shake. Font: `font_pausa.py` makes `pausa_titolo.ttf` (the
   game's Archivo at wght 820 / wdth 86, subset; OFL in `OFL-Archivo.txt`), embedded by `costruisci.py`. Test hooks:
   `provaErba.menu` (`apri`, `chiudi`, `avanti(ms)`, `fuoco(i)`, `premi(i)`, `voci()`, `misure()`, `font()`).
+- Grass colours (v116, Bru: "possiamo usare i colori dell'erba della collina per la nostra erba?"): `erba_collina.py`
+  swapped the 5 prato tones (`prato.TINTE['A']`) for the hill drawing's grass tones in every map, the apparition atlas,
+  the grass-edged pieces, fiori, lago_bru and the code (not cave crystals, lilies, `cratere.png`). Idempotent: rerun it
+  after any generator that starts from old committed maps (cratere_bru.py already recolours its BASE map).
 - Grass wind sparkle (`prateria` in `modello.html`): keep the v107 one (the small grass leaves light one step as the
   wind crest passes). Tried and rejected in December 2026: v108 (leaves in steps, leaning 1 px, curved fronts, glints;
   commit 07236b5, about 1.5 ms more per frame) and v109 (all grass one tone lighter in the crest core, commit
@@ -219,7 +223,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108-v110 grass sparkle
   changes rejected, v111 = v107; v112 Lei's appearance; v113 smoother, stronger flash
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
-  shakes before the twist, view at 1x at the start; v115 the game's pause menu; no feedback yet. Some refilled water in the
+  shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
