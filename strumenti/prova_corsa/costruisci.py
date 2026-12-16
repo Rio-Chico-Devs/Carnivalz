@@ -256,6 +256,9 @@ dati['fiori'] = {'img': uri(os.path.join(LIV, 'terreni', 'fiori.png')), 'w': _fj
 _P = TINTE['A']
 dati['erba'] = {'rampa': [_P[k] for k in ('profondo', 'scuro', 'medio', 'base', 'luce')],
                 'fiori': [_P['petalo'], _P['cuore']]}
+# il menu di pausa: il titolo del gioco a misure fisse (font_pausa.py; licenza OFL-Archivo.txt)
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pausa_titolo.ttf'), 'rb') as f:
+    dati['pausaFont'] = 'data:font/ttf;base64,' + base64.b64encode(f.read()).decode('ascii')
 print('appoggi', dati['appoggi'])
 testo = json.dumps(dati, ensure_ascii=False, separators=(',', ':'))
 assert '</' not in testo

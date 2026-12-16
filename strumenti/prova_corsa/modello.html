@@ -162,6 +162,28 @@ kbd {
   -webkit-tap-highlight-color: transparent;
 }
 .croce button.premuto { background: var(--croce-premuto); }
+/* la pausa: il menu del gioco sopra il campo (PAUSA nello script), e il suo tasto sul telefono */
+.campo canvas.pausa { z-index: 4; image-rendering: auto; touch-action: none; cursor: default; }
+.tasto-pausa {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--croce-bordo);
+  border-radius: 12px;
+  background: var(--croce-fondo);
+  color: var(--croce-segno);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.tasto-pausa svg { width: 20px; height: 20px; pointer-events: none; }
+@media (pointer: coarse) { .tasto-pausa { display: grid; } }
+.tocco .tasto-pausa { display: grid; }
 .solo-tocco { display: none; }
 @media (pointer: coarse) {
   .croce { display: grid; }
@@ -228,8 +250,8 @@ kbd {
 <main class="pagina">
   <h1>Prova corsa</h1>
   <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, o si mette in posa JoJo con l'aura. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: il sole ci luccica sopra e i luccichii vanno piano a valle, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.<br>
-    <span class="solo-tastiera"><kbd>frecce</kbd> o <kbd>WASD</kbd> per correre.</span>
-    <span class="solo-tocco">Tieni premuti i tasti sul prato per correre.</span></p>
+    <span class="solo-tastiera"><kbd>frecce</kbd> o <kbd>WASD</kbd> per correre, <kbd>Esc</kbd> per la pausa.</span>
+    <span class="solo-tocco">Tieni premuti i tasti sul prato per correre; il tasto in alto a destra mette in pausa.</span></p>
 
   <div class="campo" id="campo" tabindex="0" aria-label="Il ruscello di Radenna: clicca e usa le frecce per far correre Lei">
     <canvas id="tela"></canvas>
@@ -241,6 +263,7 @@ kbd {
       <button type="button" data-d="destra" aria-label="Destra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" data-d="giu" aria-label="Giù"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
+    <button type="button" class="tasto-pausa" id="tastoPausa" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
   </div>
   <div class="stato" id="stato" aria-live="off"></div>
 
@@ -2692,12 +2715,513 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     return TRANS.fase === "esce" ? f : 1 - f;
   }
 
+  // ---------------------------------------------------------------- la pausa: il menu classico del gioco
+  // Bru: "can we implement the pause menu?", "it has to open the classic menu of the game", e il menu del gioco non
+  // si tocca. E' il menu di pausa di Godot rifatto qui com'e', nelle sue misure (1280x720, scalato sul campo; se il
+  // campo e' piu' alto il foglio si allunga, come "expand"): scripts/Pausa.gd (istantanea sfocata, velo, colonna,
+  // voci, cascata), Quinte.gd (il foglio arancio del manifesto, i tre fogli obliqui, il retino, la parola grande),
+  // VoceMenu.gd (la lastra nera storta che si srotola, il triangolo, lo scivolo, la gelatina, il lampo, la scossa del
+  // rifiuto), Cartiglio.gd (PAUSA e i Tazo), IconaMessaggi.gd, Schegge.gd, Movimento.gd e data/stile.json (curve,
+  // durate, molle, colori, misure), Sintesi.gd (i suoni). Esc apre e chiude (sul telefono il tasto in alto a destra);
+  // il gioco si ferma. Riprendi chiude; le altre voci qui non hanno i loro pannelli e fanno il rifiuto del gioco.
+  const PAUSA = (() => {
+    const W0 = 1280, H0 = 720;
+    const C = { bordo: [11, 9, 8], testo: [236, 230, 223], acceso: [216, 207, 199], accento: [244, 147, 27],
+      scuro: [201, 111, 18], retino: [222, 134, 25] };      // retino: il manifesto scurito del 9% (Color.darkened)
+    const rgba = (c, a) => "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+    const INCLINA = -3.5 * Math.PI / 180;                  // inclinazione_nastro
+    const DUR = { sfioro: 0.11, uscita: 0.15, voce: 0.15, entrata: 0.24 };
+    const CURVE = { entrata: [0.05, 0.7, 0.1, 1], uscita: [0.3, 0, 0.8, 0.15] };
+    function bezier(x1, y1, x2, y2, u) {                    // Movimento.bezier: la x data, la y della curva
+      if (u <= 0) return 0;
+      if (u >= 1) return 1;
+      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+      const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t;
+      let t = u;
+      for (let i = 0; i < 8; i++) {
+        const e = X(t) - u;
+        if (Math.abs(e) < 1e-6) return Y(t);
+        const d = (3 * ax * t + 2 * bx) * t + cx;
+        if (Math.abs(d) < 1e-6) break;
+        t -= e / d;
+      }
+      let lo = 0, hi = 1;
+      t = u;
+      for (let i = 0; i < 40; i++) {
+        const x = X(t);
+        if (Math.abs(x - u) < 1e-6) break;
+        if (x < u) lo = t; else hi = t;
+        t = (lo + hi) / 2;
+      }
+      return Y(t);
+    }
+    const curva = (n, u) => bezier(CURVE[n][0], CURVE[n][1], CURVE[n][2], CURVE[n][3], u);
+    function Molla(rigidita, smorzamento) {                 // Movimento.Molla: la soluzione esatta della molla smorzata
+      this.k = rigidita; this.z = smorzamento; this.v = 0; this.meta = 0; this.vel = 0;
+    }
+    Molla.prototype.salta = function (v) { this.v = v; this.meta = v; this.vel = 0; };
+    Molla.prototype.passo = function (dt) {
+      if (Math.abs(this.v - this.meta) < 0.001 && Math.abs(this.vel) < 0.01) { this.v = this.meta; this.vel = 0; return; }
+      if (dt <= 0) return;
+      const w = Math.sqrt(this.k), z = this.z, x0 = this.v - this.meta, v0 = this.vel;
+      let x, v;
+      if (z < 1 - 1e-5) {
+        const wd = w * Math.sqrt(1 - z * z), e = Math.exp(-z * w * dt), c = Math.cos(wd * dt), s = Math.sin(wd * dt);
+        const b = (v0 + z * w * x0) / wd;
+        x = e * (x0 * c + b * s);
+        v = -z * w * x + e * wd * (b * c - x0 * s);
+      } else if (z <= 1 + 1e-5) {
+        const e = Math.exp(-w * dt), b = v0 + w * x0;
+        x = (x0 + b * dt) * e;
+        v = (v0 - w * b * dt) * e;
+      } else {
+        const r = Math.sqrt(z * z - 1), r1 = -w * (z - r), r2 = -w * (z + r), c2 = (v0 - r1 * x0) / (r2 - r1), c1 = x0 - c2;
+        x = c1 * Math.exp(r1 * dt) + c2 * Math.exp(r2 * dt);
+        v = c1 * r1 * Math.exp(r1 * dt) + c2 * r2 * Math.exp(r2 * dt);
+      }
+      this.v = this.meta + x; this.vel = v;
+    };
+    const elastico = (u) => u <= 0 ? 0 : u >= 1 ? 1 : Math.pow(2, -10 * u) * Math.sin((u * 10 - 0.75) * 2 * Math.PI / 3) + 1;
+    function battito(t) {                                   // la gelatina: +8% in 0,05 s, ritorno elastico in 0,45 s
+      if (t <= 0) return 0;
+      if (t < 0.05) return 0.08 * t / 0.05;
+      const u = (t - 0.05) / 0.45;
+      return u >= 1 ? 0 : 0.08 * (1 - elastico(u));
+    }
+    const GELATINA = 0.55, SCOSSA = 0.3, LAMPO = 0.07;
+    const scossa = (t) => (t <= 0 || t >= SCOSSA) ? 0 : 8 * Math.exp(-13 * t) * Math.sin(2 * Math.PI * 18 * t);
+
+    // i suoni dell'interfaccia (Sintesi.interfaccia): toni sintetizzati, 22050 Hz
+    const SUONI = { sfioro: [1500, 0.028, "quadra", 110, 0.08, 1900], pressione: [520, 0.09, "triangolo", 32, 0.28, 700],
+      rifiuto: [220, 0.16, "quadra", 26, 0.22, 160], apertura: [240, 0.16, "sega", 16, 0.16, 780],
+      chiusura: [700, 0.11, "sega", 22, 0.14, 220] };
+    let audio = null, ultimoSfioro = -1;
+    const suoni = {}, lettori = { sfx: null, tocco: null };
+    function onda(forma, f) {
+      f -= Math.floor(f);
+      if (forma === "quadra") return f < 0.5 ? 1 : -1;
+      if (forma === "sega") return 2 * f - 1;
+      if (forma === "triangolo") return 4 * Math.abs(f - 0.5) - 1;
+      return Math.sin(f * 2 * Math.PI);
+    }
+    function suona(gesto) {
+      try {
+        const lettore = gesto === "sfioro" ? "tocco" : "sfx";
+        if (lettore === "tocco") {                          // due sfiori piu' vicini di 0,03 s: uno solo
+          const ora = performance.now() / 1000;
+          if (ultimoSfioro >= 0 && ora - ultimoSfioro < 0.03) return;
+          ultimoSfioro = ora;
+        }
+        if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === "suspended") audio.resume();
+        if (!suoni[gesto]) {
+          const [alt, dur, forma, dec, amp, fin] = SUONI[gesto], R = 22050, n = Math.max(1, Math.floor(dur * R));
+          const b = audio.createBuffer(1, n, R), d = b.getChannelData(0);
+          let fase = 0;
+          for (let i = 0; i < n; i++) {
+            const a = i / n;
+            fase += (alt + (fin - alt) * a) / R;
+            const inv = Math.exp(-a * dec * dur) * Math.min(i / Math.max(R * 0.002, 1), 1);
+            d[i] = lim(onda(forma, fase) * inv * amp, -1, 1);
+          }
+          suoni[gesto] = b;
+        }
+        if (lettori[lettore]) try { lettori[lettore].stop(); } catch (e) { /* gia' finito */ }
+        const s = audio.createBufferSource();
+        s.buffer = suoni[gesto];
+        s.connect(audio.destination);
+        s.start();
+        lettori[lettore] = s;
+      } catch (e) { /* senza audio: in silenzio */ }
+    }
+
+    // il carattere: il titolo del gioco a wght 820 / wdth 86 (font_pausa.py); hhea 878 / 210 su 1000
+    const FONT = "PausaTitolo";
+    let fontPronto = false;
+    if (D.pausaFont && window.FontFace) {
+      new FontFace(FONT, "url(" + D.pausaFont + ")").load()
+        .then((f) => { document.fonts.add(f); fontPronto = true; if (S.visibile) impagina(); }).catch(() => {});
+    }
+    const sopra = (px) => Math.ceil(0.878 * px), sotto = (px) => Math.ceil(0.21 * px);
+    const font = (px) => px + "px " + FONT + ", Impact, 'Arial Narrow', sans-serif";
+
+    const foglio = document.createElement("canvas");
+    foglio.className = "pausa";
+    foglio.hidden = true;
+    const pg = foglio.getContext("2d");
+    const foto = document.createElement("canvas");          // l'istantanea della scena, ridotta a 1/10
+    let W = W0, H = H0, K = 1, DPR = 1, fotoW = 1, fotoH = 1;
+    const S = { aperta: false, visibile: false, t: 0, chiusa: -1, velo: 0, veloDa: 0, colonna: 1, fuoco: -1,
+      giu: -1, tasto: -1, mv: 8, testata: null };
+    const VOCI = [["Riprendi", true], null, ["Storico dei dialoghi"], ["Data pad"], ["Zaino"], null,
+      ["Crescita"], ["Personaggio e squadra"], ["Opzioni"], null, ["Torna al menu principale"]];
+    const VV = VOCI.filter(Boolean).map(([testo, funziona]) => ({ testo: testo.toUpperCase(), funziona: !!funziona,
+      x: 90, y: 0, w: 0, h: 0, larga: 0, ritardo: 0, orologio: -1, entrata: 1, accesa: new Molla(1400, 0.9),
+      tinta: new Molla(3800, 1.0), premuta: -1, rifiutata: -1, lampo: 0 }));
+    const RISORSE = "TAZO 0   ·   LV 1";                 // all'inizio: GameState.tazo 0, livello 1
+    const schegge = [];
+
+    function misuraFoglio() {
+      const r = campo.getBoundingClientRect();
+      DPR = window.devicePixelRatio || 1;
+      const cw = Math.max(1, r.width), ch = Math.max(1, r.height);
+      K = Math.min(cw / W0, ch / H0);
+      W = cw / K; H = ch / K;
+      foglio.width = Math.max(1, Math.round(cw * DPR));
+      foglio.height = Math.max(1, Math.round(ch * DPR));
+      foglio.style.width = cw + "px";
+      foglio.style.height = ch + "px";
+    }
+    function larghezza(testo, px) { pg.font = font(px); return pg.measureText(testo).width; }
+    // la colonna di Pausa.gd: margini 90/90/50/50, la testata (PAUSA e i Tazo), 8 d'aria, le voci a blocchi
+    // (separazione 14, e uno stacco di 1 fra i blocchi); se non ci sta, prima meno separazione, poi meno margini
+    function impagina() {
+      const hT = sopra(45) + sotto(45) + 16, hR = sopra(26) + sotto(26) + 16;
+      const lT = larghezza("PAUSA", 45), lR = larghezza(RISORSE, 26);
+      const T = { largo: lT + 48 + 0.35 * hT, h: hT, lt: lT, wR: lR + 48 + 0.35 * hR + 7, hR, lr: lR };
+      const rigaH = Math.max(hT + 6, hR + 6);
+      let mv = 8;
+      const altezze = () => [rigaH, 8].concat(VOCI.map((v) => v ? sopra(31) + sotto(31) + 2 * mv : 1));
+      let hh = altezze(), sep = 14;
+      const posto = H - 50 - 12, somma = (s) => hh.reduce((a, b) => a + b, 0) + s * (hh.length - 1);
+      if (somma(sep) > posto) {
+        const troppo = somma(sep) - posto, nuovo = Math.max(sep - Math.ceil(troppo / (hh.length - 1)), 2);
+        if (troppo - (sep - nuovo) * (hh.length - 1) > 0) { mv = 2; hh = altezze(); }
+        sep = nuovo;
+      }
+      S.mv = mv;
+      let y = 50, k = 0;
+      T.y = y; T.rigaH = rigaH; T.xR = W - 90 - T.wR; T.yR = y + Math.floor((rigaH - (hR + 6)) / 2);
+      y += rigaH + sep + 8 + sep;
+      for (let i = 0; i < VOCI.length; i++) {
+        if (!VOCI[i]) { y += 1 + sep; continue; }
+        const v = VV[k++];
+        v.larga = larghezza(v.testo, 31);
+        v.w = 48 + v.larga + 16;
+        v.h = sopra(31) + sotto(31) + 2 * mv;
+        v.y = y;
+        y += v.h + sep;
+      }
+      S.testata = T;
+    }
+
+    function fotografa() {
+      fotoW = tela.width / DPR; fotoH = tela.height / DPR;      // la tela in pixel css: sta nell'angolo del campo
+      foto.width = Math.max(1, Math.floor(tela.width / 10));
+      foto.height = Math.max(1, Math.floor(tela.height / 10));
+      const f = foto.getContext("2d");
+      f.imageSmoothingEnabled = true;
+      f.drawImage(tela, 0, 0, foto.width, foto.height);
+    }
+
+    function pausabile() { return pronto && !TRANS.fase; }
+    function apri() {
+      if (S.aperta || !pausabile()) return;
+      for (const k in tasti) tasti[k] = false;
+      if (document.activeElement && document.activeElement !== campo) document.activeElement.blur();
+      misuraFoglio();
+      fotografa();
+      impagina();
+      S.aperta = true; S.visibile = true; S.t = 0; S.chiusa = -1; S.velo = 0; S.colonna = 1; S.fuoco = -1; S.giu = -1;
+      // la cascata (Movimento.ritardi_cascata): dopo 0,10 s una voce ogni 0,03, e Riprendi per ultima ma col fuoco
+      let posto = 0;
+      VV.forEach((v, i) => {
+        v.ritardo = i === 0 ? 0.10 + 0.03 * (VV.length - 1) : 0.10 + 0.03 * posto++;
+        v.orologio = 0; v.entrata = 0; v.accesa.salta(0); v.tinta.salta(0); v.premuta = -1; v.rifiutata = -1; v.lampo = 0;
+      });
+      fuoco(0, true);
+      suona("apertura");
+      foglio.hidden = false;
+      disegnaFoglio();
+    }
+    function chiudi() {
+      if (!S.aperta) return;
+      S.aperta = false; S.chiusa = 0; S.veloDa = S.velo;
+      if (S.fuoco >= 0) { VV[S.fuoco].accesa.meta = 0; VV[S.fuoco].tinta.meta = 0; }   // la colonna diventa sorda
+      S.fuoco = -1;
+      suona("chiusura");
+    }
+    function fuoco(i, zitto) {
+      if (i === S.fuoco || i < 0 || i >= VV.length) return;
+      if (S.fuoco >= 0) { VV[S.fuoco].accesa.meta = 0; VV[S.fuoco].tinta.meta = 0; }
+      S.fuoco = i;
+      VV[i].accesa.meta = 1; VV[i].tinta.meta = 1;
+      if (!zitto) suona("sfioro");
+    }
+    function giu(i) { if (VV[i].funziona) VV[i].premuta = 0; }     // le voci che qui non vanno: niente gelatina
+    function premi(i) {
+      const v = VV[i];
+      v.lampo = LAMPO;
+      if (!v.funziona) { suona("rifiuto"); v.rifiutata = 0; return; }
+      suona("pressione");
+      scoppia(v.x + bottoneX(v) + 5 + 15, v.y + Math.floor((v.h - 30) / 2) + 15);
+      chiudi();
+    }
+    function bottoneX(v) {
+      return -48 * (1 - v.entrata) + 16 * v.accesa.v + (v.rifiutata >= 0 ? scossa(v.rifiutata) : 0);
+    }
+    const COLORI_SCHEGGE = [C.accento, C.accento, C.acceso, C.accento, C.bordo, C.acceso, C.accento];
+    function scoppia(x, y) {
+      for (let i = 0; i < 7; i++) {
+        if (schegge.length >= 28) schegge.shift();
+        const verso = INCLINA + (i % 2 === 1 ? Math.PI : 0) + (Math.random() * 2 - 1) * 0.9;
+        const vel = 380 + Math.random() * 260;
+        schegge.push({ x, y, vx: Math.cos(verso) * vel, vy: Math.sin(verso) * vel, angolo: Math.random() * 2 * Math.PI,
+          giro: Math.random() * 28 - 14, lato: 7 + Math.random() * 8, vita: 0.34, colore: COLORI_SCHEGGE[i] });
+      }
+    }
+
+    function avanza(dt) {
+      if (!S.visibile && !schegge.length) return;
+      if (S.visibile) {
+        if (S.chiusa >= 0) {
+          S.chiusa += dt;
+          S.velo = S.veloDa * (1 - curva("uscita", S.chiusa / DUR.uscita));
+          S.colonna = 1 - curva("uscita", S.chiusa / (DUR.entrata * 0.35));
+          if (S.chiusa >= DUR.uscita) S.visibile = false;
+        } else {
+          S.t += dt;
+          S.velo = curva("entrata", S.t / DUR.sfioro);
+        }
+        for (const v of VV) {
+          if (v.orologio >= 0) {
+            v.orologio += dt;
+            const u = lim((v.orologio - v.ritardo) / DUR.voce, 0, 1);
+            v.entrata = curva("entrata", u);
+            if (u >= 1) { v.orologio = -1; v.entrata = 1; }
+          }
+          v.accesa.passo(dt); v.tinta.passo(dt);
+          if (v.premuta >= 0 && (v.premuta += dt) >= GELATINA) v.premuta = -1;
+          if (v.rifiutata >= 0 && (v.rifiutata += dt) >= SCOSSA) v.rifiutata = -1;
+          v.lampo = Math.max(0, v.lampo - dt);
+        }
+      }
+      const frena = Math.exp(-7 * dt);
+      for (const p of schegge) {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= frena; p.vy *= frena; p.angolo += p.giro * dt; p.vita -= dt;
+      }
+      for (let i = schegge.length - 1; i >= 0; i--) if (schegge[i].vita <= 0) schegge.splice(i, 1);
+      disegnaFoglio();
+      if (!S.visibile && !schegge.length) foglio.hidden = true;
+    }
+
+    // ---- il disegno, nelle unita' del gioco (1280x720)
+    function poligono(punti, colore) {
+      pg.fillStyle = colore;
+      pg.beginPath();
+      pg.moveTo(punti[0], punti[1]);
+      for (let i = 2; i < punti.length; i += 2) pg.lineTo(punti[i], punti[i + 1]);
+      pg.closePath();
+      pg.fill();
+    }
+    function arrivo(dopo) {                                  // Quinte.arrivo
+      if (S.chiusa >= 0) return 1 - curva("uscita", S.chiusa / DUR.uscita);
+      return curva("entrata", (S.t - dopo) / DUR.entrata);
+    }
+    const bordo = (y) => W * 0.5 + 0.18 * H * (0.5 - y / H);       // il lato obliquo dei fogli (copre meta')
+    function quinte(a) {
+      pg.fillStyle = rgba(C.accento, arrivo(0) * a);               // il foglio arancio del manifesto
+      pg.fillRect(-48, -48, W + 96, H + 96);
+      // la parola grande, con la sua ombra: 0,36 dell'altezza di 720 (su un campo piu' alto di 16:9, come il telefono
+      // in verticale, il gioco starebbe in un riquadro 16:9; qui il foglio si allunga e la parola resta com'e')
+      const corpo = Math.floor(Math.min(H, W * H0 / W0) * 0.36), q = arrivo(0.06);
+      pg.font = font(corpo);
+      const larga = pg.measureText("PAUSA").width, px = W - larga + 24 + 96 * (1 - q), py = H * 0.93;
+      for (const [d, c] of [[12, C.scuro], [0, C.bordo]]) {
+        pg.save();
+        pg.translate(px + d, py + d);
+        pg.rotate(INCLINA);
+        pg.fillStyle = rgba(c, q * a);
+        pg.fillText("PAUSA", 0, 0);
+        pg.restore();
+      }
+      const FOGLI = [[C.acceso, 26, 0.08], [C.bordo, 14, 0.04], [C.accento, 0, 0]];
+      for (let i = 0; i < FOGLI.length; i++) {
+        const [c, sporge, dopo] = FOGLI[i], dx = -(W * 0.5 + 192) * (1 - arrivo(dopo));
+        poligono([-192 + dx, -48, bordo(-48) + sporge + dx, -48, bordo(H + 48) + sporge + dx, H + 48, -192 + dx, H + 48],
+          rgba(c, a));
+        if (i === FOGLI.length - 1) retino(dx, a);
+      }
+    }
+    function retino(dx, a) {                                 // i puntini che crescono verso il basso a sinistra
+      const passo = 11;
+      pg.fillStyle = rgba(C.retino, a);
+      pg.beginPath();
+      for (let y = H * 0.35, riga = 0; y < H; y += passo * 0.87, riga++) {
+        const fine = bordo(y) - passo;
+        for (let x = riga % 2 === 1 ? passo * 0.5 : 0; x < fine; x += passo) {
+          const q = lim((y / H) * 1.3 - (x / W) * 1.6 - 0.35, 0, 1);
+          if (q <= 0.05) continue;
+          const r = passo * 0.42 * q;
+          pg.moveTo(x + dx + r, y);
+          pg.arc(x + dx, y, r, 0, 2 * Math.PI);
+        }
+      }
+      pg.fill();
+    }
+    function svolta(dopo) { return curva("entrata", (S.chiusa >= 0 ? 1e9 : S.t - dopo) / DUR.voce); }
+    function testata(a) {
+      const T = S.testata;
+      // PAUSA: la fascia nera storta che si srotola, la scritta chiara quando la fascia le passa sotto
+      let s = svolta(0.04);
+      pg.save();
+      pg.translate(90 + T.largo / 2, T.y + T.h / 2);
+      pg.rotate(INCLINA);
+      const ox = -T.largo / 2, oy = -T.h / 2, ob = 0.35 * T.h, fine = Math.max(T.largo * s - ob, 0);
+      if (s > 0) poligono([ox + ob, oy, ox + fine + ob, oy, ox + fine, oy + T.h, ox, oy + T.h], rgba(C.bordo, a));
+      let scritta = lim((s - 0.35) / 0.5, 0, 1);
+      if (scritta > 0) {
+        pg.font = font(45);
+        pg.fillStyle = rgba(C.testo, scritta * a);
+        pg.fillText("PAUSA", ox + 24 + ob * 0.5, oy + T.h / 2 + (sopra(45) - sotto(45)) / 2);
+      }
+      pg.restore();
+      // i Tazo: la pillola dritta che si apre da sinistra
+      s = svolta(0.08);
+      const h = T.hR, largo = Math.max(T.wR * s, h);
+      pg.fillStyle = rgba(C.bordo, a);
+      pg.beginPath();
+      pg.roundRect(T.xR, T.yR, largo, h, h / 2);
+      pg.fill();
+      scritta = lim((s - 0.35) / 0.5, 0, 1);
+      if (scritta > 0) {
+        pg.font = font(26);
+        pg.fillStyle = rgba(C.testo, scritta * a);
+        pg.fillText(RISORSE, T.xR + (T.wR - T.lr) / 2, T.yR + h / 2 + (sopra(26) - sotto(26)) / 2);
+      }
+    }
+    function voce(v, a) {
+      const quanto = v.accesa.v * v.entrata, bx = bottoneX(v), h = v.h;
+      if (quanto > 0.002 || v.lampo > 0) {                   // la lastra: parte 24 prima, arriva in fondo al bottone
+        const piena = bx + v.w, destra = -24 + (piena + 24) * lim(Math.max(quanto, v.lampo > 0 ? 1 : 0), 0, 1.2);
+        const cx = (piena - 24) / 2, sin = -24 - cx, fine = Math.max(destra - cx, sin), ob = 0.35 * h;
+        pg.save();
+        pg.translate(v.x + cx, v.y + h / 2);
+        pg.rotate(INCLINA);
+        poligono([sin + ob, -h / 2, fine + ob, -h / 2, fine, h / 2, sin, h / 2], rgba(v.lampo > 0 ? C.acceso : C.bordo, a));
+        pg.restore();
+      }
+      const t = lim(v.tinta.v, 0, 1), c = v.lampo > 0 ? C.accento : mix(C.bordo, C.testo, t);
+      const gx = v.premuta >= 0 ? battito(v.premuta) : 0, gy = v.premuta >= 0 ? -battito(v.premuta - 0.05) : 0;
+      pg.save();
+      pg.translate(v.x + bx + v.w / 2, v.y + h / 2);
+      pg.scale(1 + gx, 1 + gy);
+      pg.translate(-v.w / 2, -h / 2);
+      pg.font = font(31);
+      pg.fillStyle = rgba(c, a * v.entrata);
+      pg.fillText(v.testo, 48, S.mv + sopra(31));
+      const ta = lim(t * v.entrata, 0, 1) * v.entrata;      // il triangolo: solo sulla voce accesa
+      if (ta > 0) {
+        const sx = 5 + 15, sy = Math.floor((h - 30) / 2) + 15, r = 30 * 0.42;
+        poligono([sx - r * 0.6, sy - r, sx + r, sy, sx - r * 0.6, sy + r], rgba(c, a * ta));
+      }
+      pg.restore();
+    }
+    function icona(a) {                                      // i messaggi, in basso a destra (nessuno da leggere)
+      const x = W - 50 - 64, y = H - 50 - 64;
+      pg.fillStyle = rgba(C.bordo, a);
+      pg.beginPath(); pg.roundRect(x + 4.8 - 1, y + 4.8 - 1, 66, 66, 15); pg.fill();
+      pg.fillStyle = rgba(C.testo, a);
+      pg.beginPath(); pg.roundRect(x, y, 64, 64, 14); pg.fill();
+      pg.fillStyle = rgba(C.bordo, a);
+      pg.beginPath(); pg.roundRect(x + 3, y + 3, 58, 58, 11); pg.fill();
+      const cx = x + 32, cy = y + 32, r = 38.4 * 0.42, al = r * 0.7;
+      pg.strokeStyle = rgba(C.testo, a);
+      pg.lineWidth = Math.max(38.4 * 0.13, 2);
+      pg.strokeRect(cx - r, cy - al, 2 * r, 2 * al);
+      pg.beginPath(); pg.moveTo(cx - r, cy - al); pg.lineTo(cx, cy + al * 0.25); pg.lineTo(cx + r, cy - al); pg.stroke();
+    }
+    function disegnaFoglio() {
+      pg.setTransform(1, 0, 0, 1, 0, 0);
+      pg.clearRect(0, 0, foglio.width, foglio.height);
+      pg.setTransform(DPR * K, 0, 0, DPR * K, 0, 0);
+      pg.textBaseline = "alphabetic";
+      const a = S.velo;
+      if (S.visibile && a > 0) {
+        pg.globalAlpha = a;                                  // la scena sotto, sfocata
+        pg.imageSmoothingEnabled = true;
+        pg.drawImage(foto, 0, 0, fotoW / K, fotoH / K);
+        pg.globalAlpha = 1;
+        pg.fillStyle = "rgba(0,0,0," + 0.42 * a + ")";      // il velo
+        pg.fillRect(0, 0, W, H);
+        quinte(a);
+        const ac = a * S.colonna;
+        if (ac > 0) {
+          testata(ac);
+          for (const v of VV) voce(v, ac);
+        }
+        if (S.aperta) icona(a);
+      }
+      for (const p of schegge) {
+        const q = lim(p.vita / 0.34, 0, 1), l = p.lato * (0.5 + 0.5 * q), g = p.angolo;
+        poligono([p.x + Math.cos(g) * l, p.y + Math.sin(g) * l, p.x + Math.cos(g + 2.5) * l * 0.45,
+          p.y + Math.sin(g + 2.5) * l * 0.45, p.x + Math.cos(g - 2.5) * l * 0.45, p.y + Math.sin(g - 2.5) * l * 0.45],
+        rgba(p.colore, q));
+      }
+    }
+
+    // ---- mouse, dita e tasti
+    function voceSotto(e) {
+      const r = foglio.getBoundingClientRect(), x = (e.clientX - r.left) / K, y = (e.clientY - r.top) / K;
+      for (let i = 0; i < VV.length; i++) {
+        const v = VV[i], bx = v.x + bottoneX(v);
+        if (x >= bx && x < bx + v.w && y >= v.y && y < v.y + v.h && v.entrata > 0) return i;
+      }
+      return -1;
+    }
+    foglio.addEventListener("pointermove", (e) => { const i = voceSotto(e); if (S.aperta && i >= 0) fuoco(i); });
+    foglio.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      const i = voceSotto(e);
+      S.giu = S.aperta ? i : -1;
+      if (S.giu >= 0) { fuoco(i); giu(i); }
+    });
+    foglio.addEventListener("pointerup", (e) => {
+      const i = voceSotto(e);
+      if (S.aperta && i >= 0 && i === S.giu) premi(i);
+      S.giu = -1;
+    });
+    foglio.addEventListener("contextmenu", (e) => e.preventDefault());
+    const SU = ["ArrowUp", "KeyW"], GIU = ["ArrowDown", "KeyS"], OK = ["Enter", "NumpadEnter", "Space"];
+    addEventListener("keydown", (e) => {
+      if (e.code === "Escape") {
+        e.preventDefault();
+        if (S.aperta) chiudi(); else apri();
+        return;
+      }
+      if (!S.aperta) return;
+      e.preventDefault();
+      if (SU.includes(e.code)) fuoco(S.fuoco - 1);
+      else if (GIU.includes(e.code)) fuoco(S.fuoco + 1);
+      else if (e.code === "Tab") fuoco((S.fuoco + (e.shiftKey ? VV.length - 1 : 1)) % VV.length);
+      else if (OK.includes(e.code) && !e.repeat && S.fuoco >= 0) { S.tasto = S.fuoco; giu(S.fuoco); }
+    });
+    addEventListener("keyup", (e) => {
+      if (!OK.includes(e.code)) return;
+      if (S.aperta) e.preventDefault();
+      if (S.aperta && S.tasto >= 0 && S.tasto === S.fuoco) premi(S.fuoco);
+      S.tasto = -1;
+    });
+    new ResizeObserver(() => { if (S.visibile) { misuraFoglio(); impagina(); disegnaFoglio(); } }).observe(campo);
+    campo.appendChild(foglio);
+    const tasto = document.getElementById("tastoPausa");
+    if (tasto) tasto.addEventListener("click", (e) => { e.preventDefault(); apri(); });
+
+    return { apri, chiudi, avanza, ferma: () => S.aperta, aperta: () => S.aperta, visibile: () => S.visibile,
+      fuoco, premi, giu, font: () => fontPronto,
+      voci: () => VV.map((v) => ({ testo: v.testo, x: v.x, y: v.y, w: v.w, h: v.h, entrata: v.entrata, accesa: v.accesa.v })),
+      misure: () => ({ W, H, K, testata: S.testata }) };
+  })();
+
   let prima = performance.now(), inPausa = false, camera = [0, 0], guarda = null;   // guarda: per le prove
   let OROLOGIO = 0;                 // i secondi passati (per i pezzi che si muovono sempre)
   function giro(ora) {
     const dt = Math.min(0.05, Math.max(0, (ora - prima) / 1000));
     prima = ora;
-    if (pronto && !inPausa) {
+    if (pronto && !inPausa && !PAUSA.ferma()) {
       avanzaApparizione(dt);
       if (!leiFerma()) aggiorna(dt);
       avanzaTransizione(dt);
@@ -2711,6 +3235,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       disegna();
       scriviStato();
     }
+    if (pronto && !inPausa) PAUSA.avanza(dt);
     avviso.hidden = !(pronto && tastiera && !document.hasFocus());
     requestAnimationFrame(giro);
   }
@@ -2723,7 +3248,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (!QS.has("prova")) avviaApparizione();         // all'inizio Lei appare (nelle prove solo se chiesto)
     if (QS.has("prova")) {
       // per le prove: il tempo fermo (pausa) e che va avanti a passi esatti (avanti, in millisecondi)
-      window.provaErba = { ERBA, LUCI, FIORI, lei, erbaQui, inNuvola, pausa: (b) => { inPausa = b; }, camera: () => [camera[0], camera[1], sc],
+      window.provaErba = { ERBA, LUCI, FIORI, lei, erbaQui, inNuvola, pausa: (b) => { inPausa = b; },
+        menu: Object.assign({ avanti: (ms) => { for (let i = Math.round(ms * 0.06); i > 0; i--) PAUSA.avanza(1 / 60); } }, PAUSA), camera: () => [camera[0], camera[1], sc],
         guarda: (q) => { guarda = q; },
         zona: () => Object.keys(D.zone).find((k) => D.zone[k] === Z), TRANS, entra: entraZona, PRATERIA,
         fili: () => (FILI ? FILI.n : 0),

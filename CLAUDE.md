@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v114).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v115).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -181,6 +181,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   [preview_dir]` (3 min, a lossless WebP atlas of 6 frames per row) replays arrivo's grass stamp by stamp with the twist at s (exact at s = 1, asserted), leaves
   of a true straight grass mixed in (else the centre is bare at s = 0), the twist full beyond r 390 (only the middle
   box is stored), the map's shadows re-applied. Rerun it after `arrivo.py` or anything that changes `comparsa.png`.
+- Pause menu (v115, Bru: "it has to open the classic menu of the game"; the Godot menu itself must NOT be changed):
+  `PAUSA` in `modello.html` is the game's pause menu (Pausa.gd, Quinte.gd, VoceMenu.gd, Cartiglio.gd, Schegge.gd,
+  IconaMessaggi.gd, Movimento.gd, stile.json, Sintesi.gd sounds) redrawn on a canvas over the campo, in 1280x720 units
+  scaled to it. Esc opens/closes (touch: the button top right); the world freezes. Riprendi closes; the other items
+  have no panels in the demo and do the game's refusal shake. Font: `font_pausa.py` makes `pausa_titolo.ttf` (the
+  game's Archivo at wght 820 / wdth 86, subset; OFL in `OFL-Archivo.txt`), embedded by `costruisci.py`. Test hooks:
+  `provaErba.menu` (`apri`, `chiudi`, `avanti(ms)`, `fuoco(i)`, `premi(i)`, `voci()`, `misure()`, `font()`).
 - Grass wind sparkle (`prateria` in `modello.html`): keep the v107 one (the small grass leaves light one step as the
   wind crest passes). Tried and rejected in December 2026: v108 (leaves in steps, leaning 1 px, curved fronts, glints;
   commit 07236b5, about 1.5 ms more per frame) and v109 (all grass one tone lighter in the crest core, commit
@@ -212,7 +219,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108-v110 grass sparkle
   changes rejected, v111 = v107; v112 Lei's appearance; v113 smoother, stronger flash
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
-  shakes before the twist, view at 1x at the start; no feedback yet. Some refilled water in the
+  shakes before the twist, view at 1x at the start; v115 the game's pause menu; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
