@@ -480,20 +480,22 @@ kbd {
 
   // ---------------------------------------------------------------- l'apparizione di Lei
   // Bru: "all'inizio il terreno non e' warped, poi comincia a deformarsi e con un lampo che fa vibrare tutto lo
-  // schermo appare lei". Il prato dritto per un po', poi si torce a fotogrammi (strumenti/livelli/apparizione.py: solo
-  // il riquadro che cambia, in fila; l'ultimo e' quasi la mappa), poi il lampo bianco a gradini e lo schermo che
-  // trema: sotto c'e' gia' la mappa col prato torto, e Lei. Fino alla fine del lampo Lei non si muove.
+  // schermo appare lei"; poi "deve essere piu' fluido e il lampo e i tremori piu' marcati". Il prato dritto per un
+  // po', poi si torce a fotogrammi, 30 al secondo (strumenti/livelli/apparizione.py: solo il riquadro che cambia, in
+  // un atlante; l'ultimo e' quasi la mappa) mentre lo schermo comincia a tremare, poi il lampo bianco (un guizzo e di
+  // nuovo bianco, poi giu' a gradini) e lo scossone: sotto c'e' gia' la mappa col prato torto, e Lei. Fino alla fine
+  // del lampo Lei non si muove.
   const APPARE = { on: false, t: 0 };
-  const AP_ATTESA = 0.8, AP_FOT = 0.11;                       // il prato dritto; ogni fotogramma della torsione
-  const AP_LAMPO = [1, 1, 1, 0.7, 0.45, 0.25, 0.1], AP_LAMPO_DT = 0.04;    // il bianco, a gradini
-  const AP_TREMA = 0.6, AP_TREMA_A = 4, AP_TREMA_DT = 0.035;   // quanto trema, di quanti pixel al piu', ogni quanto
-  const AP_DIR = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+  const AP_ATTESA = 0.8;                                       // il prato dritto
+  const AP_LAMPO = [1, 1, 1, 1, 0.55, 1, 1, 0.8, 0.62, 0.45, 0.3, 0.18, 0.08], AP_LAMPO_DT = 0.04;   // il bianco
+  const AP_TREMA = 1.0, AP_TREMA_A = 7, AP_TREMA_DT = 1 / 30;  // lo scossone: quanto dura, di quanti pixel, ogni quanto
+  const AP_RUMBA = 0.45, AP_RUMBA_A = 2;                       // prima del lampo: il tremito che cresce
   function avviaApparizione() {
     if (!Z.apparizione || !IM.apparizione) return;
     APPARE.on = true; APPARE.t = 0;
     lei.corre = false; lei.tempo = 0; lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1;
   }
-  function apLampoT() { return APPARE.t - AP_ATTESA - (Z.apparizione.n - 1) * AP_FOT; }   // il tempo dal lampo
+  function apLampoT() { return APPARE.t - AP_ATTESA - Z.apparizione.durata / 1000; }   // il tempo dal lampo
   function avanzaApparizione(dt) {
     if (!APPARE.on) return;
     APPARE.t += dt;
@@ -501,9 +503,13 @@ kbd {
   }
   function apparizioneFot() {          // il fotogramma del prato che si torce, o -1 (la mappa)
     if (!APPARE.on) return -1;
-    if (APPARE.t < AP_ATTESA) return 0;
-    const k = 1 + Math.floor((APPARE.t - AP_ATTESA) / AP_FOT);
-    return k < Z.apparizione.n ? k : -1;
+    // mezzo giro di schermo di anticipo: i cambi cadono fra due giri a 60 Hz, cosi' ogni fotogramma ne dura due
+    const t = (APPARE.t - AP_ATTESA) * 1000 + 8, T = Z.apparizione.t;
+    if (t < 0) return 0;
+    if (t >= Z.apparizione.durata) return -1;
+    let k = 0;
+    while (k + 1 < T.length && T[k + 1] <= t) k++;
+    return k;
   }
   function leiNascosta() { return APPARE.on && apLampoT() < 0; }
   function leiFerma() { return APPARE.on && apLampoT() < AP_LAMPO.length * AP_LAMPO_DT; }
@@ -515,9 +521,11 @@ kbd {
   function apparizioneTrema() {
     if (!APPARE.on) return [0, 0];
     const t = apLampoT();
-    if (t < 0 || t >= AP_TREMA) return [0, 0];
-    const a = Math.ceil(AP_TREMA_A * (1 - t / AP_TREMA)), d = AP_DIR[(Math.floor(t / AP_TREMA_DT) * 5) % 8];
-    return [d[0] * a, d[1] * a];
+    if (t < -AP_RUMBA || t >= AP_TREMA) return [0, 0];
+    const a = t < 0 ? Math.ceil(AP_RUMBA_A * (1 + t / AP_RUMBA)) : Math.ceil(AP_TREMA_A * (1 - t / AP_TREMA));
+    // di qua e di la' a ogni colpo, girando (l'angolo d'oro: mai due volte uguale)
+    const i = Math.floor((t + AP_RUMBA) / AP_TREMA_DT), v = i % 2 ? -1 : 1, th = i * 2.39996;
+    return [Math.round(v * a * Math.cos(th)), Math.round(v * a * Math.sin(th))];
   }
 
   // ---------------------------------------------------------------- dove si cammina
@@ -2547,8 +2555,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.drawImage(IM.mappa, LX0 - cx, LY0 - cy);
     const torto = apparizioneFot();               // l'apparizione: il prato che si torce sopra la mappa
     if (torto >= 0) {
-      const [ax, ay, aw, ah] = Z.apparizione.rett;
-      g.drawImage(IM.apparizione, torto * aw, 0, aw, ah, LX0 + ax - cx, LY0 + ay - cy, aw, ah);
+      const A = Z.apparizione, [ax, ay, aw, ah] = A.rett, ac = torto % A.colonne, ar = Math.floor(torto / A.colonne);
+      g.drawImage(IM.apparizione, ac * aw, ar * ah, aw, ah, LX0 + ax - cx, LY0 + ay - cy, aw, ah);
     }
     // l'acqua che si muove, solo la parte che si vede, e la pozza coi sassi (piatta, dentro la mappa)
     const acqua = ACQ.ok && ACQ.on && !!Z.acqua;

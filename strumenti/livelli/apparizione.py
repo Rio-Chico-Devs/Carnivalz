@@ -31,8 +31,25 @@ LIV = rr.LIV
 ZONA = ar.ZONE['comparsa']
 H, W = ZONA['H'], ar.W
 C = ZONA['warp']
-N = 14                            # i fotogrammi: il primo dritto, l'ultimo quasi tutto torto (poi il lampo)
-S = [0.96 * (k / (N - 1)) ** 1.6 for k in range(N)]   # la torsione: piano all'inizio, poi sempre piu' in fretta
+# i fotogrammi (Bru: "deve essere piu' fluido"): la torsione va da 0 a quasi tutta in DURATA secondi, piano
+# all'inizio e sempre piu' in fretta (s = 0.96 (t / DURATA)^1.6), 30 al secondo; dove cambia di poco (all'inizio) un
+# fotogramma resta su di piu'. Il primo e' il prato dritto; dopo l'ultimo il lampo, e sotto la mappa
+DURATA, FPS, PASSO_MIN = 1.6, 30, 0.015
+COLONNE = 6                       # l'atlante dei fotogrammi: 6 per riga
+
+
+def orario():
+    n = round(DURATA * FPS)
+    ks, ultimo = [0], 0.0
+    for k in range(1, n):
+        s = 0.96 * (k / n) ** 1.6
+        if s - ultimo >= PASSO_MIN:
+            ks.append(k); ultimo = s
+    return [0.96 * (k / n) ** 1.6 for k in ks], [round(k * 1000 / FPS) for k in ks]
+
+
+S, TEMPI = orario()
+N = len(S)
 
 
 # oltre R0 la torsione va a gradi a quella intera, tutta da R1 in la' (li' sposta i fili d'erba di 3 pixel al piu'): i
@@ -227,23 +244,25 @@ def main(anteprime=None):
     ys, xs = np.nonzero(diverso)
     x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
     w, h = x1 - x0, y1 - y0
-    fila = np.zeros((h, w * N, 3), np.uint8)
+    righe = -(-N // COLONNE)
+    atl = np.zeros((h * righe, w * COLONNE, 3), np.uint8)
     for k, f in enumerate(fot):
-        fila[:, k * w:(k + 1) * w] = f[y0:y1, x0:x1]
-    # a tavolozza (i colori sono pochi: la rampa del prato)
-    colori, indici = np.unique(fila.reshape(-1, 3), axis=0, return_inverse=True)
-    pal = Image.fromarray(indici.reshape(h, w * N).astype(np.uint8), 'P')
-    pal.putpalette([int(v) for c in colori for v in c])
-    assert (np.asarray(pal.convert('RGB')) == fila).all()
-    nome = 'comparsa_apparizione.png'
-    pal.save(os.path.join(LIV, nome), optimize=True)
+        r, c = divmod(k, COLONNE)
+        atl[r * h:(r + 1) * h, c * w:(c + 1) * w] = f[y0:y1, x0:x1]
+    # webp senza perdite: un terzo piu' leggero del png; riletto uguale pixel per pixel
+    nome = 'comparsa_apparizione.webp'
+    Image.fromarray(atl).save(os.path.join(LIV, nome), 'WEBP', lossless=True, quality=100, method=6)
+    assert (np.asarray(Image.open(os.path.join(LIV, nome)).convert('RGB')) == atl).all()
+    colori = np.unique(atl.reshape(-1, 3), axis=0)
     pj = os.path.join(LIV, 'comparsa.json')
     with open(pj, encoding='utf-8') as fh:
         pianta = json.load(fh)
     pianta['apparizione'] = {
         "_nota": "Scritto da strumenti/livelli/apparizione.py: il prato mentre si torce (s = torsione, 1 = la mappa), "
-                 "a fotogrammi in fila, solo il riquadro [x, y, w, h] che cambia.",
-        "file": nome, "n": N, "rett": [x0, y0, w, h], "s": [round(v, 3) for v in S], "centro": list(C)}
+                 "solo il riquadro [x, y, w, h] che cambia; i fotogrammi in un atlante di `colonne` per riga, ognuno "
+                 "dal tempo t (ms dall'inizio della torsione), fino a `durata` (poi il lampo).",
+        "file": nome, "n": N, "rett": [x0, y0, w, h], "colonne": COLONNE, "t": TEMPI, "durata": round(DURATA * 1000),
+        "s": [round(v, 3) for v in S], "centro": list(C)}
     with open(pj, 'w', encoding='utf-8') as fh:
         json.dump(pianta, fh, indent=1, ensure_ascii=False)
         fh.write('\n')

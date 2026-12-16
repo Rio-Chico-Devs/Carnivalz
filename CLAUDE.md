@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v112).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v113).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -169,11 +169,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   floor below the forest is walkable and all water wadeable (Bru: "tutto il pavimento percorribile fino agli
   alberi solidi").
 - Lei's appearance (v112, Bru: "all'inizio il terreno non e' warped, poi comincia a deformarsi e con un lampo che fa
-  vibrare tutto lo schermo appare lei"): on page load (and with "Dall'inizio") the comparsa grass is straight for 0.8 s,
-  twists in 13 frames of 110 ms, then a stepped white flash, the screen shakes (4 px down to 0 in 0.6 s) and Lei is
-  there; she can't move until the flash ends (`APPARE` in `modello.html`; `?prova=1` starts it only with
+  vibrare tutto lo schermo appare lei"; v113: "piu' fluido e il lampo e i tremori piu' marcati", no flowers in the
+  swirl): on page load (and with "Dall'inizio") the comparsa grass is straight for 0.8 s, twists in 1.6 s at 30 fps
+  (40 frames, early ones held longer; frame changes fall between 60 Hz vsyncs), the screen trembles 1-2 px in the
+  last 0.45 s, then a white flash (white, a dip, white again, stepped fade: 0.52 s) and a 7 px shake fading over 1 s;
+  Lei is there; she can't move until the flash ends (`APPARE` in `modello.html`; `?prova=1` starts it only with
   `provaErba.apparizione()`, and `entra` cancels it). Frames: `/usr/bin/python3 strumenti/livelli/apparizione.py
-  [preview_dir]` (75 s) replays arrivo's grass stamp by stamp with the twist at s (exact at s = 1, asserted), leaves
+  [preview_dir]` (3 min, a lossless WebP atlas of 6 frames per row) replays arrivo's grass stamp by stamp with the twist at s (exact at s = 1, asserted), leaves
   of a true straight grass mixed in (else the centre is bare at s = 0), the twist full beyond r 390 (only the middle
   box is stored), the map's shadows re-applied. Rerun it after `arrivo.py` or anything that changes `comparsa.png`.
 - Grass wind sparkle (`prateria` in `modello.html`): keep the v107 one (the small grass leaves light one step as the
@@ -205,7 +207,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Pozze: v99 less noise and mist on the water (pozze and palude); v100 passage to the palude reopened, mist
   thicker (alpha 0.05-0.12); v101 all our trees and bushes removed; v102 walking fixed (see Walking); v103 the ray obstacle in palude_ingresso removed. Masso: v104 crater redone from Bru's drawing (dirt clearing,
   no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108-v110 grass sparkle
-  changes rejected, v111 = v107; v112 Lei's appearance; no feedback yet. Some refilled water in the
+  changes rejected, v111 = v107; v112 Lei's appearance; v113 smoother, stronger flash
+  and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py); no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

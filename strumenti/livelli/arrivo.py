@@ -44,7 +44,8 @@ SQ = 0.72                         # il suolo di tre quarti: un cerchio per terra
 TORSIONE, L_TORSIONE = 3.6, 160.0                     # quanto gira al centro (radianti) e fin dove arriva
 RISUCCHIO, L_RISUCCHIO = 0.9, 80.0                    # quanto tira verso il centro e fin dove
 ONDE, L_ONDE = ((0.07, 3, 0.8), (0.04, 2, -1.1)), 110.0   # le onde attorno: (quanto, lobi, fase)
-SENZA_FIORI = 70                  # attorno al punto dove appare Lei niente fiori in piedi
+SENZA_FIORI = 350                 # niente fiori in piedi in tutto il prato torto (Bru: "nella warped zone non
+                                  # farci i fiori toglili proprio"; prima 70)
 
 
 def polari(H, W_, c):

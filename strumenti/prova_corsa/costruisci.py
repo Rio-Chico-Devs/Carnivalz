@@ -28,7 +28,8 @@ LIV = os.path.join(REPO, 'art/livelli')
 
 def uri(percorso):
     with open(percorso, 'rb') as f:
-        return 'data:image/png;base64,' + base64.b64encode(f.read()).decode('ascii')
+        tipo = 'image/webp' if percorso.endswith('.webp') else 'image/png'
+        return 'data:' + tipo + ';base64,' + base64.b64encode(f.read()).decode('ascii')
 
 
 # dove si esce da una zona e dove si entra nell'altra. Le mappe sono larghe uguali (1280) e si attaccano in fila da
@@ -118,8 +119,9 @@ def zona(nome):
         'guado': uri(os.path.join(LIV, pianta['guado'])) if pianta.get('guado') else None,  # dove Lei guada
         'prospettiva': pianta.get('prospettiva'),        # dove Lei rimpicciolisce andando lontano (le pozze)
         # l'apparizione di Lei (la comparsa): il prato che si torce, a fotogrammi (strumenti/livelli/apparizione.py)
-        'apparizione': ({'img': uri(os.path.join(LIV, pianta['apparizione']['file'])), 'n': pianta['apparizione']['n'],
-                         'rett': pianta['apparizione']['rett']} if pianta.get('apparizione') else None),
+        'apparizione': (dict({k: pianta['apparizione'][k] for k in ('n', 'rett', 'colonne', 't', 'durata')},
+                             img=uri(os.path.join(LIV, pianta['apparizione']['file'])))
+                        if pianta.get('apparizione') else None),
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],
