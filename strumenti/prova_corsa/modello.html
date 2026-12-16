@@ -285,8 +285,8 @@ kbd {
       </div>
       <div class="fila" role="group" aria-label="Ingrandimento">
         <span class="nome">Ingrandimento</span>
-        <button type="button" data-z="1" aria-pressed="false">1×</button>
-        <button type="button" data-z="2" aria-pressed="true">2×</button>
+        <button type="button" data-z="1" aria-pressed="true">1×</button>
+        <button type="button" data-z="2" aria-pressed="false">2×</button>
         <button type="button" data-z="3" aria-pressed="false">3×</button>
         <button type="button" data-z="4" aria-pressed="false">4×</button>
         <button type="button" class="inizio" id="inizio">Dall'inizio</button>
@@ -349,7 +349,7 @@ kbd {
   // speciale: l'animazione da ferma pescata, finche' non riparte
   const lei = { x: Z.partenza[0], y: Z.partenza[1], verso: VERSI[Z.verso.join(",")] || "su", tempo: 0, corre: false,
     quieta: 0, speciale: null, posaPrima: -1 };
-  let velocita = 185, ritmo = 1.15, zoom = 2, dopoNoia = 5000;
+  let velocita = 185, ritmo = 1.15, zoom = 1, dopoNoia = 5000;     // all'inizio sempre 1x (Bru)
   let IM = null, passi = null, PW = 0, pronto = false;
   let prato = null, mappaPx = null, nuvolaPx = null;     // dove e' prato; i colori della mappa; dove fa ombra la nuvola
   let gw = 1, gh = 1, sc = 1;
@@ -484,12 +484,15 @@ kbd {
   // po', poi si torce a fotogrammi, 30 al secondo (strumenti/livelli/apparizione.py: solo il riquadro che cambia, in
   // un atlante; l'ultimo e' quasi la mappa) mentre lo schermo comincia a tremare, poi il lampo bianco (un guizzo e di
   // nuovo bianco, poi giu' a gradini) e lo scossone: sotto c'e' gia' la mappa col prato torto, e Lei. Fino alla fine
-  // del lampo Lei non si muove.
+  // del lampo Lei non si muove. Poi (Bru: "prima del warp fai prima due flash poi scosse piu' forti"): sul prato
+  // ancora dritto due lampi, poi le scosse, e mentre si calmano comincia a torcersi.
   const APPARE = { on: false, t: 0 };
-  const AP_ATTESA = 0.8;                                       // il prato dritto
+  const AP_LAMPI = [[0.6, [1, 1, 0.55, 0.25, 0.1]], [1.0, [1, 1, 1, 0.6, 0.3, 0.12]]];   // prima: quando, gradini
+  const AP_SCOSSE = [1.08, 0.8, 8];                            // poi le scosse: quando, quanto durano, di quanti pixel
+  const AP_ATTESA = 1.45;                                      // quando il prato comincia a torcersi
   const AP_LAMPO = [1, 1, 1, 1, 0.55, 1, 1, 0.8, 0.62, 0.45, 0.3, 0.18, 0.08], AP_LAMPO_DT = 0.04;   // il bianco
-  const AP_TREMA = 1.0, AP_TREMA_A = 7, AP_TREMA_DT = 1 / 30;  // lo scossone: quanto dura, di quanti pixel, ogni quanto
-  const AP_RUMBA = 0.45, AP_RUMBA_A = 2;                       // prima del lampo: il tremito che cresce
+  const AP_TREMA = 1.1, AP_TREMA_A = 9, AP_TREMA_DT = 1 / 30;  // lo scossone: quanto dura, di quanti pixel, ogni quanto
+  const AP_RUMBA = 0.45, AP_RUMBA_A = 3;                       // prima del lampo: il tremito che cresce
   function avviaApparizione() {
     if (!Z.apparizione || !IM.apparizione) return;
     APPARE.on = true; APPARE.t = 0;
@@ -516,15 +519,23 @@ kbd {
   function apparizioneLampo() {
     if (!APPARE.on) return 0;
     const t = apLampoT();
-    return t < 0 ? 0 : AP_LAMPO[Math.floor(t / AP_LAMPO_DT)] || 0;
+    if (t >= 0) return AP_LAMPO[Math.floor(t / AP_LAMPO_DT)] || 0;
+    for (const [t0, g] of AP_LAMPI) {                // i due lampi prima della torsione
+      const i = Math.floor((APPARE.t - t0) / AP_LAMPO_DT);
+      if (i >= 0 && i < g.length) return g[i];
+    }
+    return 0;
   }
   function apparizioneTrema() {
     if (!APPARE.on) return [0, 0];
-    const t = apLampoT();
-    if (t < -AP_RUMBA || t >= AP_TREMA) return [0, 0];
-    const a = t < 0 ? Math.ceil(AP_RUMBA_A * (1 + t / AP_RUMBA)) : Math.ceil(AP_TREMA_A * (1 - t / AP_TREMA));
+    const t = apLampoT(), ts = APPARE.t - AP_SCOSSE[0];
+    let a = 0;
+    if (ts >= 0 && ts < AP_SCOSSE[1]) a = Math.ceil(AP_SCOSSE[2] * (1 - ts / AP_SCOSSE[1]));   // dopo i due lampi
+    if (t >= -AP_RUMBA && t < 0) a = Math.max(a, Math.ceil(AP_RUMBA_A * (1 + t / AP_RUMBA)));
+    if (t >= 0 && t < AP_TREMA) a = Math.max(a, Math.ceil(AP_TREMA_A * (1 - t / AP_TREMA)));
+    if (!a) return [0, 0];
     // di qua e di la' a ogni colpo, girando (l'angolo d'oro: mai due volte uguale)
-    const i = Math.floor((t + AP_RUMBA) / AP_TREMA_DT), v = i % 2 ? -1 : 1, th = i * 2.39996;
+    const i = Math.floor(APPARE.t / AP_TREMA_DT), v = i % 2 ? -1 : 1, th = i * 2.39996;
     return [Math.round(v * a * Math.cos(th)), Math.round(v * a * Math.sin(th))];
   }
 
@@ -647,13 +658,13 @@ kbd {
       b.blur();
     });
   }
+  function scegliZoom(z) {
+    zoom = z;
+    for (const o of document.querySelectorAll("[data-z]")) o.setAttribute("aria-pressed", String(+o.dataset.z === z));
+    misura();
+  }
   for (const b of document.querySelectorAll("[data-z]")) {
-    b.addEventListener("click", () => {
-      zoom = +b.dataset.z;
-      for (const o of document.querySelectorAll("[data-z]")) o.setAttribute("aria-pressed", String(o === b));
-      misura();
-      b.blur();
-    });
+    b.addEventListener("click", () => { scegliZoom(+b.dataset.z); b.blur(); });
   }
   document.getElementById("inizio").addEventListener("click", (e) => {
     const z0 = D.zone[D.inizio];
@@ -661,6 +672,7 @@ kbd {
     if (IM) entraZona(D.inizio, z0.partenza[0], z0.partenza[1], z0.verso);
     lei.tempo = 0; lei.corre = false;
     if (IM) avviaApparizione();                      // e Lei appare di nuovo
+    scegliZoom(1);                                   // Bru: "mantieni sempre il 1x all'inizio come view"
     e.currentTarget.blur();
   });
   campo.addEventListener("pointerdown", () => campo.focus());
