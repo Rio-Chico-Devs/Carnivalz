@@ -39,14 +39,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v129).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v130).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
-  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 12.5 MB.
+  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 13.3 MB.
 - Zones, in order:
   - comparsa: the landing;
   - guida;
@@ -63,6 +63,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     giant turtle: Bru will send its drawing). Lei wades the shallow water there; deep pools, banks and cliffs block her.
     Wading into the cave hole (`BUCO` in palude.py, open until the turtle comes):
   - valle: the valley after the hole (v129): the dirt path climbs from the bottom between meadows toward the mountains.
+    Up the path:
+  - arena: the boss arena (v130; the boss drawing will come).
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
   - `entra(zona, x, y, dir)`, `zona()`, `lei`;
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
@@ -178,7 +180,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (`collina.SCENE['valle']`). 1344x756 -> 1280x720 like the palude. Its trees are not ours pixel for pixel: our
   piante138 placed on their trunks and bushes (local matching). Walking: grass and the path (tan connected to the
   bottom); the two terraces with our trees, the bottom hedges, cliffs and rocks block; `panorama` over the mountains.
-  The top of the path is closed until the next scene. Exits: valle bottom (x 540-770) <-> the palude_tartaruga hole.
+  Exits: valle bottom (x 540-770) <-> the palude_tartaruga hole; valle top (x 480-880) <-> arena bottom (x 420-880).
+- Arena (v130, Bru's drawing 20, not in the repo: "ed ecco l'arena del boss"): `/usr/bin/python3 -I
+  strumenti/livelli/arena.py DRAWING [preview_dir]` (10 s), the same trace without pieces (stumps, logs and broken
+  trees are the drawing's). Walking: dirt (cracks and claw marks too) and grass; `PARETI` (the stone faces), `LEGNI`
+  (stumps, logs, dead bushes: the whole outline), rocks by colour (pebbles under 160 px are walked over) block. The
+  stone stairs (`SCALA`) lead to the top-left terrace; the top-right terrace is out of reach; the left and bottom-right
+  ones are reached from behind. `panorama` over the sky and the far rocks.
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
   the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
   lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
@@ -295,7 +303,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
   shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; v122 armpit fix in frames 1-12; v123 jump for joy; v124 three jumps at level end, the animation panel, the editor with all objects; v125 Bru's object edits, frame 1
   carried to all frames, the mirrored tree; v126 Bru's second pass on the flying stones (flat moss, clean pebbles),
-  carried to all 48 frames; v127 Bru's light ridge on the long stone; v128 Bru's happy face and boots in every jump frame; v129 the valle after the palude hole; no feedback yet. Some refilled water in the
+  carried to all 48 frames; v127 Bru's light ridge on the long stone; v128 Bru's happy face and boots in every jump frame; v129 the valle after the palude hole; v130 the boss arena; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

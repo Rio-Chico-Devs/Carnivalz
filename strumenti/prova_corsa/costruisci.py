@@ -83,9 +83,12 @@ COLLEGAMENTI = {
                           'verso': [0, 1]},
                          {'rett': [600, 136, 686, 156], 'zona': 'valle', 'entrata': [[565, 745], 690],
                           'verso': [0, -1]}],
-    # la valle: dal fondo del sentiero si torna nel buco della pozza della tartaruga
+    # la valle: dal fondo del sentiero si torna nel buco della pozza della tartaruga; in cima al sentiero l'arena del
+    # boss (strumenti/livelli/arena.py)
     'valle': [{'rett': [540, 700, 770, 720], 'zona': 'palude_tartaruga', 'entrata': [[614, 668], 192],
-               'verso': [0, 1]}],
+               'verso': [0, 1]},
+              {'rett': [480, 76, 880, 100], 'zona': 'arena', 'entrata': [[430, 870], 690], 'verso': [0, -1]}],
+    'arena': [{'rett': [420, 700, 880, 720], 'zona': 'valle', 'entrata': [[600, 690], 112], 'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
     'caverna': [{'rett': [480, 1108, 544, 1120], 'zona': 'albero', 'entrata': [760, 312], 'verso': [0, 1]}],
 }
