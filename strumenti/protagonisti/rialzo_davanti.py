@@ -64,11 +64,13 @@ PELLE = (185, 145, 108)
 NERO = (6, 7, 15)
 LILLA = (148, 136, 190)
 BIANCO = (228, 215, 241)
+TONI_PELLE = {(127, 86, 89), (160, 114, 107), (185, 145, 108), (203, 164, 138), (205, 120, 118)}   # m p r u R
 
 
 def gira_spirale(a, x0, y0, k, w=5, h=5):
     """la spirale dell'occhio (i pixel scuri del riquadro w x h) girata di k quarti in senso orario attorno al suo
-    centro; dove non c'e' piu' resta pelle"""
+    centro; dove non c'e' piu' resta la pelle che ha intorno (il tono piu' presente fra i vicini: l'ombra sotto la
+    frangia resta ombra)"""
     b = a.copy()
     q = a[y0:y0 + h, x0:x0 + w]
     scuro = (q[..., :3].astype(int).sum(2) < 200) & (q[..., 3] > 0)
@@ -77,7 +79,18 @@ def gira_spirale(a, x0, y0, k, w=5, h=5):
     g = np.rot90(sub, -k)
     cx, cy = x0 + (xs.min() + xs.max()) / 2, y0 + (ys.min() + ys.max()) / 2
     gx, gy = int(round(cx - (g.shape[1] - 1) / 2)), int(round(cy - (g.shape[0] - 1) / 2))
-    for y, x in zip(ys, xs): b[y0 + y, x0 + x, :3] = PELLE
+    spirale = {(y0 + y, x0 + x) for y, x in zip(ys, xs)}
+    for y, x in spirale:
+        voti = {}
+        for r in (1, 2):
+            for yy in range(y - r, y + r + 1):
+                for xx in range(x - r, x + r + 1):
+                    if max(abs(yy - y), abs(xx - x)) != r or (yy, xx) in spirale: continue
+                    if 0 <= yy < a.shape[0] and 0 <= xx < a.shape[1] and a[yy, xx, 3]:
+                        c = tuple(int(v) for v in a[yy, xx, :3])
+                        if c in TONI_PELLE: voti[c] = voti.get(c, 0) + 1
+            if voti: break
+        b[y, x, :3] = max(voti, key=voti.get) if voti else PELLE
     for j, i in zip(*np.nonzero(g)): b[gy + j, gx + i, :3] = NERO; b[gy + j, gx + i, 3] = 255
     return b
 
@@ -128,8 +141,10 @@ def main():
 
     for giro in range(3):                       # a terra, stordita (sotto il lampo e lo scossone)
         for f in range(4): metti(a_terra(k1, f), x1, 120)
-    metti(via_righe(k2, (46, 47)), x2, 90)      # carponi: prima schiacciata
-    for dx in (0, 1, 0, -1): metti(sposta(k2, 0, 41, dx), x2, 110)
+    def carponi(f):                             # Bru: "anche nel rialzo dovrebbero girare le spirali"
+        return gira_spirale(gira_spirale(k2, 9, 32, f), 21, 31, f)
+    metti(via_righe(carponi(0), (46, 47)), x2, 90)      # carponi: prima schiacciata
+    for f, dx in enumerate((0, 1, 0, -1)): metti(sposta(carponi(f + 1), 0, 41, dx), x2, 110)
     metti(via_righe(k3, (46, 47)), x3, 90)      # in ginocchio: prima schiacciata
     for f, dx in enumerate((0, 1, 0, -1)): metti(segni(sposta(k3, 0, 44, dx), f % 2 == 0), x3, 120)
     metti(via_righe(k4, (49, 50, 59, 60)), 12, 90)   # si alza: accosciata, poi meno, poi in piedi
@@ -143,7 +158,7 @@ def main():
     c['_rialzo'] = ("Lei si rialza dopo l'apparizione, dai disegni 16 e 17 di Bru (davanti_rialzo.png, %d fotogrammi "
                     "64x76, suole alla riga 74, in piedi a x 12-51 come l'attesa): a terra stordita (rialzo_a_terra, "
                     "gli occhi a spirale girano, le stelline brillano, il ghirigoro galleggia), carponi "
-                    "(rialzo_carponi, la testa ondeggia), in ginocchio col guanto sulla testa (rialzo_in_ginocchio, "
+                    "(rialzo_carponi, la testa ondeggia e le spirali girano ancora), in ginocchio col guanto sulla testa (rialzo_in_ginocchio, "
                     "trema e i segni lampeggiano), accosciata e in piedi (l'ultimo e' il primo dell'attesa). Fatta "
                     "da strumenti/protagonisti/rialzo_davanti.py." % len(fot))
     json.dump(c, open(p, 'w'), ensure_ascii=False, indent=2)

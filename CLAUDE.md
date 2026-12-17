@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v120).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v121).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -206,7 +206,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (w, h, px = palette letters, '.' empty, ms). To take them: db_list collection `fotogrammi` with as_file, then
   `editor_pixel.py --importa FILE` (writes the sheet and the durations in corsa.json), rebuild, update the demo. After
   that never rerun `rialzo_davanti.py`: it remakes the sheet from the key poses. Bru first retouched the 3 key poses
-  (db `pose/*`, imported in v120; spiral 2 is now 5x6, rotated round its centre).
+  (db `pose/*`, imported in v120; spiral 2 is now 5x6, rotated round its centre). v121 (Bru: "anche nel rialzo
+  dovrebbero girare le spirali"): the all-fours spirals turn too (frames 13-17 a full turn); freed spiral pixels take
+  the commonest skin tone around them.
 - Pause menu (v115, Bru: "it has to open the classic menu of the game"; the Godot menu itself must NOT be changed):
   `PAUSA` in `modello.html` is the game's pause menu (Pausa.gd, Quinte.gd, VoceMenu.gd, Cartiglio.gd, Schegge.gd,
   IconaMessaggi.gd, Movimento.gd, stile.json, Sintesi.gd sounds) redrawn on a canvas over the campo, in 1280x720 units
@@ -249,7 +251,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108-v110 grass sparkle
   changes rejected, v111 = v107; v112 Lei's appearance; v113 smoother, stronger flash
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
-  shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; no feedback yet. Some refilled water in the
+  shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
