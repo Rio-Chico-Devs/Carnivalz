@@ -46,25 +46,25 @@ def metti(a, y0, x0, righe, sopra=True):
 # ---------------------------------------------------------------- il viso felice (dal disegno 18, alla sua scala)
 # occhi chiusi ad arco, le guance rosse sotto, la bocca aperta col bordo scuro e la lingua rosa
 # (righe 30-38 della ferma; gli occhi aperti erano alle righe 30-35, x 9-14 e 21-26)
-OCCHI = [  # da x 9: l'arco col sopra piatto e le punte giu', come nel disegno; sotto le guance (righe 34-35)
-    '.aaaa.......aaaa.',      # 30
-    'aarraarpjwnraarraa',     # 31
-    'arrrrrrpnnrrrrrrra',     # 32
-    'rrrrrrrrrnrrrrrrrr',     # 33
-    'RRRrrrrrrnrrrrRRRR',     # 34
-    'rRRRrrrrrprrrrRRRr',     # 35
-]
-BOCCA = [  # da x 15: aperta, la lingua grande
-    'ccccc',                  # 36
-    'cQRRc',                  # 37
-    'cRRRc',                  # 38
-    '.ccc.',                  # 39
+# Bru nell'editor (fotogramma 1: "ti ho corretto ... il disegno della faccia felice"): gli occhi chiusi ad arco sottile
+# (il blu scuro, le punte nere), le guance rosse, la bocca piccola aperta (rosso scuro sopra, la lingua); '.' resta la ferma
+VISO = [  # da x 9, righe 29-39
+    '.a..............a.',   # 29
+    '..bbb.......bbbb..',   # 30
+    '.....a....nr......',   # 31
+    '.rrrra.pnnrrarrrr.',   # 32
+    'rrrrr....nrr.rrrrr',   # 33
+    'RRRrr.u..n.r.rRRRR',   # 34
+    'rRRRr.m..p.r.rRRRr',   # 35
+    '......r...........',   # 36
+    '.......ggggg......',   # 37
+    '.......QQRRR......',   # 38
+    '........QRR.......',   # 39
 ]
 
 
 def viso_felice(a, dy=0):
-    metti(a, 30 + dy, 9, OCCHI)
-    metti(a, 36 + dy, 15, BOCCA)
+    metti(a, 29 + dy, 9, VISO)
 
 
 # ---------------------------------------------------------------- senza le braccia giu' (le braccia della ferma)
@@ -113,16 +113,17 @@ def specchio(righe):
 
 
 # ---------------------------------------------------------------- le gambe piegate indietro (disegno 18)
-# righe 62-69 dal disegno alla scala di Lei, la destra col piede in su dietro il ginocchio
+# righe 62-69 dal disegno alla scala di Lei; Bru (fotogramma 7: "ti ho corretto gli stivali durante il salto") ha tolto
+# il piede alzato dietro il ginocchio
 GAMBE = [  # da x 11
-    '..................aaa..',   # 60
-    '..................abba.',   # 61
-    '.abibamlabfbbamma.abba.',   # 62
-    '.abfbbaabffbbbaabbbbba.',   # 63
-    '.abfbbbabfbbbbabbbbbbba',   # 64
-    '..afbbbabfbbbabbbbaabba',   # 65
-    '..afbbbabfbbbbbbaa..bba',   # 66
-    '...abbbabbbbbbba....aaa',   # 67
+    '.......................',   # 60
+    '.......................',   # 61
+    '.abibamlabfbbamma......',   # 62
+    '.abfbbaabffbbbaabb.....',   # 63
+    '.abfbbbabfbbbbabbbb....',   # 64
+    '..afbbbabfbbbabbbbaa...',   # 65
+    '..afbbbabfbbbbbbaa.....',   # 66
+    '...abbbabbbbbbba.......',   # 67
     '....abbaabbbbaa........',   # 68
     '.........aaaa..........',   # 69
 ]

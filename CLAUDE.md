@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v127).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v128).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -234,7 +234,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   px wide): at x1.25 it matches her scale (aligned +8, 0 on the ferma). Head, torso and hand are hers; the happy face,
   raised arms (her hand flipped, a 45 degree band behind the hair strands), shoulders and tucked legs follow the drawing.
   Hair lags at most 2 px; the bust bounces 1 px (down while rising, up at the apex and falling, down on landing, up on
-  the rebound). Not an idle special any more: the level-complete animation, played once with Lei held still
+  the rebound). v128 (Bru in the editor: "ti ho corretto gli stivali durante il salto e il disegno della faccia felice,
+  adatta gli altri frame"): their face (frame 1) is `VISO` and their tucked boots without the raised foot (frame 7) are
+  `GAMBE` in salto_davanti.py, so the script rebuilds all 23 frames with them (frames 1 and 7 equal their saves, 7 with
+  the new face; its db doc was updated to match). Not an idle special any more: the level-complete animation, played once with Lei held still
   (`ANIMA` / `livelloFinito()` in `modello.html`; the demo has no level end, so only the panel starts it).
 - Animation panel (v124, Bru: "metti un pannellino che faccia partire le animazioni, cosi' da testarle"): the first row
   of the controls, `[data-anima]` buttons: Apparizione (= Dall'inizio), Si rialza (the get-up alone, once), Livello
@@ -284,7 +287,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
   shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; v122 armpit fix in frames 1-12; v123 jump for joy; v124 three jumps at level end, the animation panel, the editor with all objects; v125 Bru's object edits, frame 1
   carried to all frames, the mirrored tree; v126 Bru's second pass on the flying stones (flat moss, clean pebbles),
-  carried to all 48 frames; v127 Bru's light ridge on the long stone; no feedback yet. Some refilled water in the
+  carried to all 48 frames; v127 Bru's light ridge on the long stone; v128 Bru's happy face and boots in every jump frame; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
