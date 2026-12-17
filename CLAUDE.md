@@ -234,7 +234,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   the 14 Lei sheets the demo uses, every zone piece and animated strip (creatures, flying stones, piante138, rocks,
   crystals, potions, meteor) and the 6 meadow flowers (7 bends each); not the code-made effects (lake lights and waves,
   waterfall, rocking lilies). Each object has its own palette (Lei's letters by material plus extras; others their own
-  colours by hue family); "Cambia oggetto" (or O) opens the catalogue. Build:
+  colours by hue family); "Cambia oggetto" (or O) opens the catalogue. Selezione (M; Bru: "un modo per selezionare un'intera area e
+  spostarla liberamente", "non rettangolo devo scegliere liberamente"): a freehand lasso picks the pixels inside it,
+  drag from inside moves them (Alt a copy, Shift adds), arrows 1 px (Shift 10), Canc empties, Invio/Esc leave it;
+  pixels under it are kept until it is left, the frame is saved at each move. Build:
   `/usr/bin/python3 strumenti/protagonisti/editor_pixel.py OUT.html`. Bru's edits live in its db: the get-up in
   `fotogrammi/01`..`25` (w, h, px = Lei's letters, '.' empty, ms), everything else in `oggetti/<id>-fNN` (w, h, px, ms,
   pal = [[char, r, g, b, a]], ogg, f). To take them: db_list each collection with as_file, then
