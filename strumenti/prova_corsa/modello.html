@@ -510,6 +510,9 @@ kbd {
   // nuovo bianco, poi giu' a gradini) e lo scossone: sotto c'e' gia' la mappa col prato torto, e Lei. Fino alla fine
   // del lampo Lei non si muove. Poi (Bru: "prima del warp fai prima due flash poi scosse piu' forti"): sul prato
   // ancora dritto due lampi, poi le scosse, e mentre si calmano comincia a torcersi.
+  // Sotto il lampo Lei e' a terra, stordita, poi si rialza (Bru, disegni 16 e 17: "quando arriva possiamo fare che
+  // appare cosi'? poi si rialza"): il foglio davanti_rialzo (rialzo_davanti.py) dal lampo in poi, una volta sola;
+  // l'ultimo fotogramma e' il primo dell'attesa. Si muove solo quando e' in piedi.
   const APPARE = { on: false, t: 0 };
   const AP_LAMPI = [[0.6, [1, 1, 0.55, 0.25, 0.1]], [1.0, [1, 1, 1, 0.6, 0.3, 0.12]]];   // prima: quando, gradini
   const AP_SCOSSE = [1.08, 0.8, 8];                            // poi le scosse: quando, quanto durano, di quanti pixel
@@ -523,10 +526,16 @@ kbd {
     lei.corre = false; lei.tempo = 0; lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1;
   }
   function apLampoT() { return APPARE.t - AP_ATTESA - Z.apparizione.durata / 1000; }   // il tempo dal lampo
+  function rialzoDurata() { return D.ferme.rialzo ? ciclo(D.ferme.rialzo) / 1000 : 0; }
+  function rialzo() {                  // il fotogramma del rialzo, o -1 (prima del lampo o quando e' in piedi)
+    if (!APPARE.on || !D.ferme.rialzo) return -1;
+    const t = apLampoT() * 1000;
+    return t >= 0 && t < ciclo(D.ferme.rialzo) ? posa(D.ferme.rialzo, t) : -1;
+  }
   function avanzaApparizione(dt) {
     if (!APPARE.on) return;
     APPARE.t += dt;
-    if (apLampoT() >= Math.max(AP_TREMA, AP_LAMPO.length * AP_LAMPO_DT)) APPARE.on = false;
+    if (apLampoT() >= Math.max(AP_TREMA, AP_LAMPO.length * AP_LAMPO_DT, rialzoDurata())) APPARE.on = false;
   }
   function apparizioneFot() {          // il fotogramma del prato che si torce, o -1 (la mappa)
     if (!APPARE.on) return -1;
@@ -539,7 +548,7 @@ kbd {
     return k;
   }
   function leiNascosta() { return APPARE.on && apLampoT() < 0; }
-  function leiFerma() { return APPARE.on && apLampoT() < AP_LAMPO.length * AP_LAMPO_DT; }
+  function leiFerma() { return APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, rialzoDurata()); }
   function apparizioneLampo() {
     if (!APPARE.on) return 0;
     const t = apLampoT();
@@ -2432,6 +2441,12 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
   }
   function disegnaLeiTutta(g, x, y) {
+    const rz = rialzo();
+    if (rz >= 0) {
+      const a = D.ferme.rialzo;
+      g.drawImage(IM[a.foglio], rz * a.w, 0, a.w, a.h, x - a.px, y - a.py, a.w, a.h);
+      return;
+    }
     const f = ferma();
     if (f) {
       const a = f.a;

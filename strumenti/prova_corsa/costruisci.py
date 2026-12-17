@@ -198,7 +198,8 @@ dati['ferme'] = {'attese': {'giu': ferma('attesa', 'davanti_attesa', 40), 'su': 
                             'sinistra': ferma('attesaSx', 'lato_sinistro_attesa', 40)},
                  'corda': ferma('corda', 'davanti_corda', 64),
                  'dorme': ferma('dorme', 'davanti_dorme', 40),
-                 'jojo': ferma('jojo', 'davanti_jojo', 48)}
+                 'jojo': ferma('jojo', 'davanti_jojo', 48),
+                 'rialzo': ferma('rialzo', 'davanti_rialzo', 64)}
 # i testi della pagina per le zone che non sono il ruscello (quelli del ruscello sono gia' nella pagina): messi nella
 # pagina qui, al posto di quelli del ruscello; e dove non c'e' acqua, i comandi dell'acqua nascosti
 TESTI = {
