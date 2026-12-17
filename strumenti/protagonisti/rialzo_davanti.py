@@ -66,16 +66,19 @@ LILLA = (148, 136, 190)
 BIANCO = (228, 215, 241)
 
 
-def gira_spirale(a, x0, y0, k):
-    """la spirale dell'occhio (5x5, i pixel scuri) girata di k quarti in senso orario; dove non c'e' piu' resta pelle"""
+def gira_spirale(a, x0, y0, k, w=5, h=5):
+    """la spirale dell'occhio (i pixel scuri del riquadro w x h) girata di k quarti in senso orario attorno al suo
+    centro; dove non c'e' piu' resta pelle"""
     b = a.copy()
-    q = a[y0:y0 + 5, x0:x0 + 5]
+    q = a[y0:y0 + h, x0:x0 + w]
     scuro = (q[..., :3].astype(int).sum(2) < 200) & (q[..., 3] > 0)
-    g = np.rot90(scuro, -k)
-    for j in range(5):
-        for i in range(5):
-            if scuro[j, i] and not g[j, i]: b[y0 + j, x0 + i, :3] = PELLE
-            if g[j, i]: b[y0 + j, x0 + i, :3] = NERO; b[y0 + j, x0 + i, 3] = 255
+    ys, xs = np.nonzero(scuro)
+    sub = scuro[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    g = np.rot90(sub, -k)
+    cx, cy = x0 + (xs.min() + xs.max()) / 2, y0 + (ys.min() + ys.max()) / 2
+    gx, gy = int(round(cx - (g.shape[1] - 1) / 2)), int(round(cy - (g.shape[0] - 1) / 2))
+    for y, x in zip(ys, xs): b[y0 + y, x0 + x, :3] = PELLE
+    for j, i in zip(*np.nonzero(g)): b[gy + j, gx + i, :3] = NERO; b[gy + j, gx + i, 3] = 255
     return b
 
 
@@ -93,7 +96,7 @@ def stellina(a, x, y, forma, centro_col):
 def a_terra(k1, f):
     """f 0-3: gli occhi girano di un quarto a fotogramma, le stelline brillano a turno, il ghirigoro galleggia"""
     a = gira_spirale(k1, 29, 19, f)
-    a = gira_spirale(a, 19, 23, f)
+    a = gira_spirale(a, 20, 23, f, 5, 6)     # Bru l'ha ridisegnata 5x6
     giro = [0, -1, -1, 0][f]
     if giro:
         r = a[2:10, 32:41].copy()

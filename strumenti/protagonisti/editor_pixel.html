@@ -4,37 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel di Lei: il rialzo</title>
-<meta name="claude:search" content="Editor di pixel art per le pose di Lei che si rialza: si disegna pixel per pixel con la tavolozza del personaggio divisa per materiale (capelli, pelle, fascia, oro, guanti e stivali). Matita, gomma, contagocce, secchio, annulla e zoom, con l'anteprima animata del rialzo accanto. Le modifiche restano salvate.">
+<meta name="claude:search" content="Editor di pixel art per i 25 fotogrammi di Lei che si rialza: ogni fotogramma si ritocca pixel per pixel con la tavolozza del personaggio divisa per materiale (capelli, pelle, fascia, oro, guanti e stivali). Matita, gomma, contagocce, secchio, annulla, zoom, il fantasma del fotogramma prima, copia e incolla fra fotogrammi, la durata di ognuno e l'anteprima animata accanto. Le modifiche restano salvate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ece8f4,#141a22);--pan:light-dark(#fff,#1d2530);--ink:light-dark(#1b1622,#ece8f4);--mut:light-dark(#5d566a,#a49db3);--lin:light-dark(#d4cde2,#2d3846);--acc:#7e2140;--sel:light-dark(#1b1622,#fff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;height:100vh}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--lin)}
 h1{font-size:22px;line-height:1.05;margin:0;font-stretch:86%;font-weight:800}
-#pose{display:flex;gap:6px;flex-wrap:wrap}
-button{font:inherit;color:inherit;background:var(--pan);border:1px solid var(--lin);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#numero{font-size:14px;font-weight:600}
+button,input{font:inherit;color:inherit;background:var(--pan);border:1px solid var(--lin);border-radius:8px;min-height:40px;padding:0 12px}
+button{cursor:pointer}
+input{width:6em;padding:0 8px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 button:disabled{opacity:.45;cursor:default}
 #stato{margin-left:auto;font-size:13px;color:var(--mut)}
-main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;min-height:calc(100vh - 62px)}
-#attrezzi{display:flex;flex-direction:column;gap:6px;padding:10px;border-right:1px solid var(--lin)}
-#attrezzi button{width:96px;text-align:left}
+#striscia{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 10px;border-bottom:1px solid var(--lin);flex:none}
+.fase{flex:none;writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--mut);text-align:start;padding:2px 0}
+.fg{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 4px 2px;min-height:0;border-bottom-width:4px}
+.fg canvas{width:64px;height:76px;image-rendering:pixelated;display:block;border-radius:4px}
+.fg b{font-size:12px;font-weight:700;line-height:1.2}
+.fg small{font-size:11px;color:var(--mut);line-height:1.2}
+.fg[aria-pressed=true] small{color:#fff}
+.fg.gioca{border-bottom-color:var(--acc)}
+.fg[aria-pressed=true].gioca{border-bottom-color:var(--sel)}
+main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-height:0}
+#attrezzi{display:flex;flex-direction:column;gap:6px;padding:10px;border-right:1px solid var(--lin);overflow:auto}
+#attrezzi button{width:96px;text-align:left;flex:none}
 #attrezzi hr{width:100%;border:0;border-top:1px solid var(--lin);margin:4px 0}
 #foglio{overflow:auto;position:relative;background:var(--bg)}
 #tela{display:block;margin:24px;touch-action:none;image-rendering:pixelated;cursor:crosshair}
 #tela.mano{cursor:grab}
-#lato{border-left:1px solid var(--lin);padding:12px;display:flex;flex-direction:column;gap:14px}
+#lato{border-left:1px solid var(--lin);padding:12px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 #lato h2{font-size:14px;margin:0 0 6px;font-weight:700}
 .gruppo{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 8px;align-items:center;margin-bottom:6px}
 .gruppo span{font-size:13px;color:var(--mut)}
 .toni{display:flex;flex-wrap:wrap;gap:4px}
 .tono{width:30px;height:30px;min-height:0;padding:0;border-radius:6px;border:2px solid transparent}
 .tono[aria-pressed=true]{border-color:var(--sel);box-shadow:0 0 0 2px var(--bg) inset}
-.tono.vuoto{background:repeating-linear-gradient(45deg,#bbb 0 4px,#eee 4px 8px)}
 #corrente{display:flex;align-items:center;gap:10px;font-size:13px}
 #corrente i{display:block;width:40px;height:40px;border-radius:8px;border:1px solid var(--lin)}
 #anteprima{image-rendering:pixelated;border-radius:8px;display:block;width:192px;height:228px}
@@ -42,16 +52,17 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;min-height:calc
 .nota{font-size:13px;color:var(--mut);margin:0}
 #blocco{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);font-size:15px}
 #blocco[hidden]{display:none}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#attrezzi{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--lin)}#attrezzi button{width:auto}#attrezzi hr{display:none}#lato{border-left:0;border-top:1px solid var(--lin)}#foglio{max-height:70vh}#tela{margin:12px}}
+@media(max-width:900px){body{height:auto}main{grid-template-columns:minmax(0,1fr)}#attrezzi{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--lin)}#attrezzi button{width:auto}#attrezzi hr{display:none}#lato{border-left:0;border-top:1px solid var(--lin)}#foglio{max-height:70vh}#tela{margin:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <h1>Pixel di Lei: il rialzo</h1>
-  <div id="pose" role="group" aria-label="Posa"></div>
+  <span id="numero"></span>
   <span id="stato">Carico...</span>
 </header>
+<nav id="striscia" aria-label="Fotogrammi"></nav>
 <main>
   <div id="attrezzi" role="toolbar" aria-label="Attrezzi">
     <button data-t="matita" title="Matita (B)">Matita</button>
@@ -66,83 +77,107 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;min-height:calc
     <button id="zmeno" title="Zoom indietro (-)">Zoom -</button>
     <button id="zpiu" title="Zoom avanti (+)">Zoom +</button>
     <button id="griglia" aria-pressed="true">Griglia</button>
+    <button id="fantasma" aria-pressed="false" title="Il fotogramma prima, chiaro, dietro a questo">Fantasma</button>
     <button id="sfondo">Sfondo: prato</button>
   </div>
   <div id="foglio"><canvas id="tela"></canvas><div id="blocco">Carico le tue modifiche...</div></div>
   <div id="lato">
-    <div>
-      <div id="corrente"><i id="cc"></i><span id="ccnome"></span></div>
-    </div>
+    <div id="corrente"><i id="cc"></i><span id="ccnome"></span></div>
     <div><h2>Tavolozza di Lei</h2><div id="tavolozza"></div></div>
+    <div>
+      <h2>Questo fotogramma</h2>
+      <div class="riga" style="margin-bottom:6px"><label for="durata">Durata</label><input id="durata" type="number" min="20" max="5000" step="10"><span>ms</span></div>
+      <div class="riga"><button id="copiaf">Copia</button><button id="incollaf" disabled>Incolla</button><button id="ripristina">Ripristina</button></div>
+    </div>
     <div>
       <h2>Il rialzo, animato</h2>
       <canvas id="anteprima" width="64" height="76"></canvas>
-      <p class="nota">Si aggiorna mentre disegni: i fotogrammi in mezzo (occhi che girano, testa che ondeggia, schiacciati) vengono dalle tre pose.</p>
     </div>
-    <div class="riga">
-      <button id="copia">Copia posa</button>
-      <button id="ripristina">Ripristina posa</button>
-    </div>
-    <p class="nota" id="notacopia">Ogni tratto si salva da solo.</p>
+    <div class="riga"><button id="copia">Copia per la chat</button></div>
+    <p class="nota" id="notacopia">Ogni tratto si salva da solo. Le frecce ← → cambiano fotogramma.</p>
   </div>
 </main>
 <script>
 {
 const D = /*DATI*/null;
 const $ = (i) => document.getElementById(i);
-const PAL = D.pal;                                   // [lettera, [r,g,b], nome, gruppo]
+const PAL = D.pal, W = D.w, H = D.h, N = D.fotogrammi.length;   // pal: [lettera, [r,g,b], nome, gruppo]
 const IDX = {}; PAL.forEach((p, i) => IDX[p[0]] = i + 1);
 const RGB = [null, ...PAL.map((p) => p[1])];
-const IDS = Object.keys(D.pose);
-const pose = {}, orig = {}, undo = {}, redo = {};
 function daTesto(t) { const a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = IDX[t[i]] || 0; return a; }
 function aTesto(a) { let s = ''; for (const v of a) s += v ? PAL[v - 1][0] : '.'; return s; }
-for (const id of IDS) { const p = D.pose[id]; pose[id] = { w: p.w, h: p.h, d: daTesto(p.px) }; orig[id] = p.px; undo[id] = []; redo[id] = []; }
-const ferma = { w: D.ferma.w, h: D.ferma.h, d: daTesto(D.ferma.px) };
+const nome = (i) => String(i + 1).padStart(2, '0');
+const fr = D.fotogrammi.map((f) => ({ d: daTesto(f.px), ms: f.ms }));
+const undo = fr.map(() => []), redo = fr.map(() => []), ver = fr.map(() => 0);
 const SFONDI = [['prato', '#5f9a4a'], ['grigio', '#8a8f98'], ['bianco', '#ffffff']];
-let cur = IDS[0], tool = 'matita', colore = IDX.a, zoom = 10, griglia = true, sfondo = 0, pronto = false, salvaOk = false;
+let cur = 0, tool = 'matita', colore = IDX.a, zoom = 10, griglia = true, sfondo = 0, fantasma = false, pronto = false, salvaOk = false, appunti = null;
 let db = null; const sporche = new Set(), timer = {}, inVolo = {};
+const NON_SALVO = 'Non salvo: usa Copia per la chat';
 
-// ------------------------------------------------------------ disegno della tela
+// ------------------------------------------------------------ disegno
 const tela = $('tela'), g = tela.getContext('2d');
 const off = document.createElement('canvas'), og = off.getContext('2d');
-function immagine(p, c, cg) {
-  c.width = p.w; c.height = p.h;
-  const im = cg.createImageData(p.w, p.h);
-  for (let i = 0; i < p.d.length; i++) { const v = p.d[i]; if (!v) continue; const [r, gg, b] = RGB[v]; im.data.set([r, gg, b, 255], i * 4); }
-  cg.putImageData(im, 0, 0);
+off.width = W; off.height = H;
+function immagine(d) {
+  const im = og.createImageData(W, H);
+  for (let i = 0; i < d.length; i++) { const v = d[i]; if (!v) continue; const c = RGB[v]; im.data[i * 4] = c[0]; im.data[i * 4 + 1] = c[1]; im.data[i * 4 + 2] = c[2]; im.data[i * 4 + 3] = 255; }
+  og.putImageData(im, 0, 0);
+  return off;
 }
 function disegna() {
-  const p = pose[cur], dpr = window.devicePixelRatio || 1;
-  tela.style.width = p.w * zoom + 'px'; tela.style.height = p.h * zoom + 'px';
-  tela.width = Math.round(p.w * zoom * dpr); tela.height = Math.round(p.h * zoom * dpr);
+  const dpr = window.devicePixelRatio || 1;
+  tela.style.width = W * zoom + 'px'; tela.style.height = H * zoom + 'px';
+  tela.width = Math.round(W * zoom * dpr); tela.height = Math.round(H * zoom * dpr);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = SFONDI[sfondo][1]; g.fillRect(0, 0, p.w * zoom, p.h * zoom);
-  immagine(p, off, og);
+  g.fillStyle = SFONDI[sfondo][1]; g.fillRect(0, 0, W * zoom, H * zoom);
   g.imageSmoothingEnabled = false;
-  g.drawImage(off, 0, 0, p.w * zoom, p.h * zoom);
+  if (fantasma && cur > 0) { g.globalAlpha = 0.4; g.drawImage(immagine(fr[cur - 1].d), 0, 0, W * zoom, H * zoom); g.globalAlpha = 1; }
+  g.drawImage(immagine(fr[cur].d), 0, 0, W * zoom, H * zoom);
   if (griglia && zoom >= 6) {
     g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 1 / dpr; g.beginPath();
-    for (let x = 1; x < p.w; x++) { g.moveTo(x * zoom, 0); g.lineTo(x * zoom, p.h * zoom); }
-    for (let y = 1; y < p.h; y++) { g.moveTo(0, y * zoom); g.lineTo(p.w * zoom, y * zoom); }
+    for (let x = 1; x < W; x++) { g.moveTo(x * zoom, 0); g.lineTo(x * zoom, H * zoom); }
+    for (let y = 1; y < H; y++) { g.moveTo(0, y * zoom); g.lineTo(W * zoom, y * zoom); }
     g.stroke();
   }
 }
 
+// ------------------------------------------------------------ i fotogrammi
+const miniature = [];
+let html = '', fase = null;
+D.fotogrammi.forEach((f, i) => {
+  if (f.fase !== fase) { fase = f.fase; html += `<span class="fase">${fase}</span>`; }
+  html += `<button class="fg" data-i="${i}" aria-label="Fotogramma ${i + 1}"><canvas width="${W}" height="${H}"></canvas><b>${i + 1}</b><small></small></button>`;
+});
+$('striscia').innerHTML = html;
+for (const b of $('striscia').querySelectorAll('.fg')) { miniature[+b.dataset.i] = b; b.addEventListener('click', () => scegli(+b.dataset.i)); }
+function miniatura(i) {
+  const b = miniature[i], cg = b.querySelector('canvas').getContext('2d');
+  cg.fillStyle = SFONDI[sfondo][1]; cg.fillRect(0, 0, W, H); cg.drawImage(immagine(fr[i].d), 0, 0);
+  b.querySelector('small').textContent = fr[i].ms + ' ms';
+}
+function scegli(i) {
+  cur = Math.max(0, Math.min(N - 1, i));
+  miniature.forEach((b, j) => b.setAttribute('aria-pressed', j === cur));
+  miniature[cur].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('numero').textContent = `Fotogramma ${cur + 1} di ${N} · ${D.fotogrammi[cur].fase}`;
+  $('durata').value = fr[cur].ms;
+  disegna(); aggiornaBottoni();
+}
+
 // ------------------------------------------------------------ attrezzi
-function punto(e) { const r = tela.getBoundingClientRect(), p = pose[cur]; const x = Math.floor((e.clientX - r.left) / zoom), y = Math.floor((e.clientY - r.top) / zoom); return x >= 0 && y >= 0 && x < p.w && y < p.h ? [x, y] : null; }
-function metti(x, y, v) { const p = pose[cur]; p.d[y * p.w + x] = v; }
+function punto(e) { const r = tela.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / zoom), y = Math.floor((e.clientY - r.top) / zoom); return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null; }
+function metti(x, y, v) { fr[cur].d[y * W + x] = v; }
 function linea(a, b, v) {
   let [x0, y0] = a; const [x1, y1] = b, dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
   let err = dx + dy;
   for (;;) { metti(x0, y0, v); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
 }
 function secchio(x, y, v) {
-  const p = pose[cur], w = p.w, da = p.d[y * w + x]; if (da === v) return;
+  const d = fr[cur].d, da = d[y * W + x]; if (da === v) return;
   const st = [[x, y]];
-  while (st.length) { const [a, b] = st.pop(); if (a < 0 || b < 0 || a >= w || b >= p.h || p.d[b * w + a] !== da) continue; p.d[b * w + a] = v; st.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
+  while (st.length) { const [a, b] = st.pop(); if (a < 0 || b < 0 || a >= W || b >= H || d[b * W + a] !== da) continue; d[b * W + a] = v; st.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
 }
-function salvaUndo() { undo[cur].push(pose[cur].d.slice()); if (undo[cur].length > 200) undo[cur].shift(); redo[cur] = []; }
+function salvaUndo() { undo[cur].push(fr[cur].d.slice()); if (undo[cur].length > 200) undo[cur].shift(); redo[cur] = []; }
 let tratto = null, spazio = false;
 tela.addEventListener('pointerdown', (e) => {
   if (!pronto) return;
@@ -150,8 +185,7 @@ tela.addEventListener('pointerdown', (e) => {
   tela.setPointerCapture(e.pointerId);
   if (t === 'mano') { tratto = { mano: true, x: e.clientX, y: e.clientY, sl: $('foglio').scrollLeft, st: $('foglio').scrollTop }; return; }
   const q = punto(e); if (!q) return;
-  const p = pose[cur];
-  if (t === 'conta') { const v = p.d[q[1] * p.w + q[0]]; if (v) sceglie(v); return; }
+  if (t === 'conta') { const v = fr[cur].d[q[1] * W + q[0]]; if (v) sceglie(v); return; }
   salvaUndo();
   if (t === 'secchio') { secchio(q[0], q[1], colore); fine(); return; }
   const v = t === 'gomma' ? 0 : colore;
@@ -165,19 +199,20 @@ tela.addEventListener('pointermove', (e) => {
 });
 const smetti = () => { if (tratto && !tratto.mano) fine(); tratto = null; };
 tela.addEventListener('pointerup', smetti); tela.addEventListener('pointercancel', smetti);
-function fine() { disegna(); cambiata(cur); }
-function cambiata(id) { sporche.add(id); pianifica(id); rifaiAnteprima(); aggiornaBottoni(); }
+function fine() { disegna(); miniatura(cur); cambiata(cur); }
+function cambiata(i) { ver[i]++; sporche.add(i); pianifica(i); rifaiAnteprima(); aggiornaBottoni(); }
 
 function scegliTool(t) { tool = t; for (const b of document.querySelectorAll('#attrezzi [data-t]')) b.setAttribute('aria-pressed', b.dataset.t === t); tela.classList.toggle('mano', t === 'mano'); }
 for (const b of document.querySelectorAll('#attrezzi [data-t]')) b.addEventListener('click', () => scegliTool(b.dataset.t));
-function annulla() { if (!undo[cur].length) return; redo[cur].push(pose[cur].d.slice()); pose[cur].d = undo[cur].pop(); fine(); }
-function rifai() { if (!redo[cur].length) return; undo[cur].push(pose[cur].d.slice()); pose[cur].d = redo[cur].pop(); fine(); }
+function annulla() { if (!undo[cur].length) return; redo[cur].push(fr[cur].d.slice()); fr[cur].d = undo[cur].pop(); fine(); }
+function rifai() { if (!redo[cur].length) return; undo[cur].push(fr[cur].d.slice()); fr[cur].d = redo[cur].pop(); fine(); }
 $('annulla').addEventListener('click', annulla); $('rifai').addEventListener('click', rifai);
 function aggiornaBottoni() { $('annulla').disabled = !undo[cur].length; $('rifai').disabled = !redo[cur].length; }
 function zooma(f) { zoom = Math.max(2, Math.min(32, zoom + f)); disegna(); }
 $('zmeno').addEventListener('click', () => zooma(-2)); $('zpiu').addEventListener('click', () => zooma(2));
 $('griglia').addEventListener('click', (e) => { griglia = !griglia; e.currentTarget.setAttribute('aria-pressed', griglia); disegna(); });
-$('sfondo').addEventListener('click', (e) => { sfondo = (sfondo + 1) % SFONDI.length; e.currentTarget.textContent = 'Sfondo: ' + SFONDI[sfondo][0]; disegna(); rifaiAnteprima(); });
+$('fantasma').addEventListener('click', (e) => { fantasma = !fantasma; e.currentTarget.setAttribute('aria-pressed', fantasma); disegna(); });
+$('sfondo').addEventListener('click', (e) => { sfondo = (sfondo + 1) % SFONDI.length; e.currentTarget.textContent = 'Sfondo: ' + SFONDI[sfondo][0]; disegna(); for (let i = 0; i < N; i++) miniatura(i); });
 $('foglio').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); zooma(e.deltaY < 0 ? 1 : -1); }, { passive: false });
 addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input,textarea')) return;
@@ -186,21 +221,14 @@ addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); rifai(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === ' ') { spazio = true; e.preventDefault(); return; }
+  if (k === 'arrowleft' || k === ',') { e.preventDefault(); scegli(cur - 1); return; }
+  if (k === 'arrowright' || k === '.') { e.preventDefault(); scegli(cur + 1); return; }
   const t = { b: 'matita', e: 'gomma', i: 'conta', g: 'secchio', h: 'mano' }[k];
   if (t) scegliTool(t); else if (k === '+' || k === '=') zooma(2); else if (k === '-') zooma(-2);
 });
 addEventListener('keyup', (e) => { if (e.key === ' ') spazio = false; });
 
-// ------------------------------------------------------------ pose e tavolozza
-function scegliPosa(id) {
-  cur = id;
-  for (const b of $('pose').children) b.setAttribute('aria-pressed', b.dataset.id === id);
-  const p = pose[id], f = $('foglio');
-  zoom = Math.max(4, Math.min(16, Math.floor(Math.min((f.clientWidth - 48) / p.w, (innerHeight - 140) / p.h)) || 10));
-  disegna(); aggiornaBottoni();
-}
-$('pose').innerHTML = IDS.map((id) => `<button data-id="${id}">${D.pose[id].nome}</button>`).join('');
-for (const b of $('pose').children) b.addEventListener('click', () => scegliPosa(b.dataset.id));
+// ------------------------------------------------------------ tavolozza e fotogramma
 const GRUPPI = [...new Set(PAL.map((p) => p[3]))];
 $('tavolozza').innerHTML = GRUPPI.map((gr) => `<div class="gruppo"><span>${gr}</span><div class="toni">${
   PAL.map((p, i) => p[3] === gr ? `<button class="tono" data-v="${i + 1}" title="${p[2]}" aria-label="${p[2]}" style="background:rgb(${p[1].join(',')})"></button>` : '').join('')}</div></div>`).join('');
@@ -210,111 +238,84 @@ function sceglie(v) {
   for (const b of document.querySelectorAll('.tono')) b.setAttribute('aria-pressed', +b.dataset.v === v);
   $('cc').style.background = `rgb(${RGB[v].join(',')})`; $('ccnome').textContent = PAL[v - 1][2];
 }
+const nota = (t) => { $('notacopia').textContent = t; };
+$('durata').addEventListener('change', () => {
+  const v = Math.round(+$('durata').value);
+  if (!(v >= 20 && v <= 5000)) { $('durata').value = fr[cur].ms; return; }
+  if (v === fr[cur].ms) return;
+  fr[cur].ms = v; miniatura(cur); cambiata(cur);
+});
+$('copiaf').addEventListener('click', () => { appunti = fr[cur].d.slice(); $('incollaf').disabled = false; nota(`Copiato il fotogramma ${cur + 1}: scegline un altro e premi Incolla.`); });
+$('incollaf').addEventListener('click', () => { if (!appunti || !pronto) return; salvaUndo(); fr[cur].d = appunti.slice(); fine(); });
+$('ripristina').addEventListener('click', () => {
+  if (!pronto) return;
+  salvaUndo(); fr[cur].d = daTesto(D.fotogrammi[cur].px); fr[cur].ms = D.fotogrammi[cur].ms; $('durata').value = fr[cur].ms; fine();
+});
 
-// ------------------------------------------------------------ l'anteprima: i fotogrammi come rialzo_davanti.py
-const TW = 64, TH = 76, SUOLO = 74;
-function copia(p) { return { w: p.w, h: p.h, d: p.d.slice() }; }
-function at(p, x, y) { return x >= 0 && y >= 0 && x < p.w && y < p.h ? p.d[y * p.w + x] : 0; }
-function taglia(p) { let u = -1; for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.d[y * p.w + x]) u = y; return { w: p.w, h: u + 1, d: p.d.slice(0, (u + 1) * p.w) }; }
-function centroX(p) { let s = 0, n = 0; for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.d[y * p.w + x]) { s += x; n++; } return n ? s / n : 0; }
-function tela2(p, x) { p = taglia(p); const t = new Uint8Array(TW * TH), y0 = SUOLO - p.h + 1; for (let y = 0; y < p.h; y++) for (let i = 0; i < p.w; i++) { const v = p.d[y * p.w + i], yy = y0 + y, xx = x + i; if (v && yy >= 0 && yy < TH && xx >= 0 && xx < TW) t[yy * TW + xx] = v; } return t; }
-function viaRighe(p, righe) { const k = []; for (let y = 0; y < p.h; y++) if (!righe.includes(y)) k.push(y); const q = { w: p.w, h: p.h, d: new Uint8Array(p.w * p.h) }; const o = p.h - k.length; k.forEach((y, j) => q.d.set(p.d.subarray(y * p.w, (y + 1) * p.w), (o + j) * p.w)); return q; }
-function sposta(p, y0, y1, dx) { const q = copia(p); for (let y = y0; y < y1; y++) for (let x = 0; x < p.w; x++) q.d[y * p.w + x] = at(p, x - dx, y); return q; }
-const scuro = (v) => v && RGB[v][0] + RGB[v][1] + RGB[v][2] < 200;
-function giraSpirale(p, x0, y0, k) {
-  const q = copia(p), m = [];
-  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) m.push(scuro(at(p, x0 + i, y0 + j)));
-  const ruota = (i, j) => { let a = i, b = j; for (let n = 0; n < k; n++) [a, b] = [4 - b, a]; return [a, b]; };
-  const g2 = new Array(25).fill(false);
-  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) if (m[j * 5 + i]) { const [a, b] = ruota(i, j); g2[b * 5 + a] = true; }
-  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) {
-    const o = (y0 + j) * p.w + x0 + i;
-    if (m[j * 5 + i] && !g2[j * 5 + i]) q.d[o] = IDX.r;
-    if (g2[j * 5 + i]) q.d[o] = IDX.a;
-  }
-  return q;
-}
-function stellina(p, x, y, forma, centro) {
-  for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1], [0, 0]]) p.d[(y + dy) * p.w + x + dx] = 0;
-  if (forma === 'croce' || forma === 'rombo') for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) p.d[(y + dy) * p.w + x + dx] = IDX.q;
-  if (forma === 'croce' || forma === 'punto') p.d[y * p.w + x] = centro;
-}
-function aTerra(k1, f) {
-  let a = giraSpirale(k1, 29, 19, f); a = giraSpirale(a, 19, 23, f);
-  const giro = [0, -1, -1, 0][f];
-  if (giro) { const b = copia(a); for (let y = 1; y < 10; y++) for (let x = 32; x < 41; x++) b.d[y * a.w + x] = 0; for (let y = 2; y < 10; y++) for (let x = 32; x < 41; x++) b.d[(y + giro) * a.w + x] = a.d[y * a.w + x]; a = b; }
-  stellina(a, 28, 2, ['croce', 'punto', null, 'punto'][f], IDX.y);
-  stellina(a, 39, 11, ['punto', 'rombo', 'punto', null][f], IDX.q);
-  return a;
-}
-function segni(p, accesi) { const q = copia(p); if (!accesi) { for (let y = 21; y < 24; y++) q.d[y * q.w + 1] = 0; for (let y = 13; y < 16; y++) q.d[y * q.w + 40] = 0; } return q; }
-let film = [];
-function rifaiAnteprima() {
-  const [k1, k2, k3] = IDS.map((id) => pose[id]), k4 = ferma;
-  const c4 = 12 + centroX(k4), xs = [k1, k2, k3].map((k) => Math.round(c4 - centroX(taglia(k))));
-  const f = [], metti2 = (p, x, ms) => f.push([tela2(p, x), ms]);
-  for (let gi = 0; gi < 3; gi++) for (let n = 0; n < 4; n++) metti2(aTerra(k1, n), xs[0], 120);
-  metti2(viaRighe(k2, [46, 47]), xs[1], 90);
-  for (const dx of [0, 1, 0, -1]) metti2(sposta(k2, 0, 41, dx), xs[1], 110);
-  metti2(viaRighe(k3, [46, 47]), xs[2], 90);
-  [0, 1, 0, -1].forEach((dx, n) => metti2(segni(sposta(k3, 0, 44, dx), n % 2 === 0), xs[2], 120));
-  metti2(viaRighe(k4, [49, 50, 59, 60]), 12, 90); metti2(viaRighe(k4, [59, 60]), 12, 80); metti2(k4, 12, 900);
-  film = f;
-}
+// ------------------------------------------------------------ anteprima: i fotogrammi con le loro durate
 const ap = $('anteprima'), ag = ap.getContext('2d');
-let fi = 0, tf = 0;
+let film = [], fi = 0, tf = 0, segnato = -1;
+function rifaiAnteprima() { film = fr.map((f, i) => [f, i === N - 1 ? f.ms + 800 : f.ms]); }
 function gira(t) {
-  if (film.length) {
-    if (!tf) tf = t;
-    while (t - tf >= film[fi % film.length][1]) { tf += film[fi % film.length][1]; fi = (fi + 1) % film.length; }
-    const [d] = film[fi % film.length], im = ag.createImageData(TW, TH), bg = SFONDI[sfondo][1];
-    const br = parseInt(bg.slice(1, 3), 16), bgg = parseInt(bg.slice(3, 5), 16), bb = parseInt(bg.slice(5, 7), 16);
-    for (let i = 0; i < d.length; i++) { const v = d[i], c = v ? RGB[v] : [br, bgg, bb]; im.data.set([c[0], c[1], c[2], 255], i * 4); }
-    ag.putImageData(im, 0, 0);
-  }
+  if (!tf || t - tf > 5000) tf = t;
+  while (t - tf >= film[fi][1]) { tf += film[fi][1]; fi = (fi + 1) % N; }
+  ag.fillStyle = SFONDI[sfondo][1]; ag.fillRect(0, 0, W, H); ag.drawImage(immagine(film[fi][0].d), 0, 0);
+  if (segnato !== fi) { if (segnato >= 0) miniature[segnato].classList.remove('gioca'); miniature[fi].classList.add('gioca'); segnato = fi; }
   requestAnimationFrame(gira);
 }
 
-// ------------------------------------------------------------ salvataggio (db: pose/<id>)
+// ------------------------------------------------------------ salvataggio (db: fotogrammi/01..25)
 function stato(t) { $('stato').textContent = t; }
-function pianifica(id) {
-  if (!salvaOk) { stato('Non salvato: usa Copia posa'); return; }
-  stato('Salvo...'); clearTimeout(timer[id]); timer[id] = setTimeout(() => salva(id), 700);
+function pianifica(i) {
+  if (!salvaOk) { stato(NON_SALVO); return; }
+  stato('Salvo...'); clearTimeout(timer[i]); timer[i] = setTimeout(() => salva(i), 700);
 }
-async function salva(id) {
-  if (inVolo[id]) { pianifica(id); return; }
-  inVolo[id] = true;
-  const p = pose[id];
-  try { await db.doc('pose/' + id).set({ w: p.w, h: p.h, px: aTesto(p.d), quando: Date.now() }); sporche.delete(id); if (!sporche.size) stato('Salvato'); }
-  catch (e) { stato('Non salvato: usa Copia posa'); }
-  inVolo[id] = false;
+async function salva(i) {
+  if (inVolo[i]) { pianifica(i); return; }
+  inVolo[i] = true;
+  const v = ver[i];
+  try {
+    await db.doc('fotogrammi/' + nome(i)).set({ w: W, h: H, px: aTesto(fr[i].d), ms: fr[i].ms, quando: Date.now() });
+    if (ver[i] === v) sporche.delete(i);
+    if (!sporche.size) stato('Salvato');
+  } catch (e) { stato('Non salvato: usa Copia per la chat'); }
+  inVolo[i] = false;
 }
 $('copia').addEventListener('click', async () => {
-  const p = pose[cur], t = [];
-  for (let y = 0; y < p.h; y++) t.push(aTesto(p.d.subarray(y * p.w, (y + 1) * p.w)));
-  try { await navigator.clipboard.writeText(cur + '\n' + t.join('\n')); $('notacopia').textContent = 'Copiata: incollala nella chat.'; }
-  catch (e) { $('notacopia').textContent = 'Copia non riuscita.'; }
+  const t = [];
+  for (let y = 0; y < H; y++) t.push(aTesto(fr[cur].d.subarray(y * W, (y + 1) * W)));
+  try { await navigator.clipboard.writeText(`fotogramma ${cur + 1} (${fr[cur].ms} ms)\n` + t.join('\n')); nota('Copiato: incollalo nella chat.'); }
+  catch (e) { nota('Copia non riuscita.'); }
 });
-$('ripristina').addEventListener('click', () => { salvaUndo(); pose[cur].d = daTesto(orig[cur]); fine(); });
 function sblocca(t) { pronto = true; $('blocco').hidden = true; stato(t); }
 async function avvia() {
   const c = window.claude;
-  const scade = setTimeout(() => { if (!pronto) sblocca('Non salvo: usa Copia posa'); }, 10000);
-  if (!c || !c.use) { clearTimeout(scade); sblocca('Non salvo: usa Copia posa'); return; }
+  const scade = setTimeout(() => { if (!pronto) sblocca(NON_SALVO); }, 10000);
+  if (!c || !c.use) { clearTimeout(scade); sblocca(NON_SALVO); return; }
   try {
     const d = await c.use('db');
-    if (!d) { clearTimeout(scade); if (!pronto) sblocca('Non salvo: usa Copia posa'); return; }
+    if (!d) { clearTimeout(scade); if (!pronto) sblocca(NON_SALVO); return; }
+    if (pronto) return;
+    const s = await Promise.all(fr.map((_, i) => d.doc('fotogrammi/' + nome(i)).get()));
     if (pronto) return;                       // troppo tardi: c'e' gia' chi disegna senza
-    for (const id of IDS) {
-      const s = await d.doc('pose/' + id).get();
-      if (s.exists) { const v = s.data(), p = pose[id]; if (v && v.w === p.w && v.h === p.h && typeof v.px === 'string' && v.px.length === p.w * p.h) p.d = daTesto(v.px); }
-    }
+    s.forEach((x, i) => {
+      if (!x.exists) return;
+      const v = x.data();
+      if (!v || v.w !== W || v.h !== H || typeof v.px !== 'string' || v.px.length !== W * H) return;
+      fr[i].d = daTesto(v.px);
+      if (v.ms >= 20 && v.ms <= 5000) fr[i].ms = Math.round(v.ms);
+    });
     clearTimeout(scade); db = d; salvaOk = true;
-    disegna(); rifaiAnteprima(); sblocca('Salvato');
-  } catch (e) { clearTimeout(scade); if (!pronto) sblocca('Non salvo: usa Copia posa'); }
+    for (let i = 0; i < N; i++) miniatura(i);
+    scegli(cur); rifaiAnteprima(); sblocca('Salvato');
+  } catch (e) { clearTimeout(scade); if (!pronto) sblocca(NON_SALVO); }
 }
-scegliTool('matita'); sceglie(IDX.a); scegliPosa(cur); rifaiAnteprima(); requestAnimationFrame(gira); avvia();
-window.claude?.hot?.snapshot?.(() => ({ cur, zoom }));
+
+const f0 = $('foglio');
+zoom = Math.max(4, Math.min(16, Math.floor(Math.min((f0.clientWidth - 48) / W, (f0.clientHeight - 48) / H)) || 10));
+scegliTool('matita'); sceglie(IDX.a);
+for (let i = 0; i < N; i++) miniatura(i);
+scegli(0); rifaiAnteprima(); requestAnimationFrame(gira); avvia();
 }
 </script>
 </body>

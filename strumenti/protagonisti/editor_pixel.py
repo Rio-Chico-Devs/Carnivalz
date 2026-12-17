@@ -1,9 +1,11 @@
-"""L'editor di pixel per Bru (Bru: "mi dai uno strumento per metterci mano io ai pixel? con i colori della palette?"):
-le tre pose chiave del rialzo (lei_chibi/rialzo_*.png) e Lei in piedi (davanti_ferma, solo per l'anteprima) messe in
-editor_pixel.html con la tavolozza di Lei divisa per materiale. La pagina salva ogni posa nel db dell'artifact
-(pose/<id>: w, h, px = una lettera della tavolozza per pixel, '.' vuoto).
+"""L'editor di pixel per Bru (Bru: "mi dai uno strumento per metterci mano io ai pixel? con i colori della palette?",
+poi "puoi farmi editare tutti i frame?"): i 25 fotogrammi del rialzo (lei_chibi/davanti_rialzo.png, 64x76, con le
+durate di corsa.json) messi in editor_pixel.html con la tavolozza di Lei divisa per materiale. La pagina salva ogni
+fotogramma nel db dell'artifact (fotogrammi/01..25: w, h, px = una lettera della tavolozza per pixel, '.' vuoto, ms).
 uso: editor_pixel.py OUT.html                 la pagina
-     editor_pixel.py --importa POSE.jsonl     le pose salvate (db_list pose, una riga JSON per documento) nei png"""
+     editor_pixel.py --importa DOCS.jsonl     i documenti salvati (db_list, una riga JSON per documento) nei png:
+                                              fotogrammi/NN nel foglio e nelle durate, pose/<id> nelle pose chiave
+Dopo un'importazione dei fotogrammi non rilanciare rialzo_davanti.py: rifarebbe il foglio dalle pose chiave."""
 import json
 import os
 import sys
@@ -13,6 +15,8 @@ from PIL import Image
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 LEI = os.path.join(QUI, 'lei_chibi')
+FOGLIO, FW, FH = 'davanti_rialzo', 64, 76
+FASI = [(12, 'A terra'), (5, 'Carponi'), (5, 'In ginocchio'), (3, 'In piedi')]
 PAL = [('a', (6, 7, 15), 'Nero', 'Guanti e stivali'), ('b', (22, 37, 52), 'Blu notte', 'Guanti e stivali'),
        ('f', (49, 59, 70), 'Grigio scuro', 'Guanti e stivali'), ('i', (69, 79, 85), 'Grigio luce', 'Guanti e stivali'),
        ('j', (87, 66, 125), 'Lilla ombra', 'Capelli e top'), ('n', (114, 91, 145), 'Lilla scuro', 'Capelli e top'),
@@ -27,41 +31,63 @@ PAL = [('a', (6, 7, 15), 'Nero', 'Guanti e stivali'), ('b', (22, 37, 52), 'Blu n
        ('x', (250, 214, 129), 'Oro luce', 'Anello'), ('d', (70, 30, 92), 'Iride scura', 'Occhi'),
        ('k', (124, 58, 128), 'Iride', 'Occhi'), ('v', (196, 166, 177), 'Occhio rosa', 'Occhi'),
        ('z', (251, 217, 213), 'Bianco occhio', 'Occhi'), ('t', (140, 166, 183), 'Goccia', 'Goccia')]
-POSE = [('a_terra', 'Posa 1: a terra', 'rialzo_a_terra.png'), ('carponi', 'Posa 2: carponi', 'rialzo_carponi.png'),
-        ('in_ginocchio', 'Posa 3: in ginocchio', 'rialzo_in_ginocchio.png')]
+POSE = {'a_terra': 'rialzo_a_terra.png', 'carponi': 'rialzo_carponi.png', 'in_ginocchio': 'rialzo_in_ginocchio.png'}
 LETTERA = {rgb: l for l, rgb, _, _ in PAL}
 RGB = {l: rgb for l, rgb, _, _ in PAL}
+CORSA = os.path.join(LEI, 'corsa.json')
 
 
-def lettere(nome):
-    a = np.asarray(Image.open(os.path.join(LEI, nome)).convert('RGBA'))
+def lettere(a):
     h, w = a.shape[:2]
-    px = ''.join(LETTERA[tuple(int(v) for v in a[y, x, :3])] if a[y, x, 3] else '.' for y in range(h) for x in range(w))
-    return {'w': w, 'h': h, 'px': px}
+    return ''.join(LETTERA[tuple(int(v) for v in a[y, x, :3])] if a[y, x, 3] else '.' for y in range(h) for x in range(w))
+
+
+def png(px, w, h):
+    assert len(px) == w * h and set(px) <= set(RGB) | {'.'}
+    a = np.zeros((h, w, 4), np.uint8)
+    for k, ch in enumerate(px):
+        if ch != '.': a[k // w, k % w, :3] = RGB[ch]; a[k // w, k % w, 3] = 255
+    return a
 
 
 def pagina(out):
-    dati = {'pal': [[l, list(rgb), n, g] for l, rgb, n, g in PAL],
-            'pose': {i: dict(lettere(f), nome=n) for i, n, f in POSE}, 'ferma': lettere('davanti_ferma.png')}
+    sheet = np.asarray(Image.open(os.path.join(LEI, FOGLIO + '.png')).convert('RGBA'))
+    durate = json.load(open(CORSA))['durate_ms'][FOGLIO]
+    n = sheet.shape[1] // FW
+    assert sheet.shape[:2] == (FH, n * FW) and len(durate) == n == sum(k for k, _ in FASI)
+    fasi = [f for k, f in FASI for _ in range(k)]
+    dati = {'pal': [[l, list(rgb), nm, g] for l, rgb, nm, g in PAL], 'w': FW, 'h': FH,
+            'fotogrammi': [{'px': lettere(sheet[:, i * FW:(i + 1) * FW]), 'ms': durate[i], 'fase': fasi[i]}
+                           for i in range(n)]}
     t = open(os.path.join(QUI, 'editor_pixel.html')).read()
     assert t.count('/*DATI*/null') == 1
     open(out, 'w').write(t.replace('/*DATI*/null', json.dumps(dati, ensure_ascii=False).replace('<', '\\u003c')))
 
 
 def importa(src):
-    file = {i: f for i, _, f in POSE}
+    f_png = os.path.join(LEI, FOGLIO + '.png')
+    sheet = np.asarray(Image.open(f_png).convert('RGBA')).copy()
+    corsa = json.load(open(CORSA))
+    durate = corsa['durate_ms'][FOGLIO]
+    fotogrammi = 0
     for riga in open(src):
         if not riga.strip(): continue
         d = json.loads(riga)
         i, v = d['id'].split('/')[-1], d['data']
-        if i not in file: continue
-        w, h, px = int(v['w']), int(v['h']), v['px']
-        assert len(px) == w * h and set(px) <= set(RGB) | {'.'}, i
-        a = np.zeros((h, w, 4), np.uint8)
-        for k, ch in enumerate(px):
-            if ch != '.': a[k // w, k % w, :3] = RGB[ch]; a[k // w, k % w, 3] = 255
-        Image.fromarray(a).save(os.path.join(LEI, file[i]))
-        print('importata', i, w, h)
+        w, h = int(v['w']), int(v['h'])
+        if i in POSE:
+            Image.fromarray(png(v['px'], w, h)).save(os.path.join(LEI, POSE[i]))
+            print('posa', i, w, h)
+        elif i.isdigit() and 1 <= int(i) <= len(durate):
+            k = int(i) - 1
+            assert (w, h) == (FW, FH), i
+            sheet[:, k * FW:(k + 1) * FW] = png(v['px'], w, h)
+            durate[k] = int(v['ms'])
+            fotogrammi += 1
+    if fotogrammi:
+        Image.fromarray(sheet).save(f_png)
+        json.dump(corsa, open(CORSA, 'w'), ensure_ascii=False, indent=2)
+        print('fotogrammi', fotogrammi, 'durata', sum(durate), 'ms')
 
 
 if __name__ == '__main__':
