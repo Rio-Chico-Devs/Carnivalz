@@ -120,6 +120,7 @@ def zona(nome):
         'luce': uri(os.path.join(LIV, pianta['luce'])) if pianta.get('luce') else None,   # dove arriva la luce
         'guado': uri(os.path.join(LIV, pianta['guado'])) if pianta.get('guado') else None,  # dove Lei guada
         'prospettiva': pianta.get('prospettiva'),        # dove Lei rimpicciolisce andando lontano (le pozze)
+        'panorama': pianta.get('panorama'),              # sopra questa linea il paesaggio lontano (la cima)
         # l'apparizione di Lei (la comparsa): il prato che si torce, a fotogrammi (strumenti/livelli/apparizione.py)
         'apparizione': (dict({k: pianta['apparizione'][k] for k in ('n', 'rett', 'colonne', 't', 'durata')},
                              img=uri(os.path.join(LIV, pianta['apparizione']['file'])))

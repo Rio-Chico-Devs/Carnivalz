@@ -470,6 +470,7 @@ kbd {
     GUADO.t = 0;
     limiti();
     FILI = preparaPrateria(q);
+    preparaPanorama();
     preparaMacchie();
     preparaFiori();
     ERBA.foglie = []; ERBA.impronte = []; ERBA.ciuffi = [];
@@ -1496,6 +1497,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   function inNuvola(x, y) {
     // la tessera e' ferma nel mondo e scorre col vento: il punto del mondo (x, y) cade qui nella tessera
     if (!nuvolaPx) return false;
+    if (PANO.cielo) {                                   // sul paesaggio lontano le ombre delle nuvole non arrivano
+      const mx = Math.floor(x - LX0);
+      if (mx >= 0 && mx < PANO.cielo.length && y - LY0 < PANO.cielo[mx]) return false;
+    }
     const T = IM.nuvole.width, [vx, vy] = D.luci.vento;
     const tx = (((x - Math.floor(LUCI.t * vx)) % T) + T) % T, ty = (((y - Math.floor(LUCI.t * vy)) % T) + T) % T;
     return nuvolaPx[ty * T + tx] === 1;
@@ -1522,9 +1527,71 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const T = IM.nuvole.width, [vx, vy] = D.luci.vento;
     const ox = Math.floor(LUCI.t * vx), oy = Math.floor(LUCI.t * vy);
     const sx0 = (((ox - cx) % T) + T) % T - T, sy0 = (((oy - cy) % T) + T) % T - T;
+    // il paesaggio lontano (sopra la linea del panorama) sullo schermo: li' a parte
+    let R = null;
+    if (PANO.mask) {
+      const x0 = Math.max(0, LX0 - cx), y0 = Math.max(0, LY0 - cy);
+      const x1 = Math.min(gw, LX0 + LW - cx), y1 = Math.min(gh, LY0 + PANO.H - cy);
+      if (x1 > x0 && y1 > y0) R = [x0, y0, x1 - x0, y1 - y0];
+    }
     g.globalCompositeOperation = "multiply";
+    if (R) {
+      g.save();
+      g.beginPath(); g.rect(0, 0, gw, gh); g.rect(R[0], R[1], R[2], R[3]); g.clip("evenodd");
+    }
     for (let y = sy0; y < gh; y += T) for (let x = sx0; x < gw; x += T) g.drawImage(IM.nuvole, x, y);
+    if (R) { g.restore(); nuvolePanorama(g, cx, cy, R, sx0, sy0, T); }
     g.globalCompositeOperation = "source-over";
+  }
+  // Bru: "the clouds above should be visible only to the limit i drew, cloud shadows dont have to be seen in the
+  // landscape panorama". Nelle zone con il panorama (la cima): sopra la linea di Bru (collina.py) l'ombra della
+  // nuvola non c'e'; i nostri pezzi e Lei che ci stanno davanti la prendono tutta (sono qui, non laggiu').
+  // Due tele grandi quanto il panorama: E = il panorama che si vede (la maschera meno i pezzi e Lei), C = le nuvole
+  // sopra, senza E; poi C moltiplicata sulla scena
+  const PANO = { cielo: null, mask: null, H: 0, c: null, e: null };
+  function preparaPanorama() {
+    PANO.cielo = null; PANO.mask = null; PANO.H = 0;
+    const P = Z.panorama;
+    if (!P) return;
+    const cielo = new Int16Array(LW);
+    P.forEach(([x, y], k) => cielo.fill(y, x, k + 1 < P.length ? P[k + 1][0] : LW));
+    const H = Math.max(1, ...cielo);
+    const m = document.createElement("canvas");
+    m.width = LW; m.height = H;
+    const mg = m.getContext("2d");
+    mg.fillStyle = "#fff";
+    P.forEach(([x, y], k) => mg.fillRect(x, 0, (k + 1 < P.length ? P[k + 1][0] : LW) - x, y));
+    if (!PANO.c) { PANO.c = document.createElement("canvas"); PANO.e = document.createElement("canvas"); }
+    PANO.c.width = PANO.e.width = LW; PANO.c.height = PANO.e.height = H;
+    PANO.cielo = cielo; PANO.mask = m; PANO.H = H;
+  }
+  function nuvolePanorama(g, cx, cy, R, sx0, sy0, T) {
+    const [rx, ry, rw, rh] = R;
+    const mx = rx + cx - LX0, my = ry + cy - LY0;        // R nelle tele (coordinate della mappa)
+    const cg = PANO.c.getContext("2d"), eg = PANO.e.getContext("2d");
+    cg.imageSmoothingEnabled = eg.imageSmoothingEnabled = false;
+    eg.globalCompositeOperation = "source-over";
+    eg.clearRect(mx, my, rw, rh);
+    eg.drawImage(PANO.mask, mx, my, rw, rh, mx, my, rw, rh);
+    eg.globalCompositeOperation = "destination-out";
+    for (const p of Z.pezzi) {
+      const im = IM.pezzi[p[0]];
+      const x0 = p[1] - p[3] - LX0, y0 = p[2] - p[4] - LY0;
+      if (x0 >= mx + rw || y0 >= my + rh || x0 + im.width <= mx || y0 + im.height <= my) continue;
+      eg.drawImage(im, x0, y0);
+    }
+    if (!leiNascosta()) disegnaLei(eg, Math.round(lei.x) - LX0, Math.round(lei.y) - LY0);
+    eg.globalCompositeOperation = "source-over";
+    cg.globalCompositeOperation = "source-over";
+    cg.clearRect(mx, my, rw, rh);
+    for (let y = sy0; y < ry + rh; y += T) {
+      if (y + T <= ry) continue;
+      for (let x = sx0; x < rx + rw; x += T) if (x + T > rx) cg.drawImage(IM.nuvole, x + cx - LX0, y + cy - LY0);
+    }
+    cg.globalCompositeOperation = "destination-out";
+    cg.drawImage(PANO.e, mx, my, rw, rh, mx, my, rw, rh);
+    cg.globalCompositeOperation = "source-over";
+    g.drawImage(PANO.c, mx, my, rw, rh, rx, ry, rw, rh);
   }
 
   // ---------------------------------------------------------------- il buio della caverna

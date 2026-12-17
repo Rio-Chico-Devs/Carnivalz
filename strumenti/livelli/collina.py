@@ -102,6 +102,16 @@ SCENE = {
         'apri': [],
         'anello': 8,
         'sfondo': [[(0, 0), (756, 0), (756, 268), (0, 268)]],
+        # la linea di Bru (lo screenshot del 17/12/2026, il centro del tratto): sopra c'e' il panorama, dove non si
+        # cammina e non passano le ombre delle nuvole ("you should be able to walk only in the lower part", "cloud
+        # shadows dont have to be seen in the landscape panorama")
+        'panorama': [(0, 273), (7, 274), (39, 273), (58, 274), (95, 276), (110, 276), (117, 277), (122, 280),
+                     (131, 293), (135, 297), (141, 299), (167, 303), (173, 306), (192, 321), (197, 329), (210, 367),
+                     (215, 374), (219, 376), (229, 376), (272, 376), (279, 375), (292, 367), (306, 362), (330, 348),
+                     (340, 345), (350, 344), (438, 344), (445, 346), (471, 361), (480, 364), (492, 367), (504, 368),
+                     (518, 366), (551, 365), (554, 362), (564, 339), (567, 334), (582, 318), (591, 310), (598, 305),
+                     (602, 304), (621, 301), (642, 290), (649, 286), (666, 283), (683, 278), (703, 272), (727, 267),
+                     (755, 266)],
         'pianta': {"nome": "La cima della collina", "partenza": [380, 1080], "verso": [0, -1],
                    "_nota": "La cima della collina, ricalcata dal disegno di Bru da strumenti/livelli/collina.py: il "
                             "prato in cima col sentiero che sale dal fondo (di la' la salita), i terrazzi coi nostri "
@@ -162,6 +172,14 @@ def sagoma(n, x, y, sp, W, H):
     xa, ya, xb, yb = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
     m[ya:yb, xa:xb] = a[ya - y:yb - y, xa - x:xb - x]
     return m, (x + px, y + py)
+
+
+def panorama(cfg, W):
+    """per ogni colonna la prima riga sotto la linea del panorama (None se la scena non ce l'ha)"""
+    pts = cfg.get('panorama')
+    if not pts:
+        return None
+    return np.floor(np.interp(np.arange(W), [p[0] for p in pts], [p[1] for p in pts]) + 0.5).astype(int)
 
 
 def poligono(punti, W, H):
@@ -258,6 +276,9 @@ def scena(nome, q, prato, colori, anteprima):
     yy, xx = np.ogrid[:H, :W]
     for (n, _, m, (fx, fy), (rx, ry), _) in piante:
         ok &= ((xx - fx) / rx) ** 2 + ((yy - fy) / ry) ** 2 > 1
+    cielo = panorama(cfg, W)
+    if cielo is not None:
+        ok &= yy >= cielo[None, :]
     ok[:76] = False
     ok[:, :22] = ok[:, -22:] = False
     ok[-6:] = False
@@ -294,6 +315,9 @@ def scena(nome, q, prato, colori, anteprima):
     pianta.update({"mappa": nome + ".png", "scala": 1, "pixel": 1, "ingrandimento": 2,
                    "pezzi": nome + "_pezzi.json", "passi": nome + "_passi.png", "prato": nome + "_prato.png",
                    "fiori": nome + "_fiori.json", "limiti": [0, 0, W, H]})
+    if cielo is not None:
+        # a tratti: [x, y] = da questa colonna in poi il panorama finisce alla riga y (sopra niente ombre di nuvole)
+        pianta['panorama'] = [[int(x), int(cielo[x])] for x in range(W) if x == 0 or cielo[x] != cielo[x - 1]]
     with open(os.path.join(LIV, nome + '.json'), 'w') as f:
         json.dump(pianta, f, indent=1, ensure_ascii=False)
         f.write('\n')
