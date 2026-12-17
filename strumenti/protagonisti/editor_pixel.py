@@ -87,6 +87,7 @@ def importa(src):
     if fotogrammi:
         Image.fromarray(sheet).save(f_png)
         json.dump(corsa, open(CORSA, 'w'), ensure_ascii=False, indent=2)
+        open(CORSA, 'a').write('\n')
         print('fotogrammi', fotogrammi, 'durata', sum(durate), 'ms')
 
 
