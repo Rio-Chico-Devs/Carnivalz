@@ -22,7 +22,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
@@ -135,6 +135,17 @@ def classi(q, a, tav, cima=None):
 
 PROFONDA = 55            # sotto questa luminosita' (media attorno) l'acqua e' una pozza profonda
 
+# il buco in fondo alla pozza della tartaruga: l'acqua dentro la grotta si guada fin dove si esce verso la valle
+# (valle.py; la tartaruga, quando verra' il suo disegno, lo blocchera')
+BUCO = [(600, 214), (604, 190), (612, 165), (622, 138), (660, 138), (672, 165), (680, 190), (684, 214)]
+
+
+def apri_buco(ok, acqua):
+    """dove si cammina, piu' l'acqua dentro il buco della grotta (attaccata alla pozza)"""
+    im = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(im).polygon(BUCO, fill=1)
+    return pz.principale(ok | ((np.asarray(im) > 0) & acqua))
+
 
 def passi(acqua, bassa, ostacoli, aperti):
     """dove si cammina: l'acqua bassa, lontano dagli ostacoli e dalle rive (di lato un po' di piu': Lei e' larga)"""
@@ -198,6 +209,7 @@ SCENE = {
                 "palude.py: l'acqua bassa coi sassi sul fondo fra le pozze scure."},
     'palude_tartaruga': {
         'nome': "La pozza della tartaruga", 'aperti': [(560, 650, 740, 720)],
+        'buco': BUCO,
         'partenza': [650, 700],
         'stanze': [{"nome": "La grotta", "rett": [540, 100, 760, 260]},
                    {"nome": "La pozza della tartaruga", "rett": [0, 0, W, H]}],
@@ -214,6 +226,8 @@ def main(percorsi, anteprime=None):
         q, a = ricalca(d, tav)
         acqua, bassa, ostacoli = classi(q, a, tav, z.get('cima'))
         ok = passi(acqua, bassa, ostacoli, z['aperti'])
+        if z.get('buco'):
+            ok = apri_buco(ok, acqua)
         out = tav[q]
         salva(n, out, ok, pz.gonfia(acqua, 2), {"_nota": z['nota'], "nome": z['nome'], "partenza": z['partenza'],
                                                 "verso": [0, -1], "stanze": z['stanze']})

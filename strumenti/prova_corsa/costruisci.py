@@ -77,9 +77,15 @@ COLLEGAMENTI = {
                      'verso': [0, 1]},
                     {'rett': [540, 0, 850, 30], 'zona': 'palude_tartaruga', 'entrata': [[545, 740], 690],
                      'verso': [0, -1]}],
-    # in fondo alla pozza della tartaruga la grotta: l'uscita, che la tartaruga blocca (il suo disegno verra')
+    # in fondo alla pozza della tartaruga la grotta: l'uscita (la tartaruga la blocchera', il suo disegno verra'):
+    # guadando dentro il buco si esce nella valle (strumenti/livelli/valle.py), in fondo al sentiero
     'palude_tartaruga': [{'rett': [500, 700, 780, 720], 'zona': 'palude_rane', 'entrata': [[622, 815], 84],
-                          'verso': [0, 1]}],
+                          'verso': [0, 1]},
+                         {'rett': [600, 136, 686, 156], 'zona': 'valle', 'entrata': [[565, 745], 690],
+                          'verso': [0, -1]}],
+    # la valle: dal fondo del sentiero si torna nel buco della pozza della tartaruga
+    'valle': [{'rett': [540, 700, 770, 720], 'zona': 'palude_tartaruga', 'entrata': [[614, 668], 192],
+               'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
     'caverna': [{'rett': [480, 1108, 544, 1120], 'zona': 'albero', 'entrata': [760, 312], 'verso': [0, 1]}],
 }

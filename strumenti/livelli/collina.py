@@ -251,6 +251,8 @@ def scena(nome, q, prato, colori, anteprima):
     terra[verde] = 0
     for poli in cfg['sentiero']:
         terra[poligono(poli, W, H)] = 1
+    if cfg.get('sentiero_maschera') is not None:     # il sentiero trovato dai colori (valle.py)
+        terra[cfg['sentiero_maschera']] = 1
     if coperto.any():
         _, (iy, ix) = ndimage.distance_transform_edt(coperto, return_indices=True)
         terra = terra[iy, ix]
@@ -302,7 +304,7 @@ def scena(nome, q, prato, colori, anteprima):
     pr = np.zeros((H, W, 4), np.uint8)
     pr[prato & ~sagome] = (255, 255, 255, 255)
     rr._salva(pr, os.path.join(LIV, nome + '_prato.png'))
-    nota = "Scritto da strumenti/livelli/collina.py: non toccare a mano."
+    nota = "Scritto da strumenti/livelli/%s: non toccare a mano." % cfg.get('script', 'collina.py')
     with open(os.path.join(LIV, nome + '_fiori.json'), 'w') as f:
         json.dump({"_nota": nota, "fiori": []}, f)
         f.write('\n')
