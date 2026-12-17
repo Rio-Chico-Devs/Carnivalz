@@ -6,9 +6,9 @@
 Il ricalco e' quello della valle (collina.py): il disegno ridotto per aree a 1280x720, il prato sui cinque toni del
 nostro, il resto in una tavolozza dal disegno. Non ci sono nostre piante: i ceppi, i tronchi e gli alberi spezzati sono
 del disegno. Si cammina sulla terra e sul prato, anche sui graffi e sulle crepe (sono per terra); le pareti di pietra,
-i sassi, i ceppi e i tronchi no. Sul terrazzo in alto a sinistra si sale dalla scala di pietra, su quello in alto a
-destra sul tronco dell'albero spezzato che pende sulla parete; gli altri due si raggiungono da dietro (la parete guarda
-in giu').
+i sassi, i ceppi e i tronchi no. Si sale solo sul terrazzo in alto a sinistra, dalla scala di pietra (Bru: "l'unico
+altopiano che deve essere raggiungibile e' quello con simil scala in alto a sinistra"): gli altri tre sono chiusi, quelli
+a sinistra e in basso a destra fino al loro orlo d'erba.
 
   /usr/bin/python3 -I strumenti/livelli/arena.py DISEGNO [anteprime/]
 
@@ -42,14 +42,16 @@ PARETI = [
     [(0, 458), (60, 462), (120, 460), (150, 455), (180, 420), (200, 383), (232, 368), (242, 378), (254, 413),
      (264, 440), (262, 468), (240, 480), (215, 490), (200, 510), (177, 520), (150, 540), (110, 545), (50, 557),
      (0, 562)],
-    # il terrazzo in alto a destra (Bru: "resta raggiungibile, li' ci metteremo qualcosa dopo"): ci si sale sul tronco
-    # dell'albero spezzato che pende sulla parete (TRONCO, fra le due pareti), le radici a sinistra del tronco no
-    [(940, 100), (950, 100), (947, 128), (1000, 136), (993, 146), (986, 168), (980, 195), (972, 222), (968, 250),
-     (950, 238), (923, 216), (918, 192), (925, 170), (935, 150)],
-    [(912, 205), (925, 215), (950, 236), (968, 250), (968, 258), (940, 258), (915, 245), (905, 230)],
-    [(1030, 142), (1012, 152), (1006, 172), (1000, 198), (994, 224), (992, 250), (1013, 252), (1047, 264), (1080, 280),
-     (1147, 284), (1213, 290), (1280, 293), (1280, 217), (1213, 210), (1147, 194), (1120, 196), (1075, 195),
-     (1040, 190), (1020, 172), (1010, 156)],
+    # il terrazzo a sinistra, la cima: dal piede della parete del terrazzo in alto fino all'orlo d'erba
+    [(0, 300), (60, 296), (152, 292), (160, 314), (168, 328), (200, 340), (224, 356), (238, 372), (232, 380),
+     (200, 390), (180, 425), (150, 458), (120, 462), (60, 464), (0, 460)],
+    # il terrazzo in alto a destra (alto, senza scale: non ci si sale), con l'albero spezzato e le sue radici
+    [(940, 76), (1280, 76), (1280, 293), (1213, 290), (1147, 284), (1080, 280), (1047, 264), (1013, 250), (980, 245),
+     (950, 235), (923, 215), (918, 190), (925, 160), (935, 130), (945, 110)],
+    # il terrazzo in basso a destra, la cima: dall'orlo d'erba fino alla parete; dal tronco caduto in la' il passaggio
+    # fra l'orlo e la parete in alto e' troppo stretto, si chiude
+    [(1044, 366), (1060, 350), (1092, 338), (1128, 326), (1142, 322), (1146, 282), (1213, 288), (1280, 291),
+     (1280, 462), (1210, 459), (1160, 442), (1103, 425), (1098, 402), (1073, 367), (1050, 354)],
     # il terrazzo in basso a destra
     [(1043, 372), (1050, 352), (1075, 365), (1100, 400), (1103, 423), (1160, 440), (1210, 457), (1280, 460),
      (1280, 553), (1243, 550), (1193, 543), (1160, 530), (1127, 517), (1093, 503), (1060, 490), (1033, 470),
@@ -76,17 +78,12 @@ LEGNI = [
     [(1155, 310), (1200, 292), (1280, 290), (1280, 330), (1170, 335)],
     [(1040, 460), (1090, 455), (1120, 470), (1118, 505), (1060, 500), (1040, 485)],
     [(1205, 350), (1235, 350), (1240, 390), (1262, 410), (1255, 420), (1188, 420), (1185, 410), (1205, 390)],
-    [(1188, 85), (1212, 85), (1215, 130), (1240, 160), (1232, 170), (1172, 170), (1168, 160), (1190, 130)],
-    [(1095, 92), (1147, 92), (1150, 137), (1097, 138)],
     [(885, 556), (905, 556), (940, 590), (935, 606), (872, 606), (868, 592)],
     [(935, 604), (985, 595), (987, 612), (940, 622)],
     [(975, 640), (1030, 610), (1060, 595), (1080, 600), (1080, 620), (1045, 650), (995, 667), (970, 660)],
     [(1070, 578), (1130, 575), (1132, 608), (1072, 610)],
     [(1145, 590), (1170, 568), (1230, 575), (1242, 600), (1235, 628), (1150, 625)],
 ]
-# il tronco dell'albero spezzato: dalla radura sale al terrazzo in alto a destra
-TRONCO = [(968, 258), (972, 222), (980, 195), (986, 168), (993, 146), (1003, 132), (1025, 130), (1030, 142),
-          (1012, 152), (1006, 172), (1000, 198), (994, 224), (992, 258)]
 # la scala di pietra fra la radura e il terrazzo in alto a sinistra
 SCALA = [(240, 160), (293, 150), (310, 175), (327, 197), (338, 212), (348, 232), (352, 255), (345, 265), (293, 265),
          (283, 255), (267, 240), (252, 210), (240, 187), (233, 170)]
@@ -95,7 +92,7 @@ collina.SCENE['arena'] = {
     'script': 'arena.py',
     'misura': (W, H),
     'piante': [],
-    'sentiero': [SCALA, TRONCO],
+    'sentiero': [SCALA],
     'pareti': PARETI + LEGNI,
     'apri': [],
     'anello': 6,

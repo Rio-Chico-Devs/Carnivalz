@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v131).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v132).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -184,9 +184,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Arena (v130, Bru's drawing 20, not in the repo: "ed ecco l'arena del boss"): `/usr/bin/python3 -I
   strumenti/livelli/arena.py DRAWING [preview_dir]` (10 s), the same trace without pieces (stumps, logs and broken
   trees are the drawing's). Walking: dirt (cracks and claw marks too) and grass; `PARETI` (the stone faces), `LEGNI`
-  (stumps, logs, dead bushes: the whole outline), rocks by colour (pebbles under 160 px are walked over) block. The
-  stone stairs (`SCALA`) lead to the top-left terrace; the top-right terrace is reached up the fallen trunk (`TRONCO`, v131, Bru: "resta raggiungibile, li' ci metteremo qualcosa dopo"); the left and bottom-right
-  ones are reached from behind. `panorama` over the sky and the far rocks.
+  (stumps, logs, dead bushes: the whole outline), rocks by colour (pebbles under 160 px are walked over) block. Only the
+  top-left terrace is reached, by the stone stairs (`SCALA`) (v132, Bru: "l'unico altopiano che deve essere raggiungibile
+  e' quello con simil scala in alto a sinistra"): the top-right one is closed (v131's ramp up the fallen trunk was a
+  misunderstanding), the left and bottom-right tops are closed up to their grass rims. `panorama` over the sky and the far rocks.
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
   the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
   lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
@@ -303,7 +304,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
   shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; v122 armpit fix in frames 1-12; v123 jump for joy; v124 three jumps at level end, the animation panel, the editor with all objects; v125 Bru's object edits, frame 1
   carried to all frames, the mirrored tree; v126 Bru's second pass on the flying stones (flat moss, clean pebbles),
-  carried to all 48 frames; v127 Bru's light ridge on the long stone; v128 Bru's happy face and boots in every jump frame; v129 the valle after the palude hole; v130 the boss arena; v131 the top-right arena terrace reached up the fallen trunk; no feedback yet. Some refilled water in the
+  carried to all 48 frames; v127 Bru's light ridge on the long stone; v128 Bru's happy face and boots in every jump frame; v129 the valle after the palude hole; v130 the boss arena; v131 a ramp up the arena's fallen trunk (a misunderstanding); v132 only the arena's stair terrace reachable; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
