@@ -8,6 +8,11 @@
   0,
   -1
  ],
+ "prospettiva": {
+  "y0": 260,
+  "y1": 100,
+  "s1": 0.5
+ },
  "_nota": "La valle dopo la grotta della pozza della tartaruga, ricalcata dal disegno di Bru da strumenti/livelli/valle.py: il sentiero di terra sale dal fondo fra i prati verso le montagne; ai lati i terrazzi di pietra coi nostri alberi.",
  "stanze": [
   {

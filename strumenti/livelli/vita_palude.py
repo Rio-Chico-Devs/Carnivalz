@@ -22,7 +22,8 @@ import sys
 from collections import deque
 
 import numpy as np
-from PIL import Image, ImageFilter
+from scipy import ndimage
+from PIL import Image, ImageDraw, ImageFilter
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
@@ -111,6 +112,8 @@ def coperto(nome, H, W):
     """dove i pezzi della zona (gli alberelli, i cespugli) coprono la mappa: le loro ombre scure non sono acqua"""
     m = np.zeros((H, W), bool)
     for f, x, y, px, py in json.load(open(os.path.join(LIV, nome + '_pezzi.json'), encoding='utf-8'))['pezzi']:
+        if any(f == b['file'] for b in BUCHI.values()):     # la roccia attorno al buco e' la mappa stessa
+            continue
         a = np.asarray(Image.open(os.path.join(LIV, f)).convert('RGBA'))[..., 3] > 0
         x0, y0 = int(x) - int(px), int(y) - int(py)
         h, w = a.shape
@@ -243,6 +246,52 @@ def nebbia_di(nome, img, acqua):
     return a
 
 
+# il buco in fondo alla pozza della tartaruga (Bru: "passando dentro il buco lo sprite del pg non si veda sopra la
+# parte superiore del buco, se si entra deve dare l'idea che vai dentro un buco"): la roccia attorno all'apertura,
+# ritagliata dalla mappa, e' un pezzo col piede sul bordo del buco. Lei dentro (piu' su del piede) ci passa dietro:
+# si vede solo nell'apertura buia e nell'acqua, l'arco e le pareti la coprono
+BUCHI = {'palude_tartaruga': {'riquadro': (540, 30, 760, 214), 'piede': (642, 214),
+                              'file': 'pezzi/palude/buco_tartaruga.png',
+                              # l'apertura disegnata (2-3 px larga): sopra, l'arco resta roccia anche nelle fessure scure
+                              'apertura': [(591, 214), (591, 196), (594, 178), (597, 160), (601, 148), (605, 137),
+                                           (609, 127), (613, 120), (620, 117), (640, 117), (652, 118), (660, 121),
+                                           (668, 129), (675, 137), (681, 146), (685, 157), (687, 175), (689, 195),
+                                           (691, 214)]}}
+
+
+def buco(nome, fondo, acqua):
+    """il pezzo della roccia attorno al buco: tutto il riquadro tranne l'acqua (quella dove si guada e quella che si
+    muove) e il buio dell'apertura sopra l'acqua, fino all'arco"""
+    b = BUCHI[nome]
+    x0, y0, x1, y1 = b['riquadro']
+    H, W = acqua.shape
+    guado = np.asarray(Image.open(os.path.join(LIV, nome + '_guado.png')).convert('RGBA'))[..., 3] > 127
+    apertura = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(apertura).polygon(b['apertura'], fill=1)
+    apertura = np.asarray(apertura) > 0
+    # il buio dell'apertura e' verde-azzurro; l'ombra bruna della roccia dell'arco e le radici appese no: restano
+    # davanti a Lei, che si vede tra una radice e l'altra
+    buio = (fondo[..., 1] > fondo[..., 0] + 12) & ((fondo @ LUM) < 60)
+    dentro = (acqua | buio) & apertura
+    lab, n = ndimage.label(~dentro)                         # i puntini scuri isolati nel buio (1-2 px): aperti
+    dentro |= np.isin(lab, 1 + np.nonzero(ndimage.sum(~dentro, lab, range(1, n + 1)) <= 2)[0])
+    lab, n = ndimage.label(dentro)                          # i buchini verdi nella roccia (1-3 px): chiusi
+    dentro &= ~np.isin(lab, 1 + np.nonzero(ndimage.sum(dentro, lab, range(1, n + 1)) <= 3)[0])
+    a = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    tieni = ~dentro[y0:y1, x0:x1]
+    a[tieni, :3] = fondo[y0:y1, x0:x1][tieni]
+    a[tieni, 3] = 255
+    os.makedirs(os.path.dirname(os.path.join(LIV, b['file'])), exist_ok=True)
+    pz.rr._salva(a, os.path.join(LIV, b['file']))
+    fx, fy = b['piede']
+    with open(os.path.join(LIV, nome + '_pezzi.json'), 'w') as f:
+        json.dump({"_nota": "Scritto da strumenti/livelli/vita_palude.py: non toccare a mano. La roccia attorno al "
+                            "buco, ritagliata dalla mappa: Lei dentro il buco ci passa dietro.",
+                   "pezzi": [[b['file'], fx, fy, fx - x0, fy - y0]]}, f)
+        f.write('\n')
+    return a
+
+
 def fai(nome, anteprime=None):
     img = np.asarray(Image.open(os.path.join(LIV, nome + '.png')).convert('RGB'))
     H, W = img.shape[:2]
@@ -280,6 +329,10 @@ def fai(nome, anteprime=None):
         lampi.append([x0, y0, w, h, ax, ay])
     pz_ = pz
     pz_.rr._salva(np.dstack([fondo, np.full((H, W), 255, np.uint8)]), os.path.join(LIV, nome + '_fondo.png'))
+    if nome in BUCHI:
+        sasso = buco(nome, fondo, acqua)
+        if anteprime:
+            Image.fromarray(sasso).save(os.path.join(anteprime, nome + '_buco.png'))
     m = np.zeros((H, W, 4), np.uint8); m[onde & ~pz.gonfia(pia, 1)] = 255
     pz_.rr._salva(m, os.path.join(LIV, nome + '_acqua.png'))
     pz_.rr._salva(tav, os.path.join(LIV, nome + '_ninfee.png'))

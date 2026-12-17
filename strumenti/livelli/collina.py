@@ -189,6 +189,32 @@ def poligono(punti, W, H):
     return np.asarray(im) > 0
 
 
+def spostamenti(q, colori, buco, fonte, margine=160):
+    """il buco riempito a pezzi interi copiati dal resto della mappa vicina e cuciti dove si somigliano (lo shift-map
+    di OpenCV, come il bosco delle pozze): le pareti e i prati continuano. I pixel restano quelli della tavolozza"""
+    cv2 = pz._cv2()
+    H, W = q.shape
+    ys, xs = np.nonzero(buco)
+    y0, y1 = max(0, ys.min() - margine), min(H, ys.max() + 1 + margine)
+    x0, x1 = max(0, xs.min() - margine), min(W, xs.max() + 1 + margine)
+    a = np.ascontiguousarray(np.clip(np.rint(colori[q[y0:y1, x0:x1]]), 0, 255).astype(np.uint8)[..., ::-1])
+    d = np.zeros_like(a)
+    cv2.xphoto.inpaint(a, ((fonte & ~buco)[y0:y1, x0:x1] * 255).astype(np.uint8), d, cv2.xphoto.INPAINT_SHIFTMAP)
+    chiave = lambda c: (c[..., 0].astype(np.int64) << 16) | (c[..., 1].astype(np.int64) << 8) | c[..., 2]
+    indice = {}
+    for i, k in enumerate(chiave(np.clip(np.rint(colori), 0, 255).astype(np.int64)).tolist()):
+        indice.setdefault(k, i)
+    q = q.copy()
+    m = buco[y0:y1, x0:x1]
+    pezzo = q[y0:y1, x0:x1]
+    pezzo[m] = [indice.get(k, -1) for k in chiave(d[..., ::-1][m].astype(np.int64)).tolist()]
+    if (pezzo < 0).any():                        # nessuno spostamento ci arriva: il pixel buono piu' vicino
+        _, (iy, ix) = ndimage.distance_transform_edt(pezzo < 0, return_indices=True)
+        pezzo = pezzo[iy, ix]
+    q[y0:y1, x0:x1] = pezzo
+    return np.where(buco, pz.moda(q), q)                    # i pixel soli del rattoppo: il colore piu' comune attorno
+
+
 def scena(nome, q, prato, colori, anteprima):
     cfg = SCENE[nome]
     W, H = cfg['misura']
@@ -200,11 +226,27 @@ def scena(nome, q, prato, colori, anteprima):
     albero[len(c) - ROSA:] = True
     piante = []
     tolto = np.zeros((H, W), bool)
-    for (n, x, y, sp) in cfg['piante']:
+    senza = np.zeros((H, W), bool)
+    # 'via': le piante del disegno che vanno tolte senza metterci il nostro pezzo: il buco si vede tutto, si riempie
+    # a pezzi interi copiati dalla mappa (spostamenti, piu' sotto)
+    for (n, x, y, sp) in cfg.get('via', []) + cfg['piante']:
         m, piede = sagoma(n, x, y, sp, W, H)
         via = m.copy()
         for _ in range(cfg['anello']):
             via |= pz.gonfia(via, 1) & albero[q]
+        if (n, x, y, sp) in cfg.get('via', []):
+            # fino a 12 pixel attorno anche i fili scuri del disegno della pianta (i contorni dei rami): il nero
+            # verdastro ovunque, gli scuri fuori dalle pareti dei terrazzi (le loro crepe restano)
+            if 'pareti_m' not in locals():
+                pareti_m = np.zeros((H, W), bool)
+                for poli in cfg['pareti']:
+                    pareti_m |= poligono(poli, W, H)
+                lum_q, cq = (colori @ LUM)[q], c[q]
+                nero = (lum_q < 25) & (cq[..., 1] >= cq[..., 0])
+                filo = nero | ((lum_q < 50) & ~pareti_m)
+            via |= pz.gonfia(via, 12) & filo
+            senza |= via
+            continue
         tolto |= via
         w = Image.open(os.path.join(LIV, P + n + '.png')).size[0]
         piante.append((n, sp, m, piede, rr.impronta(n, w, 0), w))
@@ -213,6 +255,8 @@ def scena(nome, q, prato, colori, anteprima):
     sagome = np.zeros((H, W), bool)
     for (_, _, m, _, _, _) in piante:
         sagome |= m
+    if senza.any():
+        q = spostamenti(q, colori, senza & ~tolto, ~(senza | pz.gonfia(tolto, 2) | sagome))
     if tolto.any():
         _, (iy, ix) = ndimage.distance_transform_edt(tolto, return_indices=True)
         vicino = q[iy, ix]

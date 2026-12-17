@@ -33,11 +33,14 @@ collina.SCENE['valle'] = {
     'misura': (W, H),
     # l'angolo in alto a sinistra del nostro pezzo (1 se specchiato): gli alberi sui terrazzi e quello a sinistra, i
     # cespugli ai piedi delle pareti e accanto ai sassi
-    'piante': [('albero_alto_138', 0, -64, 0), ('albero_alto_138', 230, -96, 1), ('albero_alto_138', 342, -71, 1),
+    'piante': [('albero_alto_138', 0, -64, 0), ('albero_alto_138', 230, -96, 1),
                ('albero_alto_138', -42, 149, 0), ('albero_alto_138', 850, -57, 0), ('albero_alto_138', 1078, -41, 0),
                ('cespuglio_138_8', 5, 104, 0), ('cespuglio_138_8', 374, 196, 0), ('cespuglio_138_4', 203, 253, 0),
                ('cespuglio_138_8', 790, 94, 0), ('cespuglio_138_8', 914, 258, 0), ('cespuglio_138_6', 1052, 270, 0),
                ('cespuglio_138_3', 1026, 440, 0)],
+    # l'albero accanto al sentiero in cima a sinistra (Bru: "rimuovi quell'albero vicino alla strada verso il boss
+    # siccome e' sovrapposto alla collinetta"): via, senza pezzo, e sotto il terreno attorno
+    'via': [('albero_alto_138', 342, -71, 1)],
     'sentiero': [],
     # le siepi scure in basso (davanti, non ci si passa: il sentiero fra le due e' l'entrata dal buco della palude)
     'pareti': [[(0, 452), (30, 470), (62, 505), (66, 545), (52, 588), (100, 595), (150, 594), (250, 604), (300, 632),
@@ -57,6 +60,9 @@ collina.SCENE['valle'] = {
     'panorama': [(0, 0), (585, 0), (600, 25), (620, 48), (640, 58), (680, 60), (700, 50), (740, 44), (770, 30),
                  (795, 5), (800, 0), (1279, 0)],
     'pianta': {"nome": "La valle", "partenza": [650, 690], "verso": [0, -1],
+               # salendo l'ultimo tratto del sentiero verso l'arena Lei rimpicciolisce (da 1 a y0 fino a s1 a y1), come
+               # nella pozza in fondo alle pozze (Bru: "lo stesso effetto di lontananza nella strada verso il boss")
+               "prospettiva": {"y0": 260, "y1": 100, "s1": 0.5},
                "_nota": "La valle dopo la grotta della pozza della tartaruga, ricalcata dal disegno di Bru da "
                         "strumenti/livelli/valle.py: il sentiero di terra sale dal fondo fra i prati verso le montagne; "
                         "ai lati i terrazzi di pietra coi nostri alberi.",

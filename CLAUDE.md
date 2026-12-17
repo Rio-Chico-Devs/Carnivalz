@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v132).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v133).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -143,8 +143,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `modello.html`), tints her legs under it, standing still: the breathing ring at her legs; walking: foam on each leg at the
   waterline and broken ripples trailing behind (no fixed ring). On each footstep a splash crown, droplets
   and a ripple (tones sampled from the water under her).
-- Perspective: a zone with `prospettiva` `{y0, y1, s1}` (only pozze: the back pond into the forest) shrinks Lei
-  linearly from 1 at y0 to s1 at y1, in steps of 1/40, and slows her walk to match (`scalaLei` in `modello.html`).
+- Perspective: a zone with `prospettiva` `{y0, y1, s1}` (pozze: the back pond into the forest; valle since
+  v133: the path up to the arena, y 260 -> 100, Bru: "sempre lo stesso effetto di lontananza nella strada verso il
+  boss") shrinks Lei linearly from 1 at y0 to s1 at y1, in steps of 1/40, and slows her walk to match (`scalaLei` in `modello.html`).
 - Speed slider in the controls goes up to 480 px/s (default 185).
 - Scene life (pozze and the three palude zones): `/usr/bin/python3 strumenti/livelli/vita_palude.py [preview_dir]`
   (30 s, rerun after pozze.py or palude.py). The wavy water is `<zona>_onde.png` when present (palude_ingresso: Bru's
@@ -155,6 +156,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   motes (bright in the rays) and fireflies. Mist (v99, Bru: "leggerissima, come nella caverna ma meno, come sul
   lago"): `FOSCHIA` (the cave's stepped veils, alpha 0.03-0.08, wide and low, drifting) kept by `<zona>_nebbia.png`
   (the water, fading in 2 steps over the banks), drawn by `foschia()` in `modello.html` over everything.
+  The turtle hole (v133, Bru: "passando dentro il buco lo sprite del pg non si veda sopra la parte superiore del
+  buco"): `BUCHI` writes `pezzi/palude/buco_tartaruga.png` and `palude_tartaruga_pezzi.json` (palude.py writes it
+  empty: rerun vita_palude.py after it): the map's rock round the hole as a piece with its foot at y 214, see-through
+  only in the teal dark of the opening (inside the hand-traced `apertura`), so the arch, its brown shadow and the
+  hanging roots cover Lei as she wades in; she shows between the roots.
 - Exits: `entrata` x and y can each be `null` (keep Lei's), a number, or `[from, to]` (keep it, clamped). Side
   exits (pozze/pianura/salita) keep y.
 - Pianura and salita: `/usr/bin/python3 -I strumenti/livelli/pianura_salita.py PIANURA.jpg SALITA.jpg [preview_dir]`
@@ -181,6 +187,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   piante138 placed on their trunks and bushes (local matching). Walking: grass and the path (tan connected to the
   bottom); the two terraces with our trees, the bottom hedges, cliffs and rocks block; `panorama` over the mountains.
   Exits: valle bottom (x 540-770) <-> the palude_tartaruga hole; valle top (x 480-880) <-> arena bottom (x 420-880).
+  v133 (Bru: "rimuovi quell'albero vicino alla strada verso il boss siccome e' sovrapposto alla collinetta"): the
+  mirrored tree at the top left is in `via`: it and the drawn tree under it (plus its dark branch lines) are removed,
+  the hole refilled by `collina.spostamenti` (OpenCV shift-map from the map around, then lone pixels take the
+  commonest colour); excluding near-black sources mixed rock into the grass. The other plants' refill (one PatchMatch
+  pass) changes a little with it: tiny walk pockets behind the bushes moved.
 - Arena (v130, Bru's drawing 20, not in the repo: "ed ecco l'arena del boss"): `/usr/bin/python3 -I
   strumenti/livelli/arena.py DRAWING [preview_dir]` (10 s), the same trace without pieces (stumps, logs and broken
   trees are the drawing's). Walking: dirt (cracks and claw marks too) and grass; `PARETI` (the stone faces), `LEGNI`
@@ -304,7 +315,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
   shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; v122 armpit fix in frames 1-12; v123 jump for joy; v124 three jumps at level end, the animation panel, the editor with all objects; v125 Bru's object edits, frame 1
   carried to all frames, the mirrored tree; v126 Bru's second pass on the flying stones (flat moss, clean pebbles),
-  carried to all 48 frames; v127 Bru's light ridge on the long stone; v128 Bru's happy face and boots in every jump frame; v129 the valle after the palude hole; v130 the boss arena; v131 a ramp up the arena's fallen trunk (a misunderstanding); v132 only the arena's stair terrace reachable; no feedback yet. Some refilled water in the
+  carried to all 48 frames; v127 Bru's light ridge on the long stone; v128 Bru's happy face and boots in every jump frame; v129 the valle after the palude hole; v130 the boss arena; v131 a ramp up the arena's fallen trunk (a misunderstanding); v132 only the arena's stair terrace reachable; v133 the valle tree on the hillock removed, perspective on the valle path, Lei goes into the turtle hole under its arch; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
