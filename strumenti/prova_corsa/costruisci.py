@@ -177,7 +177,8 @@ for n in ZONE:
     dati['zone'][n], imm = zona(n)
     dati['immagini'].update(imm)
 # Lei ferma: l'attesa appena si ferma (nelle quattro direzioni); se resta ferma a lungo, una delle animazioni da
-# ferma scelta a caso (il salto della corda, il sonno in piedi, la posa JoJo, il salto di gioia).
+# ferma scelta a caso (il salto della corda, il sonno in piedi, la posa JoJo). Il salto di gioia (tre salti) e' quella
+# di fine livello: una volta sola, come il rialzo.
 # Il punto per terra sta due righe sopra le suole, come nelle corse (suole alla riga 80, punto alla 78)
 with open(os.path.join(LEI, 'corsa.json'), encoding='utf-8') as f:
     durate = json.load(f)['durate_ms']

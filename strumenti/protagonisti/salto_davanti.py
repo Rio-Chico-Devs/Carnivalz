@@ -4,9 +4,10 @@ indietro, stelline d'oro e una nota. Il disegno e' una Lei piu' piccola (la test
 e' portato alla sua scala, sulla ferma (davanti_ferma.png): la testa e il corpo sono i suoi, il viso felice, le
 braccia e le gambe ridisegnate a pixel con i suoi colori (le braccia: la mano della ferma capovolta e una fascia a 45
 gradi, dietro le ciocche come nel disegno; le gambe piegate indietro e le spalle dal disegno).
-Il salto, 11 fotogrammi 64x88 (la ferma a x 12, y 12: le suole alla riga 84): ferma, si carica (ginocchia piegate),
-stacca in punta di piedi con le braccia su, in aria nella posa del disegno (11 pixel su), ricade in punta, atterra
-accosciata e si rialza felice. I capelli restano indietro di un fotogramma (al piu' 2 pixel); il seno rimbalza di un
+Quando finisce un livello (Bru: "saltare per 3 volte, di seguito"), una volta sola, 23 fotogrammi 64x88 (la ferma
+a x 12, y 12: le suole alla riga 84): contenta, si carica (ginocchia piegate), poi tre volte: stacca in punta di piedi
+con le braccia su, in aria nella posa del disegno (11 pixel su), ricade in punta, atterra accosciata; alla fine un
+rimbalzo e resta felice. I capelli restano indietro di un fotogramma (al piu' 2 pixel); il seno rimbalza di un
 pixel: giu' quando sale, su in cima e mentre ricade, schiacciato quando atterra, su quando rimbalza. Le stelline d'oro
 si accendono in aria e la nota sale.
 uso: salto_davanti.py [anteprima_dir]   (scrive lei_chibi/davanti_salto.png e le durate in lei_chibi/corsa.json)"""
@@ -265,18 +266,23 @@ def stellina(t, cx, cy, forma):
 TW, TH, OY = 64, 88, 12            # la tela; la ferma a (OX, OY): le suole alla riga 84
 # (nome, braccia, viso felice, gambe, salto in pixel (None: a terra), seno, stelline, ms)
 # il seno rimbalza di un pixel: resta su quando lei scende, giu' quando sale, oltre in cima, schiacciato all'atterraggio
-SEQUENZA = [
-    ('ferma',    'giu', False, 'ferma',   None,  0, 0, 700),
-    ('carica1',  'giu', True,  'mezza',   None,  1, 0, 70),
-    ('carica2',  'giu', True,  'piegata', None,  0, 0, 110),
+UNO = [   # un salto: stacca dall'accosciata, in aria con le gambe piegate indietro, atterra accosciata
     ('stacco',   'su',  True,  'tesa',    3,    -1, 0, 60),
     ('sale',     'su',  True,  'su',      8,    -1, 1, 60),
     ('colmo',    'su',  True,  'su',      11,    1, 2, 90),
     ('colmo2',   'su',  True,  'su',      11,    1, 3, 90),
     ('scende',   'su',  True,  'tesa',    5,     1, 4, 60),
     ('atterra',  'su',  True,  'piegata', None, -1, 5, 100),
+]
+# Bru: "l'animazione dovrebbe farla saltare per 3 volte, di seguito e' un'animazione che parte quando completi un
+# livello": una volta sola, tre salti di fila (dall'accosciata dell'atterraggio stacca subito di nuovo)
+SEQUENZA = [
+    ('contenta', 'giu', True,  'ferma',   None,  0, 0, 160),
+    ('carica1',  'giu', True,  'mezza',   None,  1, 0, 70),
+    ('carica2',  'giu', True,  'piegata', None,  0, 0, 110),
+] + UNO * 3 + [
     ('rimbalzo', 'giu', True,  'mezza',   None,  1, 0, 90),
-    ('felice',   'giu', True,  'ferma',   None,  0, 0, 260),
+    ('felice',   'giu', True,  'ferma',   None,  0, 0, 520),
 ]
 STELLINE = [  # per stato: (x, y della ferma, forma)
     [],
@@ -343,10 +349,11 @@ def main():
     p = os.path.join(LEI, 'corsa.json')
     c = json.load(open(p))
     c['durate_ms']['davanti_salto'] = durate
-    c['_salto'] = ("Lei salta di gioia, di fronte, dal disegno 18 di Bru (davanti_salto.png, %d fotogrammi 64x88, la "
-                   "ferma a x 12, y 12, suole alla riga 84): si carica, stacca, in aria con le braccia su, gli occhi "
-                   "chiusi felici e la bocca aperta, le gambe piegate indietro, le stelline e la nota; atterra "
-                   "accosciata. I capelli restano indietro, il seno rimbalza di un pixel. Fatta da "
+    c['_salto'] = ("Lei salta di gioia quando finisce un livello, di fronte, dal disegno 18 di Bru (davanti_salto.png, "
+                   "%d fotogrammi 64x88, la ferma a x 12, y 12, suole alla riga 84), una volta sola: si carica e fa "
+                   "tre salti di fila, in aria con le braccia su, gli occhi chiusi felici e la bocca aperta, le gambe "
+                   "piegate indietro, le stelline e la nota; atterra accosciata e stacca di nuovo, alla fine un "
+                   "rimbalzo e resta felice. I capelli restano indietro, il seno rimbalza di un pixel. Fatta da "
                    "strumenti/protagonisti/salto_davanti.py." % len(fot))
     json.dump(c, open(p, 'w'), ensure_ascii=False, indent=2)
     open(p, 'a').write('\n')

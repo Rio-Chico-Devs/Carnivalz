@@ -249,7 +249,7 @@ kbd {
 <body>
 <main class="pagina">
   <h1>Prova corsa</h1>
-  <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, salta di gioia, o si mette in posa JoJo con l'aura. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: il sole ci luccica sopra e i luccichii vanno piano a valle, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.<br>
+  <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, o si mette in posa JoJo con l'aura. Quando finisci un livello salta di gioia tre volte. Le animazioni si provano col pannello qui sotto. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: il sole ci luccica sopra e i luccichii vanno piano a valle, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.<br>
     <span class="solo-tastiera"><kbd>frecce</kbd> o <kbd>WASD</kbd> per correre, <kbd>Esc</kbd> per la pausa.</span>
     <span class="solo-tocco">Tieni premuti i tasti sul prato per correre; il tasto in alto a destra mette in pausa.</span></p>
 
@@ -269,6 +269,15 @@ kbd {
 
   <section class="comandi">
     <div class="regola">
+      <div class="fila" role="group" aria-label="Prova le animazioni">
+        <span class="nome">Animazioni</span>
+        <button type="button" data-anima="apparizione">Apparizione</button>
+        <button type="button" data-anima="rialzo">Si rialza</button>
+        <button type="button" data-anima="salto">Livello finito</button>
+        <button type="button" data-anima="corda">Corda</button>
+        <button type="button" data-anima="dorme">Dorme</button>
+        <button type="button" data-anima="jojo">JoJo</button>
+      </div>
       <label>Velocità <output id="vVel">185 px/s</output>
         <input type="range" id="vel" min="40" max="480" step="5" value="185">
       </label>
@@ -499,7 +508,7 @@ kbd {
     usaZona(n);
     [lei.x, lei.y] = liberoVicino(x, y);
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
-    lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1;
+    lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1; ANIMA.a = null;
   }
 
   // ---------------------------------------------------------------- l'apparizione di Lei
@@ -548,7 +557,9 @@ kbd {
     return k;
   }
   function leiNascosta() { return APPARE.on && apLampoT() < 0; }
-  function leiFerma() { return APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, rialzoDurata()); }
+  function leiFerma() {
+    return !!ANIMA.a || (APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, rialzoDurata()));
+  }
   function apparizioneLampo() {
     if (!APPARE.on) return 0;
     const t = apLampoT();
@@ -699,15 +710,28 @@ kbd {
   for (const b of document.querySelectorAll("[data-z]")) {
     b.addEventListener("click", () => { scegliZoom(+b.dataset.z); b.blur(); });
   }
-  document.getElementById("inizio").addEventListener("click", (e) => {
+  function ricomincia() {
     const z0 = D.zone[D.inizio];
-    TRANS.fase = null;
+    TRANS.fase = null; ANIMA.a = null;
     if (IM) entraZona(D.inizio, z0.partenza[0], z0.partenza[1], z0.verso);
     lei.tempo = 0; lei.corre = false;
     if (IM) avviaApparizione();                      // e Lei appare di nuovo
     scegliZoom(1);                                   // Bru: "mantieni sempre il 1x all'inizio come view"
-    e.currentTarget.blur();
-  });
+  }
+  document.getElementById("inizio").addEventListener("click", (e) => { ricomincia(); e.currentTarget.blur(); });
+  // il pannello delle animazioni (Bru: "metti un pannellino che faccia partire le animazioni, cosi' da testarle")
+  for (const b of document.querySelectorAll("[data-anima]")) {
+    b.addEventListener("click", () => {
+      const k = b.dataset.anima;
+      if (IM && !TRANS.fase) {
+        if (k === "apparizione") ricomincia();
+        else if (k === "rialzo") avviaAnima("rialzo", "si rialza");
+        else if (k === "salto") livelloFinito();
+        else avviaSpeciale(k);
+      }
+      b.blur(); campo.focus({ preventScroll: true });
+    });
+  }
   campo.addEventListener("pointerdown", () => campo.focus());
   addEventListener("touchstart", () => document.documentElement.classList.add("tocco"), { once: true, passive: true });
 
@@ -722,11 +746,10 @@ kbd {
     return v.n - 1;
   }
   // da ferma: l'attesa (respira) nella direzione in cui guarda; dopo un po' senza tasti si gira verso di noi e fa
-  // una delle animazioni da ferma, a caso: salta la corda, si addormenta, la posa JoJo, il salto di gioia. Le pesca
-  // da un sacchetto mescolato: l'ordine e' a caso, ma prima di ripeterne una le fa vedere tutte. La prima volta il
-  // salto di gioia, l'ultima arrivata
-  const SPECIALI = [["corda", "salta la corda"], ["dorme", "dorme in piedi"], ["jojo", "posa JoJo"],
-    ["salto", "salta di gioia"]].filter((s) => D.ferme[s[0]]);
+  // una delle animazioni da ferma, a caso: salta la corda, si addormenta, la posa JoJo. Le pesca da un sacchetto
+  // mescolato: l'ordine e' a caso, ma prima di ripeterne una le fa vedere tutte
+  const SPECIALI = [["corda", "salta la corda"], ["dorme", "dorme in piedi"], ["jojo", "posa JoJo"]]
+    .filter((s) => D.ferme[s[0]]);
   function mescola(v) {
     for (let i = v.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -734,12 +757,39 @@ kbd {
     }
     return v;
   }
-  let sacchetto = mescola(SPECIALI.filter((s) => s[0] !== "salto")).concat(SPECIALI.filter((s) => s[0] === "salto"));
+  let sacchetto = mescola(SPECIALI.slice());
   function pesca() {
     if (!sacchetto.length) sacchetto = mescola(SPECIALI.slice());
     return sacchetto.pop();
   }
+  // le animazioni che fa una volta sola, di fronte, senza muoversi finche' non finiscono: il salto di gioia quando
+  // finisce un livello (Bru: "saltare per 3 volte, di seguito, e' un'animazione che parte quando completi un
+  // livello") e, per provarlo dal pannello, il rialzo da solo. Il pannello fa partire anche quelle da ferma
+  const ANIMA = { a: null, t: 0, nome: "" };
+  function avviaAnima(chiave, nome) {
+    const a = D.ferme[chiave];
+    if (!a) return false;
+    APPARE.on = false;
+    ANIMA.a = a; ANIMA.t = 0; ANIMA.nome = nome;
+    lei.corre = false; lei.tempo = 0; lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1; lei.verso = "giu";
+    return true;
+  }
+  function avanzaAnima(dt) {
+    if (!ANIMA.a) return;
+    ANIMA.t += dt * 1000;
+    if (ANIMA.t >= ciclo(ANIMA.a)) { ANIMA.a = null; lei.quieta = 0; }
+  }
+  function livelloFinito() { return avviaAnima("salto", "livello finito: salta di gioia"); }
+  function avviaSpeciale(chiave) {
+    const s = SPECIALI.find((v) => v[0] === chiave);
+    if (!s) return false;
+    APPARE.on = false; ANIMA.a = null;
+    lei.corre = false; lei.tempo = 0; lei.posaPrima = -1; lei.verso = "giu";
+    lei.quieta = dopoNoia; lei.speciale = s;
+    return true;
+  }
   function ferma() {
+    if (ANIMA.a) return { a: ANIMA.a, t: ANIMA.t, nome: ANIMA.nome };
     if (lei.corre) return null;
     if (lei.speciale) return { a: D.ferme[lei.speciale[0]], t: lei.quieta - dopoNoia, nome: lei.speciale[1] };
     const a = D.ferme.attese[lei.verso];
@@ -3317,6 +3367,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     prima = ora;
     if (pronto && !inPausa && !PAUSA.ferma()) {
       avanzaApparizione(dt);
+      avanzaAnima(dt);
       if (!leiFerma()) aggiorna(dt);
       avanzaTransizione(dt);
       avanzaGuado(dt);
@@ -3348,10 +3399,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         zona: () => Object.keys(D.zone).find((k) => D.zone[k] === Z), TRANS, entra: entraZona, PRATERIA,
         fili: () => (FILI ? FILI.n : 0),
         apparizione: () => { avviaApparizione(); return APPARE.on; }, APPARE,
+        livelloFinito, speciale: avviaSpeciale, rialzo: () => avviaAnima("rialzo", "si rialza"), ANIMA,
         accesi: () => PRATERIA.accesi,
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

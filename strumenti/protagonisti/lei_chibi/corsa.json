@@ -156,7 +156,7 @@
       120
     ],
     "davanti_salto": [
-      700,
+      160,
       70,
       110,
       60,
@@ -165,8 +165,20 @@
       90,
       60,
       100,
+      60,
+      60,
       90,
-      260
+      90,
+      60,
+      100,
+      60,
+      60,
+      90,
+      90,
+      60,
+      100,
+      90,
+      520
     ]
   },
   "_lato": "La corsa verso destra: la corsa verso sinistra specchiata (Bru: «quella giusta e' la corsa verso sinistra, quella verso destra sembra che cammini»), con la fascia del lato destro presa dalla testa del 72 approvata: il cerchio d'oro, due croci dietro e la mezza croce davanti. Stesso ordine: 88, 90, 100, 87, 91, 97, 92, 94, 101, 89, 93, 99.",
@@ -181,5 +193,5 @@
   "_viso_corsa": "La corsa di fronte col viso della ferma (Bru: occhi troppo grandi, mancava il naso): in tutti i 12 fotogrammi gli occhi della ferma (iride di 4 pixel, stesse ciglia e angolo in basso, colori della corsa) attaccati ai capelli ai lati, e il naso della ferma (luce e ombra sotto). Fatta da strumenti/protagonisti/viso_corsa.py.",
   "_jojo": "Lei in posa JoJo, di fronte, dal disegno 107 di Bru (davanti_jojo.png, 16 fotogrammi 48x84: lei a x 4, y 10, le suole alla riga 82; la posa ferma e' davanti_jojo_posa.png, 40x74, con tre stelle e il braccio alzato accorciato in proporzione, lungo come quello della ferma: avambraccio -3 righe, braccio fra spalla e gomito -2, gomito in fuori). Un'aura viola intorno al corpo con lingue di fiamma che salgono, il ciuffo che sventola, il respiro coi piedi a terra; le ゴ 'menacing' ai lati Bru le ha tolte. Fatta da strumenti/protagonisti/jojo_davanti.py.",
   "_rialzo": "Lei si rialza dopo l'apparizione, dai disegni 16 e 17 di Bru (davanti_rialzo.png, 25 fotogrammi 64x76, suole alla riga 74, in piedi a x 12-51 come l'attesa): a terra stordita (rialzo_a_terra, gli occhi a spirale girano, le stelline brillano, il ghirigoro galleggia), carponi (rialzo_carponi, la testa ondeggia e le spirali girano ancora), in ginocchio col guanto sulla testa (rialzo_in_ginocchio, trema e i segni lampeggiano), accosciata e in piedi (l'ultimo e' il primo dell'attesa). Fatta da strumenti/protagonisti/rialzo_davanti.py.",
-  "_salto": "Lei salta di gioia, di fronte, dal disegno 18 di Bru (davanti_salto.png, 11 fotogrammi 64x88, la ferma a x 12, y 12, suole alla riga 84): si carica, stacca, in aria con le braccia su, gli occhi chiusi felici e la bocca aperta, le gambe piegate indietro, le stelline e la nota; atterra accosciata. I capelli restano indietro, il seno rimbalza di un pixel. Fatta da strumenti/protagonisti/salto_davanti.py."
+  "_salto": "Lei salta di gioia quando finisce un livello, di fronte, dal disegno 18 di Bru (davanti_salto.png, 23 fotogrammi 64x88, la ferma a x 12, y 12, suole alla riga 84), una volta sola: si carica e fa tre salti di fila, in aria con le braccia su, gli occhi chiusi felici e la bocca aperta, le gambe piegate indietro, le stelline e la nota; atterra accosciata e stacca di nuovo, alla fine un rimbalzo e resta felice. I capelli restano indietro, il seno rimbalza di un pixel. Fatta da strumenti/protagonisti/salto_davanti.py."
 }
