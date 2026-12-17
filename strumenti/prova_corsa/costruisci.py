@@ -177,7 +177,7 @@ for n in ZONE:
     dati['zone'][n], imm = zona(n)
     dati['immagini'].update(imm)
 # Lei ferma: l'attesa appena si ferma (nelle quattro direzioni); se resta ferma a lungo, una delle animazioni da
-# ferma scelta a caso (il salto della corda, il sonno in piedi, la posa JoJo).
+# ferma scelta a caso (il salto della corda, il sonno in piedi, la posa JoJo, il salto di gioia).
 # Il punto per terra sta due righe sopra le suole, come nelle corse (suole alla riga 80, punto alla 78)
 with open(os.path.join(LEI, 'corsa.json'), encoding='utf-8') as f:
     durate = json.load(f)['durate_ms']
@@ -199,6 +199,7 @@ dati['ferme'] = {'attese': {'giu': ferma('attesa', 'davanti_attesa', 40), 'su': 
                  'corda': ferma('corda', 'davanti_corda', 64),
                  'dorme': ferma('dorme', 'davanti_dorme', 40),
                  'jojo': ferma('jojo', 'davanti_jojo', 48),
+                 'salto': ferma('salto', 'davanti_salto', 64),
                  'rialzo': ferma('rialzo', 'davanti_rialzo', 64)}
 # i testi della pagina per le zone che non sono il ruscello (quelli del ruscello sono gia' nella pagina): messi nella
 # pagina qui, al posto di quelli del ruscello; e dove non c'e' acqua, i comandi dell'acqua nascosti

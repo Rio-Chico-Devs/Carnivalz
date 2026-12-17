@@ -249,7 +249,7 @@ kbd {
 <body>
 <main class="pagina">
   <h1>Prova corsa</h1>
-  <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, o si mette in posa JoJo con l'aura. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: il sole ci luccica sopra e i luccichii vanno piano a valle, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.<br>
+  <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, salta di gioia, o si mette in posa JoJo con l'aura. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: il sole ci luccica sopra e i luccichii vanno piano a valle, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.<br>
     <span class="solo-tastiera"><kbd>frecce</kbd> o <kbd>WASD</kbd> per correre, <kbd>Esc</kbd> per la pausa.</span>
     <span class="solo-tocco">Tieni premuti i tasti sul prato per correre; il tasto in alto a destra mette in pausa.</span></p>
 
@@ -722,19 +722,21 @@ kbd {
     return v.n - 1;
   }
   // da ferma: l'attesa (respira) nella direzione in cui guarda; dopo un po' senza tasti si gira verso di noi e fa
-  // una delle animazioni da ferma, a caso: salta la corda, si addormenta, la posa JoJo. Le pesca da un sacchetto
-  // mescolato: l'ordine e' a caso, ma prima di ripeterne una le fa vedere tutte
-  const SPECIALI = [["corda", "salta la corda"], ["dorme", "dorme in piedi"], ["jojo", "posa JoJo"]]
-    .filter((s) => D.ferme[s[0]]);
-  let sacchetto = [];
-  function pesca() {
-    if (!sacchetto.length) {
-      sacchetto = SPECIALI.slice();
-      for (let i = sacchetto.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [sacchetto[i], sacchetto[j]] = [sacchetto[j], sacchetto[i]];
-      }
+  // una delle animazioni da ferma, a caso: salta la corda, si addormenta, la posa JoJo, il salto di gioia. Le pesca
+  // da un sacchetto mescolato: l'ordine e' a caso, ma prima di ripeterne una le fa vedere tutte. La prima volta il
+  // salto di gioia, l'ultima arrivata
+  const SPECIALI = [["corda", "salta la corda"], ["dorme", "dorme in piedi"], ["jojo", "posa JoJo"],
+    ["salto", "salta di gioia"]].filter((s) => D.ferme[s[0]]);
+  function mescola(v) {
+    for (let i = v.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [v[i], v[j]] = [v[j], v[i]];
     }
+    return v;
+  }
+  let sacchetto = mescola(SPECIALI.filter((s) => s[0] !== "salto")).concat(SPECIALI.filter((s) => s[0] === "salto"));
+  function pesca() {
+    if (!sacchetto.length) sacchetto = mescola(SPECIALI.slice());
     return sacchetto.pop();
   }
   function ferma() {

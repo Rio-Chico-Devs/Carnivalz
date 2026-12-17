@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v122).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v123).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -212,6 +212,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   altri"): their 6 px (red under the arm -> skin 'p'/'m') put in `rialzo_a_terra.png`, so frames 1-12 have it; the
   sheet also holds Bru's own frames 15-16. If a key pose changes: rerun `rialzo_davanti.py`, then re-import every
   `fotogrammi/*` doc, or Bru's frame edits are lost.
+- Jump for joy (v123, Bru's drawing 18, not in the repo: "lei che salta aggiungi ovviamente jiggle phisics al seno"):
+  `/usr/bin/python3 strumenti/protagonisti/salto_davanti.py [preview_dir]` writes `lei_chibi/davanti_salto.png` (11 frames
+  64x88, the ferma at x 12, y 12, soles at row 84) and its durations in corsa.json. The drawing is a smaller Lei (head 26
+  px wide): at x1.25 it matches her scale (aligned +8, 0 on the ferma). Head, torso and hand are hers; the happy face,
+  raised arms (her hand flipped, a 45 degree band behind the hair strands), shoulders and tucked legs follow the drawing.
+  Hair lags at most 2 px; the bust bounces 1 px (down while rising, up at the apex and falling, down on landing, up on
+  the rebound). An idle special (`SPECIALI` in `modello.html`), picked first the first time.
 - Pause menu (v115, Bru: "it has to open the classic menu of the game"; the Godot menu itself must NOT be changed):
   `PAUSA` in `modello.html` is the game's pause menu (Pausa.gd, Quinte.gd, VoceMenu.gd, Cartiglio.gd, Schegge.gd,
   IconaMessaggi.gd, Movimento.gd, stile.json, Sintesi.gd sounds) redrawn on a canvas over the campo, in 1280x720 units
@@ -254,7 +261,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108-v110 grass sparkle
   changes rejected, v111 = v107; v112 Lei's appearance; v113 smoother, stronger flash
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
-  shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; v122 armpit fix in frames 1-12; no feedback yet. Some refilled water in the
+  shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; v122 armpit fix in frames 1-12; v123 jump for joy (idle special); no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
