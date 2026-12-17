@@ -6,8 +6,9 @@
 Il ricalco e' quello della valle (collina.py): il disegno ridotto per aree a 1280x720, il prato sui cinque toni del
 nostro, il resto in una tavolozza dal disegno. Non ci sono nostre piante: i ceppi, i tronchi e gli alberi spezzati sono
 del disegno. Si cammina sulla terra e sul prato, anche sui graffi e sulle crepe (sono per terra); le pareti di pietra,
-i sassi, i ceppi e i tronchi no. Sul terrazzo in alto a sinistra si sale dalla scala di pietra; quello in alto a destra
-e' alto, senza scale; gli altri due si raggiungono da dietro (la parete guarda in giu').
+i sassi, i ceppi e i tronchi no. Sul terrazzo in alto a sinistra si sale dalla scala di pietra, su quello in alto a
+destra sul tronco dell'albero spezzato che pende sulla parete; gli altri due si raggiungono da dietro (la parete guarda
+in giu').
 
   /usr/bin/python3 -I strumenti/livelli/arena.py DISEGNO [anteprime/]
 
@@ -41,9 +42,14 @@ PARETI = [
     [(0, 458), (60, 462), (120, 460), (150, 455), (180, 420), (200, 383), (232, 368), (242, 378), (254, 413),
      (264, 440), (262, 468), (240, 480), (215, 490), (200, 510), (177, 520), (150, 540), (110, 545), (50, 557),
      (0, 562)],
-    # il terrazzo in alto a destra (alto, senza scale: non ci si sale), con l'albero spezzato e le sue radici
-    [(940, 76), (1280, 76), (1280, 293), (1213, 290), (1147, 284), (1080, 280), (1047, 264), (1013, 250), (980, 245),
-     (950, 235), (923, 215), (918, 190), (925, 160), (935, 130), (945, 110)],
+    # il terrazzo in alto a destra (Bru: "resta raggiungibile, li' ci metteremo qualcosa dopo"): ci si sale sul tronco
+    # dell'albero spezzato che pende sulla parete (TRONCO, fra le due pareti), le radici a sinistra del tronco no
+    [(940, 100), (950, 100), (947, 128), (1000, 136), (993, 146), (986, 168), (980, 195), (972, 222), (968, 250),
+     (950, 238), (923, 216), (918, 192), (925, 170), (935, 150)],
+    [(912, 205), (925, 215), (950, 236), (968, 250), (968, 258), (940, 258), (915, 245), (905, 230)],
+    [(1030, 142), (1012, 152), (1006, 172), (1000, 198), (994, 224), (992, 250), (1013, 252), (1047, 264), (1080, 280),
+     (1147, 284), (1213, 290), (1280, 293), (1280, 217), (1213, 210), (1147, 194), (1120, 196), (1075, 195),
+     (1040, 190), (1020, 172), (1010, 156)],
     # il terrazzo in basso a destra
     [(1043, 372), (1050, 352), (1075, 365), (1100, 400), (1103, 423), (1160, 440), (1210, 457), (1280, 460),
      (1280, 553), (1243, 550), (1193, 543), (1160, 530), (1127, 517), (1093, 503), (1060, 490), (1033, 470),
@@ -70,12 +76,17 @@ LEGNI = [
     [(1155, 310), (1200, 292), (1280, 290), (1280, 330), (1170, 335)],
     [(1040, 460), (1090, 455), (1120, 470), (1118, 505), (1060, 500), (1040, 485)],
     [(1205, 350), (1235, 350), (1240, 390), (1262, 410), (1255, 420), (1188, 420), (1185, 410), (1205, 390)],
+    [(1188, 85), (1212, 85), (1215, 130), (1240, 160), (1232, 170), (1172, 170), (1168, 160), (1190, 130)],
+    [(1095, 92), (1147, 92), (1150, 137), (1097, 138)],
     [(885, 556), (905, 556), (940, 590), (935, 606), (872, 606), (868, 592)],
     [(935, 604), (985, 595), (987, 612), (940, 622)],
     [(975, 640), (1030, 610), (1060, 595), (1080, 600), (1080, 620), (1045, 650), (995, 667), (970, 660)],
     [(1070, 578), (1130, 575), (1132, 608), (1072, 610)],
     [(1145, 590), (1170, 568), (1230, 575), (1242, 600), (1235, 628), (1150, 625)],
 ]
+# il tronco dell'albero spezzato: dalla radura sale al terrazzo in alto a destra
+TRONCO = [(968, 258), (972, 222), (980, 195), (986, 168), (993, 146), (1003, 132), (1025, 130), (1030, 142),
+          (1012, 152), (1006, 172), (1000, 198), (994, 224), (992, 258)]
 # la scala di pietra fra la radura e il terrazzo in alto a sinistra
 SCALA = [(240, 160), (293, 150), (310, 175), (327, 197), (338, 212), (348, 232), (352, 255), (345, 265), (293, 265),
          (283, 255), (267, 240), (252, 210), (240, 187), (233, 170)]
@@ -84,7 +95,7 @@ collina.SCENE['arena'] = {
     'script': 'arena.py',
     'misura': (W, H),
     'piante': [],
-    'sentiero': [SCALA],
+    'sentiero': [SCALA, TRONCO],
     'pareti': PARETI + LEGNI,
     'apri': [],
     'anello': 6,
@@ -93,7 +104,7 @@ collina.SCENE['arena'] = {
     # nuvole (come il panorama della cima)
     'panorama': [(0, 114), (60, 108), (120, 100), (180, 92), (200, 80), (240, 70), (300, 64), (380, 66), (398, 120),
                  (410, 140), (480, 142), (560, 146), (640, 148), (700, 142), (760, 140), (800, 148), (900, 150),
-                 (930, 140), (945, 95), (1000, 88), (1100, 92), (1200, 96), (1279, 100)],
+                 (930, 140), (945, 102), (1000, 101), (1050, 98), (1100, 98), (1150, 101), (1210, 104), (1279, 106)],
     'pianta': {"nome": "L'arena", "partenza": [650, 690], "verso": [0, -1],
                "_nota": "L'arena del boss, ricalcata dal disegno di Bru da strumenti/livelli/arena.py: la radura di "
                         "terra battuta fra i terrazzi di pietra coi ceppi e gli alberi spezzati; dal fondo si torna "
@@ -128,14 +139,17 @@ def ricalco(disegno):
 
 
 def terra(q, colori):
-    """dove si cammina oltre al prato: la terra, coi graffi e le crepe; non i sassi (grigi, coi loro orli scuri)"""
+    """dove si cammina oltre al prato: la terra, coi graffi e le crepe; non i sassi (grigi, coi loro orli scuri) ne' il
+    cielo che si vede dietro i terrazzi"""
     c = colori.astype(int)
     lum_c = colori @ LUM
     grigio = (np.abs(c[:, 0] - c[:, 1]) <= 22) & (c[:, 0] - c[:, 2] <= 45) & (c[:, 2] <= c[:, 0] + 6) & (lum_c >= 88)
     grigio[:len(RAMPA)] = False
     sassi = pz.stringi(pz.gonfia(grigio[q], 1), 1)
     sassi &= ~pz.pezzetti(sassi, 160)                # i sassolini si calpestano (fino a 14x11 circa)
-    return ~pz.gonfia(sassi, 2)
+    cielo = (c[:, 2] > c[:, 0] + 12) & (c[:, 2] >= c[:, 1])
+    cielo[:len(RAMPA)] = False
+    return ~pz.gonfia(sassi, 2) & ~pz.gonfia(cielo[q], 1)
 
 
 def main(disegno, anteprima=None):
