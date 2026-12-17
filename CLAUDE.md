@@ -199,6 +199,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   1:1), standing = `davanti_ferma`. `/usr/bin/python3 strumenti/protagonisti/rialzo_davanti.py` builds
   `davanti_rialzo.png` (25 frames 64x76, 2.8 s: spiral eyes turning, sparkles, head wobble, tremble, squashed
   frames between poses, two crouched ones) and its durations in `corsa.json`.
+- Pixel editor for the get-up poses (Bru: "mi dai uno strumento per metterci mano io ai pixel? con i colori della
+  palette?"): artifact https://claude.ai/artifact/3nWxP98uKnMdinSQD7fjZq (slug 168d3512-0e18-4c41-8a1b-8efe0c1d9068),
+  page from `/usr/bin/python3 strumenti/protagonisti/editor_pixel.py OUT.html` (the 3 `rialzo_*.png` + Lei's palette by
+  material, animated get-up preview). Bru's edits live in its db: `pose/a_terra`, `pose/carponi`, `pose/in_ginocchio`
+  (w, h, px = palette letters, '.' empty). To take them: db_list collection `pose` with as_file, then
+  `editor_pixel.py --importa FILE`, rerun `rialzo_davanti.py`, rebuild and update the demo.
 - Pause menu (v115, Bru: "it has to open the classic menu of the game"; the Godot menu itself must NOT be changed):
   `PAUSA` in `modello.html` is the game's pause menu (Pausa.gd, Quinte.gd, VoceMenu.gd, Cartiglio.gd, Schegge.gd,
   IconaMessaggi.gd, Movimento.gd, stile.json, Sintesi.gd sounds) redrawn on a canvas over the campo, in 1280x720 units
