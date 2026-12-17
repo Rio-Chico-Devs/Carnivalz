@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v124).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v125).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -211,7 +211,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `fotogrammi/01`..`25` (w, h, px = Lei's letters, '.' empty, ms), everything else in `oggetti/<id>-fNN` (w, h, px, ms,
   pal = [[char, r, g, b, a]], ogg, f). To take them: db_list each collection with as_file, then
   `editor_pixel.py --importa FILE...` (writes the frames into the PNGs and Lei's durations in corsa.json), rebuild,
-  update the demo. After that never rerun `rialzo_davanti.py`: it remakes the sheet from the key poses (likewise
+  update the demo. v125: Bru's first round on the objects (crystals, rocks, the goblin's 6 frames, piante138 trees and
+  bushes, frame 1 of the boar and of the 3 flying stones) imported; then `/usr/bin/python3
+  strumenti/protagonisti/adatta_ritocchi.py` carries frame-1 edits to the other frames (boar: same spot except kicking
+  legs; flying stones: each edited pixel follows its part), sets preda/goblin/volante_*.png to frame 1 and makes
+  `albero_alto_138_specchio.png` the flipped tree (Bru: "lo speculare deve riflettere i cambiamenti"). It remakes
+  frames 2+ of those strips: reimport later-frame edits after it. Generators that rewrite edited pieces
+  (pasto_goblin.py, sassi_volanti.py, caverna.py, ruscello_radenna.py, the piante138 makers) would undo Bru's edits:
+  rerun the import after them. After that never rerun `rialzo_davanti.py`: it remakes the sheet from the key poses (likewise
   `salto_davanti.py`, `sassi_volanti.py`, `lago_albero.py` remake their sheets). Bru first retouched the 3 key poses
   (db `pose/*`, imported in v120; spiral 2 is now 5x6, rotated round its centre). v121 (Bru: "anche nel rialzo
   dovrebbero girare le spirali"): the all-fours spirals turn too (frames 13-17 a full turn); freed spiral pixels take
@@ -275,7 +282,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   no plateau); v105 crisper meteor; v106 pianura and salita; v107 our trees and bushes in them; v108-v110 grass sparkle
   changes rejected, v111 = v107; v112 Lei's appearance; v113 smoother, stronger flash
   and shake, no standing flowers in the swirl (`SENZA_FIORI` 350 in arrivo.py) ("molto bene"); v114 two flashes and
-  shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; v122 armpit fix in frames 1-12; v123 jump for joy; v124 three jumps at level end, the animation panel, the editor with all objects; no feedback yet. Some refilled water in the
+  shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; v122 armpit fix in frames 1-12; v123 jump for joy; v124 three jumps at level end, the animation panel, the editor with all objects; v125 Bru's object edits, frame 1
+  carried to all frames, the mirrored tree; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
