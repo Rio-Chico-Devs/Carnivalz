@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v134).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v135).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -319,7 +319,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shakes before the twist, view at 1x at the start; v115 the game's pause menu; v116 grass in the hill drawing's tones; v117 the redrawn salita and the hilltop (cima); v118 cima panorama line; v119 Lei's get-up ("quasi"); v120 the get-up from the key poses Bru retouched in the editor; v121 spirals turning on all fours too; v122 armpit fix in frames 1-12; v123 jump for joy; v124 three jumps at level end, the animation panel, the editor with all objects; v125 Bru's object edits, frame 1
   carried to all frames, the mirrored tree; v126 Bru's second pass on the flying stones (flat moss, clean pebbles),
   carried to all 48 frames; v127 Bru's light ridge on the long stone; v128 Bru's happy face and boots in every jump frame; v129 the valle after the palude hole; v130 the boss arena; v131 a ramp up the arena's fallen trunk (a misunderstanding); v132 only the arena's stair terrace reachable; v133 the valle tree on the hillock removed, perspective on the valle path, Lei goes into the turtle hole under its arch; v134 Bru's front idle (`davanti_attesa`, 6 frames: hair and headband
-  of frames 2 and 5 redrawn, small face touches in the others) imported from the editor; no feedback yet. Some refilled water in the
+  of frames 2 and 5 redrawn, small face touches in the others) imported from the editor; v135 Bru's back idle
+  (`dietro_attesa`, all 6 redrawn) and sleep frames 1 and 7 (`davanti_dorme`: the tuft as in the other frames)
+  imported, and the side idles' hair no longer lags (Bru: "nell'attesa verso destra e verso sinistra i capelli non
+  farli muovere"): frames 2 = 3 = 4 (up) and 5 = 1 = 6 (down), the tuft rigid with the head as Bru did in the
+  front idle and the sleep; `attesa_viste.py` makes them so (rerunning it would undo Bru's edits: re-import
+  after it) and the editor docs f02/f05 of both side idles were rewritten to match; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

@@ -2,7 +2,9 @@
 Piedi fermi a terra; il corpo sale di 1 pixel (fotogrammi 2-4) e torna giu', con la testa, i capelli, la fascia
 e le braccia tutti insieme, e la gamba che si allunga sotto la coscia. Le punte del ciuffo (e di spalle quelle delle
 ciocche ai lati) si piegano con un fotogramma di ritardo: il confine fra punta e resto segue la forma di ogni ciocca
-(la distanza dal laccio camminando dentro i capelli), non una riga dritta (Bru).
+(la distanza dal laccio camminando dentro i capelli), non una riga dritta (Bru). Di lato i capelli non si piegano
+piu' (Bru: "nell'attesa verso destra e verso sinistra i capelli non farli muovere"): salgono e scendono interi con la
+testa, come nell'attesa di fronte ritoccata da Bru.
 - di spalle: dietro_ferma.png -> dietro_attesa.png
 - di lato: le ferme fatte da ferma_lato.py (testa della corsa di lato, stivali come di fronte), 40x81:
   lato_destro_ferma.png -> lato_attesa.png, lato_sinistro_ferma.png -> lato_sinistro_attesa.png
@@ -137,20 +139,17 @@ def dietro(src):
 
 # ---------------------------------------------------------------- di lato (40x81, ferma_lato.py)
 def lato(src, a_sinistra):
-    # testa, capelli, fascia (col cerchio d'oro), treccia, busto e braccio si muovono insieme col corpo; solo le
-    # punte del ciuffo si piegano in ritardo. Il piede resta tutto a terra, tacco compreso; quando il corpo sale la
+    # testa, capelli (ciuffo compreso: niente ritardo delle punte, Bru), fascia (col cerchio d'oro), treccia, busto
+    # e braccio si muovono insieme col corpo. Il piede resta tutto a terra, tacco compreso; quando il corpo sale la
     # gamba si allunga fra la coscia e il ginocchio
     H, W = src.shape[:2]
     op = src[..., 3] > 0
     Y, X = np.mgrid[0:H, 0:W]
-    T = laccio(src)
-    ciuffo = op & (Y < T)
-    punta = punte(ciuffo, ciuffo & (Y == T - 1), 0.5)
     gambe = op & (Y >= 65)
     resto = op & ~gambe
     return anima(src, [
         (gambe, lambda b, a, p: lambda r, x: lineare(r, 65, b, 70, 0)),
-        (resto, con_punte(punta)),
+        (resto, lambda b, a, p: lambda r, x: b),
     ])
 
 
