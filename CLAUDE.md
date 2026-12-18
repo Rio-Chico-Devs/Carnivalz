@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v135).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v136).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -324,7 +324,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   imported, and the side idles' hair no longer lags (Bru: "nell'attesa verso destra e verso sinistra i capelli non
   farli muovere"): frames 2 = 3 = 4 (up) and 5 = 1 = 6 (down), the tuft rigid with the head as Bru did in the
   front idle and the sleep; `attesa_viste.py` makes them so (rerunning it would undo Bru's edits: re-import
-  after it) and the editor docs f02/f05 of both side idles were rewritten to match; no feedback yet. Some refilled water in the
+  after it) and the editor docs f02/f05 of both side idles were rewritten to match; v136 (Bru: "allinea
+  fotogramma 1"): back idle frame 1 had 43 px unlike all 5 other frames (the headband's dark bottom edge, a hair
+  tone under it): set to theirs, in the PNG and its editor doc; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
