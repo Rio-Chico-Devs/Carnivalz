@@ -1,0 +1,38 @@
+{
+ "nome": "La sala combattimento",
+ "partenza": [
+  672,
+  640
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "_nota": "La base, ricalcata dal disegno di Bru da strumenti/livelli/base.py.",
+ "stanze": [
+  {
+   "nome": "La sala combattimento",
+   "rett": [
+    0,
+    0,
+    1344,
+    756
+   ]
+  }
+ ],
+ "mappa": "base_combattimento.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_combattimento_pezzi.json",
+ "passi": "base_combattimento_passi.png",
+ "prato": "base_combattimento_prato.png",
+ "fiori": "base_combattimento_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1344,
+  756
+ ],
+ "grotta": true
+}

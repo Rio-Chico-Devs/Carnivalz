@@ -278,6 +278,10 @@ kbd {
         <button type="button" data-anima="dorme">Dorme</button>
         <button type="button" data-anima="jojo">JoJo</button>
       </div>
+      <div class="fila" role="group" aria-label="Vai a una zona">
+        <span class="nome">Vai a</span>
+        <button type="button" data-vai="base">La base</button>
+      </div>
       <label>Velocità <output id="vVel">185 px/s</output>
         <input type="range" id="vel" min="40" max="480" step="5" value="185">
       </label>
@@ -729,6 +733,15 @@ kbd {
         else if (k === "salto") livelloFinito();
         else avviaSpeciale(k);
       }
+      b.blur(); campo.focus({ preventScroll: true });
+    });
+  }
+  // la base non e' ancora collegata al mondo: ci si va dal pannello, nell'atrio davanti alla sua porta
+  const VAI = { base: { zona: "base_corridoio", entrata: [672, 736], verso: [0, -1] } };
+  for (const b of document.querySelectorAll("[data-vai]")) {
+    b.addEventListener("click", () => {
+      const u = VAI[b.dataset.vai];
+      if (IM && !TRANS.fase && u && D.zone[u.zona]) { TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = u; }
       b.blur(); campo.focus({ preventScroll: true });
     });
   }

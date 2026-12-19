@@ -89,6 +89,20 @@ COLLEGAMENTI = {
                'verso': [0, 1]},
               {'rett': [480, 76, 880, 100], 'zona': 'arena', 'entrata': [[430, 870], 690], 'verso': [0, -1]}],
     'arena': [{'rett': [420, 700, 880, 720], 'zona': 'valle', 'entrata': [[600, 690], 112], 'verso': [0, 1]}],
+    # la base (strumenti/livelli/base.py), per ora raggiunta dal pannello "Vai a": dal corridoio su per l'arco la sala
+    # proiezione, la porta a destra la sala combattimento, quella a sinistra l'infermeria; la porta in basso unisce il
+    # corridoio e l'atrio davanti a lei. Dalle sale si torna dal varco in basso.
+    'base_corridoio': [{'rett': [628, 100, 717, 112], 'zona': 'base_proiezione', 'entrata': [672, 736], 'verso': [0, -1]},
+                       {'rett': [55, 309, 140, 317], 'zona': 'base_infermeria', 'entrata': [672, 736], 'verso': [0, -1]},
+                       {'rett': [1200, 309, 1290, 317], 'zona': 'base_combattimento', 'entrata': [672, 736],
+                        'verso': [0, -1]},
+                       {'rett': [590, 546, 754, 552], 'zona': 'base_corridoio', 'entrata': [672, 740], 'verso': [0, 1]},
+                       {'rett': [625, 697, 716, 705], 'zona': 'base_corridoio', 'entrata': [672, 538], 'verso': [0, -1]}],
+    'base_proiezione': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [[632, 712], 214],
+                         'verso': [0, 1]}],
+    'base_infermeria': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [97, 338], 'verso': [0, 1]}],
+    'base_combattimento': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [1245, 338],
+                            'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
     'caverna': [{'rett': [480, 1108, 544, 1120], 'zona': 'albero', 'entrata': [760, 312], 'verso': [0, 1]}],
 }

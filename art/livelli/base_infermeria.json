@@ -1,0 +1,38 @@
+{
+ "nome": "L'infermeria",
+ "partenza": [
+  672,
+  640
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "_nota": "La base, ricalcata dal disegno di Bru da strumenti/livelli/base.py.",
+ "stanze": [
+  {
+   "nome": "L'infermeria",
+   "rett": [
+    0,
+    0,
+    1344,
+    756
+   ]
+  }
+ ],
+ "mappa": "base_infermeria.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_infermeria_pezzi.json",
+ "passi": "base_infermeria_passi.png",
+ "prato": "base_infermeria_prato.png",
+ "fiori": "base_infermeria_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1344,
+  756
+ ],
+ "grotta": true
+}

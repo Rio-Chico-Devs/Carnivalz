@@ -39,14 +39,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v136).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v137).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
-  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 13.3 MB.
+  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 14.8 MB (the cap is 16 MiB).
 - Zones, in order:
   - comparsa: the landing;
   - guida;
@@ -65,6 +65,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - valle: the valley after the hole (v129): the dirt path climbs from the bottom between meadows toward the mountains.
     Up the path:
   - arena: the boss arena (v130; the boss drawing will come).
+  - The base (v137, not linked to the world yet: the controls' "Vai a: La base" button): base_corridoio (up through
+    the arch to base_proiezione, left door base_infermeria, right door base_combattimento, bottom door to its own
+    vestibule at the bottom of the same map).
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
   - `entra(zona, x, y, dir)`, `zona()`, `lei`;
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
@@ -199,6 +202,15 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   top-left terrace is reached, by the stone stairs (`SCALA`) (v132, Bru: "l'unico altopiano che deve essere raggiungibile
   e' quello con simil scala in alto a sinistra"): the top-right one is closed (v131's ramp up the fallen trunk was a
   misunderstanding), the left and bottom-right tops are closed up to their grass rims. `panorama` over the sky and the far rocks.
+- Base (v137, Bru's drawings 20-23, not in the repo: "rifalle identiche ... il piu' uguale possibile e senza
+  sbavature"): `/usr/bin/python3 -I strumenti/livelli/base.py CORRIDOIO COMBATTIMENTO PROIEZIONE INFERMERIA
+  [preview_dir]` (3 min; `--passi` redoes only walking, pieces and json). The drawings are already near pixel art at
+  1:1, so maps stay 1344x756 (the view scrolls a little): NLM denoise, domain-transform smoothing off the lines,
+  smooth faces made flat, a k-means palette in Lab with colour weighted 1.6, rare colours and `macchie_rare` (small
+  distinct spots: the snake's red tongue, the teal scanner), then mode cleanups. Projection room: `LUCI` (the light
+  column, own 14 tones) and `PIATTAFORMA` (the pad as concentric bands). Walking: `GUSCIO`, `PAVIMENTO`, `OSTACOLI`
+  (the combat arena railing is closed, the pad blocks), `SEMI`; the arch over the corridor's top passage is the piece
+  `pezzi/base/arco_corridoio.png` so Lei walks under it. Exits in `costruisci.py` (`COLLEGAMENTI`).
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
   the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
   lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
@@ -326,7 +338,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   front idle and the sleep; `attesa_viste.py` makes them so (rerunning it would undo Bru's edits: re-import
   after it) and the editor docs f02/f05 of both side idles were rewritten to match; v136 (Bru: "allinea
   fotogramma 1"): back idle frame 1 had 43 px unlike all 5 other frames (the headband's dark bottom edge, a hair
-  tone under it): set to theirs, in the PNG and its editor doc; no feedback yet. Some refilled water in the
+  tone under it): set to theirs, in the PNG and its editor doc; v137 the base (corridor and three rooms); no
+  feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

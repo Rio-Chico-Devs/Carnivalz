@@ -1,0 +1,38 @@
+{
+ "nome": "Il corridoio della base",
+ "partenza": [
+  672,
+  380
+ ],
+ "verso": [
+  0,
+  1
+ ],
+ "_nota": "La base, ricalcata dal disegno di Bru da strumenti/livelli/base.py.",
+ "stanze": [
+  {
+   "nome": "Il corridoio della base",
+   "rett": [
+    0,
+    0,
+    1344,
+    756
+   ]
+  }
+ ],
+ "mappa": "base_corridoio.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_corridoio_pezzi.json",
+ "passi": "base_corridoio_passi.png",
+ "prato": "base_corridoio_prato.png",
+ "fiori": "base_corridoio_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1344,
+  756
+ ],
+ "grotta": true
+}
