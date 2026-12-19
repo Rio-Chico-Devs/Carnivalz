@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v138).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v139).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -65,7 +65,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - valle: the valley after the hole (v129): the dirt path climbs from the bottom between meadows toward the mountains.
     Up the path:
   - arena: the boss arena (v130; the boss drawing will come).
-  - The base (v137, not linked to the world yet: the controls' "Vai a: La base" button): base_corridoio (up through
+  - The base, "Edge III headquarters" (v137; v139, Bru: "e' un'ambientazione separata dalle pianure di Radenna"):
+    a separate setting, reached only by the controls' "Ambientazione" buttons (`VAI` in `modello.html`: Pianure di
+    Radenna brings Lei back where she left the plains, or to the start). Its zones: base_corridoio (up through
     the arch to base_proiezione, left door base_infermeria, right door base_combattimento, bottom door to its own
     vestibule at the bottom of the same map).
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
@@ -354,7 +356,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   after it) and the editor docs f02/f05 of both side idles were rewritten to match; v136 (Bru: "allinea
   fotogramma 1"): back idle frame 1 had 43 px unlike all 5 other frames (the headband's dark bottom edge, a hair
   tone under it): set to theirs, in the PNG and its editor doc; v137 the base (corridor and three rooms); v138
-  Veronica (combat room) and Yhvina (infirmary) at Lei's height, the scenes editable in the editor; no feedback yet. Some refilled water in the
+  Veronica (combat room) and Yhvina (infirmary) at Lei's height, the scenes editable in the editor; v139 the base named
+  Edge III headquarters with its own Ambientazione button (the editor gets the new names at its next build); no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

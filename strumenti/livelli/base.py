@@ -333,7 +333,7 @@ def arco(nome, mappa):
     return [[f, x0, y1, 0, y1 - y0]]
 
 
-NOMI_IT = {'base_corridoio': 'Il corridoio della base', 'base_combattimento': 'La sala combattimento',
+NOMI_IT = {'base_corridoio': 'Il corridoio di Edge III headquarters', 'base_combattimento': 'La sala combattimento',
            'base_proiezione': 'La sala proiezione', 'base_infermeria': "L'infermeria"}
 
 

@@ -269,6 +269,11 @@ kbd {
 
   <section class="comandi">
     <div class="regola">
+      <div class="fila" role="group" aria-label="Ambientazione">
+        <span class="nome">Ambientazione</span>
+        <button type="button" data-vai="radenna" aria-pressed="true">Pianure di Radenna</button>
+        <button type="button" data-vai="base" aria-pressed="false">Edge III headquarters</button>
+      </div>
       <div class="fila" role="group" aria-label="Prova le animazioni">
         <span class="nome">Animazioni</span>
         <button type="button" data-anima="apparizione">Apparizione</button>
@@ -277,10 +282,6 @@ kbd {
         <button type="button" data-anima="corda">Corda</button>
         <button type="button" data-anima="dorme">Dorme</button>
         <button type="button" data-anima="jojo">JoJo</button>
-      </div>
-      <div class="fila" role="group" aria-label="Vai a una zona">
-        <span class="nome">Vai a</span>
-        <button type="button" data-vai="base">La base</button>
       </div>
       <label>Velocità <output id="vVel">185 px/s</output>
         <input type="range" id="vel" min="40" max="480" step="5" value="185">
@@ -513,6 +514,7 @@ kbd {
     [lei.x, lei.y] = liberoVicino(x, y);
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
     lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1; ANIMA.a = null;
+    segnaAmbiente();
   }
 
   // ---------------------------------------------------------------- l'apparizione di Lei
@@ -736,12 +738,28 @@ kbd {
       b.blur(); campo.focus({ preventScroll: true });
     });
   }
-  // la base non e' ancora collegata al mondo: ci si va dal pannello, nell'atrio davanti alla sua porta
-  const VAI = { base: { zona: "base_corridoio", entrata: [672, 736], verso: [0, -1] } };
+  // due ambientazioni separate (Bru: "e' un'ambientazione separata dalle pianure di Radenna, la base la chiameremo
+  // Edge III headquarters"): i tasti portano dall'una all'altra. La base si apre nell'atrio davanti alla sua porta;
+  // Radenna riporta Lei dove l'aveva lasciata (o alla partenza)
+  const AMBIENTE = (n) => (n || "").startsWith("base_") ? "base" : "radenna";
+  const VAI = { base: { zona: "base_corridoio", entrata: [672, 736], verso: [0, -1] }, radenna: null };
+  const zonaOra = () => Object.keys(D.zone).find((k) => D.zone[k] === Z);
+  function segnaAmbiente() {
+    const a = AMBIENTE(zonaOra());
+    for (const b of document.querySelectorAll("[data-vai]")) b.setAttribute("aria-pressed", String(b.dataset.vai === a));
+  }
   for (const b of document.querySelectorAll("[data-vai]")) {
     b.addEventListener("click", () => {
-      const u = VAI[b.dataset.vai];
-      if (IM && !TRANS.fase && u && D.zone[u.zona]) { TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = u; }
+      const qui = zonaOra(), dove = b.dataset.vai;
+      if (IM && !TRANS.fase && AMBIENTE(qui) !== dove) {
+        if (dove === "base") {
+          const v = Object.keys(VERSI).find((k) => VERSI[k] === lei.verso) || "0,1";
+          VAI.radenna = { zona: qui, entrata: [Math.round(lei.x), Math.round(lei.y)], verso: v.split(",").map(Number) };
+        }
+        const z0 = D.zone[D.inizio];
+        const u = VAI[dove] || { zona: D.inizio, entrata: z0.partenza, verso: z0.verso };
+        if (D.zone[u.zona]) { TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = u; }
+      }
       b.blur(); campo.focus({ preventScroll: true });
     });
   }

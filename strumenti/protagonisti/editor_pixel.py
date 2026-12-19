@@ -73,7 +73,7 @@ NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero al
         'volante_lungo_fotogrammi': 'Sasso volante lungo', 'meteora_bru': 'Meteora',
         'masso_muschio_1': 'Masso col muschio 1', 'masso_muschio_3': 'Masso col muschio 3',
         'masso_muschio_8': 'Masso col muschio 8', 'masso_muschio_9': 'Masso col muschio 9',
-        'arco_corridoio': "L'arco del corridoio (base)", 'buco_tartaruga': 'Il buco della tartaruga'}
+        'arco_corridoio': "L'arco del corridoio (Edge III headquarters)", 'buco_tartaruga': 'Il buco della tartaruga'}
 ALFA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 ALFA_SCENA = ALFA + ''.join(chr(c) for c in range(0xC0, 0x180))      # le scene hanno fino a 254 colori
 FAMIGLIE = ['Rossi', 'Arancio e bruni', 'Gialli', 'Verdi', 'Azzurri', 'Blu', 'Viola e lilla', 'Grigi e neri',

@@ -1,5 +1,5 @@
 {
- "nome": "Il corridoio della base",
+ "nome": "Il corridoio di Edge III headquarters",
  "partenza": [
   672,
   380
@@ -11,7 +11,7 @@
  "_nota": "La base, ricalcata dal disegno di Bru da strumenti/livelli/base.py.",
  "stanze": [
   {
-   "nome": "Il corridoio della base",
+   "nome": "Il corridoio di Edge III headquarters",
    "rett": [
     0,
     0,
