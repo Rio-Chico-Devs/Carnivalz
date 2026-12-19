@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v139).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v140).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -220,6 +220,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   thigh +1, sock +1, arms and thighs 1 px wider with a bicep and a quad line, black glove outline made dark red.
   Yhvina: neck +1, torso +2, a long A-line skirt (16 rows) to the drawn hem and shoes. Placed by `PERSONAGGI` in
   base.py (combat room 1085,475, infirmary 745,455) with an obstacle at their feet.
+- Infirmary furniture (v140, Bru: "la scrivania e' sproporzionata ... anche le librerie", then "Rimpiccioliscile
+  tu"): `/usr/bin/python3 -I strumenti/livelli/arredi_base.py [preview_dir]` (2 min, from the map of commit 74f1abe;
+  base.py's full run calls it), then `base.py --passi`. The desk with its chair at 1/2 and the two back bookshelves at
+  2/3 about their foot (rows and columns removed, pixels kept): behind the shelves the plain wall and its floor
+  reflection row by row (columns 882-889: flat bands); under the desk a row-only PatchMatch without vertical
+  structures, the perspective tile lines continued; new reflections R = S + alfa(d)(O - S) with alfa measured on the
+  drawing's reflections. The corner and side bookshelves are still big: the walls behind them never show in the drawing.
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
   the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
   lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
@@ -357,7 +364,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   fotogramma 1"): back idle frame 1 had 43 px unlike all 5 other frames (the headband's dark bottom edge, a hair
   tone under it): set to theirs, in the PNG and its editor doc; v137 the base (corridor and three rooms); v138
   Veronica (combat room) and Yhvina (infirmary) at Lei's height, the scenes editable in the editor; v139 the base named
-  Edge III headquarters with its own Ambientazione button (the editor gets the new names at its next build); no feedback yet. Some refilled water in the
+  Edge III headquarters with its own Ambientazione button; v140 the infirmary desk and back bookshelves at the
+  characters' scale; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

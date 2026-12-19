@@ -65,11 +65,12 @@ OSTACOLI = {
     'base_combattimento': [[392, 135, 448, 218], [898, 135, 953, 218], [612, 155, 653, 210], [692, 155, 733, 210],
                            [(380, 255), (965, 255), (992, 585), (352, 585)],   # l'arena: la ringhiera e' chiusa
                            [488, 555, 548, 584], [798, 555, 855, 584]],
-    'base_infermeria': [[218, 75, 318, 215], [1027, 75, 1127, 215], [128, 92, 212, 245], [105, 183, 162, 398],
+    'base_infermeria': [[234, 120, 303, 215], [1041, 120, 1110, 215],   # le librerie di fondo (arredi_base.py)
+                        [128, 92, 212, 245], [105, 183, 162, 398],
                         [84, 332, 138, 548], [1132, 92, 1215, 245], [1182, 183, 1240, 398], [1206, 332, 1260, 548],
                         [470, 150, 543, 218], [797, 90, 881, 215],
                         [365, 200, 490, 480],                 # la statua sul piedistallo
-                        [808, 275, 1053, 490]],               # la scrivania con la sedia
+                        [870, 380, 994, 490]],                # la scrivania con la sedia (arredi_base.py)
 }
 SEMI = {'base_corridoio': [(672, 380), (672, 735)], 'base_combattimento': [(672, 640)],
         'base_proiezione': [(672, 640)], 'base_infermeria': [(672, 640)]}
@@ -383,6 +384,9 @@ def main():
             a = np.asarray(Image.open(p).convert('RGB'))
             assert a.shape[:2] == (H, W), a.shape
             mappa, n = ricalca(a, nome)
+            if nome == 'base_infermeria':          # la scrivania e le librerie di fondo alla scala dei personaggi
+                import arredi_base
+                mappa, _ = arredi_base.rimpicciolisci(mappa)
         ok = scrivi(nome, mappa)
         if prove:
             anteprima_passi(mappa, ok, os.path.join(prove, nome + '_passi.png'))
