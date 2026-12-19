@@ -1,11 +1,15 @@
 """L'editor di pixel per Bru (Bru: "mi dai uno strumento per metterci mano io ai pixel? con i colori della palette?",
 poi "puoi farmi editare tutti i frame?", poi "nel pannello delle grafiche pixel devo poter editare anche gli altri
-oggetti che attualmente abbiamo a disposizione"): tutti i fogli di Lei che la demo usa e tutti i pezzi delle zone (piante,
-sassi, cristalli, creature, sassi volanti, fiale, i fiori del prato), ognuno con i suoi fotogrammi e i suoi colori.
+oggetti che attualmente abbiamo a disposizione", poi "mettimi anche le scene da poter editare"): tutti i fogli di Lei
+che la demo usa, tutti i pezzi delle zone (piante, sassi, cristalli, creature, sassi volanti, fiale, i fiori del prato,
+Veronica e Yhvina), ognuno con i suoi fotogrammi e i suoi colori, e le mappe delle zone (le scene).
 Restano fuori gli effetti fatti dal codice (le luci e le onde del lago, la cascata, le ninfee che si cullano).
 La pagina salva ogni fotogramma ritoccato nel db dell'artifact:
   - il rialzo, come prima: fotogrammi/01..25 (w, h, px = una lettera della tavolozza di Lei per pixel, '.' vuoto, ms);
-  - tutto il resto: oggetti/<id>-fNN (w, h, px, ms, pal = [[carattere, r, g, b, a], ...], ogg, f).
+  - tutto il resto: oggetti/<id>-fNN (w, h, px, ms, pal = [[carattere, r, g, b, a], ...], ogg, f);
+  - le scene a tessere di 64x64, solo quelle ritoccate: scene/<zona>-<tx>-<ty> (zona, tx, ty, w, h, px, pal). La mappa
+    e' quella che la pagina mostra (nelle zone con la vita della palude <zona>_fondo.png, senza le piante sull'acqua:
+    il ritocco va anche in <zona>.png dove le due mappe sono uguali, cosi' vita_palude.py lo tiene).
 uso: editor_pixel.py OUT.html                   la pagina
      editor_pixel.py --importa DOCS.jsonl ...   i documenti salvati (db_list con as_file, una riga JSON per documento,
                                                 una collezione per file) nei png: i fotogrammi nei fogli, le durate di
@@ -55,9 +59,12 @@ LEI_FOGLI = [
     ('lato_sinistro_corsa', 'Corsa verso sinistra', 40, False), ('dietro_ferma', 'Ferma di spalle', 40, False),
 ]
 ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 'pozze', 'pianura', 'salita', 'cima',
-        'palude_ingresso', 'palude_rane', 'palude_tartaruga']
+        'palude_ingresso', 'palude_rane', 'palude_tartaruga', 'valle', 'arena', 'base_corridoio', 'base_proiezione',
+        'base_combattimento', 'base_infermeria']
+TESSERA = 64                                           # le scene si salvano a tessere
 EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: restano fuori
-GRUPPI = ['Lei', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna', 'Oggetti']
+GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',
+          'Oggetti', 'Scene']
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
         'albero_alto_grande_138': 'Albero alto grande', 'goblin': 'Goblin (nella caverna)',
         'goblin_fotogrammi': 'Goblin che mangia', 'preda_fotogrammi': 'La preda del goblin',
@@ -65,8 +72,10 @@ NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero al
         'volante_uno_fotogrammi': 'Sasso volante', 'volante_tozzo_fotogrammi': 'Sasso volante tozzo',
         'volante_lungo_fotogrammi': 'Sasso volante lungo', 'meteora_bru': 'Meteora',
         'masso_muschio_1': 'Masso col muschio 1', 'masso_muschio_3': 'Masso col muschio 3',
-        'masso_muschio_8': 'Masso col muschio 8', 'masso_muschio_9': 'Masso col muschio 9'}
+        'masso_muschio_8': 'Masso col muschio 8', 'masso_muschio_9': 'Masso col muschio 9',
+        'arco_corridoio': "L'arco del corridoio (base)", 'buco_tartaruga': 'Il buco della tartaruga'}
 ALFA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+ALFA_SCENA = ALFA + ''.join(chr(c) for c in range(0xC0, 0x180))      # le scene hanno fino a 254 colori
 FAMIGLIE = ['Rossi', 'Arancio e bruni', 'Gialli', 'Verdi', 'Azzurri', 'Blu', 'Viola e lilla', 'Grigi e neri',
             'Trasparenze']
 
@@ -87,7 +96,7 @@ def colori(a):
     return [tuple(int(t) for t in c) for c in np.unique(v.reshape(-1, 4), axis=0)]
 
 
-def tavolozza(usati, lei):
+def tavolozza(usati, lei, scena=False):
     """[carattere, [r, g, b, a], nome, gruppo]: per Lei la sua (lettere, materiali) piu' i colori in piu' del foglio;
     per gli altri i colori del foglio, per famiglia, dal piu' scuro al piu' chiaro"""
     lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
@@ -97,7 +106,7 @@ def tavolozza(usati, lei):
         liberi = [ch for ch in ALFA if ch not in RGB]
     else:
         pal, altri = [], sorted(usati, key=lambda c: (FAMIGLIE.index(famiglia(*c)), lum(c), c))
-        liberi = list(ALFA)
+        liberi = list(ALFA_SCENA if scena or len(altri) > len(ALFA) else ALFA)
     assert len(altri) <= len(liberi), len(altri)
     for ch, c in zip(liberi, altri):
         nome = '#%02x%02x%02x' % c[:3] + (' al %d%%' % round(c[3] / 2.55) if c[3] < 255 else '')
@@ -116,6 +125,8 @@ def titolo(f):
 
 
 def gruppo(f):
+    if '/personaggi/' in f: return 'Personaggi'
+    if '/base/' in f: return 'Oggetti'
     if '/pasto/goblin' in f or '/pasto/preda' in f or 'slime' in f or 'coniglio' in f: return 'Creature'
     if '/volante/' in f: return 'Sassi volanti'
     if '/piante138/' in f or '/pozze/' in f: return 'Piante'
@@ -163,6 +174,15 @@ def catalogo():
                     'fh': fj['h'], 'n': len(fj['pieghe']), 'ms': None, 'msMod': False, 'msFisso': 160,
                     'coll': 'oggetti', 'lei': False, 'uso': 'i prati di tutte le zone (le pieghe col vento)',
                     'unaVolta': False})
+    for z in ZONE:                                     # le scene: la mappa che la pagina mostra
+        m = json.load(open(os.path.join(LIV, z + '.json')))
+        f = m['mappa']
+        if m.get('vita'): f = json.load(open(os.path.join(LIV, m['vita'])))['fondo']
+        w, h = Image.open(os.path.join(LIV, f)).size
+        ogg.append({'id': 'scena-' + z, 'titolo': m['nome'], 'gruppo': 'Scene', 'file': os.path.join(LIV, f),
+                    'x0': 0, 'y0': 0, 'fw': w, 'fh': h, 'n': 1, 'ms': None, 'msMod': False, 'msFisso': None,
+                    'coll': 'scene', 'lei': False, 'uso': m['nome'], 'unaVolta': False, 'zona': z,
+                    'mappa': os.path.join(LIV, m['mappa'])})
     ogg.sort(key=lambda o: GRUPPI.index(o['gruppo']))
     return ogg
 
@@ -177,9 +197,33 @@ def testo(a, chiave):
     return ''.join(chiave[tuple(int(v) for v in a[y, x])] if a[y, x, 3] else '.' for y in range(h) for x in range(w))
 
 
+def scena(o):
+    """una scena per la pagina: la mappa in WebP senza perdita, la tavolozza (gli indici partono da 1) e una somma
+    di controllo degli indici, che la pagina rifa' per sapere se il browser l'ha letta esatta"""
+    import base64, io
+    a = np.asarray(Image.open(o['file']).convert('RGB'))
+    usati = [tuple(c) + (255,) for c in np.unique(a.reshape(-1, 3), axis=0).tolist()]
+    pal = tavolozza(usati, False, scena=True)
+    assert len(pal) <= 254, (o['id'], len(pal))
+    chiave = np.zeros(1 << 24, np.uint8)
+    for i, p in enumerate(pal): chiave[(p[1][0] << 16) | (p[1][1] << 8) | p[1][2]] = i + 1
+    idx = chiave[(a[..., 0].astype(np.int64) << 16) | (a[..., 1].astype(np.int64) << 8) | a[..., 2]].ravel()
+    assert idx.min() > 0
+    somma = int((idx.astype(np.int64) * (np.arange(idx.size) % 251 + 1)).sum() % 2147483647)
+    buf = io.BytesIO()
+    Image.fromarray(a).save(buf, 'WEBP', lossless=True, quality=100, method=6)
+    assert (np.asarray(Image.open(io.BytesIO(buf.getvalue())).convert('RGB')) == a).all()
+    d = {k: o[k] for k in ('id', 'titolo', 'gruppo', 'fw', 'fh', 'n', 'ms', 'msMod', 'msFisso', 'coll', 'lei', 'uso',
+                           'unaVolta', 'zona')}
+    d.update(scena=True, pal=pal, somma=somma, img='data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode())
+    return d
+
+
 def pagina(out):
-    dati = {'gruppi': GRUPPI, 'oggetti': []}
+    dati = {'gruppi': GRUPPI, 'oggetti': [], 'tessera': TESSERA}
     for o in catalogo():
+        if o['coll'] == 'scene':
+            dati['oggetti'].append(scena(o)); continue
         fot = fotogrammi(o)
         pal = tavolozza(colori(np.concatenate(fot, axis=1)), o['lei'])
         chiave = {tuple(p[1]): p[0] for p in pal}
@@ -206,6 +250,8 @@ def immagine(px, w, h, pal):
 
 def importa(files):
     cat = {o['id']: o for o in catalogo()}
+    scene = {o['zona']: o for o in cat.values() if o['coll'] == 'scene'}
+    mappe, toccate = {}, {}
     lei_pal = {l: tuple(rgb) + (255,) for l, rgb, _, _ in PAL}
     corsa = json.load(open(CORSA))
     fogli, cambiati, durate = {}, {}, False
@@ -215,6 +261,23 @@ def importa(files):
             d = json.loads(riga)
             i, v = d['id'].split('/')[-1], d['data']
             w, h = int(v['w']), int(v['h'])
+            if 'zona' in v:                                 # una tessera di una scena
+                o = scene[v['zona']]
+                x0, y0 = int(v['tx']) * TESSERA, int(v['ty']) * TESSERA
+                assert 0 < w <= TESSERA and 0 < h <= TESSERA and x0 + w <= o['fw'] and y0 + h <= o['fh'], i
+                pal = {p[0]: tuple(int(t) for t in p[1:5]) for p in v['pal']}
+                t = immagine(v['px'], w, h, pal)
+                assert (t[..., 3] == 255).all(), i
+                for f in dict.fromkeys((o['file'], o['mappa'])):
+                    if f not in mappe: mappe[f] = np.asarray(Image.open(f).convert('RGB')).copy()
+                ra = mappe[o['file']][y0:y0 + h, x0:x0 + w]
+                if o['mappa'] != o['file']:                 # la vita della palude: anche nella mappa dove e' uguale
+                    rb = mappe[o['mappa']][y0:y0 + h, x0:x0 + w]
+                    uguale = (ra == rb).all(-1)
+                    rb[uguale] = t[..., :3][uguale]
+                ra[:] = t[..., :3]
+                toccate.setdefault(o['titolo'], []).append((int(v['tx']), int(v['ty'])))
+                continue
             if i in POSE:                                   # le pose chiave del rialzo (prima dell'editor di tutto)
                 Image.fromarray(immagine(v['px'], w, h, lei_pal)).save(os.path.join(LEI, POSE[i]))
                 print('posa', i, w, h)
@@ -234,6 +297,8 @@ def importa(files):
             if o['msMod'] and v.get('ms') and 20 <= int(v['ms']) <= 5000:
                 corsa['durate_ms'][os.path.basename(o['file'])[:-4]][k] = int(v['ms']); durate = True
     for f, a in fogli.items(): Image.fromarray(a).save(f)
+    for f, a in mappe.items(): Image.fromarray(a).save(f)
+    for t, ts in toccate.items(): print('scena', t, 'tessere', len(ts))
     if durate:
         json.dump(corsa, open(CORSA, 'w'), ensure_ascii=False, indent=2)
         open(CORSA, 'a').write('\n')

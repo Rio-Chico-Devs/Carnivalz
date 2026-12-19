@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v137).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v138).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -211,6 +211,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   column, own 14 tones) and `PIATTAFORMA` (the pad as concentric bands). Walking: `GUSCIO`, `PAVIMENTO`, `OSTACOLI`
   (the combat arena railing is closed, the pad blocks), `SEMI`; the arch over the corridor's top passage is the piece
   `pezzi/base/arco_corridoio.png` so Lei walks under it. Exits in `costruisci.py` (`COLLEGAMENTI`).
+- Veronica and Yhvina (v138, Bru's sprites 24 and 25, not in the repo: "alte come la protagonista", Veronica "piu'
+  muscoli", Yhvina "piu' slanciata"): `art/livelli/pezzi/personaggi/veronica.png` and `yhvina.png`, 40x74 like Lei,
+  feet on row 72, 22-23 colours. Sampled on their fake-pixel grid (Veronica 18.15 px, Yhvina 11.3x11.7), colours
+  grouped in Lab; their eyes were already at Lei's height (Lei is taller by her hair spikes). Veronica: torso +2,
+  thigh +1, sock +1, arms and thighs 1 px wider with a bicep and a quad line, black glove outline made dark red.
+  Yhvina: neck +1, torso +2, a long A-line skirt (16 rows) to the drawn hem and shoes. Placed by `PERSONAGGI` in
+  base.py (combat room 1085,475, infirmary 745,455) with an obstacle at their feet.
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
   the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
   lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
@@ -242,7 +249,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Pixel editor (Bru: "mi dai uno strumento per metterci mano io ai pixel? con i colori della palette?", then "puoi
   farmi editare tutti i frame?", then "devo poter editare anche gli altri oggetti che attualmente abbiamo a
   disposizione"): artifact "Pixel: Lei e gli oggetti" https://claude.ai/artifact/3nWxP98uKnMdinSQD7fjZq (slug
-  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since the v124 session it holds 76 objects (`catalogo()` in editor_pixel.py):
+  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since v138 it holds 100 objects (`catalogo()` in editor_pixel.py), with
+  Veronica and Yhvina and the 20 scenes (Bru: "mettimi anche le scene da poter editare"):
   the 14 Lei sheets the demo uses, every zone piece and animated strip (creatures, flying stones, piante138, rocks,
   crystals, potions, meteor) and the 6 meadow flowers (7 bends each); not the code-made effects (lake lights and waves,
   waterfall, rocking lilies). Each object has its own palette (Lei's letters by material plus extras; others their own
@@ -252,7 +260,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   pixels under it are kept until it is left, the frame is saved at each move. Build:
   `/usr/bin/python3 strumenti/protagonisti/editor_pixel.py OUT.html`. Bru's edits live in its db: the get-up in
   `fotogrammi/01`..`25` (w, h, px = Lei's letters, '.' empty, ms), everything else in `oggetti/<id>-fNN` (w, h, px, ms,
-  pal = [[char, r, g, b, a]], ogg, f). To take them: db_list each collection with as_file, then
+  pal = [[char, r, g, b, a]], ogg, f), the scenes in 64x64 tiles `scene/<zona>-<tx>-<ty>` (zona, tx, ty, w, h, px,
+  pal; only tiles unlike the map; a tile edited back to the map is deleted). Scenes: the displayed map (`_fondo.png`
+  in the vita zones) as a lossless WebP with its palette and an index checksum (a scene that decodes inexactly is
+  not saved), a sticky viewport canvas, the map navigator at the top of the side panel, no eraser (moving an area
+  leaves the old pixels). The import writes tiles into that map, and in the vita zones also into `<zona>.png` where
+  the two maps are equal. After importing scenes: rerun `base.py --passi` (the corridor arch piece is cut from the
+  map) and `apparizione.py` after comparsa; a zone's generator, or vita_palude.py for `_fondo`, would undo the edits
+  (re-import after it). To take them: db_list each collection with as_file, then
   `editor_pixel.py --importa FILE...` (writes the frames into the PNGs and Lei's durations in corsa.json), rebuild,
   update the demo. v125: Bru's first round on the objects (crystals, rocks, the goblin's 6 frames, piante138 trees and
   bushes, frame 1 of the boar and of the 3 flying stones) imported; then `/usr/bin/python3
@@ -338,8 +353,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   front idle and the sleep; `attesa_viste.py` makes them so (rerunning it would undo Bru's edits: re-import
   after it) and the editor docs f02/f05 of both side idles were rewritten to match; v136 (Bru: "allinea
   fotogramma 1"): back idle frame 1 had 43 px unlike all 5 other frames (the headband's dark bottom edge, a hair
-  tone under it): set to theirs, in the PNG and its editor doc; v137 the base (corridor and three rooms); no
-  feedback yet. Some refilled water in the
+  tone under it): set to theirs, in the PNG and its editor doc; v137 the base (corridor and three rooms); v138
+  Veronica (combat room) and Yhvina (infirmary) at Lei's height, the scenes editable in the editor; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

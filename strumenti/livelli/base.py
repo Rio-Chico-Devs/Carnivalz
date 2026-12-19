@@ -76,6 +76,12 @@ SEMI = {'base_corridoio': [(672, 380), (672, 735)], 'base_combattimento': [(672,
 # l'arco in cima al corridoio: un pezzo col piede alla sua base, cosi' Lei che entra nel passaggio ci va sotto (si
 # vede dentro l'apertura, trasparente nel pezzo)
 ARCO = {'base_corridoio': ([588, 50, 756, 201], (672, 150))}
+# Veronica e Yhvina (strumenti/protagonisti, alla scala di Lei, 40x74 coi piedi sulla riga 72): il piede in (x, y),
+# un ostacolo attorno ai piedi
+PERSONAGGI = {'base_combattimento': [('pezzi/personaggi/veronica.png', 1085, 475)],
+              'base_infermeria': [('pezzi/personaggi/yhvina.png', 745, 455)]}
+for _z, _ps in PERSONAGGI.items():
+    OSTACOLI[_z] = OSTACOLI[_z] + [[x - 14, y - 8, x + 14, y + 3] for _, x, y in _ps]
 
 
 # il colore pesa piu' della luce (Lab con a e b x1.6): la glassa rosa, lo schermo verde acqua e il rosso dei cavi
@@ -342,6 +348,7 @@ def scrivi(nome, mappa):
     with open(os.path.join(ART, nome + '_fiori.json'), 'w') as f:
         json.dump({'_nota': nota, 'fiori': []}, f)
     pezzi = arco(nome, mappa) if nome in ARCO else []
+    pezzi += [[f, x, y, 20, 72] for f, x, y in PERSONAGGI.get(nome, [])]
     with open(os.path.join(ART, nome + '_pezzi.json'), 'w') as f:
         json.dump({'_nota': nota, 'pezzi': pezzi}, f)
     partenza = {'base_corridoio': [672, 380]}.get(nome, [672, 640])

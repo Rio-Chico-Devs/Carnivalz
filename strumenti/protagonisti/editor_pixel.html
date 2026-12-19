@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel: Lei e gli oggetti</title>
-<meta name="claude:search" content="Editor di pixel art per tutta la grafica della demo di Carnivalz: i fogli di Lei (il rialzo, il salto di gioia, la corda, il sonno, la posa JoJo, le attese e le corse) e gli oggetti delle zone (alberi e cespugli, fiori del prato, sassi e massi, sassi volanti, cristalli della caverna, il goblin, la preda, lo slime, i conigli, le fiale, la meteora). Ogni fotogramma si ritocca pixel per pixel con i colori dell'oggetto: matita, gomma, contagocce, secchio, selezione per spostare un'area, annulla, zoom, il fantasma del fotogramma prima, copia e incolla, la durata e l'anteprima animata. Le modifiche restano salvate.">
+<meta name="claude:search" content="Editor di pixel art per tutta la grafica della demo di Carnivalz: i fogli di Lei (il rialzo, il salto di gioia, la corda, il sonno, la posa JoJo, le attese e le corse) e gli oggetti delle zone (alberi e cespugli, fiori del prato, sassi e massi, sassi volanti, cristalli della caverna, il goblin, la preda, lo slime, i conigli, le fiale, la meteora), Veronica e Yhvina, e le scene: le mappe di tutte le zone, dal prato alla base. Ogni fotogramma si ritocca pixel per pixel con i colori dell'oggetto: matita, gomma, contagocce, secchio, selezione per spostare un'area, annulla, zoom, il fantasma del fotogramma prima, copia e incolla, la durata e l'anteprima animata. Le modifiche restano salvate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +39,8 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
 #attrezzi button{width:96px;text-align:left;flex:none}
 #attrezzi hr{width:100%;border:0;border-top:1px solid var(--lin);margin:4px 0}
 #foglio{overflow:auto;position:relative;background:var(--bg)}
-#tela{display:block;margin:24px;touch-action:none;image-rendering:pixelated;cursor:crosshair}
+#vasto{position:relative}
+#tela{display:block;position:sticky;left:0;top:0;touch-action:none;image-rendering:pixelated;cursor:crosshair}
 #tela.mano{cursor:grab}
 #tela.sposta{cursor:move}
 #lato{border-left:1px solid var(--lin);padding:12px;display:flex;flex-direction:column;gap:14px;overflow:auto}
@@ -52,7 +53,8 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
 .tono[aria-pressed=true]{border-color:var(--sel);box-shadow:0 0 0 2px var(--bg) inset}
 #corrente{display:flex;align-items:center;gap:10px;font-size:13px}
 #corrente i{display:block;width:40px;height:40px;border-radius:8px;border:1px solid var(--lin);background:var(--c)}
-#anteprima{image-rendering:pixelated;border-radius:8px;display:block}
+#anteprima{image-rendering:pixelated;border-radius:8px;display:block;touch-action:none}
+#anteprima.mappa{image-rendering:auto;cursor:pointer}
 .riga{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .nota{font-size:13px;color:var(--mut);margin:0}
 #blocco{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);font-size:15px}
@@ -72,7 +74,7 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
 .ogg b{font-size:13px;line-height:1.2}
 .ogg small{font-size:12px;color:var(--mut);line-height:1.2}
 .ogg[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
-@media(max-width:900px){body{height:auto}main{grid-template-columns:minmax(0,1fr)}#attrezzi{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--lin)}#attrezzi button{width:auto}#attrezzi hr{display:none}#lato{border-left:0;border-top:1px solid var(--lin)}#foglio{max-height:70vh}#tela{margin:12px}}
+@media(max-width:900px){body{height:auto}main{grid-template-columns:minmax(0,1fr)}#attrezzi{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--lin)}#attrezzi button{width:auto}#attrezzi hr{display:none}#lato{border-left:0;border-top:1px solid var(--lin)}#foglio{max-height:70vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -103,7 +105,7 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
     <button id="fantasma" aria-pressed="false" title="Il fotogramma prima, chiaro, dietro a questo">Fantasma</button>
     <button id="sfondo">Sfondo: prato</button>
   </div>
-  <div id="foglio"><canvas id="tela"></canvas><div id="blocco">Carico le tue modifiche...</div></div>
+  <div id="foglio"><div id="vasto"><canvas id="tela"></canvas></div><div id="blocco">Carico le tue modifiche...</div></div>
   <div id="lato">
     <div id="corrente"><i id="cc"></i><span id="ccnome"></span></div>
     <div><h2 id="paltit">Tavolozza</h2><div id="tavolozza"></div></div>
@@ -113,8 +115,8 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
       <p class="nota" id="notadurata" style="margin-bottom:6px"></p>
       <div class="riga"><button id="copiaf">Copia</button><button id="incollaf" disabled>Incolla</button><button id="ripristina">Ripristina</button></div>
     </div>
-    <div>
-      <h2>Animato</h2>
+    <div id="animato">
+      <h2 id="aptit">Animato</h2>
       <canvas id="anteprima"></canvas>
     </div>
     <p class="nota" id="uso"></p>
@@ -138,6 +140,7 @@ const OGG = D.oggetti, PER_ID = new Map(OGG.map((o) => [o.id, o]));
 const SFONDI = [['prato', '#5f9a4a'], ['buio', '#171a22'], ['grigio', '#8a8f98'], ['bianco', '#ffffff']];
 const NON_SALVO = 'Non salvo: usa Copia per la chat';
 const CARATTERI = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&*+-=?@^_~';
+const TUTTI = CARATTERI + Array.from({ length: 192 }, (_, i) => String.fromCharCode(0xC0 + i)).join('');   // le scene hanno tanti colori
 const nn = (i) => String(i + 1).padStart(2, '0');
 let O = null, S = null, cur = 0, tool = 'matita', zoom = 10, griglia = true, sfondo = 0, fantasma = false;
 let pronto = false, salvaOk = false, appunti = null, db = null, sel = null;
@@ -160,8 +163,8 @@ OGG.forEach(tavola);
 function coloreDi(o, rgba) {        // l'indice di un colore salvato; se manca dalla tavolozza, lo aggiunge
   const k = rgba.join(',');
   if (o.chiave.has(k)) return o.chiave.get(k);
-  const usati = new Set(o.pal.map((p) => p[0])), ch = [...CARATTERI].find((c) => !usati.has(c));
-  if (!ch) return 0;
+  const usati = new Set(o.pal.map((p) => p[0])), ch = [...TUTTI].find((c) => !usati.has(c));
+  if (!ch || o.pal.length >= 255) return 0;
   o.pal.push([ch, rgba, '#' + rgba.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join(''), 'Altri colori']);
   tavola(o);
   return o.chiave.get(k);
@@ -180,25 +183,73 @@ function immagine(o, d) {
   og.putImageData(im, 0, 0);
   return off;
 }
+// il fotogramma che ritocchi, in un canvas grande quanto lui: si rifa' solo dove cambia (una scena intera a ogni
+// pixel sarebbe lenta)
+const vc = document.createElement('canvas'), vg = vc.getContext('2d');
+let vIm = null, vD = null, vO = null, vTutto = true, vR = null, vis = null;
+function sporca(x, y) {
+  if (!vR) vR = [x, y, x + 1, y + 1];
+  else { vR[0] = Math.min(vR[0], x); vR[1] = Math.min(vR[1], y); vR[2] = Math.max(vR[2], x + 1); vR[3] = Math.max(vR[3], y + 1); }
+}
+function riempi(x0, y0, x1, y1) {
+  const W = O.fw, d = S.fr[cur].d, q = vIm.data, L = O.lut;
+  for (let y = y0; y < y1; y++) for (let x = x0, i = y * W + x0; x < x1; x++, i++) {
+    const v = d[i], j = i * 4;
+    if (!v) { q[j + 3] = 0; continue; }
+    const k = v * 4; q[j] = L[k]; q[j + 1] = L[k + 1]; q[j + 2] = L[k + 2]; q[j + 3] = L[k + 3];
+  }
+}
+function quadro() {
+  const W = O.fw, H = O.fh, d = S.fr[cur].d;
+  if (vc.width !== W || vc.height !== H) { vc.width = W; vc.height = H; vIm = null; }
+  if (!vIm) { vIm = vg.createImageData(W, H); vTutto = true; }
+  if (vD !== d || vO !== O) { vD = d; vO = O; vTutto = true; }
+  if (vTutto) { riempi(0, 0, W, H); vg.putImageData(vIm, 0, 0); vTutto = false; vR = null; }
+  else if (vR) { const [a, b, c, e] = vR; riempi(a, b, c, e); vg.putImageData(vIm, 0, 0, a, b, c - a, e - b); vR = null; }
+  return vc;
+}
+// la tela e' grande quanto la parte che si vede e resta ferma (sticky) mentre #vasto, grande quanto l'oggetto
+// ingrandito piu' i margini, scorre sotto
+const vasto = $('vasto');
+let MARG = 24;
+function misura() {
+  MARG = innerWidth <= 900 ? 12 : 24;
+  const w = O.fw * zoom + 2 * MARG + 'px', h = O.fh * zoom + 2 * MARG + 'px';
+  if (vasto.style.width !== w) vasto.style.width = w;
+  if (vasto.style.height !== h) vasto.style.height = h;
+}
+function origine() { const r = vasto.getBoundingClientRect(); return [r.left + MARG, r.top + MARG]; }
 function disegna() {
-  const W = O.fw, H = O.fh, dpr = window.devicePixelRatio || 1;
-  tela.style.width = W * zoom + 'px'; tela.style.height = H * zoom + 'px';
-  tela.width = Math.round(W * zoom * dpr); tela.height = Math.round(H * zoom * dpr);
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = SFONDI[sfondo][1]; g.fillRect(0, 0, W * zoom, H * zoom);
-  g.imageSmoothingEnabled = false;
-  if (fantasma && cur > 0) { g.globalAlpha = 0.4; g.drawImage(immagine(O, S.fr[cur - 1].d), 0, 0, W * zoom, H * zoom); g.globalAlpha = 1; }
-  g.drawImage(immagine(O, S.fr[cur].d), 0, 0, W * zoom, H * zoom);
-  if (griglia && zoom >= 6) {
-    g.strokeStyle = sfondo === 1 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.14)'; g.lineWidth = 1 / dpr; g.beginPath();
-    for (let x = 1; x < W; x++) { g.moveTo(x * zoom, 0); g.lineTo(x * zoom, H * zoom); }
-    for (let y = 1; y < H; y++) { g.moveTo(0, y * zoom); g.lineTo(W * zoom, y * zoom); }
-    g.stroke();
+  const W = O.fw, H = O.fh, z = zoom, dpr = window.devicePixelRatio || 1, f = $('foglio');
+  misura();
+  const cw = Math.max(1, Math.min(f.clientWidth, W * z + 2 * MARG)), ch = Math.max(1, Math.min(f.clientHeight, H * z + 2 * MARG));
+  const tw = Math.round(cw * dpr), th = Math.round(ch * dpr);
+  if (tela.width !== tw || tela.height !== th) { tela.width = tw; tela.height = th; }
+  if (tela.style.width !== cw + 'px' || tela.style.height !== ch + 'px') { tela.style.width = cw + 'px'; tela.style.height = ch + 'px'; }
+  const rv = vasto.getBoundingClientRect(), rt = tela.getBoundingClientRect(), vx = rt.left - rv.left, vy = rt.top - rv.top;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, tw, th);
+  g.setTransform(dpr, 0, 0, dpr, (MARG - vx) * dpr, (MARG - vy) * dpr);
+  const x0 = Math.max(0, Math.floor((vx - MARG) / z)), y0 = Math.max(0, Math.floor((vy - MARG) / z));
+  const x1 = Math.min(W, Math.ceil((vx + cw - MARG) / z)), y1 = Math.min(H, Math.ceil((vy + ch - MARG) / z));
+  vis = [x0, y0, Math.max(x0, x1), Math.max(y0, y1)];
+  if (x1 > x0 && y1 > y0) {
+    const sw = x1 - x0, sh = y1 - y0;
+    g.fillStyle = SFONDI[sfondo][1]; g.fillRect(x0 * z, y0 * z, sw * z, sh * z);
+    g.imageSmoothingEnabled = false;
+    if (fantasma && cur > 0) { g.globalAlpha = 0.4; g.drawImage(immagine(O, S.fr[cur - 1].d), x0, y0, sw, sh, x0 * z, y0 * z, sw * z, sh * z); g.globalAlpha = 1; }
+    g.drawImage(quadro(), x0, y0, sw, sh, x0 * z, y0 * z, sw * z, sh * z);
+    if (griglia && z >= 6) {
+      g.strokeStyle = sfondo === 1 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.14)'; g.lineWidth = 1 / dpr; g.beginPath();
+      for (let x = Math.max(1, x0); x <= Math.min(W - 1, x1); x++) { g.moveTo(x * z, y0 * z); g.lineTo(x * z, y1 * z); }
+      for (let y = Math.max(1, y0); y <= Math.min(H - 1, y1); y++) { g.moveTo(x0 * z, y * z); g.lineTo(x1 * z, y * z); }
+      g.stroke();
+    }
   }
   if (sel) {                         // la selezione: il bordo dei pixel scelti, un filo nero e uno bianco a tratti
-    const { x: ox, y: oy, w, h, m } = sel, z = zoom;
+    const { x: ox, y: oy, w, h, m } = sel;
+    const ya = Math.max(0, y0 - oy - 1), yb = Math.min(h, y1 - oy + 1), xa = Math.max(0, x0 - ox - 1), xb = Math.min(w, x1 - ox + 1);
     g.beginPath();
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) {
       if (!m[y * w + x]) continue;
       const X = (ox + x) * z, Y = (oy + y) * z;
       if (y === 0 || !m[(y - 1) * w + x]) { g.moveTo(X, Y + .5); g.lineTo(X + z, Y + .5); }
@@ -220,6 +271,7 @@ function scala(w, h, mw, mh) { const k = Math.min(mw / w, mh / h); return k >= 1
 // ------------------------------------------------------------ i fotogrammi
 let miniature = [];
 function striscia() {
+  if (O.scena) { $('striscia').innerHTML = ''; miniature = []; return; }
   const k = scala(O.fw, O.fh, 128, 76);
   let html = '', fase = null;
   for (let i = 0; i < O.n; i++) {
@@ -232,7 +284,8 @@ function striscia() {
   for (let i = 0; i < O.n; i++) miniatura(i);
 }
 function miniatura(i) {
-  const b = miniature[i], cg = b.querySelector('canvas').getContext('2d');
+  const b = miniature[i]; if (!b) return;
+  const cg = b.querySelector('canvas').getContext('2d');
   cg.fillStyle = SFONDI[sfondo][1]; cg.fillRect(0, 0, O.fw, O.fh); cg.drawImage(immagine(O, S.fr[i].d), 0, 0);
   b.querySelector('small').textContent = O.n > 1 && S.fr[i].ms ? S.fr[i].ms + ' ms' : '';
 }
@@ -240,22 +293,30 @@ function scegli(i) {
   deseleziona(true);
   cur = Math.max(0, Math.min(O.n - 1, i));
   miniature.forEach((b, j) => b.setAttribute('aria-pressed', j === cur));
-  miniature[cur].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  $('numero').textContent = `Fotogramma ${cur + 1} di ${O.n}` + (O.fasi ? ' · ' + O.fasi[cur] : '');
+  if (miniature[cur]) miniature[cur].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('numero').textContent = O.scena ? `Scena di ${O.fw}×${O.fh} pixel` : `Fotogramma ${cur + 1} di ${O.n}` + (O.fasi ? ' · ' + O.fasi[cur] : '');
   $('durata').value = S.fr[cur].ms || '';
   disegna(); aggiornaBottoni(); daRidisegnare = true;
 }
 function apri(o, resta) {
+  if (o.scena && !o.st) {
+    caricaScena(o).then(() => apri(o, resta), () => scriviStato('Non riesco a leggere questa scena'));
+    return;
+  }
   deseleziona(true);
   O = o; S = statoDi(o);
-  if (!resta) {
-    cur = 0; sfondo = o.gruppo === 'Caverna' ? 1 : 0;
-    const f = $('foglio');
-    zoom = Math.max(2, Math.min(24, Math.floor(Math.min((f.clientWidth - 48) / o.fw, (f.clientHeight - 48) / o.fh)) || 10));
-  }
+  if (!resta) { cur = 0; sfondo = o.gruppo === 'Caverna' ? 1 : 0; }
+  if (o.scena && tool === 'gomma') scegliTool('matita');
+  $('animato').style.order = o.scena ? -1 : '';
+  document.querySelector('#attrezzi [data-t=gomma]').disabled = !!o.scena;
+  $('striscia').hidden = !!o.scena;
+  $('copiaf').hidden = $('incollaf').hidden = $('copia').hidden = !!o.scena;
+  $('aptit').textContent = o.scena ? 'Mappa: clicca per andarci' : 'Animato';
+  ap.classList.toggle('mappa', !!o.scena);
   $('sfondo').textContent = 'Sfondo: ' + SFONDI[sfondo][0];
   $('nomeogg').textContent = o.titolo;
-  $('uso').textContent = o.lei ? 'Un foglio di Lei.' : 'Dove sta: ' + o.uso + '.';
+  $('uso').textContent = o.lei ? 'Un foglio di Lei.' : o.scena ? "La mappa della zona. Le cose in piedi (alberi, sassi, personaggi) e le piante sull'acqua sono oggetti a parte. Nelle scene non c'e' la gomma e l'area spostata lascia sotto i pixel di prima."
+    : 'Dove sta: ' + o.uso + '.';
   $('rigadurata').hidden = o.n === 1;
   $('durata').disabled = !o.msMod;
   $('notadurata').hidden = o.n === 1 || o.msMod;
@@ -263,28 +324,53 @@ function apri(o, resta) {
     : `Nella demo ogni fotogramma dura ${o.msFisso} ms.`;
   $('incollaf').disabled = !(appunti && appunti.w === o.fw && appunti.h === o.fh);
   tavolozza(); sceglie(S.colore);
-  striscia(); scegli(cur);
-  ap.width = o.fw; ap.height = o.fh;
-  const k = scala(o.fw, o.fh, 288, 228);
-  ap.style.width = Math.max(1, Math.round(o.fw * k)) + 'px'; ap.style.height = Math.max(1, Math.round(o.fh * k)) + 'px';
+  striscia();
+  if (!resta) {                      // lo zoom quando la striscia c'e' gia': lo spazio che resta davvero
+    const f = $('foglio');
+    zoom = o.scena ? 2 : Math.max(2, Math.min(24, Math.floor(Math.min((f.clientWidth - 48) / o.fw, (f.clientHeight - 48) / o.fh)) || 10));
+  }
+  scegli(cur);
+  if (o.scena) {
+    const k = Math.min(288 / o.fw, 228 / o.fh), dpr = window.devicePixelRatio || 1;
+    ap.style.width = Math.round(o.fw * k) + 'px'; ap.style.height = Math.round(o.fh * k) + 'px';
+    ap.width = Math.round(o.fw * k * dpr); ap.height = Math.round(o.fh * k * dpr);
+  } else {
+    ap.width = o.fw; ap.height = o.fh;
+    const k = scala(o.fw, o.fh, 288, 228);
+    ap.style.width = Math.max(1, Math.round(o.fw * k)) + 'px'; ap.style.height = Math.max(1, Math.round(o.fh * k)) + 'px';
+  }
   fi = Math.min(fi, o.n - 1); if (!resta) fi = 0;
   tf = 0; segnato = -1; rifaiAnteprima();
+  if (!resta) {                      // le scene si aprono dal centro, il resto dall'angolo
+    const f = $('foglio');
+    f.scrollLeft = o.scena ? (o.fw * zoom + 2 * MARG - f.clientWidth) / 2 : 0;
+    f.scrollTop = o.scena ? (o.fh * zoom + 2 * MARG - f.clientHeight) / 2 : 0;
+    disegna();
+  }
+  if (o.scena && !o.esatta) scriviStato('Questa scena non si legge esatta in questo browser: non la salvo');
 }
 
 // ------------------------------------------------------------ attrezzi
-function punto(e) { const r = tela.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / zoom), y = Math.floor((e.clientY - r.top) / zoom); return x >= 0 && y >= 0 && x < O.fw && y < O.fh ? [x, y] : null; }
-function metti(x, y, v) { S.fr[cur].d[y * O.fw + x] = v; }
+function punto(e) { const [ox, oy] = origine(), x = Math.floor((e.clientX - ox) / zoom), y = Math.floor((e.clientY - oy) / zoom); return x >= 0 && y >= 0 && x < O.fw && y < O.fh ? [x, y] : null; }
+function metti(x, y, v) { S.fr[cur].d[y * O.fw + x] = v; sporca(x, y); }
 function linea(a, b, v) {
   let [x0, y0] = a; const [x1, y1] = b, dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
   let err = dx + dy;
   for (;;) { metti(x0, y0, v); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
 }
-function secchio(x, y, v) {
-  const W = O.fw, H = O.fh, d = S.fr[cur].d, da = d[y * W + x]; if (da === v) return;
-  const st = [[x, y]];
-  while (st.length) { const [a, b] = st.pop(); if (a < 0 || b < 0 || a >= W || b >= H || d[b * W + a] !== da) continue; d[b * W + a] = v; st.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
+function secchio(x, y, v) {        // ogni pixel entra una volta sola nella pila: va anche su una scena intera
+  const W = O.fw, H = O.fh, d = S.fr[cur].d, i0 = y * W + x, da = d[i0]; if (da === v) return;
+  const st = new Int32Array(W * H); let n = 0;
+  d[i0] = v; st[n++] = i0;
+  while (n) {
+    const i = st[--n], a = i % W;
+    if (a > 0 && d[i - 1] === da) { d[i - 1] = v; st[n++] = i - 1; }
+    if (a < W - 1 && d[i + 1] === da) { d[i + 1] = v; st[n++] = i + 1; }
+    if (i >= W && d[i - W] === da) { d[i - W] = v; st[n++] = i - W; }
+    if (i < W * (H - 1) && d[i + W] === da) { d[i + W] = v; st[n++] = i + W; }
+  }
 }
-function salvaUndo() { S.undo[cur].push(S.fr[cur].d.slice()); if (S.undo[cur].length > 200) S.undo[cur].shift(); S.redo[cur] = []; }
+function salvaUndo() { S.undo[cur].push(S.fr[cur].d.slice()); if (S.undo[cur].length > (O.scena ? 30 : 200)) S.undo[cur].shift(); S.redo[cur] = []; }
 let tratto = null, spazio = false;
 tela.addEventListener('pointerdown', (e) => {
   if (!pronto) return;
@@ -294,6 +380,7 @@ tela.addEventListener('pointerdown', (e) => {
   if (t === 'sel') { iniziaSel(e); return; }
   const q = punto(e); if (!q) return;
   if (t === 'conta') { const v = S.fr[cur].d[q[1] * O.fw + q[0]]; if (v) sceglie(v); return; }
+  if (t === 'gomma' && O.scena) return;
   salvaUndo();
   if (t === 'secchio') { secchio(q[0], q[1], S.colore); fine(); return; }
   const v = t === 'gomma' ? 0 : S.colore;
@@ -324,12 +411,18 @@ const smetti = () => {
   tratto = null;
 };
 tela.addEventListener('pointerup', smetti); tela.addEventListener('pointercancel', smetti);
-function fine() { disegna(); miniatura(cur); cambiata(O, cur); }
+function fine() {
+  if (O.scena) {                     // una scena resta piena: dove mancasse un pixel torna quello della mappa
+    const d = S.fr[cur].d, or = O.orig;
+    for (let i = 0; i < d.length; i++) if (!d[i]) d[i] = or[i];
+  }
+  vTutto = true; disegna(); miniatura(cur); cambiata(O, cur);
+}
 
 // ------------------------------------------------------------ selezione: un'area che si sposta; finche' e' in mano i
 // pixel sotto restano (base), il fotogramma e' sempre la base con l'area sopra, e si salva a ogni spostamento
-function libero(e) { const r = tela.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / zoom), Math.floor((e.clientY - r.top) / zoom)]; }
-function fraz(e) { const r = tela.getBoundingClientRect(); return [(e.clientX - r.left) / zoom, (e.clientY - r.top) / zoom]; }
+function libero(e) { const [ox, oy] = origine(); return [Math.floor((e.clientX - ox) / zoom), Math.floor((e.clientY - oy) / zoom)]; }
+function fraz(e) { const [ox, oy] = origine(); return [(e.clientX - ox) / zoom, (e.clientY - oy) / zoom]; }
 function dentroSel([x, y]) {
   return !!sel && x >= sel.x && y >= sel.y && x < sel.x + sel.w && y < sel.y + sel.h && !!sel.m[(y - sel.y) * sel.w + x - sel.x];
 }
@@ -377,7 +470,7 @@ function solleva(copia) {           // l'area presa in mano: dal fotogramma rest
   const W = O.fw, d = S.fr[cur].d, px = new Uint8Array(sel.w * sel.h);
   for (let y = 0; y < sel.h; y++) for (let x = 0; x < sel.w; x++) {
     if (!sel.m[y * sel.w + x]) continue;
-    const i = (sel.y + y) * W + sel.x + x; px[y * sel.w + x] = d[i]; if (!copia) d[i] = 0;
+    const i = (sel.y + y) * W + sel.x + x; px[y * sel.w + x] = d[i]; if (!copia && !O.scena) d[i] = 0;
   }
   sel.su = px; sel.base = d.slice();
 }
@@ -390,15 +483,15 @@ function composto() {               // la base con l'area sopra; i pixel vuoti d
   return r;
 }
 function ritaglia() {               // la selezione lasciata: solo i suoi pixel dentro il fotogramma
-  const pt = [];
+  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+  const dentro = (x, y) => sel.m[y * sel.w + x] && sel.x + x >= 0 && sel.y + y >= 0 && sel.x + x < O.fw && sel.y + y < O.fh;
   for (let y = 0; y < sel.h; y++) for (let x = 0; x < sel.w; x++) {
-    const X = sel.x + x, Y = sel.y + y;
-    if (sel.m[y * sel.w + x] && X >= 0 && Y >= 0 && X < O.fw && Y < O.fh) pt.push([X, Y]);
+    if (!dentro(x, y)) continue;
+    const X = sel.x + x, Y = sel.y + y; if (X < x0) x0 = X; if (Y < y0) y0 = Y; if (X > x1) x1 = X; if (Y > y1) y1 = Y;
   }
-  if (!pt.length) { sel = null; return; }
-  const x0 = Math.min(...pt.map((q) => q[0])), y0 = Math.min(...pt.map((q) => q[1]));
-  const w = Math.max(...pt.map((q) => q[0])) - x0 + 1, h = Math.max(...pt.map((q) => q[1])) - y0 + 1, m = new Uint8Array(w * h);
-  for (const [X, Y] of pt) m[(Y - y0) * w + X - x0] = 1;
+  if (x1 < 0) { sel = null; return; }
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, m = new Uint8Array(w * h);
+  for (let y = 0; y < sel.h; y++) for (let x = 0; x < sel.w; x++) if (dentro(x, y)) m[(sel.y + y - y0) * w + sel.x + x - x0] = 1;
   sel = { x: x0, y: y0, w, h, m, su: null, base: null };
 }
 function deseleziona(zitto) {       // l'area resta dove l'hai messa (il fotogramma e' gia' salvato)
@@ -412,6 +505,7 @@ function spostaSel(dx, dy) {
   sel.x += dx; sel.y += dy; S.fr[cur].d = composto(); fine();
 }
 function svuotaSel() {
+  if (O.scena) return;               // una scena non ha buchi
   if (sel.su) { S.fr[cur].d = sel.base.slice(); ritaglia(); }
   else {
     salvaUndo(); const d = S.fr[cur].d;
@@ -422,14 +516,24 @@ function svuotaSel() {
 function tutto() { deseleziona(true); sel = { x: 0, y: 0, w: O.fw, h: O.fh, m: new Uint8Array(O.fw * O.fh).fill(1), su: null, base: null }; scegliTool('sel'); disegna(); }
 function cambiata(o, i) { o.st.ver[i]++; o.st.toccati.add(i); sporche.add(o.id + '#' + i); pianifica(o, i); rifaiAnteprima(); aggiornaBottoni(); }
 
-function scegliTool(t) { if (t !== 'sel' && t !== 'mano') deseleziona(); tool = t; for (const b of document.querySelectorAll('#attrezzi [data-t]')) b.setAttribute('aria-pressed', b.dataset.t === t); tela.classList.toggle('mano', t === 'mano'); }
+function scegliTool(t) { if (t === 'gomma' && O && O.scena) return; if (t !== 'sel' && t !== 'mano') deseleziona(); tool = t; for (const b of document.querySelectorAll('#attrezzi [data-t]')) b.setAttribute('aria-pressed', b.dataset.t === t); tela.classList.toggle('mano', t === 'mano'); }
 for (const b of document.querySelectorAll('#attrezzi [data-t]')) b.addEventListener('click', () => scegliTool(b.dataset.t));
 function annulla() { deseleziona(); if (!S.undo[cur].length) return; S.redo[cur].push(S.fr[cur].d.slice()); S.fr[cur].d = S.undo[cur].pop(); fine(); }
 function rifai() { deseleziona(); if (!S.redo[cur].length) return; S.undo[cur].push(S.fr[cur].d.slice()); S.fr[cur].d = S.redo[cur].pop(); fine(); }
 $('annulla').addEventListener('click', annulla); $('rifai').addEventListener('click', rifai);
 function aggiornaBottoni() { $('annulla').disabled = !S.undo[cur].length; $('rifai').disabled = !S.redo[cur].length; }
-function zooma(f) { zoom = Math.max(1, Math.min(32, zoom + f)); disegna(); }
-$('zmeno').addEventListener('click', () => zooma(-2)); $('zpiu').addEventListener('click', () => zooma(2));
+function zooma(f) {                 // lo zoom tiene fermo il centro della vista
+  const nz = Math.max(1, Math.min(32, zoom + f)); if (nz === zoom) return;
+  const fo = $('foglio'), cx = (fo.scrollLeft + fo.clientWidth / 2 - MARG) / zoom, cy = (fo.scrollTop + fo.clientHeight / 2 - MARG) / zoom;
+  zoom = nz; misura();
+  fo.scrollLeft = cx * zoom + MARG - fo.clientWidth / 2; fo.scrollTop = cy * zoom + MARG - fo.clientHeight / 2;
+  disegna(); daRidisegnare = true;
+}
+const passo = () => zoom <= 4 ? 1 : 2;
+$('zmeno').addEventListener('click', () => zooma(-passo())); $('zpiu').addEventListener('click', () => zooma(passo()));
+let rafD = 0;
+const ridisegna = () => { if (!rafD) rafD = requestAnimationFrame(() => { rafD = 0; if (O) { disegna(); daRidisegnare = true; } }); };
+$('foglio').addEventListener('scroll', ridisegna, { passive: true }); addEventListener('resize', ridisegna);
 $('griglia').addEventListener('click', (e) => { griglia = !griglia; e.currentTarget.setAttribute('aria-pressed', griglia); disegna(); });
 $('fantasma').addEventListener('click', (e) => { fantasma = !fantasma; e.currentTarget.setAttribute('aria-pressed', fantasma); disegna(); });
 $('sfondo').addEventListener('click', (e) => { sfondo = (sfondo + 1) % SFONDI.length; e.currentTarget.textContent = 'Sfondo: ' + SFONDI[sfondo][0]; disegna(); for (let i = 0; i < O.n; i++) miniatura(i); daRidisegnare = true; });
@@ -453,7 +557,7 @@ addEventListener('keydown', (e) => {
   if (k === 'arrowright' || k === '.') { e.preventDefault(); scegli(cur + 1); return; }
   if (k === 'o') { e.preventDefault(); apriCatalogo(); return; }
   const t = { b: 'matita', e: 'gomma', i: 'conta', g: 'secchio', m: 'sel', h: 'mano' }[k];
-  if (t) scegliTool(t); else if (k === '+' || k === '=') zooma(2); else if (k === '-') zooma(-2);
+  if (t) scegliTool(t); else if (k === '+' || k === '=') zooma(passo()); else if (k === '-') zooma(-passo());
 });
 addEventListener('keyup', (e) => { if (e.key === ' ') spazio = false; });
 
@@ -496,15 +600,36 @@ $('incollaf').addEventListener('click', () => {
 });
 $('ripristina').addEventListener('click', () => {
   if (!pronto) return;
-  deseleziona(); salvaUndo(); S.fr[cur].d = daTesto(O, O.fot[cur]); S.fr[cur].ms = msDi(O, cur); $('durata').value = S.fr[cur].ms || ''; fine();
+  deseleziona(); salvaUndo(); S.fr[cur].d = O.scena ? O.orig.slice() : daTesto(O, O.fot[cur]); S.fr[cur].ms = msDi(O, cur); $('durata').value = S.fr[cur].ms || ''; fine();
 });
 
 // ------------------------------------------------------------ anteprima: i fotogrammi con le loro durate
 const ap = $('anteprima'), ag = ap.getContext('2d');
 let film = [], fi = 0, tf = 0, segnato = -1, daRidisegnare = true;
 function rifaiAnteprima() { film = S.fr.map((f, i) => [f, (f.ms || 100) + (O.unaVolta && i === O.n - 1 ? 800 : 0)]); daRidisegnare = true; }
+function vaiA(e) {
+  const r = ap.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * O.fw, y = (e.clientY - r.top) / r.height * O.fh, f = $('foglio');
+  f.scrollLeft = MARG + x * zoom - f.clientWidth / 2; f.scrollTop = MARG + y * zoom - f.clientHeight / 2;
+}
+let naviga = false;
+ap.addEventListener('pointerdown', (e) => { if (!O || !O.scena) return; naviga = true; ap.setPointerCapture(e.pointerId); vaiA(e); });
+ap.addEventListener('pointermove', (e) => { if (naviga) vaiA(e); });
+const basta = () => { naviga = false; };
+ap.addEventListener('pointerup', basta); ap.addEventListener('pointercancel', basta);
 function gira(t) {
-  if (film.length) {
+  if (O && O.scena) {
+    if (daRidisegnare) {
+      const k = ap.width / O.fw;
+      ag.setTransform(1, 0, 0, 1, 0, 0); ag.imageSmoothingEnabled = true; ag.drawImage(quadro(), 0, 0, ap.width, ap.height);
+      if (vis) {
+        const [x0, y0, x1, y1] = vis, X = x0 * k, Y = y0 * k, Wd = Math.max(4, (x1 - x0) * k), Hd = Math.max(4, (y1 - y0) * k);
+        ag.lineWidth = 3; ag.strokeStyle = '#000'; ag.strokeRect(X + 1.5, Y + 1.5, Wd - 3, Hd - 3);
+        ag.lineWidth = 1; ag.strokeStyle = '#fff'; ag.strokeRect(X + 1.5, Y + 1.5, Wd - 3, Hd - 3);
+      }
+      daRidisegnare = false;
+    }
+  } else if (film.length) {
+    ag.setTransform(1, 0, 0, 1, 0, 0);
     if (!tf || t - tf > 5000) tf = t;
     while (t - tf >= film[fi][1]) { tf += film[fi][1]; fi = (fi + 1) % film.length; daRidisegnare = true; }
     if (daRidisegnare) {
@@ -522,18 +647,25 @@ function apriCatalogo() {
   for (const gr of D.gruppi) {
     const os = OGG.filter((o) => o.gruppo === gr);
     if (!os.length) continue;
-    h += `<h3>${esc(gr)}</h3><div class="griglia">` + os.map((o) => `<button class="ogg" data-id="${esc(o.id)}"${o === O ? ' aria-current="true"' : ''}><span class="pic"><canvas width="${o.fw}" height="${o.fh}"></canvas></span><b>${esc(o.titolo)}</b><small>${o.n > 1 ? o.n + ' fotogrammi' : '1 fotogramma'}${o.st && o.st.toccati.size ? ' · ritoccato' : ''}</small></button>`).join('') + '</div>';
+    h += `<h3>${esc(gr)}</h3><div class="griglia">` + os.map((o) => `<button class="ogg" data-id="${esc(o.id)}"${o === O ? ' aria-current="true"' : ''}><span class="pic"><canvas width="${o.fw}" height="${o.fh}"></canvas></span><b>${esc(o.titolo)}</b><small>${o.scena ? o.fw + '×' + o.fh : o.n > 1 ? o.n + ' fotogrammi' : '1 fotogramma'}${(o.st && o.st.toccati.size) || (o.attese && o.attese.length) ? ' · ritoccato' : ''}</small></button>`).join('') + '</div>';
   }
   $('catlista').innerHTML = h;
   for (const b of $('catlista').querySelectorAll('.ogg')) {
     const o = PER_ID.get(b.dataset.id), c = b.querySelector('canvas'), k = scala(o.fw, o.fh, 128, 72);
     c.style.width = Math.max(1, Math.round(o.fw * k)) + 'px'; c.style.height = Math.max(1, Math.round(o.fh * k)) + 'px';
     c.style.background = o.gruppo === 'Caverna' ? SFONDI[1][1] : SFONDI[0][1];
-    c.getContext('2d').drawImage(immagine(o, o.st ? o.st.fr[0].d : daTesto(o, o.fot[0])), 0, 0);
+    if (o.scena) { c.width = Math.max(1, Math.round(o.fw * k)); c.height = Math.max(1, Math.round(o.fh * k)); miniScena(o, c); }
+    else c.getContext('2d').drawImage(immagine(o, o.st ? o.st.fr[0].d : daTesto(o, o.fot[0])), 0, 0);
     b.addEventListener('click', () => { chiudiCatalogo(); if (o !== O) apri(o); });
   }
   $('catalogo').hidden = false;
   ($('catlista').querySelector('[aria-current]') || $('chiudi')).focus();
+}
+function miniScena(o, c) {
+  const cg = c.getContext('2d'), fai = (src) => { cg.imageSmoothingEnabled = true; cg.drawImage(src, 0, 0, c.width, c.height); };
+  if (o.st) { fai(o === O ? quadro() : immagine(o, o.st.fr[0].d)); return; }
+  if (!o.im) { o.im = new Image(); o.im.src = o.img; }
+  if (o.im.complete && o.im.naturalWidth) fai(o.im); else o.im.addEventListener('load', () => fai(o.im), { once: true });
 }
 function chiudiCatalogo() { $('catalogo').hidden = true; $('scegli').focus(); }
 $('scegli').addEventListener('click', apriCatalogo);
@@ -553,14 +685,37 @@ async function salva(o, i) {
   if (inVolo[k]) { pianifica(o, i); return; }
   inVolo[k] = true;
   const v = o.st.ver[i], f = o.st.fr[i];
-  const dati = { w: o.fw, h: o.fh, px: aTesto(o, f.d), ms: f.ms || null, quando: Date.now() };
-  if (o.coll !== 'fotogrammi') { dati.ogg = o.id; dati.f = i + 1; dati.pal = o.pal.map((p) => [p[0], ...p[1]]); }
   try {
-    await db.doc(percorso(o, i)).set(dati);
+    if (o.scena) await salvaScena(o);
+    else {
+      const dati = { w: o.fw, h: o.fh, px: aTesto(o, f.d), ms: f.ms || null, quando: Date.now() };
+      if (o.coll !== 'fotogrammi') { dati.ogg = o.id; dati.f = i + 1; dati.pal = o.pal.map((p) => [p[0], ...p[1]]); }
+      await db.doc(percorso(o, i)).set(dati);
+    }
     if (o.st.ver[i] === v) sporche.delete(k);
     if (!sporche.size) scriviStato('Salvato');
-  } catch (e) { scriviStato('Non salvato: usa Copia per la chat'); }
+  } catch (e) { scriviStato(o.scena ? (o.esatta ? 'Non salvato' : 'Questa scena non si legge esatta in questo browser: non la salvo') : 'Non salvato: usa Copia per la chat'); }
   inVolo[k] = false;
+}
+async function salvaScena(o) {      // scene/<zona>-<tx>-<ty>: ogni tessera diversa da quella salvata, coi suoi colori
+  if (!o.esatta) throw new Error('scena letta male');
+  const T = D.tessera, W = o.fw, H = o.fh, s = o.st, sv = s.salvato;
+  for (let ty = 0; ty * T < H; ty++) for (let tx = 0; tx * T < W; tx++) {
+    const d = s.fr[0].d, x0 = tx * T, y0 = ty * T, w = Math.min(T, W - x0), h = Math.min(T, H - y0);
+    let diversa = false;
+    for (let y = 0; y < h && !diversa; y++) { const r = (y0 + y) * W + x0; for (let x = 0; x < w; x++) if (d[r + x] !== sv[r + x]) { diversa = true; break; } }
+    if (!diversa) continue;
+    const t = new Uint8Array(w * h), ch = new Map(); let px = '';
+    for (let y = 0; y < h; y++) t.set(d.subarray((y0 + y) * W + x0, (y0 + y) * W + x0 + w), y * w);
+    for (let j = 0; j < t.length; j++) { if (!t[j]) t[j] = o.orig[(y0 + Math.floor(j / w)) * W + x0 + j % w]; let q = ch.get(t[j]); if (q === undefined) { q = TUTTI[ch.size]; ch.set(t[j], q); } px += q; }
+    const pal = [...ch].map(([c, q]) => [q, ...o.pal[c - 1][1]]), doc = db.doc('scene/' + o.zona + '-' + tx + '-' + ty);
+    let come_prima = true;              // tornata uguale alla mappa: il documento non serve piu'
+    for (let y = 0; y < h && come_prima; y++) for (let x = 0; x < w; x++) if (t[y * w + x] !== o.orig[(y0 + y) * W + x0 + x]) { come_prima = false; break; }
+    let fatto = false;
+    if (come_prima) try { await doc.delete(); fatto = true; } catch (e) { fatto = false; }
+    if (!fatto) await doc.set({ zona: o.zona, tx, ty, w, h, px, pal, quando: Date.now() });
+    for (let y = 0; y < h; y++) sv.set(t.subarray(y * w, y * w + w), (y0 + y) * W + x0);
+  }
 }
 $('copia').addEventListener('click', async () => {
   const t = [], W = O.fw;
@@ -593,6 +748,57 @@ function applica(o, i, v) {         // un fotogramma salvato nel db
   if (o.msMod && v.ms >= 20 && v.ms <= 5000) s.fr[i].ms = Math.round(v.ms);
   s.toccati.add(i);
 }
+function vicino(o, r, g, b) {
+  let m = 1, md = Infinity;
+  o.pal.forEach((p, i) => { const a = p[1][0] - r, c = p[1][1] - g, e = p[1][2] - b, dd = a * a + c * c + e * e; if (dd < md) { md = dd; m = i + 1; } });
+  return m;
+}
+async function caricaScena(o) {
+  const b = $('blocco'), prima = b.textContent, nascosto = b.hidden;
+  b.textContent = 'Carico la scena...'; b.hidden = false;
+  try {
+    if (!o.im) { o.im = new Image(); o.im.src = o.img; }
+    await o.im.decode();
+    const c = document.createElement('canvas'); c.width = o.fw; c.height = o.fh;
+    const cg = c.getContext('2d', { willReadFrequently: true }); cg.drawImage(o.im, 0, 0);
+    const q = cg.getImageData(0, 0, o.fw, o.fh).data, n = o.fw * o.fh, d = new Uint8Array(n), chiave = new Map();
+    o.pal.forEach((p, i) => chiave.set((p[1][0] << 16) | (p[1][1] << 8) | p[1][2], i + 1));
+    let somma = 0;
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      const kk = (q[j] << 16) | (q[j + 1] << 8) | q[j + 2];
+      let v = chiave.get(kk);
+      if (v === undefined) { v = vicino(o, q[j], q[j + 1], q[j + 2]); chiave.set(kk, v); }
+      d[i] = v; somma = (somma + v * (i % 251 + 1)) % 2147483647;
+    }
+    o.esatta = somma === o.somma;
+    o.orig = d.slice();
+    o.st = { fr: [{ d, ms: null }], undo: [[]], redo: [[]], ver: [0], colore: 1, toccati: new Set(), salvato: d.slice() };
+    applicaTessere(o);
+  } finally { b.textContent = prima; b.hidden = nascosto; }
+}
+function applicaTessere(o) {        // le tessere salvate di una scena, quando la scena e' letta
+  if (!o.st || !o.attese || !o.attese.length) return;
+  const T = D.tessera, W = o.fw, H = o.fh, d = o.st.fr[0].d, sv = o.st.salvato;
+  for (const v of o.attese) {
+    const { tx, ty, w, h } = v;
+    if (![tx, ty, w, h].every(Number.isInteger) || tx < 0 || ty < 0 || w < 1 || h < 1 || w > T || h > T) continue;
+    const x0 = tx * T, y0 = ty * T;
+    if (x0 + w > W || y0 + h > H || typeof v.px !== 'string' || v.px.length !== w * h || !Array.isArray(v.pal)) continue;
+    const mappa = {}; let ok = true;
+    for (const p of v.pal) {
+      if (!Array.isArray(p) || p.length !== 5 || typeof p[0] !== 'string' || !p.slice(1).every((c) => Number.isInteger(c) && c >= 0 && c <= 255)) { ok = false; break; }
+      mappa[p[0]] = coloreDi(o, p.slice(1));
+      if (!mappa[p[0]]) { ok = false; break; }
+    }
+    if (!ok) continue;
+    const t = new Uint8Array(w * h);
+    for (let k = 0; k < t.length && ok; k++) { t[k] = mappa[v.px[k]] || 0; ok = t[k] > 0; }
+    if (!ok) continue;
+    for (let y = 0; y < h; y++) { const r = t.subarray(y * w, y * w + w); d.set(r, (y0 + y) * W + x0); sv.set(r, (y0 + y) * W + x0); }
+    o.st.toccati.add(0);
+  }
+  o.attese = [];
+}
 function sblocca(t) { pronto = true; $('blocco').hidden = true; scriviStato(t); }
 async function avvia() {
   const c = window.claude;
@@ -603,14 +809,20 @@ async function avvia() {
     if (!d) { clearTimeout(scade); if (!pronto) sblocca(NON_SALVO); return; }
     if (pronto) return;
     const ri = OGG.find((o) => o.coll === 'fotogrammi');
-    const [leg, coll] = await Promise.all([Promise.all(ri.fot.map((_, i) => d.doc('fotogrammi/' + nn(i)).get())),
-      d.collection('oggetti').get()]);
+    const [leg, coll, sc] = await Promise.all([Promise.all(ri.fot.map((_, i) => d.doc('fotogrammi/' + nn(i)).get())),
+      d.collection('oggetti').get(), d.collection('scene').get()]);
     if (pronto) return;                       // troppo tardi: c'e' gia' chi disegna senza
     leg.forEach((x, i) => { if (x.exists) applica(ri, i, x.data()); });
     for (const x of coll.docs) {
       const v = x.data();
       if (v && typeof v.ogg === 'string') applica(PER_ID.get(v.ogg), v.f - 1, v);
     }
+    const scene = new Map(OGG.filter((o) => o.scena).map((o) => [o.zona, o]));
+    for (const x of sc.docs) {
+      const v = x.data(), o = v && scene.get(v.zona);
+      if (o) (o.attese = o.attese || []).push(v);
+    }
+    for (const o of scene.values()) applicaTessere(o);
     clearTimeout(scade); db = d; salvaOk = true;
     apri(O, true); sblocca('Salvato');
   } catch (e) { clearTimeout(scade); if (!pronto) sblocca(NON_SALVO); }
