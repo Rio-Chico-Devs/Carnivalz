@@ -39,14 +39,15 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v143).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v144).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
-  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 15.8 MB (the cap is 16 MiB: about 0.9 MB left).
+  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 9.3 MB (the cap is 16 MiB): since v144 the
+  maps are embedded as lossless WebP (`uri_mappa` in costruisci.py, checked pixel-exact, cached in `OUT/mappe_webp/`).
 - Zones, in order:
   - comparsa: the landing;
   - guida;
@@ -68,8 +69,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - The base, "Edge III headquarters" (v137; v139, Bru: "e' un'ambientazione separata dalle pianure di Radenna"):
     a separate setting, reached only by the controls' "Ambientazione" buttons (`VAI` in `modello.html`: Pianure di
     Radenna brings Lei back where she left the plains, or to the start). Its zones: base_corridoio (up through
-    the arch to base_proiezione, left door base_infermeria, right door base_combattimento, bottom door to its own
-    vestibule at the bottom of the same map); the infirmary's back door leads to base_degenza (its bottom door).
+    the arch to base_proiezione, left door base_infermeria, right door base_combattimento, bottom door down to
+    base_corridoi since v144: its old vestibule at the bottom of the same map is no longer reached); the infirmary's
+    back door leads to base_degenza (its bottom door). base_corridoi (the new corridors: its top golden door is the
+    corridor's bottom door, the left and right ends are open with no exit yet, the bottom passage leads down to
+    base_hall's top arch); base_hall (walking up into the glass tube's doors rides it down to base_sotto and back;
+    after the ride the held keys are ignored until released: `fermo` exits, `ATTENDI` in `modello.html`); base_sotto
+    (the lower hall: the laser door at the bottom is closed, the top is an alcove). The Ambientazione button arrives in
+    base_corridoi in front of the golden door (672,224).
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
   - `entra(zona, x, y, dir)`, `zona()`, `lei`;
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
@@ -213,6 +220,15 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   column, own 14 tones) and `PIATTAFORMA` (the pad as concentric bands). Walking: `GUSCIO`, `PAVIMENTO`, `OSTACOLI`
   (the combat arena railing is closed, the pad blocks), `SEMI`; the arch over the corridor's top passage is the piece
   `pezzi/base/arco_corridoio.png` so Lei walks under it. Exits in `costruisci.py` (`COLLEGAMENTI`).
+- Corridoi, hall, hall di sotto (v144, Bru's drawings 27-29, not in the repo: "entrando nel tubo scendi giu', ovvero
+  dove vedi i laser con la porta da li vai su e hai i nuovi corridoi"): `/usr/bin/python3 -I strumenti/livelli/hall.py
+  CORRIDOI HALL SOTTO [preview_dir]` (3 min; `--passi` redoes pieces, walking, mirror and json from the maps: rerun it
+  after importing editor edits of these scenes). base.ricalca on the three together. Furniture boxes in `MOBILI` (the
+  right lounge `DESTRA` is shared): each is a piece cut from the map (`pezzi/base/<corridoi|hall|sotto>/`, not in the
+  editor's catalogue: edit the scene), tall ones in 8-row bands each with its own foot (`FASCIA`), the footprint its
+  last `D` rows. The tube's doors stay walkable (`porta`) and its exit is inside them, so walking past the tube doesn't
+  ride it. The hall's arch is a piece like the corridor's. The laser beams are redrawn as flat bands (`laser`, full
+  run only).
 - Veronica and Yhvina (v138, Bru's sprites 24 and 25, not in the repo: "alte come la protagonista", Veronica "piu'
   muscoli", Yhvina "piu' slanciata"): `art/livelli/pezzi/personaggi/veronica.png` and `yhvina.png`, 40x74 like Lei,
   feet on row 72, 22-23 colours. Sampled on their fake-pixel grid (Veronica 18.15 px, Yhvina 11.3x11.7), colours
@@ -275,8 +291,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Pixel editor (Bru: "mi dai uno strumento per metterci mano io ai pixel? con i colori della palette?", then "puoi
   farmi editare tutti i frame?", then "devo poter editare anche gli altri oggetti che attualmente abbiamo a
   disposizione"): artifact "Pixel: Lei e gli oggetti" https://claude.ai/artifact/3nWxP98uKnMdinSQD7fjZq (slug
-  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since v143 it holds 117 objects (`catalogo()` in editor_pixel.py), with
-  Veronica and Yhvina and the 20 scenes (Bru: "mettimi anche le scene da poter editare"):
+  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since v144 it holds 120 entries (`catalogo()` in editor_pixel.py), with
+  Veronica and Yhvina and the 24 scenes (Bru: "mettimi anche le scene da poter editare"):
   the 14 Lei sheets the demo uses, every zone piece and animated strip (creatures, flying stones, piante138, rocks,
   crystals, potions, meteor) and the 6 meadow flowers (7 bends each); not the code-made effects (lake lights and waves,
   waterfall, rocking lilies). Each object has its own palette (Lei's letters by material plus extras; others their own
@@ -392,7 +408,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   characters' scale; v141 the black floors of the base mirror Lei, Veronica and Yhvina; v142 Bru's editor edits imported (Veronica,
   Yhvina, the boar's 6 frames and `preda.png` = frame 1, Lei's run left, back still and a front idle pixel, the turtle
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
-  Bru's split objects as reusable pieces; no feedback yet. Veronica's and Yhvina's movement frames: Bru draws them. Some refilled water in the
+  Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
+  with the laser door (drawings 27-29), maps embedded as WebP; no feedback yet. Veronica's and Yhvina's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

@@ -335,6 +335,9 @@ kbd {
 (() => {
   "use strict";
   const D = /*DATI*/null;
+  // dopo un'uscita "ferma" (il tubo della hall: si entra e si esce dallo stesso lato) i tasti tenuti premuti non
+  // contano finche' non si lasciano, se no Lei rientrerebbe subito nel tubo
+  const ATTENDI = new Set();
 
   // le viste di Lei: i fogli sono file di fotogrammi 40 px di larghezza, i piedi
   // tre righe sopra il fondo (come nel gioco, prove/LivelloProva.gd)
@@ -512,6 +515,7 @@ kbd {
   }
   function entraZona(n, x, y, verso) {
     APPARE.on = false;
+    ATTENDI.clear();
     usaZona(n);
     [lei.x, lei.y] = liberoVicino(x, y);
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
@@ -632,7 +636,7 @@ kbd {
   });
   addEventListener("keyup", (e) => {
     const d = CODICI[e.code];
-    if (d) tasti[d] = false;
+    if (d) { tasti[d] = false; ATTENDI.delete(d); }
   });
   addEventListener("blur", () => { for (const k in tasti) tasti[k] = false; });
 
@@ -656,14 +660,24 @@ kbd {
     dita.set(e.pointerId, b ? b.dataset.d : null);
     segnaCroce();
   });
-  const lascia = (e) => { if (dita.delete(e.pointerId)) segnaCroce(); };
+  const lascia = (e) => {
+    if (!dita.delete(e.pointerId)) return;
+    segnaCroce();
+    const d = premuti();
+    for (const k of [...ATTENDI]) if (!d.has(k)) ATTENDI.delete(k);
+  };
   for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) croce.addEventListener(t, lascia);
   croce.addEventListener("contextmenu", (e) => e.preventDefault());
 
-  function direzione() {
+  function premuti() {
     const d = new Set();
     for (const v of dita.values()) if (v) d.add(v);
     for (const k in tasti) if (tasti[k]) d.add(k);
+    return d;
+  }
+  function direzione() {
+    const d = premuti();
+    for (const k of [...ATTENDI]) if (d.has(k)) d.delete(k); else ATTENDI.delete(k);
     return [(d.has("destra") ? 1 : 0) - (d.has("sinistra") ? 1 : 0), (d.has("giu") ? 1 : 0) - (d.has("su") ? 1 : 0)];
   }
 
@@ -741,10 +755,10 @@ kbd {
     });
   }
   // due ambientazioni separate (Bru: "e' un'ambientazione separata dalle pianure di Radenna, la base la chiameremo
-  // Edge III headquarters"): i tasti portano dall'una all'altra. La base si apre nell'atrio davanti alla sua porta;
+  // Edge III headquarters"): i tasti portano dall'una all'altra. La base si apre nei corridoi davanti alla porta;
   // Radenna riporta Lei dove l'aveva lasciata (o alla partenza)
   const AMBIENTE = (n) => (n || "").startsWith("base_") ? "base" : "radenna";
-  const VAI = { base: { zona: "base_corridoio", entrata: [672, 736], verso: [0, -1] }, radenna: null };
+  const VAI = { base: { zona: "base_corridoi", entrata: [672, 224], verso: [0, -1] }, radenna: null };
   const zonaOra = () => Object.keys(D.zone).find((k) => D.zone[k] === Z);
   function segnaAmbiente() {
     const a = AMBIENTE(zonaOra());
@@ -2948,6 +2962,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       // la y per le uscite di lato, fra le pozze, la pianura e la salita)
       const tieni = (e, v) => e === null ? v : Array.isArray(e) ? Math.max(e[0], Math.min(e[1], v)) : e;
       entraZona(u.zona, tieni(u.entrata[0], lei.x), tieni(u.entrata[1], lei.y), u.verso);
+      if (u.fermo) for (const k of premuti()) ATTENDI.add(k);
       TRANS.fase = "entra"; TRANS.t = 0;
     } else if (TRANS.fase === "entra" && TRANS.t >= BUIO) {
       TRANS.fase = null;

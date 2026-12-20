@@ -62,7 +62,7 @@ LEI_FOGLI = [
 ]
 ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 'pozze', 'pianura', 'salita', 'cima',
         'palude_ingresso', 'palude_rane', 'palude_tartaruga', 'valle', 'arena', 'base_corridoio', 'base_proiezione',
-        'base_combattimento', 'base_infermeria', 'base_degenza']
+        'base_combattimento', 'base_infermeria', 'base_degenza', 'base_corridoi', 'base_hall', 'base_sotto']
 TESSERA = 64                                           # le scene si salvano a tessere
 EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: restano fuori
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',
@@ -181,6 +181,7 @@ def catalogo():
         for p in json.load(open(os.path.join(LIV, m['pezzi'])))['pezzi']:
             if any(e in p[0] for e in EFFETTI): continue
             if p[0].startswith('pezzi/base/') and p[0].endswith('_specchio.png'): continue   # segue il suo pezzo
+            if p[0].startswith('pezzi/base/') and p[0].count('/') > 2: continue   # ritagliati dalla mappa (hall.py)
             if p[0] in an:
                 animati[an[p[0]]['file']] = an[p[0]]
                 usi.setdefault(an[p[0]]['file'], []).append(m['nome'])

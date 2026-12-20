@@ -8,7 +8,9 @@ uso: costruisci.py modello.html uscita.html cartella_acqua [zona ...]     (zone:
      guida, pasto)
 """
 import base64
+import hashlib
 import html
+import io
 import json
 import os
 import sys
@@ -30,6 +32,28 @@ def uri(percorso):
     with open(percorso, 'rb') as f:
         tipo = 'image/webp' if percorso.endswith('.webp') else 'image/png'
         return 'data:' + tipo + ';base64,' + base64.b64encode(f.read()).decode('ascii')
+
+
+def uri_mappa(percorso):
+    """la mappa come WebP senza perdite (circa un terzo dei byte del PNG: la pagina sta sotto i 16 MiB), controllato
+    pixel per pixel; tenuto nella cartella di lavoro per le volte dopo"""
+    with open(percorso, 'rb') as f:
+        dati = f.read()
+    cache = os.path.join(ACQUA, 'mappe_webp', hashlib.sha1(dati).hexdigest() + '.webp')
+    if not os.path.exists(cache):
+        im = Image.open(io.BytesIO(dati))
+        im = im.convert('RGBA' if 'A' in im.mode or im.mode == 'P' else 'RGB')
+        b = io.BytesIO()
+        im.save(b, 'WEBP', lossless=True, quality=100, method=6, exact=True)
+        assert np.array_equal(np.asarray(Image.open(io.BytesIO(b.getvalue())).convert(im.mode)), np.asarray(im)), percorso
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        with open(cache, 'wb') as f:
+            f.write(b.getvalue())
+    with open(cache, 'rb') as f:
+        w = f.read()
+    if len(w) >= len(dati):
+        return uri(percorso)
+    return 'data:image/webp;base64,' + base64.b64encode(w).decode('ascii')
 
 
 # dove si esce da una zona e dove si entra nell'altra. Le mappe sono larghe uguali (1280) e si attaccano in fila da
@@ -96,7 +120,9 @@ COLLEGAMENTI = {
                        {'rett': [55, 309, 140, 317], 'zona': 'base_infermeria', 'entrata': [672, 736], 'verso': [0, -1]},
                        {'rett': [1200, 309, 1290, 317], 'zona': 'base_combattimento', 'entrata': [672, 736],
                         'verso': [0, -1]},
-                       {'rett': [590, 546, 754, 552], 'zona': 'base_corridoio', 'entrata': [672, 740], 'verso': [0, 1]},
+                       # la porta in fondo: dall'altra parte ci sono i corridoi nuovi (strumenti/livelli/hall.py)
+                       {'rett': [590, 546, 754, 552], 'zona': 'base_corridoi', 'entrata': [[632, 712], 214],
+                        'verso': [0, 1]},
                        {'rett': [625, 697, 716, 705], 'zona': 'base_corridoio', 'entrata': [672, 538], 'verso': [0, -1]}],
     'base_proiezione': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [[632, 712], 214],
                          'verso': [0, 1]}],
@@ -105,6 +131,14 @@ COLLEGAMENTI = {
                         {'rett': [628, 198, 717, 206], 'zona': 'base_degenza', 'entrata': [671, 730],
                          'verso': [0, -1]}],
     'base_degenza': [{'rett': [614, 748, 728, 756], 'zona': 'base_infermeria', 'entrata': [672, 216], 'verso': [0, 1]}],
+    # sotto il corridoio (strumenti/livelli/hall.py): i corridoi, la porta in alto torna al corridoio, il passaggio in
+    # basso scende alla hall; dalla hall l'arco torna su ai corridoi e il tubo (l'ascensore) scende alla hall di sotto
+    'base_corridoi': [{'rett': [628, 198, 717, 206], 'zona': 'base_corridoio', 'entrata': [672, 538], 'verso': [0, -1]},
+                      {'rett': [607, 748, 736, 756], 'zona': 'base_hall', 'entrata': [[632, 712], 214],
+                       'verso': [0, 1]}],
+    'base_hall': [{'rett': [628, 100, 717, 112], 'zona': 'base_corridoi', 'entrata': [[632, 712], 740], 'verso': [0, -1]},
+                  {'rett': [992, 350, 1029, 364], 'zona': 'base_sotto', 'entrata': [1010, 394], 'verso': [0, 1], 'fermo': True}],
+    'base_sotto': [{'rett': [992, 350, 1029, 364], 'zona': 'base_hall', 'entrata': [1010, 394], 'verso': [0, 1], 'fermo': True}],
     'base_combattimento': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [1245, 338],
                             'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
@@ -133,7 +167,7 @@ def zona(nome):
             vita['nebbia'] = uri(os.path.join(LIV, v['nebbia'])); vita['foschia'] = v['foschia']
     z = {
         'nome': pianta['nome'],
-        'mappa': uri(os.path.join(LIV, vita and v['fondo'] or pianta['mappa'])),
+        'mappa': uri_mappa(os.path.join(LIV, vita and v['fondo'] or pianta['mappa'])),
         'vita': vita,
         'passi': uri(os.path.join(LIV, pianta['passi'])),
         'prato': uri(os.path.join(LIV, pianta['prato'])),
