@@ -420,6 +420,7 @@ kbd {
     for (const n of Object.keys(D.zone)) {
       const z = D.zone[n], q = { mappa: await immagine(z.mappa), passi: null, PW: 0, prato: null, mappaPx: null,
         luce: z.luce ? await immagine(z.luce) : null, guado: null, GW: 0,
+        specchio: z.specchio ? await immagine(z.specchio) : null,
         apparizione: z.apparizione ? await immagine(z.apparizione.img) : null };
       if (z.vita) {                 // la vita della palude: l'acqua, le piante sopra, i raggi
         q.vita = { acquaImg: await immagine(z.vita.acqua), ninfeeImg: await immagine(z.vita.ninfee),
@@ -478,6 +479,7 @@ kbd {
     Z = D.zone[n];
     const q = IM.zone[n];
     IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx; IM.luce = q.luce;
+    IM.specchio = q.specchio;
     IM.apparizione = q.apparizione;
     VITA.zona = n; VITA.chiave = ""; vitaNuova();
     GUADO.m = q.guado; GUADO.W = q.GW; GUADO.cerchi = []; GUADO.gocce = []; GUADO.corone = []; GUADO.tonfi = [];
@@ -2551,6 +2553,72 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       g.drawImage(foglio, i * 40, 0, 40, h, sx, sy, 40, h);
     }
   }
+  // ---------------------------------------------------------------- lo specchio del pavimento nero
+  // Bru: "e' troppo chiederti di fare l'effetto speculare per terra nei pavimenti che hanno le piastrelle nere negli
+  // head quarters?". Dove la zona ha <zona>_specchio.png (base.py: il pavimento nero lucido, senza i mobili e senza le
+  // fughe fra le piastrelle, che restano sopra come nei riflessi dipinti) Lei e i personaggi si riflettono: la figura
+  // capovolta sotto la riga dei piedi (Lei che salta: sotto il suolo, staccata), velata a gradini come i riflessi del
+  // disegno (misurati sulle librerie dell'infermeria: alfa 0.27 al piede, che cala di 0.0023 a pixel), pixel per pixel.
+  // Sopra la mappa e sotto le figure; prima chi sta dietro.
+  const RIF = { W: 96, H: 112, PX: 48, PY: 100, HR: 96 };            // la tela della figura: il piede in (48, 100)
+  const RIF_FASCE = [[0, 0.25], [18, 0.21], [37, 0.17], [56, 0.13], [75, 0.09]];   // da quanti pixel sotto i piedi
+  const RIF_C = document.createElement("canvas");
+  RIF_C.width = RIF.W; RIF_C.height = RIF.H;
+  const RIF_G = RIF_C.getContext("2d", { willReadFrequently: true });
+  const RIF_R = document.createElement("canvas");
+  RIF_R.width = RIF.W; RIF_R.height = RIF.HR;
+  const RIF_RG = RIF_R.getContext("2d");
+  const RIF_V = document.createElement("canvas");                     // il velo a gradini
+  RIF_V.width = RIF.W; RIF_V.height = RIF.HR;
+  RIF_FASCE.forEach(([d, a], i) => {
+    const v = RIF_V.getContext("2d"), d1 = i + 1 < RIF_FASCE.length ? RIF_FASCE[i + 1][0] : RIF.HR;
+    v.fillStyle = "rgba(0, 0, 0, " + a + ")";
+    v.fillRect(0, d, RIF.W, d1 - d);
+  });
+  function piediNellaTela(minimo) {
+    // la riga piu' bassa della figura (i piedi), non piu' su di `minimo` (in aria: il riflesso parte dal suolo)
+    const a = RIF_G.getImageData(0, 0, RIF.W, RIF.H).data;
+    for (let y = RIF.H - 1; y >= 0; y--) {
+      for (let x = 0; x < RIF.W; x++) if (a[(y * RIF.W + x) * 4 + 3]) return Math.max(y, minimo);
+    }
+    return -1;
+  }
+  function riflesso(g, cx, cy, wx, wy, figura, suolo) {
+    // wx, wy: il piede nel mondo; figura(g, x, y) la disegna col piede in (x, y); suolo: la riga dei piedi a terra
+    if (wx - cx + RIF.W < 0 || wx - cx - RIF.W > gw || wy - cy - RIF.PY > gh || wy - cy + RIF.HR < 0) return;
+    RIF_G.clearRect(0, 0, RIF.W, RIF.H);
+    figura(RIF_G, RIF.PX, RIF.PY);
+    const asse = piediNellaTela(RIF.PY + suolo);
+    if (asse < 0) return;
+    const R = RIF_RG;
+    R.clearRect(0, 0, RIF.W, RIF.HR);
+    R.setTransform(1, 0, 0, -1, 0, asse + 1);         // la riga r della figura va nella riga asse - r
+    R.drawImage(RIF_C, 0, 0);
+    R.setTransform(1, 0, 0, 1, 0, 0);
+    R.globalCompositeOperation = "destination-in";
+    R.drawImage(RIF_V, 0, 0);
+    // dove il pavimento riflette (fuori dalla mappa niente)
+    const S = IM.specchio, mx = wx - LX0 - RIF.PX, my = wy - LY0 - RIF.PY + asse + 1;
+    const x0 = Math.max(0, -mx), y0 = Math.max(0, -my);
+    const x1 = Math.min(RIF.W, S.width - mx), y1 = Math.min(RIF.HR, S.height - my);
+    if (x1 > x0 && y1 > y0) R.drawImage(S, mx + x0, my + y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    R.globalCompositeOperation = "source-over";
+    if (x1 <= x0 || y1 <= y0) return;
+    R.clearRect(0, 0, RIF.W, y0); R.clearRect(0, y1, RIF.W, RIF.HR - y1);
+    R.clearRect(0, 0, x0, RIF.HR); R.clearRect(x1, 0, RIF.W - x1, RIF.HR);
+    g.drawImage(RIF_R, wx - cx - RIF.PX, wy - cy - RIF.PY + asse + 1);
+  }
+  function riflessi(g, cx, cy, lx, ly) {
+    const chi = [];
+    for (const p of Z.pezzi) {
+      if (p[0].indexOf("personaggi/") < 0) continue;      // Veronica e Yhvina (i mobili sono gia' nella mappa)
+      const im = IM.pezzi[p[0]];
+      chi.push([p[2], p[1], (q, x, y) => q.drawImage(im, x - p[3], y - p[4]), 0]);
+    }
+    if (!leiNascosta()) chi.push([ly, lx, (q, x, y) => disegnaLeiTutta(q, x, y), 1]);
+    chi.sort((a, b) => a[0] - b[0]);
+    for (const [wy, wx, figura, suolo] of chi) riflesso(g, cx, cy, wx, wy, figura, suolo);
+  }
   // ---------------------------------------------------------------- la vita della palude
   // Bru: "ora tocca alle animazioni delle scene appena create, delle piante sull'acqua, della luce da sopra, delle
   // particelle nell'aria che rendono la scena piu' viva, del leggero muoversi della superficie dell'acqua". Nelle
@@ -2785,6 +2853,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (ERBA.on) impronte(g, cx, cy);
     const luci = LUCI.on && IM.nuvole && !Z.grotta;      // sotto terra niente nuvole
     if (luci) macchieDiSole(g, cx, cy);
+    if (IM.specchio) riflessi(g, cx, cy, lx, ly);    // il pavimento nero della base: Lei e i personaggi riflessi
     // i pezzi che stanno in piedi e Lei, in ordine di piede: chi ha il piede piu' in basso e' davanti
     const lista = [];
     Z.pezzi.forEach((p, i) => {

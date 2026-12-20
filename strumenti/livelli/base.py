@@ -334,6 +334,125 @@ def arco(nome, mappa):
     return [[f, x0, y1, 0, y1 - y0]]
 
 
+# lo specchio del pavimento nero (Bru: "l'effetto speculare per terra nei pavimenti che hanno le piastrelle nere"):
+# dove la pagina disegna il riflesso di Lei e dei personaggi. E' il pavimento scuro dentro PAVIMENTO, senza i mobili
+# (chiari o colorati) e senza i loro fili scuri (apertura 5x5, poi solo le parti grandi), coi buchi piccoli chiusi (le
+# luci riflesse). Le fughe fra le piastrelle restano sopra il riflesso, come nei riflessi del disegno: le righe
+# orizzontali lunghe e, delle verticali, le rette della griglia (passo regolare: i bordi dei riflessi dipinti sotto le
+# pareti, verticali anche loro, non sono nella griglia), col loro filo chiaro.
+SCURO = (90, 240)           # il pavimento: canale piu' chiaro e somma al massimo
+FUGA = 15                   # quanto la fuga e' piu' scura della piastrella a 2 pixel (somma dei canali)
+
+
+def _rette(vd, pav, smax=0.6, vicino=8):
+    """le rette quasi verticali x = xb + s (y - y1) coi voti dei pixel scuri: [(xb, s, voti, frazione)], y1"""
+    righe = np.where(pav.any(1))[0]
+    y0, y1 = int(righe.min()), int(righe.max())
+    n = y1 - y0
+    pend = np.arange(-int(smax * n), int(smax * n) + 1) / n       # un pixel di spostamento in cima per passo
+    A = np.zeros((len(pend), W), np.int32)
+    V = np.zeros((len(pend), W), np.int32)
+    vdi, pvi = vd.astype(np.int32), pav.astype(np.int32)
+    ys = np.arange(y0, y1 + 1)
+    for k, s in enumerate(pend):
+        for y, d in zip(ys, np.round(s * (ys - y1)).astype(int)):
+            if d >= 0:
+                A[k, :W - d] += vdi[y, d:]; V[k, :W - d] += pvi[y, d:]
+            else:
+                A[k, -d:] += vdi[y, :W + d]; V[k, -d:] += pvi[y, :W + d]
+    frac = A / np.maximum(V, 1)
+    punti = np.where((A >= 40) & (frac >= 0.4), A, 0)
+    xb_ = np.arange(W)
+    out = []
+    while True:
+        k, xb = np.unravel_index(np.argmax(punti), punti.shape)
+        if punti[k, xb] <= 0:
+            break
+        out.append((int(xb), float(pend[k]), int(A[k, xb]), float(frac[k, xb])))
+        xt = xb + pend[k] * (y0 - y1)
+        for kk, ss in enumerate(pend):
+            punti[kk, (np.abs(xb_ - xb) <= vicino) & (np.abs(xb_ + ss * (y0 - y1) - xt) <= vicino)] = 0
+    return out, y1
+
+
+def _griglia(rette):
+    """il passo e l'inizio della griglia che spiegano le rette forti; poi per ogni posto la retta migliore"""
+    forti = np.array([r[0] for r in rette if r[3] >= 0.75], float)
+    meglio = None
+    for d in np.arange(60, 220, 0.25):
+        for o in np.arange(0, d, 0.5):
+            pos = np.arange(o, W, d)
+            vic = np.abs(forti[:, None] - pos[None]).min(0) <= 4
+            punti = vic.sum() - 0.5 * (~vic).sum()
+            if meglio is None or punti > meglio[0]:
+                meglio = (punti, d, o)
+    _, d, o = meglio
+    scelte = []
+    for g in np.arange(o, W, d):
+        c = [r for r in rette if abs(r[0] - g) <= 5]
+        if c:
+            scelte.append(max(c, key=lambda r: r[2]))
+    return scelte, d, o
+
+
+def _filo(L, m, verso):
+    """allarga la fuga col suo filo chiaro: i pixel accanto piu' chiari della piastrella 3 pixel piu' in la'"""
+    for _ in range(2):
+        for passo in (-1, 1):
+            if verso == 'v':
+                acc = np.roll(m, passo, 1)
+                piastra = np.roll(L, -3 * passo, 1)          # dal pixel accanto, 3 piu' in la' (lontano dalla fuga)
+            else:
+                acc = np.roll(m, passo, 0)
+                piastra = np.roll(L, -3 * passo, 0)
+            m = m | (acc & ~m & (L > piastra + 10))
+    return m
+
+
+def fughe(mappa, pav):
+    L = mappa.astype(np.int32).sum(-1)
+    P = np.pad(L, 2, mode='edge')
+    c = P[2:-2, 2:-2]
+    hd = (c < P[:-4, 2:-2] - FUGA) & (c < P[4:, 2:-2] - FUGA)        # piu' scura delle righe a 2 sopra e sotto
+    vd = (c < P[2:-2, :-4] - FUGA) & (c < P[2:-2, 4:] - FUGA)        # e delle colonne a 2 a destra e a sinistra
+    h = cv2.morphologyEx(hd.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((1, 5), np.uint8))
+    h = cv2.morphologyEx(h, cv2.MORPH_OPEN, np.ones((1, 41), np.uint8)) > 0
+    h &= (h.sum(1) >= 0.35 * np.maximum(1, pav.sum(1)))[:, None]     # righe lunghe: almeno un terzo del pavimento
+    h = cv2.morphologyEx(h.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((1, 15), np.uint8)) > 0
+    hh = cv2.dilate(h.astype(np.uint8), np.ones((5, 1), np.uint8)) > 0
+    rette, y1 = _rette(vd & pav & ~hh, pav)
+    scelte, d, o = _griglia(rette)
+    v = np.zeros_like(vd)
+    ys = np.arange(H)
+    for xb, s, _, _ in scelte:
+        xr = np.round(xb + s * (ys - y1)).astype(int)
+        dentro = (xr >= 2) & (xr < W - 2)
+        y_, x_ = ys[dentro], xr[dentro]
+        # la fuga lungo tutta la retta (anche dove il contrasto e' poco), i pixel scuri accanto se ci sono
+        for dx in (-2, -1, 0, 1, 2):
+            v[y_, x_ + dx] |= vd[y_, np.clip(x_ + dx, 0, W - 1)] | (abs(dx) <= 1)
+    v = _filo(L, v, 'v')
+    h = _filo(L, h, 'o')
+    return h | v, scelte, d, o
+
+
+def specchio(nome, mappa):
+    """dove il pavimento nero riflette (vedi sopra)"""
+    m = Image.new('L', (W, H), 0)
+    figure(ImageDraw.Draw(m), PAVIMENTO[nome], 255)
+    pav = np.asarray(m) > 0
+    a = mappa.astype(np.int32)
+    m0 = (pav & (a.max(-1) <= SCURO[0]) & (a.sum(-1) <= SCURO[1])).astype(np.uint8)
+    ap = cv2.morphologyEx(m0, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, et, st, _ = cv2.connectedComponentsWithStats(ap, connectivity=4)
+    grandi = np.isin(et, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 3000])
+    m1 = (m0 > 0) & (cv2.dilate(grandi.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
+    n, et, st, _ = cv2.connectedComponentsWithStats((pav & ~m1).astype(np.uint8), connectivity=4)
+    m2 = m1 | np.isin(et, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] <= 120])
+    f, scelte, d, o = fughe(mappa, m2)           # le fughe si contano sul pavimento scuro (non sotto i mobili)
+    return m2 & ~f, (m2, f, scelte, d, o)
+
+
 NOMI_IT = {'base_corridoio': 'Il corridoio di Edge III headquarters', 'base_combattimento': 'La sala combattimento',
            'base_proiezione': 'La sala proiezione', 'base_infermeria': "L'infermeria"}
 
@@ -345,6 +464,10 @@ def scrivi(nome, mappa):
     im[ok] = 255
     Image.fromarray(im).save(os.path.join(ART, nome + '_passi.png'))
     Image.fromarray(np.zeros((H, W, 4), np.uint8)).save(os.path.join(ART, nome + '_prato.png'))
+    sp, _ = specchio(nome, mappa)                # dove il pavimento nero riflette Lei e i personaggi
+    im = np.zeros((H, W, 4), np.uint8)
+    im[sp] = 255
+    Image.fromarray(im).save(os.path.join(ART, nome + '_specchio.png'))
     nota = 'Scritto da strumenti/livelli/base.py: non toccare a mano.'
     with open(os.path.join(ART, nome + '_fiori.json'), 'w') as f:
         json.dump({'_nota': nota, 'fiori': []}, f)
@@ -358,7 +481,8 @@ def scrivi(nome, mappa):
             'stanze': [{'nome': NOMI_IT[nome], 'rett': [0, 0, W, H]}],
             'mappa': nome + '.png', 'scala': 1, 'pixel': 1, 'ingrandimento': 2,
             'pezzi': nome + '_pezzi.json', 'passi': nome + '_passi.png', 'prato': nome + '_prato.png',
-            'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'grotta': True}
+            'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'grotta': True,
+            'specchio': nome + '_specchio.png'}
     with open(os.path.join(ART, nome + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
     return ok

@@ -142,6 +142,8 @@ def zona(nome):
         'buio': pianta.get('buio'),                       # sotto terra: il buio e le luci (caverna.py)
         'luce': uri(os.path.join(LIV, pianta['luce'])) if pianta.get('luce') else None,   # dove arriva la luce
         'guado': uri(os.path.join(LIV, pianta['guado'])) if pianta.get('guado') else None,  # dove Lei guada
+        # il pavimento nero lucido della base (base.py): li' Lei e i personaggi si riflettono
+        'specchio': uri(os.path.join(LIV, pianta['specchio'])) if pianta.get('specchio') else None,
         'prospettiva': pianta.get('prospettiva'),        # dove Lei rimpicciolisce andando lontano (le pozze)
         'panorama': pianta.get('panorama'),              # sopra questa linea il paesaggio lontano (la cima)
         # l'apparizione di Lei (la comparsa): il prato che si torce, a fotogrammi (strumenti/livelli/apparizione.py)

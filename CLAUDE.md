@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v140).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v141).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -227,6 +227,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   reflection row by row (columns 882-889: flat bands); under the desk a row-only PatchMatch without vertical
   structures, the perspective tile lines continued; new reflections R = S + alfa(d)(O - S) with alfa measured on the
   drawing's reflections. The corner and side bookshelves are still big: the walls behind them never show in the drawing.
+- Floor mirror (v141, Bru: "l'effetto speculare per terra nei pavimenti che hanno le piastrelle nere negli head
+  quarters"): `specchio` in base.py writes `<zona>_specchio.png` (also with `--passi`): the dark floor in `PAVIMENTO`
+  (max channel <= 90, sum <= 240) without furniture and their thin dark lines (5x5 opening, big parts only), small
+  holes closed, minus the tile grout (long rows; vertical lines by line voting, kept only on the regular grid: 170 px in
+  the rooms, 83.5 in the corridor, so the drawn reflections' vertical edges are not cut): the grout stays over the
+  reflection, as in the drawing. `riflessi` in `modello.html` mirrors Lei's current frame and the `personaggi/` pieces
+  below the feet (in the air: below the ground), in 5 alpha steps 0.25-0.09 (the drawing's reflections: 0.27 at the
+  foot, -0.0023 a pixel), clipped to the mask, over the map and under the figures.
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
   the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
   lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
@@ -365,7 +373,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   tone under it): set to theirs, in the PNG and its editor doc; v137 the base (corridor and three rooms); v138
   Veronica (combat room) and Yhvina (infirmary) at Lei's height, the scenes editable in the editor; v139 the base named
   Edge III headquarters with its own Ambientazione button; v140 the infirmary desk and back bookshelves at the
-  characters' scale; no feedback yet. Some refilled water in the
+  characters' scale; v141 the black floors of the base mirror Lei, Veronica and Yhvina; no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
