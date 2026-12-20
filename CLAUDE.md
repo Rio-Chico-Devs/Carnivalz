@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v141).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v142).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -298,8 +298,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   legs; flying stones: each edited pixel follows its part), sets preda/goblin/volante_*.png to frame 1 and makes
   `albero_alto_138_specchio.png` the flipped tree (Bru: "lo speculare deve riflettere i cambiamenti"). It remakes
   frames 2+ of those strips: reimport later-frame edits after it. Generators that rewrite edited pieces
-  (pasto_goblin.py, sassi_volanti.py, caverna.py, ruscello_radenna.py, the piante138 makers) would undo Bru's edits:
-  rerun the import after them. After that never rerun `rialzo_davanti.py`: it remakes the sheet from the key poses (likewise
+  (pasto_goblin.py, sassi_volanti.py, caverna.py, ruscello_radenna.py, the piante138 makers; since v142 also
+  vita_palude.py for the turtle hole, cratere_bru.py for the meteor, base.py's full run and arredi_base.py for the
+  infirmary) would undo Bru's edits: rerun the import after them. After that never rerun `rialzo_davanti.py`: it remakes the sheet from the key poses (likewise
   `salto_davanti.py`, `sassi_volanti.py`, `lago_albero.py` remake their sheets). Bru first retouched the 3 key poses
   (db `pose/*`, imported in v120; spiral 2 is now 5x6, rotated round its centre). v121 (Bru: "anche nel rialzo
   dovrebbero girare le spirali"): the all-fours spirals turn too (frames 13-17 a full turn); freed spiral pixels take
@@ -379,7 +380,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   tone under it): set to theirs, in the PNG and its editor doc; v137 the base (corridor and three rooms); v138
   Veronica (combat room) and Yhvina (infirmary) at Lei's height, the scenes editable in the editor; v139 the base named
   Edge III headquarters with its own Ambientazione button; v140 the infirmary desk and back bookshelves at the
-  characters' scale; v141 the black floors of the base mirror Lei, Veronica and Yhvina; no feedback yet. Some refilled water in the
+  characters' scale; v141 the black floors of the base mirror Lei, Veronica and Yhvina; v142 Bru's editor edits imported (Veronica,
+  Yhvina, the boar's 6 frames and `preda.png` = frame 1, Lei's run left, back still and a front idle pixel, the turtle
+  hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); no feedback yet. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
