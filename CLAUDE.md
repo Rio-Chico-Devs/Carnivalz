@@ -274,7 +274,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   colours by hue family); "Cambia oggetto" (or O) opens the catalogue. Selezione (M; Bru: "un modo per selezionare un'intera area e
   spostarla liberamente", "non rettangolo devo scegliere liberamente"): a freehand lasso picks the pixels inside it,
   drag from inside moves them (Alt a copy, Shift adds), arrows 1 px (Shift 10), Canc empties, Invio/Esc leave it;
-  pixels under it are kept until it is left, the frame is saved at each move. Build:
+  pixels under it are kept until it is left, the frame is saved at each move. Palette (v141 editor, Bru: "devo poter
+  cambiare un colore della palette ... il colore originale salvato"): "Cambia questo colore" recolours every pixel of
+  that colour in its `ambito` (all of Lei's sheets; an object with its `_specchio` copy; a scene), saved as
+  `tavolozze/<ambito>-<original hex>` {ambito, originale, colore}; "Torna all'originale" brings it back; a colour equal to
+  another in the palette is refused. Frames and tiles are saved in the original colours. The import recolours the
+  scope's files and keeps `strumenti/protagonisti/tavolozze.json` (ambito -> original -> colour), reapplied at every
+  import (after a generator that remakes the old colour, reimport); the editor build reads it for the originals. Build:
   `/usr/bin/python3 strumenti/protagonisti/editor_pixel.py OUT.html`. Bru's edits live in its db: the get-up in
   `fotogrammi/01`..`25` (w, h, px = Lei's letters, '.' empty, ms), everything else in `oggetti/<id>-fNN` (w, h, px, ms,
   pal = [[char, r, g, b, a]], ogg, f), the scenes in 64x64 tiles `scene/<zona>-<tx>-<ty>` (zona, tx, ty, w, h, px,
@@ -284,7 +290,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   leaves the old pixels). The import writes tiles into that map, and in the vita zones also into `<zona>.png` where
   the two maps are equal. After importing scenes: rerun `base.py --passi` (the corridor arch piece is cut from the
   map) and `apparizione.py` after comparsa; a zone's generator, or vita_palude.py for `_fondo`, would undo the edits
-  (re-import after it). To take them: db_list each collection with as_file, then
+  (re-import after it). To take them: db_list each collection (also `tavolozze`) with as_file, then
   `editor_pixel.py --importa FILE...` (writes the frames into the PNGs and Lei's durations in corsa.json), rebuild,
   update the demo. v125: Bru's first round on the objects (crystals, rocks, the goblin's 6 frames, piante138 trees and
   bushes, frame 1 of the boar and of the 3 flying stones) imported; then `/usr/bin/python3

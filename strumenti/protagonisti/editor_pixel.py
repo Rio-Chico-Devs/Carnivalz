@@ -19,6 +19,7 @@ salto_davanti.py dopo quella del salto; sassi_volanti.py e lago_albero.py rifann
 import colorsys
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -29,6 +30,7 @@ REPO = os.path.abspath(os.path.join(QUI, '..', '..'))
 LEI = os.path.join(QUI, 'lei_chibi')
 LIV = os.path.join(REPO, 'art', 'livelli')
 CORSA = os.path.join(LEI, 'corsa.json')
+TAVOLOZZE = os.path.join(QUI, 'tavolozze.json')       # i colori cambiati nell'editor: ambito -> originale -> colore
 RIALZO = 'davanti_rialzo'
 FASI = [(12, 'A terra'), (5, 'Carponi'), (5, 'In ginocchio'), (3, 'In piedi')]
 PAL = [('a', (6, 7, 15), 'Nero', 'Guanti e stivali'), ('b', (22, 37, 52), 'Blu notte', 'Guanti e stivali'),
@@ -96,13 +98,31 @@ def colori(a):
     return [tuple(int(t) for t in c) for c in np.unique(v.reshape(-1, 4), axis=0)]
 
 
-def tavolozza(usati, lei, scena=False):
-    """[carattere, [r, g, b, a], nome, gruppo]: per Lei la sua (lettere, materiali) piu' i colori in piu' del foglio;
-    per gli altri i colori del foglio, per famiglia, dal piu' scuro al piu' chiaro"""
+def registro():
+    return json.load(open(TAVOLOZZE)) if os.path.exists(TAVOLOZZE) else {}
+
+
+def ambito(o):
+    """dove vale un cambio di colore: tutti i fogli di Lei; un oggetto con la sua copia specchiata; una scena"""
+    return 'lei' if o['lei'] else re.sub(r'_specchio$', '', o['id'])
+
+
+def cambi_di(reg, am):
+    return {tuple(v['originale']): tuple(v['colore']) for v in reg.get(am, {}).values()}
+
+
+def tavolozza(usati, lei, scena=False, cambi=None):
+    """[carattere, [r, g, b, a], nome, gruppo (, originale)]: per Lei la sua (lettere, materiali) piu' i colori in piu'
+    del foglio; per gli altri i colori del foglio, per famiglia, dal piu' scuro al piu' chiaro. Un colore cambiato
+    nell'editor (cambi: originale -> colore) ha in fondo il suo originale"""
     lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    cambi = cambi or {}
+    dietro = {c: o for o, c in cambi.items() if o != c}
     if lei:
-        pal = [[l, list(rgb) + [255], nm, g] for l, rgb, nm, g in PAL]
-        altri = sorted((c for c in usati if c[3] != 255 or c[:3] not in LETTERA), key=lambda c: (c[3] < 255, lum(c)))
+        base = {l: tuple(cambi.get(rgb, rgb)) for l, rgb, _, _ in PAL}
+        pal = [[l, list(base[l]) + [255], nm, g] + ([list(rgb) + [255]] if base[l] != rgb else []) for l, rgb, nm, g in PAL]
+        sue = set(base.values())
+        altri = sorted((c for c in usati if c[3] != 255 or c[:3] not in sue), key=lambda c: (c[3] < 255, lum(c)))
         liberi = [ch for ch in ALFA if ch not in RGB]
     else:
         pal, altri = [], sorted(usati, key=lambda c: (FAMIGLIE.index(famiglia(*c)), lum(c), c))
@@ -110,7 +130,8 @@ def tavolozza(usati, lei, scena=False):
     assert len(altri) <= len(liberi), len(altri)
     for ch, c in zip(liberi, altri):
         nome = '#%02x%02x%02x' % c[:3] + (' al %d%%' % round(c[3] / 2.55) if c[3] < 255 else '')
-        pal.append([ch, list(c), nome, 'Altri colori' if lei else famiglia(*c)])
+        pal.append([ch, list(c), nome, 'Altri colori' if lei else famiglia(*c)] +
+                   ([list(dietro[c[:3]]) + [c[3]]] if c[:3] in dietro else []))
     return pal
 
 
@@ -197,13 +218,13 @@ def testo(a, chiave):
     return ''.join(chiave[tuple(int(v) for v in a[y, x])] if a[y, x, 3] else '.' for y in range(h) for x in range(w))
 
 
-def scena(o):
+def scena(o, reg):
     """una scena per la pagina: la mappa in WebP senza perdita, la tavolozza (gli indici partono da 1) e una somma
     di controllo degli indici, che la pagina rifa' per sapere se il browser l'ha letta esatta"""
     import base64, io
     a = np.asarray(Image.open(o['file']).convert('RGB'))
     usati = [tuple(c) + (255,) for c in np.unique(a.reshape(-1, 3), axis=0).tolist()]
-    pal = tavolozza(usati, False, scena=True)
+    pal = tavolozza(usati, False, scena=True, cambi=cambi_di(reg, ambito(o)))
     assert len(pal) <= 254, (o['id'], len(pal))
     chiave = np.zeros(1 << 24, np.uint8)
     for i, p in enumerate(pal): chiave[(p[1][0] << 16) | (p[1][1] << 8) | p[1][2]] = i + 1
@@ -221,11 +242,12 @@ def scena(o):
 
 def pagina(out):
     dati = {'gruppi': GRUPPI, 'oggetti': [], 'tessera': TESSERA}
+    reg = registro()
     for o in catalogo():
         if o['coll'] == 'scene':
-            dati['oggetti'].append(scena(o)); continue
+            dati['oggetti'].append(scena(o, reg)); continue
         fot = fotogrammi(o)
-        pal = tavolozza(colori(np.concatenate(fot, axis=1)), o['lei'])
+        pal = tavolozza(colori(np.concatenate(fot, axis=1)), o['lei'], cambi=cambi_di(reg, ambito(o)))
         chiave = {tuple(p[1]): p[0] for p in pal}
         d = {k: o[k] for k in ('id', 'titolo', 'gruppo', 'fw', 'fh', 'n', 'ms', 'msMod', 'msFisso', 'coll', 'lei',
                                'uso', 'unaVolta')}
@@ -254,12 +276,14 @@ def importa(files):
     mappe, toccate = {}, {}
     lei_pal = {l: tuple(rgb) + (255,) for l, rgb, _, _ in PAL}
     corsa = json.load(open(CORSA))
-    fogli, cambiati, durate = {}, {}, False
+    fogli, cambiati, durate, colori_doc = {}, {}, False, []
     for src in files:
         for riga in open(src):
             if not riga.strip(): continue
             d = json.loads(riga)
             i, v = d['id'].split('/')[-1], d['data']
+            if 'originale' in v:                            # tavolozze/<ambito>-<originale>: un colore cambiato
+                colori_doc.append(v); continue
             w, h = int(v['w']), int(v['h'])
             if 'zona' in v:                                 # una tessera di una scena
                 o = scene[v['zona']]
@@ -303,6 +327,57 @@ def importa(files):
         json.dump(corsa, open(CORSA, 'w'), ensure_ascii=False, indent=2)
         open(CORSA, 'a').write('\n')
     for t, ks in cambiati.items(): print(t, 'fotogrammi', sorted(ks))
+    ricolora(cat, colori_doc)
+
+
+def tingi(a, mappa):
+    """i colori di mappa (rgb -> rgb) tutti insieme, l'alfa resta; quanti pixel"""
+    rgb, vivi = a[..., :3], (a[..., 3] > 0 if a.shape[2] == 4 else np.ones(a.shape[:2], bool))
+    dove = [(vivi & (rgb == s).all(-1), t) for s, t in mappa.items()]
+    for m, t in dove: rgb[m] = t
+    return int(sum(m.sum() for m, _ in dove))
+
+
+def ricolora(cat, docs):
+    """i colori cambiati nell'editor, nei file del loro ambito; il registro (TAVOLOZZE) tiene originale e colore di
+    ognuno e si riapplica a ogni import (anche dopo un generatore che ha rimesso il colore di partenza)"""
+    reg = registro()
+    prima = {am: {k: tuple(v['colore']) for k, v in voci.items()} for am, voci in reg.items()}
+    for v in docs:
+        o3, c3 = tuple(int(t) for t in v['originale']), tuple(int(t) for t in v['colore'])
+        assert len(o3) == len(c3) == 3 and all(0 <= t <= 255 for t in o3 + c3), v
+        reg.setdefault(v['ambito'], {})['%02x%02x%02x' % o3] = {'originale': list(o3), 'colore': list(c3)}
+    ogg = {}
+    for o in cat.values(): ogg.setdefault(ambito(o), []).append(o)
+    for am, voci in sorted(reg.items()):
+        mappa = {}
+        for k, v in voci.items():
+            o3, c3 = tuple(v['originale']), tuple(v['colore'])
+            altri = {tuple(w['colore']) for kk, w in voci.items() if kk != k}
+            for src in (o3, prima.get(am, {}).get(k, o3)):     # il colore di partenza e quello messo l'altra volta
+                if src != c3 and src not in altri: mappa[src] = c3
+        if not mappa: continue
+        if am == 'lei':
+            dove = [(os.path.join(LEI, f), None) for f in sorted(os.listdir(LEI)) if f.endswith('.png')]
+        else:
+            assert am in ogg, am
+            dove = []
+            for o in ogg[am]:
+                if o['coll'] == 'scene': dove += [(f, None) for f in dict.fromkeys((o['file'], o['mappa']))]
+                else: dove.append((o['file'], (o['x0'], o['y0'], o['x0'] + o['n'] * o['fw'], o['y0'] + o['fh'])))
+        n = 0
+        for f, box in dict.fromkeys(dove):
+            im = Image.open(f)
+            a = np.asarray(im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB')).copy()
+            x0, y0, x1, y1 = box or (0, 0, a.shape[1], a.shape[0])
+            k = tingi(a[y0:y1, x0:x1], mappa)
+            if k: Image.fromarray(a).save(f); n += k
+        print('colori', am, ', '.join('#%02x%02x%02x -> #%02x%02x%02x' % (s + t) for s, t in mappa.items()), 'pixel', n)
+    reg = {am: {k: v for k, v in sorted(voci.items()) if v['originale'] != v['colore']} for am, voci in sorted(reg.items())}
+    reg = {am: voci for am, voci in reg.items() if voci}
+    if reg:                                                 # un ambito per riga
+        open(TAVOLOZZE, 'w').write('{\n' + ',\n'.join(json.dumps(am) + ': ' + json.dumps(voci) for am, voci in reg.items()) + '\n}\n')
+    elif os.path.exists(TAVOLOZZE): os.remove(TAVOLOZZE)
 
 
 if __name__ == '__main__':

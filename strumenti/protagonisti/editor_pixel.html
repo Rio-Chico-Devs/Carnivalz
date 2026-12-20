@@ -51,6 +51,9 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
 .tono,.tono[aria-pressed=true]{width:30px;height:30px;min-height:0;padding:0;border-radius:6px;border:2px solid transparent;background:var(--c)}
 .tono.alfa,.tono.alfa[aria-pressed=true],#corrente i.alfa{background:linear-gradient(var(--c),var(--c)),repeating-conic-gradient(#b9b9c4 0 25%,#fff 0 50%) 0 0/10px 10px}
 .tono[aria-pressed=true]{border-color:var(--sel);box-shadow:0 0 0 2px var(--bg) inset}
+.tono.cambiato{position:relative}
+.tono.cambiato::after{content:'';position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+#nuovo{width:48px;height:34px;padding:0;border:1px solid var(--lin);border-radius:6px;background:none;cursor:pointer}
 #corrente{display:flex;align-items:center;gap:10px;font-size:13px}
 #corrente i{display:block;width:40px;height:40px;border-radius:8px;border:1px solid var(--lin);background:var(--c)}
 #anteprima{image-rendering:pixelated;border-radius:8px;display:block;touch-action:none}
@@ -109,6 +112,11 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
   <div id="lato">
     <div id="corrente"><i id="cc"></i><span id="ccnome"></span></div>
     <div><h2 id="paltit">Tavolozza</h2><div id="tavolozza"></div></div>
+    <div id="cambio">
+      <h2>Cambia questo colore</h2>
+      <div class="riga"><input id="nuovo" type="color" aria-label="Nuovo colore"><button id="originale" disabled>Torna all'originale</button></div>
+      <p class="nota" id="notacolore" style="margin-top:6px"></p>
+    </div>
     <div id="questo">
       <h2>Questo fotogramma</h2>
       <div class="riga" id="rigadurata" style="margin-bottom:6px"><label for="durata">Durata</label><input id="durata" type="number" min="20" max="5000" step="10"><span>ms</span></div>
@@ -145,11 +153,34 @@ const nn = (i) => String(i + 1).padStart(2, '0');
 let O = null, S = null, cur = 0, tool = 'matita', zoom = 10, griglia = true, sfondo = 0, fantasma = false;
 let pronto = false, salvaOk = false, appunti = null, db = null, sel = null;
 const sporche = new Set(), timer = {}, inVolo = {};
+// i colori cambiati: ambito|#originale -> [r, g, b] (Lei: tutti i suoi fogli; un oggetto: tutti i fotogrammi, anche la
+// sua copia specchiata; una scena: tutta la scena). L'originale resta sempre: ogni voce della tavolozza ha base (il
+// colore nei file ora), orig (quello di partenza) e [1] (quello che si vede)
+const CAMBI = new Map(), catene = {};
+const hex = (c) => '#' + c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('');
+const daHex = (t) => [1, 3, 5].map((i) => parseInt(t.slice(i, i + 2), 16));
+const uguali = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+const ambito = (o) => (o.lei ? 'lei' : o.id.replace(/_specchio$/, ''));
 
 // ------------------------------------------------------------ gli oggetti: tavolozza e fotogrammi
-function tavola(o) {
+function voce(p) {                  // base: il colore nei file; orig: quello di partenza (dati, voce 4)
+  if (!p.base) { p.base = p[1].slice(); p.orig = p[4] ? p[4].slice() : p.base; }
+  return p;
+}
+function tavola(o) {                // i fotogrammi salvati usano gli originali: la chiave li trova (e anche la base)
   o.idx = {}; o.chiave = new Map(); o.lut = new Uint8ClampedArray((o.pal.length + 1) * 4);
-  o.pal.forEach((p, i) => { o.idx[p[0]] = i + 1; o.chiave.set(p[1].join(','), i + 1); o.lut.set(p[1], (i + 1) * 4); });
+  o.pal.forEach((p, i) => { voce(p); o.idx[p[0]] = i + 1; o.lut.set(p[1], (i + 1) * 4); });
+  o.pal.forEach((p, i) => { const k = p.base.join(','); if (!o.chiave.has(k)) o.chiave.set(k, i + 1); });
+  o.pal.forEach((p, i) => o.chiave.set(p.orig.join(','), i + 1));
+}
+function applicaCambi(o) {          // il colore che si vede: quello cambiato, se c'e', se no quello nei file
+  const am = ambito(o);
+  for (const p of o.pal) {
+    voce(p);
+    const c = CAMBI.get(am + '|' + hex(p.orig)) || p.base;
+    p[1] = [c[0], c[1], c[2], p[1][3]];
+  }
+  tavola(o);
 }
 function daTesto(o, t) { const a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = o.idx[t[i]] || 0; return a; }
 function aTesto(o, a) { let s = ''; for (const v of a) s += v ? o.pal[v - 1][0] : '.'; return s; }
@@ -165,9 +196,13 @@ function coloreDi(o, rgba) {        // l'indice di un colore salvato; se manca d
   if (o.chiave.has(k)) return o.chiave.get(k);
   const usati = new Set(o.pal.map((p) => p[0])), ch = [...TUTTI].find((c) => !usati.has(c));
   if (!ch || o.pal.length >= 255) return 0;
-  o.pal.push([ch, rgba, '#' + rgba.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join(''), 'Altri colori']);
-  tavola(o);
+  o.pal.push([ch, rgba.slice(), hex(rgba), 'Altri colori']);
+  applicaCambi(o);
   return o.chiave.get(k);
+}
+function coloreVisto(o, rgba) {     // incollare da un altro oggetto: il colore che si vede
+  const i = o.pal.findIndex((p) => p[1].join(',') === rgba.join(','));
+  return i >= 0 ? i + 1 : coloreDi(o, rgba);
 }
 
 // ------------------------------------------------------------ disegno
@@ -563,11 +598,15 @@ addEventListener('keyup', (e) => { if (e.key === ' ') spazio = false; });
 
 // ------------------------------------------------------------ tavolozza e fotogramma
 function tono(p) { return `--c:rgba(${p[1][0]},${p[1][1]},${p[1][2]},${(p[1][3] / 255).toFixed(3)})`; }
+function nomeDi(p) {
+  const n = O.lei && p[3] !== 'Altri colori' ? p[2] : hex(p[1]) + (p[1][3] < 255 ? ' al ' + Math.round(p[1][3] / 2.55) + '%' : '');
+  return n + (uguali(p[1], p.orig) ? '' : ' (originale ' + hex(p.orig) + ')');
+}
 function tavolozza() {
   const gruppi = [...new Set(O.pal.map((p) => p[3]))];
   $('paltit').textContent = O.lei ? 'Tavolozza di Lei' : 'I colori di questo oggetto';
   $('tavolozza').innerHTML = gruppi.map((gr) => `<div class="gruppo"><span>${esc(gr)}</span><div class="toni">${
-    O.pal.map((p, i) => p[3] === gr ? `<button class="tono${p[1][3] < 255 ? ' alfa' : ''}" data-v="${i + 1}" title="${esc(p[2])}" aria-label="${esc(p[2])}" style="${tono(p)}"></button>` : '').join('')}</div></div>`).join('');
+    O.pal.map((p, i) => p[3] === gr ? `<button class="tono${p[1][3] < 255 ? ' alfa' : ''}${uguali(p[1], p.orig) ? '' : ' cambiato'}" data-v="${i + 1}" title="${esc(nomeDi(p))}" aria-label="${esc(nomeDi(p))}" style="${tono(p)}"></button>` : '').join('')}</div></div>`).join('');
   for (const b of $('tavolozza').querySelectorAll('.tono')) b.addEventListener('click', () => { sceglie(+b.dataset.v); if (tool !== 'matita' && tool !== 'secchio') scegliTool('matita'); });
 }
 function sceglie(v) {
@@ -576,8 +615,47 @@ function sceglie(v) {
   for (const b of $('tavolozza').querySelectorAll('.tono')) b.setAttribute('aria-pressed', +b.dataset.v === v);
   const p = O.pal[v - 1];
   $('cc').setAttribute('style', tono(p)); $('cc').className = p[1][3] < 255 ? 'alfa' : '';
-  $('ccnome').textContent = p[2];
+  $('ccnome').textContent = nomeDi(p);
+  $('nuovo').value = hex(p[1]);
+  $('originale').disabled = uguali(p[1], p.orig);
+  const dove = O.lei ? 'in tutti i fogli di Lei' : O.scena ? 'in tutta la scena' :
+    O.n > 1 ? 'in tutti i fotogrammi di questo oggetto' : 'in tutto questo oggetto';
+  $('notacolore').textContent = (uguali(p[1], p.orig) ? `Cambia ${dove}.` : `Cambiato ${dove}. Originale ${hex(p.orig)}.`);
 }
+// cambia un colore: tutti i pixel di quel colore, nell'ambito; l'originale resta (Torna all'originale)
+function cambiaColore(p, c, salvare) {
+  const am = ambito(O), k = am + '|' + hex(p.orig);
+  if (uguali(c, p.base)) CAMBI.delete(k); else CAMBI.set(k, c.slice(0, 3));
+  for (const o of OGG) if (ambito(o) === am) applicaCambi(o);
+  vTutto = true; disegna(); for (let i = 0; i < O.n; i++) miniatura(i); daRidisegnare = true;
+  const v = S.colore; tavolozza(); sceglie(v);
+  if (salvare) salvaColore(am, p.orig, c);
+}
+function salvaColore(am, orig, c) {     // tavolozze/<ambito>-<originale>: sempre scritto, anche se torna all'originale
+  if (!salvaOk) { scriviStato(NON_SALVO); return; }
+  const k = am + '-' + hex(orig).slice(1), dati = { ambito: am, originale: orig.slice(0, 3), colore: c.slice(0, 3), quando: Date.now() };
+  scriviStato('Salvo...');
+  catene[k] = (catene[k] || Promise.resolve()).then(() => db.doc('tavolozze/' + k).set(dati))
+    .then(() => { if (!sporche.size) scriviStato('Salvato'); }, () => scriviStato('Non salvato'));
+}
+let primaDelCambio = null, rafC = 0;
+$('nuovo').addEventListener('input', () => {       // mentre scegli: si vede subito (una volta per schermata)
+  const p = O && O.pal[S.colore - 1]; if (!pronto || !p) return;
+  if (!primaDelCambio) primaDelCambio = p[1].slice(0, 3);
+  if (!rafC) rafC = requestAnimationFrame(() => { rafC = 0; if (O.pal[S.colore - 1] === p) cambiaColore(p, daHex($('nuovo').value), false); });
+});
+$('nuovo').addEventListener('change', () => {
+  const p = O && O.pal[S.colore - 1]; if (!pronto || !p) return;
+  const c = daHex($('nuovo').value), prima = primaDelCambio || p[1].slice(0, 3);
+  primaDelCambio = null; if (rafC) { cancelAnimationFrame(rafC); rafC = 0; }
+  if (O.pal.some((q) => q !== p && (uguali(q[1], c) || uguali(q.orig, c)))) {   // due colori uguali non si separano piu'
+    cambiaColore(p, prima, false);
+    $('notacolore').textContent = `${hex(c)} è già un altro colore di questa tavolozza: scegline uno appena diverso. Per unirli, ridipingi con quello.`;
+    return;
+  }
+  cambiaColore(p, c, true);
+});
+$('originale').addEventListener('click', () => { const p = O && O.pal[S.colore - 1]; if (pronto && p) cambiaColore(p, p.orig, true); });
 const nota = (t) => { $('notacopia').textContent = t; };
 $('durata').addEventListener('change', () => {
   const v = Math.round(+$('durata').value);
@@ -593,7 +671,7 @@ $('incollaf').addEventListener('click', () => {
   if (!appunti || !pronto || appunti.w !== O.fw || appunti.h !== O.fh) return;
   deseleziona(); salvaUndo();
   const d = appunti.d.slice();
-  if (appunti.o !== O) for (let k = 0; k < d.length; k++) if (d[k]) d[k] = coloreDi(O, appunti.o.pal[d[k] - 1][1]);
+  if (appunti.o !== O) for (let k = 0; k < d.length; k++) if (d[k]) d[k] = coloreVisto(O, appunti.o.pal[d[k] - 1][1]);
   S.fr[cur].d = d;
   if (appunti.o !== O) { tavolozza(); sceglie(S.colore); }
   fine();
@@ -689,7 +767,7 @@ async function salva(o, i) {
     if (o.scena) await salvaScena(o);
     else {
       const dati = { w: o.fw, h: o.fh, px: aTesto(o, f.d), ms: f.ms || null, quando: Date.now() };
-      if (o.coll !== 'fotogrammi') { dati.ogg = o.id; dati.f = i + 1; dati.pal = o.pal.map((p) => [p[0], ...p[1]]); }
+      if (o.coll !== 'fotogrammi') { dati.ogg = o.id; dati.f = i + 1; dati.pal = o.pal.map((p) => [p[0], ...p.orig]); }
       await db.doc(percorso(o, i)).set(dati);
     }
     if (o.st.ver[i] === v) sporche.delete(k);
@@ -708,7 +786,7 @@ async function salvaScena(o) {      // scene/<zona>-<tx>-<ty>: ogni tessera dive
     const t = new Uint8Array(w * h), ch = new Map(); let px = '';
     for (let y = 0; y < h; y++) t.set(d.subarray((y0 + y) * W + x0, (y0 + y) * W + x0 + w), y * w);
     for (let j = 0; j < t.length; j++) { if (!t[j]) t[j] = o.orig[(y0 + Math.floor(j / w)) * W + x0 + j % w]; let q = ch.get(t[j]); if (q === undefined) { q = TUTTI[ch.size]; ch.set(t[j], q); } px += q; }
-    const pal = [...ch].map(([c, q]) => [q, ...o.pal[c - 1][1]]), doc = db.doc('scene/' + o.zona + '-' + tx + '-' + ty);
+    const pal = [...ch].map(([c, q]) => [q, ...o.pal[c - 1].orig]), doc = db.doc('scene/' + o.zona + '-' + tx + '-' + ty);
     let come_prima = true;              // tornata uguale alla mappa: il documento non serve piu'
     for (let y = 0; y < h && come_prima; y++) for (let x = 0; x < w; x++) if (t[y * w + x] !== o.orig[(y0 + y) * W + x0 + x]) { come_prima = false; break; }
     let fatto = false;
@@ -721,7 +799,9 @@ $('copia').addEventListener('click', async () => {
   const t = [], W = O.fw;
   for (let y = 0; y < O.fh; y++) t.push(aTesto(O, S.fr[cur].d.subarray(y * W, (y + 1) * W)));
   const testa = `${O.titolo}, fotogramma ${cur + 1}` + (S.fr[cur].ms && O.n > 1 ? ` (${S.fr[cur].ms} ms)` : '');
-  const legenda = O.lei ? '' : '\ncolori: ' + O.pal.map((p) => p[0] + '=' + p[2]).join(' ');
+  const cambiati = O.pal.filter((p) => !uguali(p[1], p.orig)).map((p) => hex(p.orig) + ' -> ' + hex(p[1]));
+  const legenda = (O.lei ? '' : '\ncolori: ' + O.pal.map((p) => p[0] + '=' + hex(p[1])).join(' ')) +
+    (cambiati.length ? '\ncolori cambiati: ' + cambiati.join(', ') : '');
   try { await navigator.clipboard.writeText(testa + '\n' + t.join('\n') + legenda); nota('Copiato: incollalo nella chat.'); }
   catch (e) { nota('Copia non riuscita.'); }
 });
@@ -750,7 +830,7 @@ function applica(o, i, v) {         // un fotogramma salvato nel db
 }
 function vicino(o, r, g, b) {
   let m = 1, md = Infinity;
-  o.pal.forEach((p, i) => { const a = p[1][0] - r, c = p[1][1] - g, e = p[1][2] - b, dd = a * a + c * c + e * e; if (dd < md) { md = dd; m = i + 1; } });
+  o.pal.forEach((p, i) => { const a = p.base[0] - r, c = p.base[1] - g, e = p.base[2] - b, dd = a * a + c * c + e * e; if (dd < md) { md = dd; m = i + 1; } });
   return m;
 }
 async function caricaScena(o) {
@@ -762,7 +842,7 @@ async function caricaScena(o) {
     const c = document.createElement('canvas'); c.width = o.fw; c.height = o.fh;
     const cg = c.getContext('2d', { willReadFrequently: true }); cg.drawImage(o.im, 0, 0);
     const q = cg.getImageData(0, 0, o.fw, o.fh).data, n = o.fw * o.fh, d = new Uint8Array(n), chiave = new Map();
-    o.pal.forEach((p, i) => chiave.set((p[1][0] << 16) | (p[1][1] << 8) | p[1][2], i + 1));
+    o.pal.forEach((p, i) => { const k = (p.base[0] << 16) | (p.base[1] << 8) | p.base[2]; if (!chiave.has(k)) chiave.set(k, i + 1); });
     let somma = 0;
     for (let i = 0, j = 0; i < n; i++, j += 4) {
       const kk = (q[j] << 16) | (q[j + 1] << 8) | q[j + 2];
@@ -809,8 +889,8 @@ async function avvia() {
     if (!d) { clearTimeout(scade); if (!pronto) sblocca(NON_SALVO); return; }
     if (pronto) return;
     const ri = OGG.find((o) => o.coll === 'fotogrammi');
-    const [leg, coll, sc] = await Promise.all([Promise.all(ri.fot.map((_, i) => d.doc('fotogrammi/' + nn(i)).get())),
-      d.collection('oggetti').get(), d.collection('scene').get()]);
+    const [leg, coll, sc, tv] = await Promise.all([Promise.all(ri.fot.map((_, i) => d.doc('fotogrammi/' + nn(i)).get())),
+      d.collection('oggetti').get(), d.collection('scene').get(), d.collection('tavolozze').get()]);
     if (pronto) return;                       // troppo tardi: c'e' gia' chi disegna senza
     leg.forEach((x, i) => { if (x.exists) applica(ri, i, x.data()); });
     for (const x of coll.docs) {
@@ -823,6 +903,12 @@ async function avvia() {
       if (o) (o.attese = o.attese || []).push(v);
     }
     for (const o of scene.values()) applicaTessere(o);
+    const rgb = (c) => Array.isArray(c) && c.length === 3 && c.every((t) => Number.isInteger(t) && t >= 0 && t <= 255);
+    for (const x of tv.docs) {
+      const v = x.data();
+      if (v && typeof v.ambito === 'string' && rgb(v.originale) && rgb(v.colore)) CAMBI.set(v.ambito + '|' + hex(v.originale), v.colore);
+    }
+    OGG.forEach(applicaCambi); vTutto = true;   // la tela si rifa' tutta coi colori cambiati
     clearTimeout(scade); db = d; salvaOk = true;
     apri(O, true); sblocca('Salvato');
   } catch (e) { clearTimeout(scade); if (!pronto) sblocca(NON_SALVO); }
