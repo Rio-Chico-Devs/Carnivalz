@@ -62,12 +62,17 @@ LEI_FOGLI = [
 ]
 ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 'pozze', 'pianura', 'salita', 'cima',
         'palude_ingresso', 'palude_rane', 'palude_tartaruga', 'valle', 'arena', 'base_corridoio', 'base_proiezione',
-        'base_combattimento', 'base_infermeria']
+        'base_combattimento', 'base_infermeria', 'base_degenza']
 TESSERA = 64                                           # le scene si salvano a tessere
 EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: restano fuori
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',
           'Oggetti', 'Scene']
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
+        'capsula_crio': 'Capsula criogenica', 'capsula_medica': 'Capsula medica (anche quelle a specchio)',
+        'capsula_vuota': 'Capsula medica senza monitor', 'carrello_teli': 'Carrello coi teli',
+        'carrello_teli_degenza': 'Carrello coi teli (degenza)', 'carrello_flaconi': 'Carrello coi flaconi',
+        'cestino_degenza': 'Cestino (degenza)', 'flebo': 'Asta della flebo', 'lampada_muro': 'Lampada da muro',
+        'monitor_cavi': 'Monitor coi cavi', 'pannello_tubi': 'Pannello coi tubi', 'porta': 'Porta della base',
         'albero_alto_grande_138': 'Albero alto grande', 'goblin': 'Goblin (nella caverna)',
         'goblin_fotogrammi': 'Goblin che mangia', 'preda_fotogrammi': 'La preda del goblin',
         'slime_fotogrammi': 'Slime', 'coniglio_1_fotogrammi': 'Coniglio 1', 'coniglio_2_fotogrammi': 'Coniglio 2',
@@ -175,12 +180,18 @@ def catalogo():
         an = m.get('animati', {})
         for p in json.load(open(os.path.join(LIV, m['pezzi'])))['pezzi']:
             if any(e in p[0] for e in EFFETTI): continue
+            if p[0].startswith('pezzi/base/') and p[0].endswith('_specchio.png'): continue   # segue il suo pezzo
             if p[0] in an:
                 animati[an[p[0]]['file']] = an[p[0]]
                 usi.setdefault(an[p[0]]['file'], []).append(m['nome'])
             else:
                 fermi.add(p[0]); usi.setdefault(p[0], []).append(m['nome'])
-    for f in sorted(fermi) + sorted(animati):
+    # gli oggetti della base da riusare che nessuna stanza ha ancora (gli elementi separati da Bru)
+    liberi = sorted(set('pezzi/base/' + n for n in os.listdir(os.path.join(LIV, 'pezzi', 'base'))
+                        if n.endswith('.png') and not n.endswith('_specchio.png')) - fermi - set(animati))
+    for f in liberi:
+        usi[f] = ['da riusare: ancora in nessuna stanza']
+    for f in sorted(fermi) + sorted(animati) + liberi:
         w, h = Image.open(os.path.join(LIV, f)).size
         a = animati.get(f)
         n = a['n'] if a else 1
@@ -328,6 +339,18 @@ def importa(files):
         open(CORSA, 'a').write('\n')
     for t, ks in cambiati.items(): print(t, 'fotogrammi', sorted(ks))
     ricolora(cat, colori_doc)
+    specchi_base()
+
+
+def specchi_base():
+    """i pezzi della base a specchio (la capsula medica della colonna a destra) sono il loro pezzo ribaltato: seguono
+    i ritocchi e i colori cambiati"""
+    cart = os.path.join(LIV, 'pezzi', 'base')
+    for n in sorted(os.listdir(cart)):
+        base = os.path.join(cart, n[:-len('_specchio.png')] + '.png')
+        if n.endswith('_specchio.png') and os.path.exists(base):
+            a = np.asarray(Image.open(base).convert('RGBA'))
+            Image.fromarray(np.ascontiguousarray(a[:, ::-1])).save(os.path.join(cart, n))
 
 
 def tingi(a, mappa):

@@ -1,0 +1,39 @@
+{
+ "nome": "La degenza",
+ "partenza": [
+  671,
+  650
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "_nota": "La degenza, ricalcata dal disegno di Bru da strumenti/livelli/degenza.py.",
+ "stanze": [
+  {
+   "nome": "La degenza",
+   "rett": [
+    0,
+    0,
+    1344,
+    756
+   ]
+  }
+ ],
+ "mappa": "base_degenza.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_degenza_pezzi.json",
+ "passi": "base_degenza_passi.png",
+ "prato": "base_degenza_prato.png",
+ "fiori": "base_degenza_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1344,
+  756
+ ],
+ "grotta": true,
+ "specchio": "base_degenza_specchio.png"
+}

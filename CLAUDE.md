@@ -39,14 +39,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v142).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v143).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
-  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 14.8 MB (the cap is 16 MiB).
+  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 15.8 MB (the cap is 16 MiB: about 0.9 MB left).
 - Zones, in order:
   - comparsa: the landing;
   - guida;
@@ -69,7 +69,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     a separate setting, reached only by the controls' "Ambientazione" buttons (`VAI` in `modello.html`: Pianure di
     Radenna brings Lei back where she left the plains, or to the start). Its zones: base_corridoio (up through
     the arch to base_proiezione, left door base_infermeria, right door base_combattimento, bottom door to its own
-    vestibule at the bottom of the same map).
+    vestibule at the bottom of the same map); the infirmary's back door leads to base_degenza (its bottom door).
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
   - `entra(zona, x, y, dir)`, `zona()`, `lei`;
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
@@ -220,6 +220,15 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   thigh +1, sock +1, arms and thighs 1 px wider with a bicep and a quad line, black glove outline made dark red.
   Yhvina: neck +1, torso +2, a long A-line skirt (16 rows) to the drawn hem and shoes. Placed by `PERSONAGGI` in
   base.py (combat room 1085,475, infirmary 745,455) with an obstacle at their feet.
+- Degenza (v143, Bru's drawings 26 and 27, not in the repo: the ward after the infirmary, plus the objects split out
+  "cosi da renderli riutilizzabili"): `/usr/bin/python3 -I strumenti/livelli/degenza.py STANZA ELEMENTI [preview_dir]`
+  (75 s; `--passi`). Room and element sheet traced together (base.ricalca, one palette); each element is a reusable
+  piece in `pezzi/base/` (the cryo tube without its pipe panel and the machine without its monitor are separate
+  pieces). In the room the pieces stand where the drawing has the objects (template matching, same scale), so Lei
+  walks behind them: 15 med pods (the right column is `capsula_medica_specchio`, the flip, rewritten at every editor
+  import and not in the editor), 5 cryo tubes, terminal, machine, cabinet, IV stand, bottle trolley, bin; the towel
+  trolley and the bottom bin have no matching element and are cut from the map. The map keeps its objects under the
+  pieces. The editor lists the unused elements (pod without monitor, towel trolley, door, wall lamp, panel, monitor).
 - Infirmary furniture (v140, Bru: "la scrivania e' sproporzionata ... anche le librerie", then "Rimpiccioliscile
   tu"): `/usr/bin/python3 -I strumenti/livelli/arredi_base.py [preview_dir]` (2 min, from the map of commit 74f1abe;
   base.py's full run calls it), then `base.py --passi`. The desk with its chair at 1/2 and the two back bookshelves at
@@ -266,7 +275,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Pixel editor (Bru: "mi dai uno strumento per metterci mano io ai pixel? con i colori della palette?", then "puoi
   farmi editare tutti i frame?", then "devo poter editare anche gli altri oggetti che attualmente abbiamo a
   disposizione"): artifact "Pixel: Lei e gli oggetti" https://claude.ai/artifact/3nWxP98uKnMdinSQD7fjZq (slug
-  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since v138 it holds 100 objects (`catalogo()` in editor_pixel.py), with
+  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since v143 it holds 117 objects (`catalogo()` in editor_pixel.py), with
   Veronica and Yhvina and the 20 scenes (Bru: "mettimi anche le scene da poter editare"):
   the 14 Lei sheets the demo uses, every zone piece and animated strip (creatures, flying stones, piante138, rocks,
   crystals, potions, meteor) and the 6 meadow flowers (7 bends each); not the code-made effects (lake lights and waves,
@@ -300,7 +309,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   frames 2+ of those strips: reimport later-frame edits after it. Generators that rewrite edited pieces
   (pasto_goblin.py, sassi_volanti.py, caverna.py, ruscello_radenna.py, the piante138 makers; since v142 also
   vita_palude.py for the turtle hole, cratere_bru.py for the meteor, base.py's full run and arredi_base.py for the
-  infirmary) would undo Bru's edits: rerun the import after them. After that never rerun `rialzo_davanti.py`: it remakes the sheet from the key poses (likewise
+  infirmary; since v143 degenza.py for the ward pieces) would undo Bru's edits: rerun the import after them. After that never rerun `rialzo_davanti.py`: it remakes the sheet from the key poses (likewise
   `salto_davanti.py`, `sassi_volanti.py`, `lago_albero.py` remake their sheets). Bru first retouched the 3 key poses
   (db `pose/*`, imported in v120; spiral 2 is now 5x6, rotated round its centre). v121 (Bru: "anche nel rialzo
   dovrebbero girare le spirali"): the all-fours spirals turn too (frames 13-17 a full turn); freed spiral pixels take
@@ -382,7 +391,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   Edge III headquarters with its own Ambientazione button; v140 the infirmary desk and back bookshelves at the
   characters' scale; v141 the black floors of the base mirror Lei, Veronica and Yhvina; v142 Bru's editor edits imported (Veronica,
   Yhvina, the boar's 6 frames and `preda.png` = frame 1, Lei's run left, back still and a front idle pixel, the turtle
-  hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); no feedback yet. Some refilled water in the
+  hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
+  Bru's split objects as reusable pieces; no feedback yet. Veronica's and Yhvina's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

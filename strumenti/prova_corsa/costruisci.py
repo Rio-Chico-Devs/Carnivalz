@@ -100,7 +100,11 @@ COLLEGAMENTI = {
                        {'rett': [625, 697, 716, 705], 'zona': 'base_corridoio', 'entrata': [672, 538], 'verso': [0, -1]}],
     'base_proiezione': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [[632, 712], 214],
                          'verso': [0, 1]}],
-    'base_infermeria': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [97, 338], 'verso': [0, 1]}],
+    # dall'infermeria la porta in fondo porta alla degenza (strumenti/livelli/degenza.py), che ha la porta in basso
+    'base_infermeria': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [97, 338], 'verso': [0, 1]},
+                        {'rett': [628, 198, 717, 206], 'zona': 'base_degenza', 'entrata': [671, 730],
+                         'verso': [0, -1]}],
+    'base_degenza': [{'rett': [614, 748, 728, 756], 'zona': 'base_infermeria', 'entrata': [672, 216], 'verso': [0, 1]}],
     'base_combattimento': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [1245, 338],
                             'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
