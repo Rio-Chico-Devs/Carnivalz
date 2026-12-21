@@ -35,5 +35,12 @@
   756
  ],
  "grotta": true,
- "specchio": "base_infermeria_specchio.png"
+ "specchio": "base_infermeria_specchio.png",
+ "animati": {
+  "pezzi/personaggi/yhvina_attesa.png": {
+   "file": "pezzi/personaggi/yhvina_attesa_fotogrammi.png",
+   "n": 24,
+   "ms": 50
+  }
+ }
 }

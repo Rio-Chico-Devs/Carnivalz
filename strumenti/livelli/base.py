@@ -78,8 +78,15 @@ SEMI = {'base_corridoio': [(672, 380), (672, 735)], 'base_combattimento': [(672,
 # vede dentro l'apertura, trasparente nel pezzo)
 ARCO = {'base_corridoio': ([588, 50, 756, 201], (672, 150))}
 # Veronica (strumenti/protagonisti, alla scala di Lei, 40x74 coi piedi sulla riga 72): il piede in (x, y), un
-# ostacolo attorno ai piedi. Yhvina cammina nell'infermeria (CAMMINATORI in costruisci.py): l'ostacolo e' nella pagina
-PERSONAGGI = {'base_combattimento': [('pezzi/personaggi/veronica.png', 1085, 475)]}
+# ostacolo attorno ai piedi. Yhvina in attesa nell'infermeria (Bru, dicembre 2026: "ecco lo sprite esatto e perfetto per
+# la idle pose di yhvina ... lascia stare la camminata nella stanza infermeria, metteremo lei idle pose per testarla"):
+# il suo foglio tale e quale, 24 fotogrammi 48x91 a 50 ms, fluttua: il suolo e' la riga 80 (il fotogramma 1, il piu'
+# basso); dove stava in v138
+PERSONAGGI = {'base_combattimento': [('pezzi/personaggi/veronica.png', 1085, 475)],
+              'base_infermeria': [('pezzi/personaggi/yhvina_attesa.png', 745, 455)]}
+PIEDI = {'pezzi/personaggi/yhvina_attesa.png': (24, 80)}           # il piede nel disegno (gli altri 20, 72)
+ANIMATI = {'base_infermeria': {'pezzi/personaggi/yhvina_attesa.png': {
+    'file': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'n': 24, 'ms': 50}}}
 for _z, _ps in PERSONAGGI.items():
     OSTACOLI[_z] = OSTACOLI[_z] + [[x - 14, y - 8, x + 14, y + 3] for _, x, y in _ps]
 
@@ -471,7 +478,7 @@ def scrivi(nome, mappa):
     with open(os.path.join(ART, nome + '_fiori.json'), 'w') as f:
         json.dump({'_nota': nota, 'fiori': []}, f)
     pezzi = arco(nome, mappa) if nome in ARCO else []
-    pezzi += [[f, x, y, 20, 72] for f, x, y in PERSONAGGI.get(nome, [])]
+    pezzi += [[f, x, y, *PIEDI.get(f, (20, 72))] for f, x, y in PERSONAGGI.get(nome, [])]
     with open(os.path.join(ART, nome + '_pezzi.json'), 'w') as f:
         json.dump({'_nota': nota, 'pezzi': pezzi}, f)
     partenza = {'base_corridoio': [672, 380]}.get(nome, [672, 640])
@@ -482,6 +489,8 @@ def scrivi(nome, mappa):
             'pezzi': nome + '_pezzi.json', 'passi': nome + '_passi.png', 'prato': nome + '_prato.png',
             'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'grotta': True,
             'specchio': nome + '_specchio.png'}
+    if nome in ANIMATI:
+        meta['animati'] = ANIMATI[nome]
     with open(os.path.join(ART, nome + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
     return ok

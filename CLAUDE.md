@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v151).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v152).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -287,6 +287,15 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   back; her feet block Lei (`suiPiedi` in `libero`); drawn by foot y and mirrored on the floor. Test: `provaErba.CAMM`.
   Editor: "Yhvina cammina in giu'/su" and the two standing frames (124 entries). Colours Bru changes on the still
   (`tavolozze.json`, `personaggi-yhvina`; v151: 3 of them) reach the walk: each letter goes through the registry first.
+  Since v152 the walk is in no room (`CAMMINATORI` empty; `CAMMINATA_YHVINA` in costruisci.py keeps it).
+- Yhvina idle (v152, Bru's sprite 37-39: "ecco lo sprite esatto e perfetto per la idle pose di yhvina implementalo cosi'
+  lo posso editare, lascia stare la camminata nella stanza infermeria, metteremo lei idle pose per testarla"): their
+  strip as is, the game asset: `pezzi/personaggi/yhvina_attesa_fotogrammi.png` (24 frames 48x91, 50 ms, 27 colours; she
+  floats up to 7 px, the ground is row 80, frame 1's lowest) and `yhvina_attesa.png` = frame 1 (the piece; the page
+  uses only its size). base.py: `PERSONAGGI` (infirmary 745,455, where the still stood in v138; the obstacle at her
+  feet, Lei goes round her), `PIEDI` (24, 80), `ANIMATI` (into the zone json, `base.py --passi`); `riflessi` in
+  `modello.html` mirrors an animated character's current frame, detached from the floor when she floats. Editor:
+  "Yhvina in attesa (fluttua)".
 - Degenza (v143, Bru's drawings 26 and 27, not in the repo: the ward after the infirmary, plus the objects split out
   "cosi da renderli riutilizzabili"): `/usr/bin/python3 -I strumenti/livelli/degenza.py STANZA ELEMENTI [preview_dir]`
   (75 s; `--passi`). Room and element sheet traced together (base.ricalca, one palette); each element is a reusable
@@ -342,7 +351,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Pixel editor (Bru: "mi dai uno strumento per metterci mano io ai pixel? con i colori della palette?", then "puoi
   farmi editare tutti i frame?", then "devo poter editare anche gli altri oggetti che attualmente abbiamo a
   disposizione"): artifact "Pixel: Lei e gli oggetti" https://claude.ai/artifact/3nWxP98uKnMdinSQD7fjZq (slug
-  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since v149 it holds 129 entries (`catalogo()` in editor_pixel.py), with
+  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since v152 it holds 130 entries (`catalogo()` in editor_pixel.py), with
   Veronica, Yhvina, her two walk strips and the 29 scenes (Bru: "mettimi anche le scene da poter editare"):
   the 14 Lei sheets the demo uses, every zone piece and animated strip (creatures, flying stones, piante138, rocks,
   crystals, potions, meteor) and the 6 meadow flowers (7 bends each); not the code-made effects (lake lights and waves,
@@ -461,7 +470,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

@@ -168,12 +168,13 @@ COLLEGAMENTI = {
 # avanti e indietro sulla colonna x fra y0 e y1 (il piede), i fogli di 12 fotogrammi 40x74 col piede sulla riga 72 e
 # le pose ferme (strumenti/protagonisti/yhvina_cammino.py), vel in px/s, ms per fotogramma; i piedi sono un ostacolo
 # per Lei
-CAMMINATORI = {
-    'base_infermeria': [{'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/personaggi/yhvina_su.png',
-                         'giu_ferma': 'pezzi/personaggi/yhvina_giu_ferma.png',
-                         'su_ferma': 'pezzi/personaggi/yhvina_su_ferma.png',
-                         'n': 12, 'x': 745, 'y0': 300, 'y1': 600, 'vel': 33, 'ms': 90}],
-}
+# Per ora nessuno (Bru: "lascia stare la camminata nella stanza infermeria, metteremo lei idle pose per testarla": nell'
+# infermeria c'e' Yhvina in attesa, un pezzo a fotogrammi di base.py). La camminata di Yhvina, per rimetterla:
+CAMMINATA_YHVINA = {'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/personaggi/yhvina_su.png',
+                    'giu_ferma': 'pezzi/personaggi/yhvina_giu_ferma.png',
+                    'su_ferma': 'pezzi/personaggi/yhvina_su_ferma.png',
+                    'n': 12, 'x': 745, 'y0': 300, 'y1': 600, 'vel': 33, 'ms': 90}
+CAMMINATORI = {}
 
 
 def zona(nome):

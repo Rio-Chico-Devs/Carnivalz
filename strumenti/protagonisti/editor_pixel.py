@@ -71,6 +71,7 @@ GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
         'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
         'yhvina_giu_ferma': 'Yhvina ferma di fronte (nella camminata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (nella camminata)',
+        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)',
         'capsula_crio': 'Capsula criogenica', 'capsula_medica': 'Capsula medica (anche quelle a specchio)',
         'capsula_vuota': 'Capsula medica senza monitor', 'carrello_teli': 'Carrello coi teli',
         'carrello_teli_degenza': 'Carrello coi teli (degenza)', 'carrello_flaconi': 'Carrello coi flaconi',
@@ -177,7 +178,7 @@ def catalogo():
                     'n': w // fw, 'ms': ms, 'msMod': bool(mod and ms), 'msFisso': None if ms else 100,
                     'coll': 'fotogrammi' if nome == RIALZO else 'oggetti', 'lei': True, 'uso': 'Lei',
                     'unaVolta': nome in (RIALZO, 'davanti_salto')})
-    usi, animati, fermi = {}, {}, set()
+    usi, animati, fermi, chiavi = {}, {}, set(), set()
     for z in ZONE:
         m = json.load(open(os.path.join(LIV, z + '.json')))
         an = m.get('animati', {})
@@ -186,6 +187,7 @@ def catalogo():
             if p[0].startswith('pezzi/base/') and p[0].endswith('_specchio.png'): continue   # segue il suo pezzo
             if p[0].startswith('pezzi/base/') and p[0].count('/') > 2: continue   # ritagliati dalla mappa (hall.py)
             if p[0] in an:
+                chiavi.add(p[0])                       # il pezzo fermo che la pagina sostituisce coi fotogrammi
                 animati[an[p[0]]['file']] = an[p[0]]
                 usi.setdefault(an[p[0]]['file'], []).append(m['nome'])
             else:
@@ -195,19 +197,20 @@ def catalogo():
                         if n.endswith('.png') and not n.endswith('_specchio.png')) - fermi - set(animati))
     for f in liberi:
         usi[f] = ['da riusare: ancora in nessuna stanza']
-    # i personaggi che non stanno fermi in una stanza: Yhvina cammina nell'infermeria (CAMMINATORI in costruisci.py),
-    # i suoi fogli di 12 fotogrammi 40x74, le pose ferme della camminata e la posa ferma da cui sono fatti
+    # i personaggi che non stanno in una stanza (Yhvina in attesa e' nell'infermeria, un pezzo a fotogrammi): la
+    # camminata di Yhvina, ora in nessuna stanza (CAMMINATA_YHVINA in costruisci.py), i suoi fogli di 12 fotogrammi
+    # 40x74, le pose ferme della camminata e la posa ferma da cui sono fatti
     for n in sorted(os.listdir(os.path.join(LIV, 'pezzi', 'personaggi'))):
         f = 'pezzi/personaggi/' + n
-        if not n.endswith('.png') or f in fermi:
+        if not n.endswith('.png') or f in fermi or f in animati or f in chiavi:
             continue
         w = Image.open(os.path.join(LIV, f)).size[0]
         if w > 40:
             animati[f] = {'file': f, 'n': w // 40, 'ms': 90}
-            usi[f] = ["L'infermeria (cammina)"]
+            usi[f] = ["la camminata (per ora in nessuna stanza: nell'infermeria c'e' Yhvina in attesa)"]
         elif n.endswith('_ferma.png'):
             fermi.add(f)
-            usi[f] = ["L'infermeria (quando si ferma e si gira)"]
+            usi[f] = ["la camminata, quando si ferma e si gira (per ora in nessuna stanza)"]
         else:
             fermi.add(f)
             usi[f] = ['la posa ferma (yhvina_cammino.py ne prende testa, busto, guanti e gonna per la camminata)']

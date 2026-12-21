@@ -2664,8 +2664,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const chi = [];
     for (const p of Z.pezzi) {
       if (p[0].indexOf("personaggi/") < 0) continue;      // Veronica e Yhvina (i mobili sono gia' nella mappa)
-      const im = IM.pezzi[p[0]];
-      chi.push([p[2], p[1], (q, x, y) => q.drawImage(im, x - p[3], y - p[4]), 0]);
+      const im = IM.pezzi[p[0]], an = IM.animati[p[0]];   // Yhvina in attesa: il fotogramma di adesso
+      const w = im.width, h = im.height;
+      chi.push([p[2], p[1], an && an.sempre
+        ? (q, x, y) => q.drawImage(an.img, fotogramma(an) * w, 0, w, h, x - p[3], y - p[4], w, h)
+        : (q, x, y) => q.drawImage(im, x - p[3], y - p[4]), 0]);
     }
     for (const w of CAMM) {
       const [im, f, x, y] = figuraCamm(w);
