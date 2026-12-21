@@ -63,7 +63,7 @@ LEI_FOGLI = [
 ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 'pozze', 'pianura', 'salita', 'cima',
         'palude_ingresso', 'palude_rane', 'palude_tartaruga', 'valle', 'arena', 'base_corridoio', 'base_proiezione',
         'base_combattimento', 'base_infermeria', 'base_degenza', 'base_corridoi', 'base_hall', 'base_sotto',
-        'base_ala_destra', 'base_svolta', 'base_porta_rossa', 'base_ala_sinistra']
+        'base_ala_destra', 'base_svolta', 'base_porta_rossa', 'base_ala_sinistra', 'base_stanza']
 TESSERA = 64                                           # le scene si salvano a tessere
 EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: restano fuori
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',

@@ -246,6 +246,8 @@ def passi(nome, ost):
 
 
 def specchio(nome, mappa, tutte):
+    if not SPECCHIO[nome]:                       # pavimento chiaro (la stanza della protagonista): niente riflesso
+        return np.zeros((H, W), bool)
     bs.PAVIMENTO[nome] = SPECCHIO[nome]
     sp, _ = bs.specchio(nome, mappa)
     sp &= ~tutte
@@ -258,6 +260,8 @@ def scrivi(nome, mappa, prove=None, fonte='hall.py', nota_meta='Sotto il corrido
     sp = specchio(nome, mappa, tutte)
     Image.fromarray(mappa).save(os.path.join(ART, nome + '.png'))
     for suff, mk in (('_passi', ok), ('_specchio', sp), ('_prato', np.zeros((H, W), bool))):
+        if suff == '_specchio' and not sp.any():
+            continue
         im = np.zeros((H, W, 4), np.uint8)
         im[mk] = 255
         Image.fromarray(im).save(os.path.join(ART, nome + suff + '.png'))
@@ -271,8 +275,9 @@ def scrivi(nome, mappa, prove=None, fonte='hall.py', nota_meta='Sotto il corrido
             'stanze': [{'nome': NOMI_IT[nome], 'rett': [0, 0, W, H]}],
             'mappa': nome + '.png', 'scala': 1, 'pixel': 1, 'ingrandimento': 2,
             'pezzi': nome + '_pezzi.json', 'passi': nome + '_passi.png', 'prato': nome + '_prato.png',
-            'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'grotta': True,
-            'specchio': nome + '_specchio.png'}
+            'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'grotta': True}
+    if sp.any():
+        meta['specchio'] = nome + '_specchio.png'
     with open(os.path.join(ART, nome + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
     if prove:

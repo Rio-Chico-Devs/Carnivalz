@@ -137,15 +137,16 @@ def piano(x, y, v, giri=3):
     return A @ coef
 
 
-def liscia(mappe, file, sigma=4, soglia=3.0, netto=14):
+def liscia(mappe, file, sigma=4, soglia=3.0, netto=14, nomi=SCENE, piatte=0.0):
     """i pavimenti lucidi e le pareti sfumate: il ricalco le lascia a chiazze (le strisce di luce del disegno sono
     deboli, la sfumatura lenta). Ogni faccia chiusa dalle linee del disegno (fughe, bordi) prende il suo piano di
     luce (le fasce del tono vengono dritte) piu' quello che il disegno ha di diverso e netto (strisce, aloni,
     riflessi), sfumato poco e senza il fruscio sotto la soglia; poi ogni pixel il tono piu' vicino fra quelli che la
     faccia gia' usa. Le facce sono chiuse dai salti netti del ricalco (un vicino a distanza >= netto: fughe, bordi,
-oro, linee), cosi' le sfumature fra toni vicini si lisciano e le linee restano. L'occhio rosso resta com'e'."""
+oro, linee), cosi' le sfumature fra toni vicini si lisciano e le linee restano. L'occhio rosso resta com'e'.
+    Con piatte, una faccia la cui luce varia meno di piatte (L del piano) prende un tono solo."""
     out = []
-    for nome, m, f in zip(SCENE, mappe, file):
+    for nome, m, f in zip(nomi, mappe, file):
         L, _ = facce(np.asarray(Image.open(f).convert('RGB')))
         cols, inv = np.unique(m.reshape(-1, 3), axis=0, return_inverse=True)
         idx = inv.reshape(H, W)
@@ -166,11 +167,14 @@ oro, linee), cosi' le sfumature fra toni vicini si lisciano e le linee restano. 
         Lv = L.reshape(-1, 3).astype(np.float64)
         base = Lv.copy()
         grandi = []
+        lisce = set()
         for k in range(1, n):
             pix = ordine[confini[k]:confini[k + 1]]
             if len(pix) < 150:
                 continue
             base[pix] = piano((pix % W).astype(np.float64), (pix // W).astype(np.float64), Lv[pix])
+            if np.ptp(base[pix, 0]) < piatte:
+                lisce.add(len(grandi))
             grandi.append(pix)
         mk = libero.astype(np.float32)
         r = (Lv - base).reshape(H, W, 3).astype(np.float32) * mk[..., None]
@@ -181,10 +185,15 @@ oro, linee), cosi' le sfumature fra toni vicini si lisciano e le linee restano. 
         campo = base + r.reshape(-1, 3)
         nuovo = idx.reshape(-1).copy()
         cambiati = 0
-        for pix in grandi:
+        for i, pix in enumerate(grandi):
             uso = np.bincount(nuovo[pix], minlength=len(cols))
             cand = np.nonzero(uso >= max(20, 0.02 * len(pix)))[0]
             if len(cand) < 2:
+                continue
+            if i in lisce:
+                v = cand[bs.piu_vicino(campo[pix].mean(0, keepdims=True).astype(np.float32), tl[cand])]
+                cambiati += int((v != nuovo[pix]).sum())
+                nuovo[pix] = v
                 continue
             v = cand[bs.piu_vicino(campo[pix].astype(np.float32), tl[cand])]
             cambiati += int((v != nuovo[pix]).sum())
