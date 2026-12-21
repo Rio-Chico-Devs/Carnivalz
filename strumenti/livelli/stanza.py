@@ -3,18 +3,21 @@ protagonista, la porta fai uguale a quelle dei corridoi di acciaio col vetro ner
 entra dalla porta del corridoio a sinistra piu' vicina all'angolo).
 
 Uso: /usr/bin/python3 -I strumenti/livelli/stanza.py DISEGNO [anteprime] (il disegno non e' nel repo; 1 min), o
-stanza.py --passi [anteprime]: pezzi, passi e json dalla mappa gia' scritta (dopo aver importato ritocchi dell'editor).
+stanza.py --passi [anteprime]: pezzi, passi e json dalla mappa gia' scritta (dopo aver importato ritocchi dell'editor);
+--angolo [anteprime]: prima rifa' l'angolo in alto a sinistra del pavimento (angolo()) sulla mappa scritta.
 Prove: --cache DISEGNO CACHE.npz (solo il ricalco), poi --da-cache CACHE.npz DISEGNO [anteprime].
 
 Ricalco come le altre sale (base.ricalca); i colori vicini a quelli dei corridoi presi da loro (ali.aggancia). La porta
 in basso e' quella del corridoio (base_ala_sinistra, la piu' vicina all'angolo) pixel per pixel, alla sua misura, al
 posto di quella bianca del disegno; il tastierino accanto a lei come nel disegno; dove c'erano la porta bianca e il
-tastierino il pavimento, l'orlo dorato e il muro continuano (collina.spostamenti). Letto, panca, tavolo e sgabello sono
-pezzi (Lei ci passa dietro); il bagno dietro i vetri e' chiuso.
+tastierino il pavimento, l'orlo dorato e il muro continuano (collina.spostamenti). Letto, tavolo e sgabello sono
+pezzi (Lei ci passa dietro); il bagno dietro i vetri e' chiuso. v151 (Bru nell'editor): via la panca e il tastierino;
+l'angolo in alto a sinistra del pavimento piegato come quello destro (angolo()).
 """
 import json
 import os
 import sys
+from collections import Counter
 
 import cv2
 import numpy as np
@@ -42,6 +45,7 @@ W, H = round(DW * SCALA), round(DH * SCALA)
 bs.W = hl.W = ali.W = W
 bs.H = hl.H = ali.H = H
 GRUPPO = {'nomi': ('letto', 'panca'), 'ancora': (385, 265), 'scala': 0.6}
+VIA = ('panca',)               # v151, Bru l'ha tolta nell'editor: si toglie dal disegno ma non torna, non e' un pezzo
 
 
 def _s(v):
@@ -91,7 +95,7 @@ def _mobile(nome, riq, d):
     return hl.M(_r(riq), D=_s(d))
 
 
-MOBILI = {SCENA: {n: _mobile(n, *v) for n, v in MOBILI_D.items()}}
+MOBILI = {SCENA: {n: _mobile(n, *v) for n, v in MOBILI_D.items() if n not in VIA}}
 for _d, _h in ((NOMI_IT, hl.NOMI_IT), (SEMI, hl.SEMI), (VERSO, hl.VERSO), (PAVIMENTO, hl.PAVIMENTO),
                (SPECCHIO, hl.SPECCHIO), (COLONNE, hl.COLONNE), (CAMPIONI, hl.CAMPIONI), (MOBILI, hl.MOBILI)):
     _h.update(_d)
@@ -100,7 +104,7 @@ for _d, _h in ((NOMI_IT, hl.NOMI_IT), (SEMI, hl.SEMI), (VERSO, hl.VERSO), (PAVIM
 # sua misura, e dove va: centrata sulla porta bianca del disegno, col fondo dove il disegno ha il suo
 PORTA = {'da': 'base_ala_sinistra', 'riq': (764, 93, 854, 199), 'centro': _s(672), 'fondo': _s(718)}
 VECCHIA = _r((604, 574, 740, 722))           # la porta bianca del disegno col suo telaio
-TASTIERINO = _r((738, 628, 764, 667))        # il tastierino accanto, nel disegno a 5 px dalla porta
+TASTIERINO = _r((738, 628, 764, 667))        # il tastierino del disegno (v151: Bru l'ha tolto, non torna)
 STACCO = _s(5)
 FASCIA_Y = _s(664)                           # da qui in giu' l'orlo d'oro e il muro davanti: righe piatte
 SCURO = 330                                  # il contorno: somma dei canali sotto questa
@@ -437,9 +441,6 @@ def maschera_porta(mappa):
     X, Y = PORTA['centro'] - w // 2, PORTA['fondo'] - h + 1
     out = np.zeros((H, W), bool)
     out[Y:Y + h, X:X + w] = pa
-    ty0, ty1 = TASTIERINO[1], TASTIERINO[3]
-    kx = X + w + 2
-    out[ty0:ty1, kx:kx + 24] |= sagoma_scura(mappa[ty0:ty1, kx:kx + 24])
     return out
 
 
@@ -463,8 +464,6 @@ def porta(mappa):
     pp = m[y0:y1 + 1, x0:x1]
     pa = sagoma_scura(pp)
     tx0, ty0, tx1, ty1 = TASTIERINO
-    tp = mappa[ty0:ty1, tx0:tx1].copy()
-    ta = sagoma_scura(tp)
     # via la porta bianca e il tastierino: il pavimento, l'orlo e il muro continuano dal resto della fascia in basso
     colori, inv = np.unique(mappa.reshape(-1, 3), axis=0, return_inverse=True)
     q = inv.reshape(H, W)
@@ -489,9 +488,7 @@ def porta(mappa):
     h, w = pa.shape
     X, Y = PORTA['centro'] - w // 2, PORTA['fondo'] - h + 1
     out[Y:Y + h, X:X + w][pa] = pp[pa]
-    tx = X + w + STACCO - np.nonzero(ta.any(0))[0].min()
-    out[ty0:ty1, tx:tx + (tx1 - tx0)][ta] = tp[ta]
-    print('  porta del corridoio %dx%d in x %d-%d, y %d-%d; tastierino da x %d a %d' % (w, h, X, X + w, Y, Y + h, tx0, tx))
+    print('  porta del corridoio %dx%d in x %d-%d, y %d-%d' % (w, h, X, X + w, Y, Y + h))
     return out
 
 
@@ -559,7 +556,11 @@ def disegno(file):
     k = SCALA * GRUPPO['scala']
     X, Y = _g((bx0, by0))
     w, h = int(round((bx1 - bx0) * k)), int(round((by1 - by0) * k))
-    al = sil[by0:by1, bx0:bx1].astype(np.float32)
+    resta = np.zeros((DH, DW), bool)
+    for n, f in forme_d.items():
+        if n not in VIA:
+            resta |= f
+    al = resta[by0:by1, bx0:bx1].astype(np.float32)
     pm = D[by0:by1, bx0:bx1].astype(np.float32) * al[..., None]
     rid = lambda v: cv2.resize(v, (w, h), interpolation=cv2.INTER_AREA)
     al_r = rid(al)
@@ -568,6 +569,8 @@ def disegno(file):
     R[Y:Y + h, X:X + w] = np.clip(np.rint(pm_r + zona * (1 - al_r[..., None])), 0, 255).astype(np.uint8)
     forme = {}
     for n, f in forme_d.items():
+        if n in VIA:
+            continue
         fa = rid(f[by0:by1, bx0:bx1].astype(np.float32))
         mm = np.zeros((H, W), bool)
         mm[Y:Y + h, X:X + w] = fa > 0.2
@@ -584,7 +587,8 @@ def ombra(mappa, forme):
     toni = DEBUG['toni']
     sil = np.zeros((H, W), bool)
     for n in GRUPPO['nomi']:
-        sil |= forme[n]
+        if n in forme:
+            sil |= forme[n]
     k = hl.chiave(mappa)
     marmo_ = {f: k == hl.chiave(np.array(toni[f])) for f in toni}
     el = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
@@ -618,6 +622,38 @@ def ricalca(R, cache=None):
     return mappa
 
 
+def angolo(mappa):
+    """l'angolo in alto a sinistra del pavimento (Bru: "la linea deve essere uguale all'altro angolo"): la linea dorata
+    lungo il muro di fondo si piega a 2:1 come nell'angolo in alto a destra e con una curva disegnata a mano entra nella
+    linea del muro di sinistra; fra il piedistallo e la linea la fascia chiara, sotto il marmo; via i resti del vecchio
+    gradino. Il profilo della linea e' quello vicino all'angolo (x 158-163)"""
+    m = mappa.copy()
+    P = {y: Counter(map(tuple, m[y, 158:164].tolist())).most_common(1)[0][0] for y in range(186, 196)}
+    C = {'a': (242, 245, 238), 'd': (236, 231, 216), 'g': (222, 222, 216), 'x': (184, 173, 148), 't': P[188],
+         'y': P[189], 'm': P[190], 'G': P[191], 'k': P[192]}
+    lo = {189: 148, 190: 147, 191: 145, 192: 144, 193: 142, 194: 139, 195: 138, 196: 136, 197: 136}
+    for x in range(138, 158):                          # la piega 2:1: ogni colonna col profilo s righe piu' giu'
+        s = (159 - x) // 2
+        for y in range(189, 204):
+            if y in lo and x < lo[y]:
+                continue
+            pr = y - s
+            m[y, x] = (C['d'] if y <= 195 else C['g']) if pr < 188 else P[pr] if pr <= 193 else C['a']
+    curva = {196: (136, 'gg'), 197: (136, 'gg'), 198: (132, 'ggggggttyymmGGkkdd'), 199: (132, 'ggggttyymmGGkkdd'),
+             200: (132, 'gggtyymmGGkkdd'), 201: (132, 'ggtymmGGkkdd'), 202: (132, 'gtymGGkkdd'), 203: (132, 'gtyxGkdd')}
+    for y, (x0, t) in curva.items():
+        for j, ch in enumerate(t):
+            m[y, x0 + j] = C[ch]
+        if y >= 200:
+            for x in range(x0 + len(t), 150):
+                if int(m[y, x].sum()) < 720:
+                    m[y, x] = C['a']
+    for y in range(202, 207):                          # i resti del vecchio gradino nel marmo
+        if int(m[y, 142].sum()) < 700:
+            m[y, 142] = C['a']
+    return m
+
+
 def fai(mappa, dis, prove):
     R, prima, forme = dis
     FORME.clear()
@@ -628,6 +664,7 @@ def fai(mappa, dis, prove):
     mappa = ombra(mappa, forme)
     mappa = pulisci(mappa, forme)
     mappa = porta(mappa)
+    mappa = angolo(mappa)
     hl.scrivi(SCENA, np.ascontiguousarray(mappa), prove, FONTE, NOTA)
 
 
@@ -642,10 +679,16 @@ def main():
             os.makedirs(prove, exist_ok=True)
         fai(np.load(a[1])['arr_0'], disegno(a[2]), prove)
         return
+    if a[0] == '--angolo':
+        f = os.path.join(ART, SCENA + '.png')
+        Image.fromarray(angolo(np.asarray(Image.open(f).convert('RGB')))).save(f)
+        a = ['--passi'] + a[1:]
     if a[0] == '--passi':
         prove = a[1] if len(a) > 1 else None
         if prove:
             os.makedirs(prove, exist_ok=True)
+        FORME.clear()                                  # le sagome di letto (e panca) dai pezzi, prima che scrivi() li tolga
+        FORME.update(forme_dai_pezzi())
         hl.scrivi(SCENA, np.asarray(Image.open(os.path.join(ART, SCENA + '.png')).convert('RGB')), prove, FONTE, NOTA)
         return
     prove = a[1] if len(a) > 1 else None

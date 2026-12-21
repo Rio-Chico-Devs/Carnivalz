@@ -21,6 +21,7 @@ Scrive art/livelli/pezzi/personaggi/yhvina_giu.png e yhvina_su.png (12 fotogramm
 72) e yhvina_giu_ferma.png, yhvina_su_ferma.png.
 uso: /usr/bin/python3 strumenti/protagonisti/yhvina_cammino.py [cartella_anteprime]
 """
+import json
 import os
 import sys
 
@@ -40,6 +41,16 @@ LETTERE = {
     'h': (194, 97, 180), 'i': (181, 160, 195), 'j': (214, 163, 183), 'k': (204, 177, 222), 'l': (243, 233, 229),
     'm': (246, 240, 248),
 }
+
+
+def cambiato(c):
+    """il colore c come l'ha cambiato Bru nell'editor (strumenti/protagonisti/tavolozze.json, 'personaggi-yhvina')"""
+    f = os.path.join(QUI, 'tavolozze.json')
+    reg = json.load(open(f)).get('personaggi-yhvina', {}) if os.path.exists(f) else {}
+    for v in reg.values():
+        if tuple(v['originale']) == tuple(c):
+            return tuple(v['colore'])
+    return tuple(c)
 
 
 def segmenti(seg):
@@ -142,8 +153,10 @@ class Pezzi:
         self.P = np.unique(ferma[ok][:, :3], axis=0)
         lab = lambda c: cv2.cvtColor(np.asarray(c, np.uint8).reshape(1, -1, 3), cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(float)
         LP = lab(self.P)
-        # ogni lettera al colore piu' vicino della posa ferma (identico finche' Bru non cambia la tavolozza)
-        self.col = {k: tuple(int(v) for v in self.P[((LP - lab([c])[0]) ** 2).sum(1).argmin()]) for k, c in LETTERE.items()}
+        # ogni lettera al colore piu' vicino della posa ferma (identico finche' Bru non cambia la tavolozza); un colore
+        # cambiato nell'editor (tavolozze.json, ambito della posa ferma) passa al suo nuovo colore prima del confronto
+        self.col = {k: tuple(int(v) for v in self.P[((LP - lab([cambiato(c)])[0]) ** 2).sum(1).argmin()])
+                    for k, c in LETTERE.items()}
         inv = {}
         for k, c in self.col.items():
             inv.setdefault(c, k)

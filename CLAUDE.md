@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v150).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v151).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -259,6 +259,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   refills their old spot: the wall panel mirrored about `MURO_D['asse']`, the floor as flat marble. `ombra` draws their
   contact shadow in the marble band tones. Table and stool use fixed outlines (`SAGOME_D`; the small trace opens the
   light edge of the table top), and `pulisci` clears the sheen specks on their tops.
+  v151 (Bru in the editor: bench and keypad erased; "l'angolo in cima a sinistra va aggiustato per terra la linea deve
+  essere uguale all'altro angolo"): `VIA` = the bench (still cut out of the drawing, never pasted back, no piece), the
+  keypad not pasted nor in the door piece; `angolo()` bends the floor's gold line 2:1 at the top-left corner like the
+  bathroom's top-right corner (the back-wall line's own profile, a hand-drawn curve into the left-wall line, the cream
+  band between it and the pilaster). `--angolo` applies it to the written map, then `--passi` (which now loads the bed
+  outline from its piece before `hl.scrivi` empties the pieces folder). The editor tiles `base_stanza-2-2`/`2-3` hold
+  the fixed corner, so re-imports keep it.
 - Veronica and Yhvina (v138, Bru's sprites 24 and 25, not in the repo: "alte come la protagonista", Veronica "piu'
   muscoli", Yhvina "piu' slanciata"): `art/livelli/pezzi/personaggi/veronica.png` and `yhvina.png`, 40x74 like Lei,
   feet on row 72, 22-23 colours. Sampled on their fake-pixel grid (Veronica 18.15 px, Yhvina 11.3x11.7), colours
@@ -278,7 +285,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   ms 90, `giu_ferma`/`su_ferma`) and `CAMM`/`avanzaCamminatori`/`figuraCamm` in `modello.html`: down = front, up =
   back; at the ends she stands (the standing frame) 0.6 s, then turns; with Lei ahead she stands and after 0.8 s turns
   back; her feet block Lei (`suiPiedi` in `libero`); drawn by foot y and mirrored on the floor. Test: `provaErba.CAMM`.
-  Editor: "Yhvina cammina in giu'/su" and the two standing frames (124 entries).
+  Editor: "Yhvina cammina in giu'/su" and the two standing frames (124 entries). Colours Bru changes on the still
+  (`tavolozze.json`, `personaggi-yhvina`; v151: 3 of them) reach the walk: each letter goes through the registry first.
 - Degenza (v143, Bru's drawings 26 and 27, not in the repo: the ward after the infirmary, plus the objects split out
   "cosi da renderli riutilizzabili"): `/usr/bin/python3 -I strumenti/livelli/degenza.py STANZA ELEMENTI [preview_dir]`
   (75 s; `--passi`). Room and element sheet traced together (base.ricalca, one palette); each element is a reusable
@@ -453,7 +461,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
