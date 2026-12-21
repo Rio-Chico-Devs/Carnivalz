@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v146).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v147).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -236,17 +236,19 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   thigh +1, sock +1, arms and thighs 1 px wider with a bicep and a quad line, black glove outline made dark red.
   Yhvina: neck +1, torso +2, a long A-line skirt (16 rows) to the drawn hem and shoes. Veronica is placed by
   `PERSONAGGI` in base.py (combat room 1085,475) with an obstacle at her feet.
-- Yhvina walks (v145, Bru's sheets 30 back and 31 front, not in the repo: "possiamo provare questi frame di camminata
-  su e giu' per yhvina?"): `/usr/bin/python3 -I strumenti/protagonisti/yhvina_cammino.py FRONTE RETRO [preview_dir]`
-  (45 s) writes `pezzi/personaggi/yhvina_giu.png` and `yhvina_su.png` (4 frames 40x74, feet on row 72). Each figure is
-  sampled on its fake-pixel grid (front ~8.5, back ~7.4: irregular), mapped to the still's 23 colours; the front frames
-  get the still's head (rows 4-35), the back ones one shared head bobbing with the drawing, its hair moved to the
-  front tones (v146: the back sheet's hair is lighter, she changed colour turning round); speckles, unstable torso
-  pixels and the sheet's white halos cleaned. Their skirt is shorter than the still's (the drawing). In the page,
-  `CAMMINATORI` in costruisci.py (infirmary: x 745, y 300-600, 33 px/s, 150 ms) and `CAMM`/`avanzaCamminatori` in
-  `modello.html`: down = front, up = back; her feet block Lei (`suiPiedi` in `libero`); at the ends she turns, with
-  Lei ahead she stops and after 0.8 s turns back, boxed in she waits (no standing frame: the walk frame is held);
-  drawn by foot y and mirrored on the floor. Test: `provaErba.CAMM`.
+- Yhvina walks (v147, Bru: "non va bene non rende come la protagonista ... aggiustare con i frame mancanti?"; v145-146
+  were their sheets 30 back and 31 front traced 1:1, 4 frames): `/usr/bin/python3 strumenti/protagonisti/yhvina_cammino.py
+  [preview_dir]` (1 s, no drawing input) builds the walk from the still `pezzi/personaggi/yhvina.png` (head, torso,
+  gloves, skirt) at Lei's quality: `yhvina_giu.png` / `yhvina_su.png`, 12 frames 40x74 at 90 ms (feet on row 72),
+  plus `yhvina_giu_ferma.png` / `yhvina_su_ferma.png`. The cycle follows their front keys, reordered (their 4 swapped
+  the arms every frame): step, knee up (key 2), other step (key 4), the mirrored knee up they lacked, in-betweens; 1 px
+  bob and hem sway; the skirt as short as in their sheets (hem row 62), knees through its front. The back view is drawn
+  by hand in the script (`TESTA_D`, `BUSTO_D`: their back sheet was too rough): the trailing sole kicks up, the forward
+  glove hides behind the body. In the page, `CAMMINATORI` in costruisci.py (infirmary: x 745, y 300-600, 33 px/s, n 12,
+  ms 90, `giu_ferma`/`su_ferma`) and `CAMM`/`avanzaCamminatori`/`figuraCamm` in `modello.html`: down = front, up =
+  back; at the ends she stands (the standing frame) 0.6 s, then turns; with Lei ahead she stands and after 0.8 s turns
+  back; her feet block Lei (`suiPiedi` in `libero`); drawn by foot y and mirrored on the floor. Test: `provaErba.CAMM`.
+  Editor: "Yhvina cammina in giu'/su" and the two standing frames (124 entries).
 - Degenza (v143, Bru's drawings 26 and 27, not in the repo: the ward after the infirmary, plus the objects split out
   "cosi da renderli riutilizzabili"): `/usr/bin/python3 -I strumenti/livelli/degenza.py STANZA ELEMENTI [preview_dir]`
   (75 s; `--passi`). Room and element sheet traced together (base.ricalca, one palette); each element is a reusable
@@ -302,7 +304,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Pixel editor (Bru: "mi dai uno strumento per metterci mano io ai pixel? con i colori della palette?", then "puoi
   farmi editare tutti i frame?", then "devo poter editare anche gli altri oggetti che attualmente abbiamo a
   disposizione"): artifact "Pixel: Lei e gli oggetti" https://claude.ai/artifact/3nWxP98uKnMdinSQD7fjZq (slug
-  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since v145 it holds 122 entries (`catalogo()` in editor_pixel.py), with
+  168d3512-0e18-4c41-8a1b-8efe0c1d9068). Since v147 it holds 124 entries (`catalogo()` in editor_pixel.py), with
   Veronica, Yhvina, her two walk strips and the 24 scenes (Bru: "mettimi anche le scene da poter editare"):
   the 14 Lei sheets the demo uses, every zone piece and animated strip (creatures, flying stones, piante138, rocks,
   crystals, potions, meteor) and the 6 meadow flowers (7 bends each); not the code-made effects (lake lights and waves,
@@ -421,7 +423,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

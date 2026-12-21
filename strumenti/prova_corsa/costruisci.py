@@ -150,7 +150,9 @@ COLLEGAMENTI = {
 # (strumenti/protagonisti/yhvina_cammino.py), vel in px/s, ms per fotogramma; i piedi sono un ostacolo per Lei
 CAMMINATORI = {
     'base_infermeria': [{'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/personaggi/yhvina_su.png',
-                         'n': 4, 'x': 745, 'y0': 300, 'y1': 600, 'vel': 33, 'ms': 150}],
+                         'giu_ferma': 'pezzi/personaggi/yhvina_giu_ferma.png',
+                         'su_ferma': 'pezzi/personaggi/yhvina_su_ferma.png',
+                         'n': 12, 'x': 745, 'y0': 300, 'y1': 600, 'vel': 33, 'ms': 90}],
 }
 
 
@@ -202,7 +204,7 @@ def zona(nome):
         'camminatori': CAMMINATORI.get(nome, []),
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
-                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su')})}
+                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma')})}
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
     if nome == 'ruscello':

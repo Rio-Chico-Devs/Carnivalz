@@ -1,17 +1,25 @@
-"""La camminata di Yhvina, verso il basso (di fronte) e verso l'alto (di spalle), dai due fogli di Bru (disegni 30 e
-31, non nel repo): 4 figure per foglio su una griglia di pixel finti (di fronte passo ~8.5, di spalle ~7.3).
+"""La camminata di Yhvina come quella di Lei: 12 fotogrammi verso il basso (di fronte) e 12 verso l'alto (di spalle),
+piu' una posa ferma per verso.
 
-Ogni figura: passo e fase della griglia per varianza minima dentro le celle, poi la fase fine a blocchi di 6x6 celle;
-ogni cella la mediana del suo centro; lo sfondo e' il quasi bianco collegato al bordo (la pelliccia e la pelle chiara
-restano). I colori sono i 23 della posa ferma (`yhvina.png`, Lab con la tinta pesata 1.6), i piedi sulla riga 72 di
-un fotogramma 40x74 come Lei. Di fronte la testa e' quella della posa ferma (righe 4-35: il viso non cambia mai); di
-spalle una sola testa per i quattro (il colore piu' frequente delle quattro teste allineate), coi capelli nei toni
-di quelli di fronte. Poi via i pixel
-isolati, il busto reso stabile fra i fotogrammi (stesso materiale -> il colore piu' frequente) e gli aloni chiari
-sul contorno (il bianco del foglio rimasto attaccato).
+Bru (fogli 30 e 31, non nel repo) aveva disegnato 4 pose per verso; il ricalco (v145) era sporco e a scatti ("non
+rende come la protagonista ... riusciresti ad aggiustare con i fotogrammi mancanti?"). Ora ogni fotogramma e'
+composto da pezzi puliti, nelle pose dei disegni:
+- di fronte: testa, busto, maniche, guanti e gonna della posa ferma (`yhvina.png`, ritoccata da Bru), la gonna
+  accorciata di 8 righe ripetute fino all'orlo dei disegni (riga 62); gambe e scarpe disegnate qui (stinco di 5 toni
+  di pelle, scarpa col cinturino e il collo del piede rosa). Il ginocchio che avanza spinge la gonna e ne esce
+  davanti, come nei disegni.
+- di spalle: testa e busto disegnati qui a pixel (la sagoma della testa e' quella di fronte specchiata, i capelli a
+  ciocche col riflesso sulla corona, il fermaglio a sinistra e la ciocca lunga a destra come nel foglio di spalle;
+  la pelliccia passa dietro le spalle, la cintura scura), gonna e guanti quelli della posa ferma. Il piede che resta
+  indietro si alza verso di noi e mostra la suola, davanti all'orlo.
+Il ciclo: passo destro (fotogramma 1), ginocchio sinistro su (5), passo sinistro (7), ginocchio destro su (11); le
+braccia opposte alle gambe (il guanto in avanti sale fino al petto), il corpo sale di 1 pixel nel passaggio, l'orlo
+ondeggia di 1 pixel verso la gamba che avanza. Le lettere dei pezzi disegnati sono i colori della posa ferma (il piu'
+vicino, se Bru ne cambia uno).
 
-Scrive art/livelli/pezzi/personaggi/yhvina_giu.png e yhvina_su.png (4 fotogrammi 40x74 in fila).
-uso: /usr/bin/python3 -I strumenti/protagonisti/yhvina_cammino.py FRONTE RETRO [cartella_anteprime]
+Scrive art/livelli/pezzi/personaggi/yhvina_giu.png e yhvina_su.png (12 fotogrammi 40x74 in fila, piedi sulla riga
+72) e yhvina_giu_ferma.png, yhvina_su_ferma.png.
+uso: /usr/bin/python3 strumenti/protagonisti/yhvina_cammino.py [cartella_anteprime]
 """
 import os
 import sys
@@ -23,313 +31,272 @@ from PIL import Image
 QUI = os.path.dirname(os.path.abspath(__file__))
 PERS = os.path.join(QUI, '..', '..', 'art', 'livelli', 'pezzi', 'personaggi')
 W, H, PIEDI = 40, 74, 72
-TESTA = (4, 36)                 # righe della testa della posa ferma (di fronte)
-PASSO = {'giu': (8.3, 8.7), 'su': (7.33, 7.41)}   # di spalle la griglia e' irregolare: ~0.866 di quella di fronte (le altezze delle figure)
-PESO = np.array([1, 1.6, 1.6], np.float32)
+
+# le lettere dei pezzi disegnati: i 23 colori della posa ferma (dal piu' scuro)
+LETTERE = {
+    '0': (1, 1, 9), '1': (2, 6, 18), '2': (15, 3, 23), '3': (11, 17, 28), '4': (29, 5, 44), '5': (14, 28, 42),
+    '6': (38, 16, 48), '7': (33, 36, 48), '8': (47, 54, 67), '9': (86, 28, 56), 'a': (71, 36, 81), 'b': (75, 54, 88),
+    'c': (114, 38, 111), 'd': (100, 90, 108), 'e': (148, 83, 125), 'f': (225, 55, 149), 'g': (181, 121, 150),
+    'h': (194, 97, 180), 'i': (181, 160, 195), 'j': (214, 163, 183), 'k': (204, 177, 222), 'l': (243, 233, 229),
+    'm': (246, 240, 248),
+}
 
 
-def figure(foglio):
-    """i riquadri delle 4 figure: colonne con qualcosa di non bianco, piu' 8 px di margine"""
-    a = np.asarray(foglio).astype(int)
-    pieno = a.min(-1) < 225
-    col = pieno.any(0)
-    out, x = [], 0
-    while x < len(col):
-        if col[x]:
-            x0 = x
-            while x < len(col) and col[x]:
-                x += 1
-            if x - x0 > 20:
-                r = np.nonzero(pieno[:, x0:x].any(1))[0]
-                out.append((max(x0 - 8, 0), max(r.min() - 8, 0), min(x + 8, a.shape[1]), min(r.max() + 9, a.shape[0])))
-        else:
-            x += 1
-    assert len(out) == 4, out
-    return out
+def segmenti(seg):
+    t = np.full((H, W), '.', '<U1')
+    for y, x, s in seg:
+        for i, c in enumerate(s):
+            if c != '.':
+                t[y, x + i] = c
+    return t
 
 
-def campiona(foglio, box, passi):
-    A = np.asarray(foglio.crop(box)).astype(np.float64)
-    h, w = A.shape[:2]
-    I1 = np.zeros((h + 1, w + 1, 3)); I1[1:, 1:] = A.cumsum(0).cumsum(1)
-    I2 = np.zeros((h + 1, w + 1, 3)); I2[1:, 1:] = (A ** 2).cumsum(0).cumsum(1)
-
-    def costo(p, fx, fy, i0=0, i1=None, j0=0, j1=None):
-        nx, ny = int((w - fx) // p), int((h - fy) // p)
-        i1 = nx if i1 is None else min(i1, nx)
-        j1 = ny if j1 is None else min(j1, ny)
-        ii, jj = np.arange(i0, i1), np.arange(j0, j1)
-        if not len(ii) or not len(jj):
-            return 1e9
-        xa = np.clip(np.round(fx + ii * p + 1).astype(int), 0, w); xb = np.clip(np.round(fx + (ii + 1) * p - 1).astype(int), 0, w)
-        ya = np.clip(np.round(fy + jj * p + 1).astype(int), 0, h); yb = np.clip(np.round(fy + (jj + 1) * p - 1).astype(int), 0, h)
-        Ya, Xa = np.meshgrid(ya, xa, indexing='ij'); Yb, Xb = np.meshgrid(yb, xb, indexing='ij')
-        n = ((Yb - Ya) * (Xb - Xa))[..., None].astype(float)
-        ok = n[..., 0] > 0
-        s1 = I1[Yb, Xb] - I1[Ya, Xb] - I1[Yb, Xa] + I1[Ya, Xa]
-        s2 = I2[Yb, Xb] - I2[Ya, Xb] - I2[Yb, Xa] + I2[Ya, Xa]
-        n = np.maximum(n, 1)
-        m = s1 / n
-        v = (s2 / n - m ** 2).sum(-1)
-        pieno = ok & (m.min(-1) < 230)
-        return v[pieno].mean() if pieno.any() else 1e9
-
-    best = None
-    for p in np.arange(passi[0], passi[1] + 1e-9, 0.02):
-        for fx in np.arange(0, p, 0.5):
-            for fy in np.arange(0, p, 0.5):
-                c = costo(p, fx, fy)
-                if best is None or c < best[0]:
-                    best = (c, p, fx, fy)
-    _, P, FX, FY = best
-    for fx in np.arange(FX - 0.5, FX + 0.51, 0.1):
-        for fy in np.arange(FY - 0.5, FY + 0.51, 0.1):
-            c = costo(P, fx % P, fy % P)
-            if c < best[0]:
-                best = (c, P, fx % P, fy % P)
-    _, P, FX, FY = best
-    nx, ny = int((w - FX) // P), int((h - FY) // P)
-    o = np.zeros((ny, nx, 4), np.uint8)
-    B = 6
-    for bj in range(0, ny, B):
-        for bi in range(0, nx, B):
-            mb = None
-            for dx in np.arange(-2, 2.01, 0.25):
-                for dy in np.arange(-2, 2.01, 0.25):
-                    c = costo(P, FX + dx, FY + dy, i0=bi, i1=bi + B, j0=bj, j1=bj + B)
-                    if mb is None or c < mb[0]:
-                        mb = (c, dx, dy)
-            _, dx, dy = mb
-            for j in range(bj, min(bj + B, ny)):
-                for i in range(bi, min(bi + B, nx)):
-                    xa, xb = int(round(FX + dx + i * P + 1.5)), int(round(FX + dx + (i + 1) * P - 1.5))
-                    ya, yb = int(round(FY + dy + j * P + 1.5)), int(round(FY + dy + (j + 1) * P - 1.5))
-                    xa, ya = max(xa, 0), max(ya, 0)
-                    if xb <= xa or yb <= ya:
-                        continue
-                    o[j, i, :3] = np.median(A[ya:yb, xa:xb].reshape(-1, 3), axis=0)
-                    o[j, i, 3] = 255
-    quasi = (o[..., :3].min(-1) >= 236) | (o[..., 3] == 0)
-    n, et = cv2.connectedComponents(quasi.astype(np.uint8), connectivity=4)
-    bordo = set(et[0].tolist()) | set(et[-1].tolist()) | set(et[:, 0].tolist()) | set(et[:, -1].tolist())
-    bordo.discard(0)
-    o[np.isin(et, list(bordo)) & quasi] = 0
-    ys, xs = np.nonzero(o[..., 3])
-    return o[ys.min():ys.max() + 1, xs.min():xs.max() + 1], P
+def schizzo(*righe):
+    g = np.full((len(righe), max(len(r) for r in righe)), '.', '<U1')
+    for y, r in enumerate(righe):
+        for x, c in enumerate(r):
+            g[y, x] = c
+    return g
 
 
-class Tavolozza:
+# --- di spalle: testa e busto (righe 4-46)
+S7 = lambda n: '7' * n
+TESTA_D = segmenti([
+    (4, 13, '1' * 11),
+    (5, 11, '11' + S7(11) + '11'),
+    (6, 9, '11' + S7(15) + '11'),
+    (7, 8, '1' + S7(19) + '1'),
+    (8, 7, '17dd' + S7(18) + '1'),
+    (9, 6, '17ddd7dd' + S7(16) + '1'),
+    (10, 5, '17dd7ddd7ddd77d' + S7(10) + '1'),
+    (11, 5, 'a1d7ddd7ddd7ddd7dd' + S7(8) + '1'),
+    (12, 4, 'ah17d77d777d777d777d' + S7(7) + '1'),
+    (13, 4, 'af1' + S7(24) + '31'),
+    (14, 4, 'af1' + S7(24) + '31'),
+    (15, 4, 'af1' + S7(25) + '31'),
+    (16, 4, 'ah1' + S7(25) + '31'),
+    (17, 4, 'aa1' + '7777' + '1' + '7777' + '1' + '7777' + '1' + '7777' + '1' + '77777' + '31'),
+    (18, 4, '1' + '777777' + '1' + '7777' + '1' + '7777' + '1' + '7777' + '1' + '77777' + '31'),
+    (19, 4, '177' + '1' + '777' + '1' + '7777' + '1' + '7777' + '1' + '7777' + '1' + '77777' + '31'),
+    (20, 4, '177' + '1' + '777' + '1' + '7777' + '1' + '7777' + '1' + '7777' + '1' + '77777' + '31'),
+    (21, 4, '177' + '1' + '777' + '1' + '7777' + '1' + '7777' + '1' + '7777' + '1' + '777' + '1' + '7' + '31'),
+    (22, 4, '173' + '1' + '773' + '1' + '7773' + '1' + '7773' + '1' + '7773' + '1' + '773' + '1' + '7' + '31'),
+    (23, 4, '133' + '1' + '733' + '1' + '7733' + '1' + '7733' + '1' + '7733' + '1' + '733' + '1' + '31'),
+    (24, 4, '133' + '1' + '333' + '1' + '7333' + '1' + '7333' + '1' + '7333' + '1' + '733' + '1' + '31'),
+    (25, 4, '133' + '1' + '333' + '1' + '3333' + '1' + '3333' + '1' + '3333' + '1' + '333' + '1' + '31'),
+    (26, 4, '113' + '1' + '131' + '1' + '1331' + '1' + '1331' + '1' + '1331' + '1' + '131' + '1' + '31'),
+    (27, 5, '1'), (27, 9, '1'), (27, 13, '113311331133'), (27, 28, '11371'),
+    (28, 15, '11311311'), (28, 29, '1371'),
+    (29, 16, 'gjjjjg'), (29, 29, '1371'),
+    (30, 16, 'jllllj'), (30, 29, '1371'),
+    (31, 16, 'gllllg'), (31, 29, '131'),
+    (32, 16, '0111110'), (32, 29, '131'),
+])
+BUSTO_D = segmenti([
+    (33, 13, '9jllllllllllj9'),
+    (34, 9, 'bmm9j' + 'l' * 12 + 'j9mmb'),
+    (35, 8, 'b' + 'm' * 5 + 'j' + 'l' * 10 + 'j' + 'm' * 5 + 'b'),
+    (36, 7, 'b' + 'm' * 7 + 'j' + 'l' * 8 + 'j' + 'm' * 7 + 'b'),
+    (37, 7, 'b' + 'm' * 8 + 'j' * 8 + 'm' * 8 + 'b'),
+    (38, 7, 'b' + 'm' * 22 + 'kib'),
+    (39, 8, 'bk' + 'm' * 19 + 'kib'),
+    (40, 8, '26ai' + 'k' * 16 + 'ia62'),
+    (41, 7, '1aaa6' + '6' * 16 + '6aaa1'),
+    (42, 7, '1aaa6' + 'a' * 14 + '66' + '6aaa1'),
+    (43, 7, '1aaa6' + '2' * 16 + '6aaa1'),
+    (44, 7, '0a6aa6' + 'a' * 13 + '66aa6a1'),
+    (45, 10, 'a66' + 'a' * 12 + '6' + '066a'),
+    (46, 11, '662' + 'a' * 8 + '666' + '2' + '166'),
+    (33, 29, '131'), (34, 29, '11'),              # la ciocca destra sopra la pelliccia
+])
+
+# --- gambe e scarpe (lo stinco a 5 toni: bordo in luce, chiaro, chiaro, ombra, bordo)
+STINCO = 'glljg'
+SCARPE = {
+    'appoggio': schizzo('00000.', '0gjj0.', '088551', '015510', '.0000.'),   # di fronte, a terra: cinturino, collo del piede, punta
+    'alzata': schizzo('00000', '0gjj0', '05510', '.000.'),                   # di fronte, sollevata o dietro
+    'tallone': schizzo('00000', '05510', '01110', '.000.'),                  # di spalle, il tallone
+    'suola': schizzo('00000', '01110', '08770', '07770', '.000.'),           # di spalle, alzata dietro: la suola verso di noi
+}
+XA, XB = 14, 21           # colonna sinistra dello stinco delle due gambe (A a sinistra di chi guarda)
+
+# per fotogramma (12): sobbalzo, ondeggio dell'orlo, guanto A (dx verso il centro, dy)
+SOB = [0, 0, -1, -1, -1, 0, 0, 0, -1, -1, -1, 0]
+OND = [1, 1, 0, -1, -1, -1, -1, -1, 0, 1, 1, 1]
+GUA = [(2, -5), (2, -4), (1, -2), (0, 0), (-1, -1), (-1, -2), (-1, -2), (-1, -2), (-1, -1), (0, 0), (1, -2), (2, -4)]
+# gamba B per fotogramma (A = B sei fotogrammi dopo): riga della suola, scarpa, ginocchio fuori dalla gonna (righe;
+# di spalle: 1 = il piede alzato davanti all'orlo)
+FRONTE = [(72, 'appoggio', 3), (72, 'appoggio', 2), (72, 'appoggio', 0), (72, 'appoggio', 0), (72, 'appoggio', 0),
+          (72, 'appoggio', 0), (68, 'alzata', 0), (67, 'alzata', 0), (67, 'alzata', 0), (69, 'alzata', 2),
+          (70, 'alzata', 4), (71, 'appoggio', 4)]
+RETRO = [(72, 'tallone', 0), (72, 'tallone', 0), (72, 'tallone', 0), (72, 'suola', 0), (69, 'suola', 1), (67, 'suola', 1),
+         (66, 'suola', 1), (67, 'tallone', 0), (68, 'tallone', 0), (70, 'tallone', 0), (72, 'tallone', 0), (72, 'tallone', 0)]
+FERMA = {False: (72, 'appoggio', 0), True: (72, 'tallone', 0)}
+
+
+class Pezzi:
+    """la posa ferma in lettere e i suoi pezzi: busto, guanti, gonna accorciata"""
+
     def __init__(self, ferma):
         ok = ferma[..., 3] > 0
         self.P = np.unique(ferma[ok][:, :3], axis=0)
-        self.L = self.lab(self.P)
-        self.lum = self.P.astype(int).sum(1)
-        self.fam = np.array([self.famiglia(c) for c in self.P])
-        self.ferma = np.full((H, W), -1, int)
-        self.ferma[ok] = [np.where((self.P == c).all(1))[0][0] for c in ferma[ok][:, :3]]
-
-    @staticmethod
-    def lab(c):
-        c = np.ascontiguousarray(np.asarray(c).reshape(1, -1, 3), dtype=np.uint8)
-        return cv2.cvtColor(c, cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(np.float32) * PESO
-
-    @staticmethod
-    def famiglia(c):
-        """0 neri (capelli, guanti, scarpe), 1 viola (vestito), 2 bianchi e lilla (pelliccia), 3 pelle, 4 rosa"""
-        r, g, b = (int(v) for v in c)
-        if r + g + b < 160:
-            return 0
-        if r > 200 and g < 120:
-            return 4
-        if r > 200 and g > 200:
-            return 2 if b > 235 else 3
-        if r > 200 and g > 140 and r > b:
-            return 3
-        if b > r and g > 140:
-            return 2
-        return 1
-
-    def indici(self, rgba):
-        o = np.full(rgba.shape[:2], -1, int)
-        m = rgba[..., 3] > 0
-        o[m] = ((self.lab(rgba[m][:, :3])[:, None] - self.L[None]) ** 2).sum(-1).argmin(1)
-        return o
-
-    def rgba(self, t):
-        o = np.zeros((H, W, 4), np.uint8)
-        m = t >= 0
-        o[m, :3] = self.P[t[m]]
-        o[m, 3] = 255
-        return o
-
-    def dist(self, a, b):
-        return float(np.sqrt(((self.L[a] - self.L[b]) ** 2).sum()))
-
-
-def tela(idx, ox, oy):
-    t = np.full((H, W), -1, int)
-    h, w = idx.shape
-    ys, xs = np.mgrid[0:h, 0:w]
-    Y, X = ys + oy, xs + ox
-    m = (Y >= 0) & (Y < H) & (X >= 0) & (X < W)
-    t[Y[m], X[m]] = idx[m]
-    return t
-
-
-def allinea(idx, rif, righe, oxs, dys):
-    h = idx.shape[0]
-    best = None
-    for ox in oxs:
-        for dy in dys:
-            t = tela(idx, ox, PIEDI - (h - 1) + dy)
-            a, b = t[righe[0]:righe[1]], rif[righe[0]:righe[1]]
-            m = (a >= 0) | (b >= 0)
-            c = (a[m] != b[m]).mean() if m.any() else 1
-            if best is None or c < best[0]:
-                best = (c, ox, dy)
-    return best
-
-
-def pulisci(tv, t, giri=3, soglia=45, minimo=2):
-    """un pixel con meno di `minimo` vicini del suo colore prende il colore piu' frequente intorno (se e' vicino)"""
-    t = t.copy()
-    for _ in range(giri):
-        n = t.copy()
-        for y in range(1, H - 1):
-            for x in range(1, W - 1):
-                v = t[y, x]
-                if v < 0:
-                    continue
-                q = [t[y + a, x + b] for a in (-1, 0, 1) for b in (-1, 0, 1) if (a or b) and t[y + a, x + b] >= 0]
-                if not q or q.count(v) >= minimo:
-                    continue
-                vals, cnt = np.unique(q, return_counts=True)
-                m = vals[cnt.argmax()]
-                if cnt.max() >= 3 and tv.dist(v, m) < soglia:
-                    n[y, x] = m
-        t = n
-    return t
-
-
-def aloni(tv, t, giri=2):
-    """sul contorno, un pixel molto piu' chiaro dei suoi vicini e' il bianco del foglio: fuori se e' quasi staccato,
-    se no il colore piu' frequente intorno"""
-    t = t.copy()
-    for _ in range(giri):
-        n = t.copy()
-        for y in range(H):
+        lab = lambda c: cv2.cvtColor(np.asarray(c, np.uint8).reshape(1, -1, 3), cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(float)
+        LP = lab(self.P)
+        # ogni lettera al colore piu' vicino della posa ferma (identico finche' Bru non cambia la tavolozza)
+        self.col = {k: tuple(int(v) for v in self.P[((LP - lab([c])[0]) ** 2).sum(1).argmin()]) for k, c in LETTERE.items()}
+        inv = {}
+        for k, c in self.col.items():
+            inv.setdefault(c, k)
+        F = np.full((H, W), '.', '<U1')
+        for y, x in zip(*np.nonzero(ok)):
+            c = tuple(int(v) for v in ferma[y, x, :3])
+            F[y, x] = inv.get(c) or min(inv.items(), key=lambda kv: sum((a - b) ** 2 for a, b in zip(kv[0], c)))[1]
+        guanto = set('01578i')
+        self.GA = np.full((H, W), '.', '<U1')
+        self.GB = np.full((H, W), '.', '<U1')
+        for y in range(45, 55):
             for x in range(W):
-                v = t[y, x]
-                if v < 0:
-                    continue
-                q8 = [t[y + a, x + b] if 0 <= y + a < H and 0 <= x + b < W else -1
-                      for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
-                q4 = [t[y + a, x + b] if 0 <= y + a < H and 0 <= x + b < W else -1
-                      for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1))]
-                if -1 not in q4:
-                    continue
-                pieni = [u for u in q8 if u >= 0]
-                if not pieni:
-                    n[y, x] = -1
-                    continue
-                if tv.fam[v] not in (2, 3) or tv.lum[v] - np.median(tv.lum[pieni]) < 150:
-                    continue
-                vuoti = q8.count(-1)
-                if vuoti >= 5:
-                    n[y, x] = -1
-                else:
-                    vals, cnt = np.unique(pieni, return_counts=True)
-                    n[y, x] = vals[cnt.argmax()]
-        t = n
+                if F[y, x] in guanto:
+                    if x <= 11:
+                        self.GA[y, x] = F[y, x]
+                    elif x >= 28:
+                        self.GB[y, x] = F[y, x]
+        g = (self.GA != '.') | (self.GB != '.')
+        self.busto = F.copy()
+        self.busto[47:] = '.'
+        self.busto[g] = '.'
+        gonna = F.copy()
+        gonna[:47] = '.'
+        gonna[g] = '.'
+        gonna[71:] = '.'
+        # 8 righe ripetute in meno (il tratto dritto della gonna): l'orlo dei disegni, alla riga 62
+        righe = [y for y in range(47, 71) if y not in {54, 56, 58, 59, 60, 62, 64, 66}]
+        self.gonna = np.full((H, W), '.', '<U1')
+        for i, y in enumerate(righe):
+            self.gonna[47 + i] = gonna[y]
+        self.orlo = 47 + len(righe) - 1
+
+
+def incolla(t, s, dx=0, dy=0):
+    for y, x in zip(*np.nonzero(s != '.')):
+        if 0 <= y + dy < H and 0 <= x + dx < W:
+            t[y + dy, x + dx] = s[y, x]
+
+
+def posa(t, s, x0, y0):
+    for y, x in zip(*np.nonzero(s != '.')):
+        if 0 <= y0 + y < H and 0 <= x0 + x < W:
+            t[y0 + y, x0 + x] = s[y, x]
+
+
+def stinco(t, x0, y0, y1):
+    for y in range(max(0, y0), y1):
+        for i, c in enumerate(STINCO):
+            t[y, x0 + i] = c
+
+
+def apertura(t, x0, orlo, h):
+    """il ginocchio che spinge la gonna davanti: la gamba sopra l'orlo per h righe (la cima arrotondata), il bordo
+    della stoffa intorno nel tono piu' scuro"""
+    for k in range(h):
+        y = orlo - k
+        cima = k == h - 1
+        for i, c in enumerate(STINCO):
+            if not (cima and i in (0, 4)):
+                t[y, x0 + i] = 'j' if (cima and i == 3) else c
+        for xx in (x0 - 1, x0 + 5):
+            if t[y, xx] != '.':
+                t[y, xx] = '2'
+    for xx in range(x0, x0 + 5):
+        if t[orlo - h, xx] != '.':
+            t[orlo - h, xx] = '2'
+
+
+def fotogramma(pz, retro, f=None):
+    """f None = la posa ferma"""
+    t = np.full((H, W), '.', '<U1')
+    tab = RETRO if retro else FRONTE
+    if f is None:
+        dy, ond, ga, gb = 0, 0, (0, 0), (0, 0)
+        gambe = [(XA, FERMA[retro]), (XB, FERMA[retro])]
+    else:
+        dy, ond, ga, gb = SOB[f], OND[f], GUA[f], GUA[(f + 6) % 12]
+        gambe = [(XA, tab[(f + 6) % 12]), (XB, tab[f])]
+    orlo = pz.orlo + dy
+    # gambe sotto la gonna (la piu' lontana prima)
+    for x0, (yp, tipo, h) in sorted(gambe, key=lambda g: g[1][0]):
+        if retro and h:
+            continue
+        s = SCARPE[tipo]
+        stinco(t, x0, 50, yp - s.shape[0] + 1)
+        posa(t, s, x0, yp - s.shape[0] + 1)
+    # la gonna, l'orlo che ondeggia (0 alla vita, 1 pixel in fondo); di spalle senza l'ombra della gemma
+    g = np.full((H, W), '.', '<U1')
+    for y in range(47, pz.orlo + 1):
+        s = round(ond * max(0, y - 53) / (pz.orlo - 53))
+        for x in range(W):
+            c = pz.gonna[y, x]
+            if c != '.' and 0 <= x + s < W:
+                g[y, x + s] = 'a' if (retro and y <= 48 and c == '1') else c
+    incolla(t, g, 0, dy)
+    for x0, (yp, tipo, h) in gambe:
+        if retro and h:          # il piede alzato dietro: davanti all'orlo, col polpaccio sotto la gonna
+            s = SCARPE[tipo]
+            stinco(t, x0, orlo - 1, yp - s.shape[0] + 1)
+            posa(t, s, x0, yp - s.shape[0] + 1)
+        elif h:
+            apertura(t, x0, orlo, h)
+    if not retro:
+        incolla(t, pz.busto, 0, dy)
+        incolla(t, pz.GA, ga[0], ga[1] + dy)
+        incolla(t, pz.GB, -gb[0], gb[1] + dy)
+        return t
+    incolla(t, BUSTO_D, 0, dy)
+    incolla(t, TESTA_D, 0, dy)
+    # di spalle: il guanto che va avanti finisce dentro e dietro il busto, quello che va indietro sale verso di noi
+    sopra = t.copy()
+    for G, (dx, dyy), verso in ((pz.GA, ga, 1), (pz.GB, gb, -1)):
+        v = np.full((H, W), '.', '<U1')
+        if dx > 0:
+            incolla(v, G, verso * (dx + 1), dyy - 1 + dy)
+            m = (v != '.') & (sopra == '.')
+        else:
+            incolla(v, G, verso * dx, dyy + dy)
+            m = v != '.'
+        t[m] = v[m]
     return t
 
 
-def stabile(tv, frames, r0, r1):
-    """dove i quattro fotogrammi hanno lo stesso materiale, il colore piu' frequente fra loro"""
-    F = np.array(frames)
-    for y in range(r0, r1):
-        for x in range(W):
-            v = F[:, y, x]
-            if (v < 0).any():
-                continue
-            f = tv.fam[v]
-            if (f != f[0]).any():
-                continue
-            vals, cnt = np.unique(v, return_counts=True)
-            if cnt.max() >= 2:
-                F[:, y, x] = vals[cnt.argmax()]
-    return list(F)
+def rgba(pz, t):
+    o = np.zeros((H, W, 4), np.uint8)
+    for y, x in zip(*np.nonzero(t != '.')):
+        o[y, x, :3] = pz.col[t[y, x]]
+        o[y, x, 3] = 255
+    return o
 
 
 def main():
-    fronte, retro = sys.argv[1], sys.argv[2]
-    prev = sys.argv[3] if len(sys.argv) > 3 else None
-    tv = Tavolozza(np.asarray(Image.open(os.path.join(PERS, 'yhvina.png')).convert('RGBA')))
-    fogli = {'giu': Image.open(fronte).convert('RGB'), 'su': Image.open(retro).convert('RGB')}
-    grezzi = {}
-    for k, f in fogli.items():
-        grezzi[k] = []
-        for box in figure(f):
-            o, p = campiona(f, box, PASSO[k])
-            grezzi[k].append(tv.indici(o))
-            print(k, 'riquadro', box, 'passo %.2f' % p, 'figura %dx%d' % (o.shape[1], o.shape[0]))
-    # di fronte: la testa della posa ferma
-    giu = []
-    for i, idx in enumerate(grezzi['giu']):
-        c, ox, _ = allinea(idx, tv.ferma, TESTA, range(-2, 12), (0,))
-        t = tela(idx, ox, PIEDI - (idx.shape[0] - 1))
-        t[TESTA[0]:TESTA[1]] = tv.ferma[TESTA[0]:TESTA[1]]
-        giu.append(pulisci(tv, t))
-        print('giu', i + 1, 'x', ox, 'testa diversa dalla posa ferma %.0f%%' % (100 * c))
-    giu = stabile(tv, giu, TESTA[1], 50)
-    giu = [aloni(tv, pulisci(tv, t, giri=1)) for t in giu]
-    for t in giu:
-        t[TESTA[0]:TESTA[1]] = tv.ferma[TESTA[0]:TESTA[1]]
-    # di spalle: il primo centrato come la testa della posa ferma, gli altri allineati sul primo, una testa sola
-    cs = np.nonzero((tv.ferma[8:28] >= 0).any(0))[0]
-    i0 = grezzi['su'][0]
-    ci = np.nonzero((i0[4:24] >= 0).any(0))[0]
-    ox0 = int(round((cs.min() + cs.max()) / 2 - (ci.min() + ci.max()) / 2))
-    su = [tela(i0, ox0, PIEDI - (i0.shape[0] - 1))]
-    teste, alzo = [su[0]], [0]
-    for i, idx in enumerate(grezzi['su'][1:]):
-        c, ox, dy = allinea(idx, su[0], (4, 32), range(ox0 - 4, ox0 + 5), (-2, -1, 0, 1, 2))
-        su.append(tela(idx, ox, PIEDI - (idx.shape[0] - 1)))           # i piedi sulla riga 72
-        teste.append(tela(idx, ox, PIEDI - (idx.shape[0] - 1) + dy))   # la testa allineata sul primo
-        alzo.append(-dy)
-        print('su', i + 2, 'x', ox, 'testa %+d' % -dy, 'diversa dal primo %.0f%%' % (100 * c))
-    F = np.array(teste)
-    testa = np.full((34, W), -1, int)
-    for y in range(34):
-        for x in range(W):
-            vals, cnt = np.unique(F[:, y, x], return_counts=True)
-            testa[y, x] = vals[cnt.argmax()]
-    for t, a in zip(su, alzo):      # la stessa testa, all'altezza della sua (il saliscendi del disegno)
-        y0 = max(0, a)
-        t[y0:34 + a] = testa[y0 - a:34]
-    su = stabile(tv, [pulisci(tv, t) for t in su], 34, 50)
-    su = [aloni(tv, pulisci(tv, t, giri=1)) for t in su]
-    # i capelli di spalle nei toni di quelli di fronte: nel foglio di spalle sono piu' chiari (mediana 42,44,58 contro
-    # 32,32,48) e verrebbero un gradino sopra (la base 47,54,67 invece di 33,36,48): girandosi cambierebbero colore
-    idx = {tuple(int(v) for v in c): i for i, c in enumerate(tv.P)}
-    for da, a in (((47, 54, 67), (33, 36, 48)), ((14, 28, 42), (2, 6, 18))):
-        for t in su:
-            t[:40][t[:40] == idx[da]] = idx[a]
-    for k, fr in (('giu', giu), ('su', su)):
-        for t in fr:
-            assert (t[PIEDI] >= 0).any() and not (t[PIEDI + 1:] >= 0).any(), k
-        Image.fromarray(np.concatenate([tv.rgba(t) for t in fr], axis=1)).save(os.path.join(PERS, 'yhvina_%s.png' % k))
-        print(k, 'colori', len(np.unique(np.concatenate([t[t >= 0] for t in fr]))))
+    prev = sys.argv[1] if len(sys.argv) > 1 else None
+    pz = Pezzi(np.asarray(Image.open(os.path.join(PERS, 'yhvina.png')).convert('RGBA')))
+    uscite = {}
+    for k, retro in (('giu', False), ('su', True)):
+        fr = [rgba(pz, fotogramma(pz, retro, f)) for f in range(12)]
+        ferma = rgba(pz, fotogramma(pz, retro))
+        for a in fr + [ferma]:
+            assert a[PIEDI, :, 3].any() and not a[PIEDI + 1:, :, 3].any(), k
+        Image.fromarray(np.concatenate(fr, axis=1)).save(os.path.join(PERS, 'yhvina_%s.png' % k))
+        Image.fromarray(ferma).save(os.path.join(PERS, 'yhvina_%s_ferma.png' % k))
+        uscite[k] = (fr, ferma)
+        colori = {tuple(c) for a in fr + [ferma] for c in a[a[..., 3] > 0][:, :3].tolist()}
+        print(k, '12 fotogrammi + ferma, colori', len(colori))
     if prev:
         os.makedirs(prev, exist_ok=True)
-        z = 6
-        o = Image.new('RGBA', (5 * (W * z + 10), 2 * H * z + 10), (60, 62, 70, 255))
-        ferma = Image.fromarray(tv.rgba(tv.ferma)).resize((W * z, H * z), Image.NEAREST)
-        for r, fr in enumerate((giu, su)):
-            o.alpha_composite(ferma, (0, r * (H * z + 10)))
-            for i, t in enumerate(fr):
-                o.alpha_composite(Image.fromarray(tv.rgba(t)).resize((W * z, H * z), Image.NEAREST),
-                                  ((i + 1) * (W * z + 10), r * (H * z + 10)))
+        z = 5
+        o = Image.new('RGBA', (13 * (W * z + 8), 2 * H * z + 8), (60, 62, 70, 255))
+        for r, k in enumerate(('giu', 'su')):
+            fr, ferma = uscite[k]
+            for i, a in enumerate([ferma] + fr):
+                o.alpha_composite(Image.fromarray(a).resize((W * z, H * z), Image.NEAREST), (i * (W * z + 8), r * (H * z + 8)))
         o.convert('RGB').save(os.path.join(prev, 'yhvina_cammino.png'))
 
 

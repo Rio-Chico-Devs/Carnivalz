@@ -69,6 +69,7 @@ GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del
           'Oggetti', 'Scene']
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
         'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
+        'yhvina_giu_ferma': 'Yhvina ferma di fronte (nella camminata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (nella camminata)',
         'capsula_crio': 'Capsula criogenica', 'capsula_medica': 'Capsula medica (anche quelle a specchio)',
         'capsula_vuota': 'Capsula medica senza monitor', 'carrello_teli': 'Carrello coi teli',
         'carrello_teli_degenza': 'Carrello coi teli (degenza)', 'carrello_flaconi': 'Carrello coi flaconi',
@@ -194,18 +195,21 @@ def catalogo():
     for f in liberi:
         usi[f] = ['da riusare: ancora in nessuna stanza']
     # i personaggi che non stanno fermi in una stanza: Yhvina cammina nell'infermeria (CAMMINATORI in costruisci.py),
-    # i suoi fogli di 4 fotogrammi 40x74 e la posa ferma (la sua testa e' quella dei fotogrammi di fronte)
+    # i suoi fogli di 12 fotogrammi 40x74, le pose ferme della camminata e la posa ferma da cui sono fatti
     for n in sorted(os.listdir(os.path.join(LIV, 'pezzi', 'personaggi'))):
         f = 'pezzi/personaggi/' + n
         if not n.endswith('.png') or f in fermi:
             continue
         w = Image.open(os.path.join(LIV, f)).size[0]
         if w > 40:
-            animati[f] = {'file': f, 'n': w // 40, 'ms': 150}
+            animati[f] = {'file': f, 'n': w // 40, 'ms': 90}
             usi[f] = ["L'infermeria (cammina)"]
+        elif n.endswith('_ferma.png'):
+            fermi.add(f)
+            usi[f] = ["L'infermeria (quando si ferma e si gira)"]
         else:
             fermi.add(f)
-            usi[f] = ['la posa ferma (yhvina_cammino.py ne prende la testa per i fotogrammi di fronte)']
+            usi[f] = ['la posa ferma (yhvina_cammino.py ne prende testa, busto, guanti e gonna per la camminata)']
     for f in sorted(fermi) + sorted(animati) + liberi:
         w, h = Image.open(os.path.join(LIV, f)).size
         a = animati.get(f)

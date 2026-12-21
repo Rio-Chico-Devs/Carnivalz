@@ -607,9 +607,11 @@ kbd {
     return true;
   }
   // ---------------------------------------------------------------- chi cammina da solo
-  // Bru (disegni 30 e 31): "possiamo provare questi frame di camminata su e giu' per yhvina?". Yhvina va avanti e
-  // indietro nell'infermeria (CAMMINATORI in costruisci.py): verso il basso di fronte, verso l'alto di spalle, 4
-  // fotogrammi; i suoi piedi sono un ostacolo per Lei (come i personaggi fermi), e se Lei le sbarra la strada si gira
+  // Bru (disegni 30 e 31): "possiamo provare questi frame di camminata su e giu' per yhvina?", poi "non rende come la
+  // protagonista ... riusciresti ad aggiustare con i frame mancanti?". Yhvina va avanti e indietro nell'infermeria
+  // (CAMMINATORI in costruisci.py, yhvina_cammino.py): verso il basso di fronte, verso l'alto di spalle, 12
+  // fotogrammi; i suoi piedi sono un ostacolo per Lei (come i personaggi fermi). In fondo al tratto si ferma (la posa
+  // ferma) e poi si gira; se Lei le sbarra la strada si ferma e dopo un attimo torna indietro
   const CAMM = [];
   function camminatori() {
     CAMM.length = 0;
@@ -628,16 +630,17 @@ kbd {
       const blocca = (y) => !leiNascosta() && ANGOLI.some(([ax, ay]) => piediDi(w, y, lei.x + ax, lei.y + ay));
       const ny = w.y + w.dir * passo;
       if (ny >= c.y0 && ny <= c.y1 && !blocca(ny)) { w.y = ny; w.t += dt * 1000; w.ferma = 0; continue; }
-      // in fondo al tratto si gira subito; con Lei davanti si ferma e dopo un attimo torna indietro; se anche dietro
-      // c'e' Lei (16 px), resta ferma
+      // in fondo al tratto si ferma 0.6 s e si gira; con Lei davanti si ferma e dopo 0.8 s torna indietro; se anche
+      // dietro c'e' Lei (16 px), resta ferma. Ripartendo, il passo comincia dal primo fotogramma
       w.ferma = (w.ferma || 0) + dt;
       const fondo = ny < c.y0 || ny > c.y1, dietro = Math.max(c.y0, Math.min(c.y1, w.y - w.dir * 16));
-      if ((fondo || w.ferma > 0.8) && !blocca(dietro)) { w.dir = -w.dir; w.ferma = 0; }
+      if (w.ferma > (fondo ? 0.6 : 0.8) && !blocca(dietro)) { w.dir = -w.dir; w.ferma = 0; w.t = 0; }
     }
   }
   function figuraCamm(w) {
-    // il foglio (di fronte se scende, di spalle se sale), il fotogramma, il piede intero
+    // il foglio (di fronte se scende, di spalle se sale), il fotogramma, il piede intero; ferma: la posa ferma
     const c = w.c;
+    if (w.ferma > 0 && c.giu_ferma) return [IM.pezzi[w.dir > 0 ? c.giu_ferma : c.su_ferma], 0, Math.round(w.x), Math.round(w.y)];
     return [IM.pezzi[w.dir > 0 ? c.giu : c.su], Math.floor(w.t / c.ms) % c.n, Math.round(w.x), Math.round(w.y)];
   }
   function scivola(x, y, avx, avy, lx, ly, max) {
