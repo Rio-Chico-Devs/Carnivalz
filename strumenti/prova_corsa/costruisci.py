@@ -135,7 +135,23 @@ COLLEGAMENTI = {
     # basso scende alla hall; dalla hall l'arco torna su ai corridoi e il tubo (l'ascensore) scende alla hall di sotto
     'base_corridoi': [{'rett': [628, 198, 717, 206], 'zona': 'base_corridoio', 'entrata': [672, 538], 'verso': [0, -1]},
                       {'rett': [607, 748, 736, 756], 'zona': 'base_hall', 'entrata': [[632, 712], 214],
-                       'verso': [0, 1]}],
+                       'verso': [0, 1]},
+                      # ai lati (strumenti/livelli/ali.py): a destra il corridoio dritto, la svolta e su la porta rossa;
+                      # a sinistra il corridoio col gradino (il suo capo sinistro per ora e' chiuso)
+                      {'rett': [0, 320, 10, 440], 'zona': 'base_ala_sinistra', 'entrata': [1324, [330, 434, 207, 290]],
+                       'verso': [-1, 0]},
+                      {'rett': [1334, 320, 1344, 440], 'zona': 'base_ala_destra', 'entrata': [20, [330, 497]],
+                       'verso': [1, 0]}],
+    'base_ala_destra': [{'rett': [0, 320, 10, 505], 'zona': 'base_corridoi', 'entrata': [1324, [330, 434]],
+                         'verso': [-1, 0]},
+                        {'rett': [1334, 320, 1344, 505], 'zona': 'base_svolta', 'entrata': [20, [330, 497]],
+                         'verso': [1, 0]}],
+    'base_svolta': [{'rett': [0, 320, 10, 505], 'zona': 'base_ala_destra', 'entrata': [1324, [330, 497]],
+                     'verso': [-1, 0]},
+                    {'rett': [1005, 0, 1176, 10], 'zona': 'base_porta_rossa', 'entrata': [673, 740], 'verso': [0, -1]}],
+    'base_porta_rossa': [{'rett': [520, 748, 828, 756], 'zona': 'base_svolta', 'entrata': [1091, 20], 'verso': [0, 1]}],
+    'base_ala_sinistra': [{'rett': [1334, 195, 1344, 300], 'zona': 'base_corridoi', 'entrata': [20, [207, 290, 330, 434]],
+                           'verso': [1, 0]}],
     'base_hall': [{'rett': [628, 100, 717, 112], 'zona': 'base_corridoi', 'entrata': [[632, 712], 740], 'verso': [0, -1]},
                   {'rett': [992, 350, 1029, 364], 'zona': 'base_sotto', 'entrata': [1010, 394], 'verso': [0, 1], 'fermo': True}],
     'base_sotto': [{'rett': [992, 350, 1029, 364], 'zona': 'base_hall', 'entrata': [1010, 394], 'verso': [0, 1], 'fermo': True}],
@@ -146,8 +162,9 @@ COLLEGAMENTI = {
 }
 
 # chi cammina da solo (Bru, disegni 30 e 31: "possiamo provare questi frame di camminata su e giu' per yhvina?"):
-# avanti e indietro sulla colonna x fra y0 e y1 (il piede), i fogli di 4 fotogrammi 40x74 col piede sulla riga 72
-# (strumenti/protagonisti/yhvina_cammino.py), vel in px/s, ms per fotogramma; i piedi sono un ostacolo per Lei
+# avanti e indietro sulla colonna x fra y0 e y1 (il piede), i fogli di 12 fotogrammi 40x74 col piede sulla riga 72 e
+# le pose ferme (strumenti/protagonisti/yhvina_cammino.py), vel in px/s, ms per fotogramma; i piedi sono un ostacolo
+# per Lei
 CAMMINATORI = {
     'base_infermeria': [{'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/personaggi/yhvina_su.png',
                          'giu_ferma': 'pezzi/personaggi/yhvina_giu_ferma.png',

@@ -3005,8 +3005,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (TRANS.fase === "esce" && TRANS.t >= BUIO) {
       const u = TRANS.u;
       // la x e la y: la stessa di Lei, o fissa, o la sua tenuta dentro [da, a] (dove l'altra zona ha il passaggio;
-      // la y per le uscite di lato, fra le pozze, la pianura e la salita)
-      const tieni = (e, v) => e === null ? v : Array.isArray(e) ? Math.max(e[0], Math.min(e[1], v)) : e;
+      // la y per le uscite di lato, fra le pozze, la pianura e la salita), o [da, a, da2, a2]: portata in proporzione
+      // da [da, a] di qui a [da2, a2] di la' (i corridoi della base coi pavimenti ad altezze diverse)
+      const tieni = (e, v) => e === null ? v : !Array.isArray(e) ? e : e.length === 4
+        ? e[2] + (e[3] - e[2]) * Math.max(0, Math.min(1, (v - e[0]) / (e[1] - e[0])))
+        : Math.max(e[0], Math.min(e[1], v));
       entraZona(u.zona, tieni(u.entrata[0], lei.x), tieni(u.entrata[1], lei.y), u.verso);
       if (u.fermo) for (const k of premuti()) ATTENDI.add(k);
       TRANS.fase = "entra"; TRANS.t = 0;

@@ -1,0 +1,39 @@
+{
+ "nome": "Il corridoio a sinistra",
+ "partenza": [
+  300,
+  530
+ ],
+ "verso": [
+  0,
+  1
+ ],
+ "_nota": "Ai lati dei corridoi di Edge III headquarters: ricalcata dal disegno di Bru da strumenti/livelli/ali.py.",
+ "stanze": [
+  {
+   "nome": "Il corridoio a sinistra",
+   "rett": [
+    0,
+    0,
+    1344,
+    756
+   ]
+  }
+ ],
+ "mappa": "base_ala_sinistra.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_ala_sinistra_pezzi.json",
+ "passi": "base_ala_sinistra_passi.png",
+ "prato": "base_ala_sinistra_prato.png",
+ "fiori": "base_ala_sinistra_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1344,
+  756
+ ],
+ "grotta": true,
+ "specchio": "base_ala_sinistra_specchio.png"
+}

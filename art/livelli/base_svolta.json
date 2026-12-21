@@ -1,0 +1,39 @@
+{
+ "nome": "La svolta",
+ "partenza": [
+  300,
+  420
+ ],
+ "verso": [
+  0,
+  1
+ ],
+ "_nota": "Ai lati dei corridoi di Edge III headquarters: ricalcata dal disegno di Bru da strumenti/livelli/ali.py.",
+ "stanze": [
+  {
+   "nome": "La svolta",
+   "rett": [
+    0,
+    0,
+    1344,
+    756
+   ]
+  }
+ ],
+ "mappa": "base_svolta.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_svolta_pezzi.json",
+ "passi": "base_svolta_passi.png",
+ "prato": "base_svolta_prato.png",
+ "fiori": "base_svolta_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1344,
+  756
+ ],
+ "grotta": true,
+ "specchio": "base_svolta_specchio.png"
+}

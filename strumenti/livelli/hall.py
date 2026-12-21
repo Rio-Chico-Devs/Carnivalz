@@ -60,7 +60,8 @@ SPECCHIO = {
                     (86, 655)]],
 }
 # i piedi delle colonne sul muro di fondo
-COLONNE = [[172, 318, 206, 338], [427, 318, 461, 338], [884, 318, 919, 338], [1139, 318, 1176, 338]]
+_COL = [[172, 318, 206, 338], [427, 318, 461, 338], [884, 318, 919, 338], [1139, 318, 1176, 338]]
+COLONNE = {n: _COL for n in SCENE}
 
 # dove il pavimento e' libero: i suoi colori non sono dei mobili
 CAMPIONI = {
@@ -225,7 +226,7 @@ def passi(nome, ost):
     m = Image.new('L', (W, H), 0)
     d = ImageDraw.Draw(m)
     bs.figure(d, PAVIMENTO[nome], 255)
-    bs.figure(d, COLONNE, 0)
+    bs.figure(d, COLONNE.get(nome, []), 0)
     ok = (np.asarray(m) > 0) & ~ost
     lib = np.ones_like(ok)
     for dx, dy in bs.pz.ANGOLI:
@@ -251,7 +252,7 @@ def specchio(nome, mappa, tutte):
     return sp
 
 
-def scrivi(nome, mappa, prove=None):
+def scrivi(nome, mappa, prove=None, fonte='hall.py', nota_meta='Sotto il corridoio di Edge III headquarters'):
     pezzi, ost, tutte = pezzi_scena(nome, mappa)
     ok = passi(nome, ost)
     sp = specchio(nome, mappa, tutte)
@@ -260,14 +261,13 @@ def scrivi(nome, mappa, prove=None):
         im = np.zeros((H, W, 4), np.uint8)
         im[mk] = 255
         Image.fromarray(im).save(os.path.join(ART, nome + suff + '.png'))
-    nota = 'Scritto da strumenti/livelli/hall.py: non toccare a mano.'
+    nota = 'Scritto da strumenti/livelli/%s: non toccare a mano.' % fonte
     with open(os.path.join(ART, nome + '_fiori.json'), 'w') as f:
         json.dump({'_nota': nota, 'fiori': []}, f)
     with open(os.path.join(ART, nome + '_pezzi.json'), 'w') as f:
         json.dump({'_nota': nota, 'pezzi': pezzi}, f)
     meta = {'nome': NOMI_IT[nome], 'partenza': list(SEMI[nome][0]), 'verso': VERSO[nome],
-            '_nota': 'Sotto il corridoio di Edge III headquarters: ricalcata dal disegno di Bru da '
-                     'strumenti/livelli/hall.py.',
+            '_nota': '%s: ricalcata dal disegno di Bru da strumenti/livelli/%s.' % (nota_meta, fonte),
             'stanze': [{'nome': NOMI_IT[nome], 'rett': [0, 0, W, H]}],
             'mappa': nome + '.png', 'scala': 1, 'pixel': 1, 'ingrandimento': 2,
             'pezzi': nome + '_pezzi.json', 'passi': nome + '_passi.png', 'prato': nome + '_prato.png',
