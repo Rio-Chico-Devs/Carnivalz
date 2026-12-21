@@ -1,8 +1,8 @@
 {
  "nome": "La stanza della protagonista",
  "partenza": [
-  672,
-  560
+  484,
+  403
  ],
  "verso": [
   0,
@@ -15,8 +15,8 @@
    "rett": [
     0,
     0,
-    1344,
-    756
+    968,
+    544
    ]
   }
  ],
@@ -31,8 +31,8 @@
  "limiti": [
   0,
   0,
-  1344,
-  756
+  968,
+  544
  ],
  "grotta": true
 }

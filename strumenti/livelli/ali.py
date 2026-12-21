@@ -147,7 +147,7 @@ oro, linee), cosi' le sfumature fra toni vicini si lisciano e le linee restano. 
     Con piatte, una faccia la cui luce varia meno di piatte (L del piano) prende un tono solo."""
     out = []
     for nome, m, f in zip(nomi, mappe, file):
-        L, _ = facce(np.asarray(Image.open(f).convert('RGB')))
+        L, _ = facce(f if isinstance(f, np.ndarray) else np.asarray(Image.open(f).convert('RGB')))
         cols, inv = np.unique(m.reshape(-1, 3), axis=0, return_inverse=True)
         idx = inv.reshape(H, W)
         tl = bs.lab(cols[None])[0]

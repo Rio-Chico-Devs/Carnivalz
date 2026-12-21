@@ -12,6 +12,7 @@ posto di quella bianca del disegno; il tastierino accanto a lei come nel disegno
 tastierino il pavimento, l'orlo dorato e il muro continuano (collina.spostamenti). Letto, panca, tavolo e sgabello sono
 pezzi (Lei ci passa dietro); il bagno dietro i vetri e' chiuso.
 """
+import json
 import os
 import sys
 
@@ -26,45 +27,91 @@ import ali  # noqa: E402
 import collina  # noqa: E402
 
 ART = bs.ART
-W, H = bs.W, bs.H
 SCENA = 'base_stanza'
 FONTE = 'stanza.py'
 NOTA = 'La stanza della protagonista in Edge III headquarters'
+# le proporzioni (Bru: "si dobbiamo aggiustare le proporzioni"): il disegno e' a circa 1,4 volte i corridoi (la porta
+# bianca 126x140 contro 88x105, i muri alti 195 contro 132), cosi' tutto va a 0,72 e la mappa e' il disegno intero a
+# quella scala, 968x544 (la stanza e il nero attorno; nella pagina le bande attorno come per la cima). Le misure qui
+# sotto sono prese sul disegno (1344x756) e portate sulla mappa da _s, _p, _r. Letto e panca restavano grandi per Lei
+# (il piano del letto a 43 px, la panca a 37): vanno ancora a 0,6 attorno all'angolo del letto sul muro (_g), il
+# letto all'altezza della cintura di Lei, la panca del ginocchio.
+SCALA = 0.72
+DW, DH = 1344, 756
+W, H = round(DW * SCALA), round(DH * SCALA)
+bs.W = hl.W = ali.W = W
+bs.H = hl.H = ali.H = H
+GRUPPO = {'nomi': ('letto', 'panca'), 'ancora': (385, 265), 'scala': 0.6}
+
+
+def _s(v):
+    return int(round(v * SCALA))
+
+
+def _p(p):
+    return (_s(p[0]), _s(p[1]))
+
+
+def _r(r):
+    return tuple(_s(v) for v in r)
+
+
+def _gd(p):
+    """un punto di letto e panca, rimpicciolito attorno all'ancora (ancora sul disegno)"""
+    (ax, ay), k = GRUPPO['ancora'], GRUPPO['scala']
+    return (ax + (p[0] - ax) * k, ay + (p[1] - ay) * k)
+
+
+def _g(p):
+    return _p(_gd(p))
+
+
 NOMI_IT = {SCENA: 'La stanza della protagonista'}
-SEMI = {SCENA: [(672, 560)]}
+SEMI = {SCENA: [_p((672, 560))]}
 VERSO = {SCENA: [0, 1]}
 # i piedi di Lei: il marmo fino al piede del muro di fondo, 16 px dai muri di lato (in prospettiva), non nel bagno
 # (dietro i vetri); in basso fino all'orlo dorato, e davanti alla porta un passo di piu' (l'uscita)
-PAVIMENTO = {SCENA: [[(218, 270), (840, 270), (862, 448), (1197, 448), (1252, 665), (95, 665)],
-                     [(638, 660), (706, 660), (706, 688), (638, 688)]]}
+PAVIMENTO = {SCENA: [[_p(q) for q in poli] for poli in (
+    [(218, 270), (840, 270), (862, 448), (1197, 448), (1252, 665), (95, 665)],
+    [(638, 660), (706, 660), (706, 688), (638, 688)])]}
 SPECCHIO = {SCENA: []}                       # il marmo bianco non e' il pavimento nero che riflette
 COLONNE = {SCENA: []}
-CAMPIONI = {SCENA: [(560, 290, 830, 440), (420, 480, 600, 640), (760, 470, 1180, 650), (170, 400, 330, 500)]}
-MOBILI = {SCENA: {
-    'letto': hl.M((214, 194, 500, 414), D=155),
-    'panca': hl.M((398, 360, 532, 464), D=100),
-    'tavolo': hl.M((250, 553, 348, 652), D=40),
-    'sgabello': hl.M((198, 574, 243, 641), D=20),
-    # la porta d'acciaio e il tastierino stanno nel muro davanti: coprono Lei quando ci passa dietro
-    'porta': hl.M((620, 600, 750, 722), D=0),
-}}
+CAMPIONI = {SCENA: [_r(r) for r in ((560, 290, 830, 440), (420, 480, 600, 640), (760, 470, 1180, 650),
+                                     (170, 400, 330, 500))]}
+# i mobili sul disegno (riquadro, righe d'appoggio); la porta d'acciaio e il tastierino stanno nel muro davanti:
+# coprono Lei quando ci passa dietro
+MOBILI_D = {'letto': ((214, 194, 500, 414), 155), 'panca': ((398, 360, 532, 464), 100),
+            'tavolo': ((250, 553, 348, 652), 40), 'sgabello': ((198, 574, 243, 641), 20),
+            'porta': ((620, 600, 750, 722), 0)}
+
+
+def _mobile(nome, riq, d):
+    if nome in GRUPPO['nomi']:
+        return hl.M(_g(riq[:2]) + _g(riq[2:]), D=_s(d * GRUPPO['scala']))
+    return hl.M(_r(riq), D=_s(d))
+
+
+MOBILI = {SCENA: {n: _mobile(n, *v) for n, v in MOBILI_D.items()}}
 for _d, _h in ((NOMI_IT, hl.NOMI_IT), (SEMI, hl.SEMI), (VERSO, hl.VERSO), (PAVIMENTO, hl.PAVIMENTO),
                (SPECCHIO, hl.SPECCHIO), (COLONNE, hl.COLONNE), (CAMPIONI, hl.CAMPIONI), (MOBILI, hl.MOBILI)):
     _h.update(_d)
 
-# la porta del corridoio (il riquadro fino al telaio; il tastierino del corridoio resta fuori) e dove va: centrata
-# sulla porta bianca del disegno, col fondo dove il disegno ha il suo
-PORTA = {'da': 'base_ala_sinistra', 'riq': (764, 93, 854, 199), 'centro': 672, 'fondo': 718}
-VECCHIA = (604, 574, 740, 722)               # la porta bianca del disegno col suo telaio
-TASTIERINO = (738, 628, 764, 667)            # il tastierino accanto, nel disegno a 5 px dalla porta
-STACCO = 5
-FASCIA_Y = 664                               # da qui in giu' l'orlo d'oro e il muro davanti: righe piatte
+# la porta del corridoio (il riquadro fino al telaio, sul corridoio; il tastierino del corridoio resta fuori), alla
+# sua misura, e dove va: centrata sulla porta bianca del disegno, col fondo dove il disegno ha il suo
+PORTA = {'da': 'base_ala_sinistra', 'riq': (764, 93, 854, 199), 'centro': _s(672), 'fondo': _s(718)}
+VECCHIA = _r((604, 574, 740, 722))           # la porta bianca del disegno col suo telaio
+TASTIERINO = _r((738, 628, 764, 667))        # il tastierino accanto, nel disegno a 5 px dalla porta
+STACCO = _s(5)
+FASCIA_Y = _s(664)                           # da qui in giu' l'orlo d'oro e il muro davanti: righe piatte
 SCURO = 330                                  # il contorno: somma dei canali sotto questa
 
 
 # il marmo: dove le venature si ridisegnano (il pavimento della stanza e del bagno, senza mobili, bagno, porta)
-MARMO = [(205, 262), (1185, 262), (1268, 667), (77, 667)]
-NO_MARMO = [(845, 90, 1240, 446)]
+MARMO_D = [(205, 262), (1185, 262), (1268, 667), (77, 667)]
+# il pannello del muro di fondo dietro il letto: l'asse fra i suoi due pilastri e il filo dorato sul pavimento
+MURO_D = {'asse': 353, 'filo': 276}
+MARMO = [_p(q) for q in MARMO_D]
+NO_MARMO = [_r((845, 90, 1240, 446))]
 
 
 def marmo():
@@ -101,17 +148,18 @@ def perfetta(v):
 
 
 # le strisce di luce della finestra sinistra sul pavimento: barre chiare e barre d'ombra inclinate
-STRISCE = {'riq': (130, 330, 340, 530), 'righe': (400, 490), 'pendenze': (-0.40, -0.10), 'y0': 350}
-VENA = (7, 6, 12, 18, 4, 14)    # nucleo del black-hat; soglia debole, forte, scura; pixel forti per tenerla; minimi
+STRISCE = {'riq': _r((130, 330, 340, 530)), 'righe': (_s(400), _s(490)), 'pendenze': (-0.40, -0.10), 'y0': _s(350)}
+VENA = (5, 6, 12, 18, 4, 10)    # nucleo del black-hat; soglia debole, forte, scura; pixel forti per tenerla; minimi
 # il riflesso della finestra di fondo sul marmo: la cornice piu' chiara e il vetro piu' scuro, rettangoli netti
-RIFLESSO = {'area': (540, 262, 820, 346), 'cornice': (572, 266, 779, 334), 'vetro': (575, 297, 776, 323)}
+RIFLESSO = {k: _r(v) for k, v in {'area': (540, 262, 820, 346), 'cornice': (572, 266, 779, 334),
+                                    'vetro': (575, 297, 776, 323)}.items()}
 FASCE = (9, 17)                 # di quanto la luce del marmo cala per le due fasce d'ombra
 LISCIA = (7.0, 8.0)             # le pareti: il fruscio sotto 7 va via, una faccia con meno di 8 di luce e' piatta
 DEBUG = {}
 
 
-def poligono(pt):
-    m = Image.new('L', (W, H), 0)
+def poligono(pt, w=None, h=None):
+    m = Image.new('L', (w or W, h or H), 0)
     ImageDraw.Draw(m).polygon(pt, fill=255)
     return np.asarray(m) > 0
 
@@ -204,11 +252,10 @@ def strisce(g):
     return chiare, dentro & ~chiare
 
 
-def venature(mappa, file):
+def venature(mappa, dis, prima=None, forme=None):
     """il marmo come lo farebbe un pixel artist: un bianco piatto con la luce in poche fasce larghe (il disegno senza
     venature, molto sfumato), le strisce della finestra come barre chiare e d'ombra, e sopra le venature del disegno
     come linee di un pixel in due toni. Mobili, ombre, orli e riflessi restano quelli del ricalco. Colori del ricalco."""
-    dis = np.asarray(Image.open(file).convert('RGB'))
     g = dis.astype(np.float32).mean(2)
     cols, inv = np.unique(mappa.reshape(-1, 3), axis=0, return_inverse=True)
     idx = inv.reshape(H, W).copy()
@@ -223,9 +270,9 @@ def venature(mappa, file):
     pav = marmo()
     # il marmo: chiaro e senza colore (le venature sottili la mediana le toglie); il resto (mobili, ombre, orli,
     # riflessi) resta del ricalco, con un pixel di margine
-    chiare, ombre = strisce(g)
+    chiare, ombre = strisce(g if prima is None else prima.astype(np.float32).mean(2))
     # non marmo: scuro, o colorato e non chiaro (i riflessi caldi e la luce della finestra sono marmo)
-    altro = componenti(pav & ((g5 < 212) | ((c5 >= 16) & (g5 < 232))) & ~chiare & ~ombre, 120)
+    altro = componenti(pav & ((g5 < 212) | ((c5 >= 16) & (g5 < 232))) & ~chiare & ~ombre, 62)
     # i mobili bianchi (letto, panca, tavolo, sgabello): tutto quello che il loro contorno scuro chiude
     for mob in MOBILI[SCENA].values():
         x0, y0, x1, y1 = mob['riq'][0]
@@ -233,9 +280,11 @@ def venature(mappa, file):
         q = np.pad(q, 1)
         cv2.floodFill(q, np.zeros((q.shape[0] + 2, q.shape[1] + 2), np.uint8), (0, 0), 1)
         altro[y0:y1, x0:x1] |= q[1:-1, 1:-1] == 0
+    for m in (forme or {}).values():
+        altro |= m
     zona = pav & ~(cv2.dilate(altro.astype(np.uint8), np.ones((3, 3))) > 0)
     g2 = np.where(zona, g5, np.median(g5[zona])).astype(np.uint8)
-    fondo = media_mascherata(cv2.medianBlur(g2, 31).astype(np.float32), zona, 10)
+    fondo = media_mascherata(cv2.medianBlur(g2, 23).astype(np.float32), zona, 7)
     mf = float(np.median(fondo[zona]))
     fascia = np.zeros((H, W), np.int8)
     fascia[zona & (fondo < mf - FASCE[0])] = 1
@@ -253,6 +302,7 @@ def venature(mappa, file):
     fascia[ombre] = 4
     # i toni: i colori del disegno nelle fasce (senza le venature); uno del ricalco se e' quasi uguale
     nuovi = []
+    toni = {}
     for f in range(5):
         q = (fascia == f) & zona
         if not q.sum():
@@ -268,14 +318,15 @@ def venature(mappa, file):
             j = len(cols) - 1
             nuovi.append(j)
         idx[q] = j
+        toni[f] = tuple(int(x) for x in cols[j])
         print('  fascia', f, int(q.sum()), 'px, tono', tuple(int(x) for x in cols[j]), 'nuovo' if j in nuovi else '')
-    idx = togli_piccole(idx, zona & (fascia < 3), 2500)
-    DEBUG.update(zona=zona, fascia=fascia, altro=altro)
+    idx = togli_piccole(idx, zona & (fascia < 3), 1300)
+    DEBUG.update(zona=zona, fascia=fascia, altro=altro, toni=toni)
     # le venature: piu' scure della mediana 7 (fili fino a 3 px), con isteresi, a un pixel, lontano dai bordi
     k, debole, forte, scura, nforti, minimi = VENA
     vs = cv2.morphologyEx(np.clip(g, 0, 255).astype(np.uint8), cv2.MORPH_BLACKHAT,
                           cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))).astype(np.float32)
-    dentro = cv2.erode((zona & (fascia < 3)).astype(np.uint8), np.ones((9, 9))) > 0
+    dentro = cv2.erode((zona & (fascia < 3)).astype(np.uint8), np.ones((7, 7))) > 0
     w = (vs > debole) & dentro
     n, et, sta, _ = cv2.connectedComponentsWithStats(w.astype(np.uint8), connectivity=8)
     conta = np.bincount(et[(vs > forte) & dentro], minlength=n)
@@ -300,37 +351,81 @@ def venature(mappa, file):
 
 SCURO_MOBILI = 190             # il contorno dei mobili: il canale piu' alto sotto questo
 # dove finisce un mobile quando il contorno non basta: la parete dietro la testiera, la panca davanti al letto
-TAGLIO = {
+TAGLIO_D = {
     'letto': [(214, 250), (228, 240), (260, 222), (300, 204), (330, 199), (355, 200), (370, 207), (380, 222),
               (386, 240), (392, 258), (500, 300), (500, 358), (470, 368), (400, 398), (400, 414), (214, 414)],
     'panca': [(396, 402), (468, 372), (500, 360), (536, 370), (536, 466), (396, 466)],
 }
+TAGLIO = {n: [_g(q) for q in poli] for n, poli in TAGLIO_D.items()}
+# tavolo e sgabello: il loro contorno sul disegno (dal ricalco a grandezza piena; nel ricalco piccolo il bordo chiaro
+# del piano non chiude piu' il mobile)
+SAGOME_D = {
+    'tavolo': [(256, 558), (254, 560), (250, 576), (250, 587), (280, 611), (289, 612), (282, 613), (279, 616),
+               (277, 631), (281, 634), (281, 636), (284, 636), (295, 644), (317, 644), (322, 640), (322, 623),
+               (320, 622), (319, 618), (312, 616), (308, 612), (340, 610), (344, 605), (343, 597), (345, 580),
+               (315, 558)],
+    'sgabello': [(205, 577), (201, 585), (198, 599), (205, 611), (213, 611), (217, 614), (210, 615), (208, 622),
+                 (204, 624), (202, 636), (204, 638), (209, 638), (210, 636), (211, 638), (232, 638), (235, 636),
+                 (235, 629), (239, 626), (238, 617), (236, 615), (226, 615), (225, 613), (236, 610), (241, 596),
+                 (241, 587), (239, 583), (218, 584), (211, 577)],
+}
+FORME = {}                     # letto e panca sulla mappa, come li ha messi disegno()
+
+
+def racchiuso(img, dentro):
+    """quello che il contorno scuro chiude dentro la maschera: il chiaro che dal bordo arriva senza passare il
+    contorno e' fuori, il resto e' il mobile (la parte piu' grande), con un pixel attorno"""
+    ys, xs = np.nonzero(dentro)
+    box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+    chiaro = (dentro & (img.max(2) >= SCURO_MOBILI))[box]
+    q = np.pad(chiaro, 1).astype(np.uint8)
+    q[0, :] = q[-1, :] = q[:, 0] = q[:, -1] = 1
+    cv2.floodFill(q, np.zeros((q.shape[0] + 2, q.shape[1] + 2), np.uint8), (0, 0), 2)
+    m = np.zeros(dentro.shape, bool)
+    m[box] = q[1:-1, 1:-1] != 2
+    m &= dentro
+    n, et, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
+    m = et == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))       # il mobile: la parte piu' grande
+    return (cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & dentro
 
 
 def sagoma_mobile(mappa, pav, riq):
     """il mobile della stanza: quello che il suo contorno scuro chiude (il letto, la panca, il tavolo e lo sgabello
-    sono bianchi come il marmo, e dietro il letto c'e' la parete: i colori non bastano a separarli)"""
+    sono bianchi come il marmo, e dietro il letto c'e' la parete: i colori non bastano a separarli). Letto e panca
+    rimpiccioliti: la sagoma con cui disegno() li ha messi (o, ridisegnando solo i passi, quella dei loro pezzi)"""
     dentro = np.zeros((H, W), bool)
     for x0, y0, x1, y1 in riq:
         dentro[y0:y1, x0:x1] = True
     nome = [k for k, d in MOBILI[SCENA].items() if d['riq'] == [list(r) for r in riq]][0]
     if nome == 'porta':
         return maschera_porta(mappa)
+    if nome in SAGOME_D:
+        return poligono([_p(q) for q in SAGOME_D[nome]])
+    if nome in GRUPPO['nomi']:
+        if not FORME:
+            FORME.update(forme_dai_pezzi())
+        if nome in FORME:
+            return FORME[nome]
     if nome in TAGLIO:
         dentro &= poligono(TAGLIO[nome])
-    ys, xs = np.nonzero(dentro)
-    box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
-    # fuori: il chiaro che dal bordo arriva senza passare il contorno scuro; il resto e' il mobile
-    chiaro = (dentro & (mappa.max(2) >= SCURO_MOBILI))[box]
-    q = np.pad(chiaro, 1).astype(np.uint8)
-    q[0, :] = q[-1, :] = q[:, 0] = q[:, -1] = 1
-    cv2.floodFill(q, np.zeros((q.shape[0] + 2, q.shape[1] + 2), np.uint8), (0, 0), 2)
-    m = np.zeros((H, W), bool)
-    m[box] = q[1:-1, 1:-1] != 2
-    m &= dentro
-    n, et, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
-    m = et == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))       # il mobile: la parte piu' grande
-    return (cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & dentro
+    return racchiuso(mappa, dentro)
+
+
+def forme_dai_pezzi():
+    """letto e panca come li ha lasciati l'ultimo ricalco: l'alfa dei loro pezzi, dove stanno"""
+    f = os.path.join(ART, SCENA + '_pezzi.json')
+    out = {}
+    if not os.path.exists(f):
+        return out
+    for nf, x, y, px, py in json.load(open(f))['pezzi']:
+        n = os.path.splitext(os.path.basename(nf))[0]
+        if n in GRUPPO['nomi']:
+            a = np.asarray(Image.open(os.path.join(ART, nf)).convert('RGBA'))[..., 3] > 0
+            m = np.zeros((H, W), bool)
+            X, Y = x - px, y - py
+            m[Y:Y + a.shape[0], X:X + a.shape[1]] = a
+            out[n] = m
+    return out
 
 
 def maschera_porta(mappa):
@@ -344,7 +439,7 @@ def maschera_porta(mappa):
     out[Y:Y + h, X:X + w] = pa
     ty0, ty1 = TASTIERINO[1], TASTIERINO[3]
     kx = X + w + 2
-    out[ty0:ty1, kx:kx + 30] |= sagoma_scura(mappa[ty0:ty1, kx:kx + 30])
+    out[ty0:ty1, kx:kx + 24] |= sagoma_scura(mappa[ty0:ty1, kx:kx + 24])
     return out
 
 
@@ -378,7 +473,7 @@ def porta(mappa):
     buco[vy0:vy1, vx0:vx1] = True
     buco[ty0:ty1, tx0:tx1] = True
     fonte = np.zeros((H, W), bool)
-    fonte[530:H, 380:1240] = True
+    fonte[_s(530):H, _s(380):_s(1240)] = True
     q = collina.spostamenti(q, colori.astype(np.float64), buco, fonte & ~buco)
     out = colori[q].astype(np.uint8)
     # l'orlo d'oro e il muro davanti sono righe dritte: ogni riga del buco prende il pixel della stessa riga appena
@@ -400,8 +495,121 @@ def porta(mappa):
     return out
 
 
-def ricalca(file, cache=None):
-    R = np.asarray(Image.open(file).convert('RGB'))
+def forma_disegno(D, nome):
+    """letto o panca sul disegno (alla sua scala): quello che il contorno scuro chiude nel riquadro e nel taglio"""
+    x0, y0, x1, y1 = MOBILI_D[nome][0]
+    dentro = np.zeros((DH, DW), bool)
+    dentro[y0:y1, x0:x1] = True
+    dentro &= poligono(TAGLIO_D[nome], DW, DH)
+    return racchiuso(cv2.medianBlur(D, 3), dentro)
+
+
+def fuori_nero(R):
+    """il nero attorno alla stanza: il quasi nero che tocca il bordo dell'immagine"""
+    nero = (R.max(2) < 40).astype(np.uint8)
+    n, et = cv2.connectedComponents(nero, connectivity=8)
+    bordo = np.unique(np.concatenate([et[0], et[-1], et[:, 0], et[:, -1]]))
+    return np.isin(et, bordo[bordo > 0])
+
+
+def disegno(file):
+    """il disegno alla scala della mappa (BOX), con letto e panca a GRUPPO['scala'] attorno all'ancora (BOX coi colori
+    premoltiplicati): dove erano, e sul pavimento fino a 20 px attorno (la loro ombra nel disegno), il muro e il
+    marmo continuano dal resto della stanza (shift-map). Torna il disegno cosi' fatto, la stanza com'era (le strisce
+    di luce si cercano li', dove il letto grande le copre come nel disegno) e le sagome di letto e panca sulla mappa"""
+    D = np.asarray(Image.open(file).convert('RGB'))
+    assert D.shape[:2] == (DH, DW), D.shape
+    R = np.asarray(Image.fromarray(D).resize((W, H), Image.BOX)).copy()
+    prima = R.copy()
+    forme_d = {n: forma_disegno(D, n) for n in GRUPPO['nomi']}
+    sil = np.zeros((DH, DW), bool)
+    for m in forme_d.values():
+        sil |= m
+    s8 = sil.astype(np.uint8)
+    buco_d = cv2.dilate(s8, np.ones((5, 5), np.uint8)) > 0
+    buco_d |= (cv2.dilate(s8, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))) > 0) & poligono(MARMO_D, DW, DH)
+    buco = np.asarray(Image.fromarray(buco_d.astype(np.uint8) * 255).resize((W, H), Image.BOX)) > 2
+    # il muro di fondo dietro la testiera e' simmetrico (giunti, luci, fasce d'oro, lo zoccolo e il filo dorato del
+    # pavimento): fino al filo ogni pixel del buco prende il suo speculare oltre l'asse del pannello; dove anche quello
+    # e' nel buco (al centro, dove il muro e' a righe dritte), il primo pixel buono a destra nella stessa riga
+    asse, filo = _s(MURO_D['asse']), _s(MURO_D['filo'])
+    alto = buco.copy()
+    alto[filo:] = False
+    ys, xs = np.nonzero(alto)
+    xm = 2 * asse - xs
+    ok = (xm >= 0) & (xm < W)
+    ok[ok] &= ~buco[ys[ok], xm[ok]]
+    R[ys[ok], xs[ok]] = R[ys[ok], xm[ok]]
+    resto = np.zeros((H, W), bool)
+    resto[ys[~ok], xs[~ok]] = True
+    for y in np.nonzero(resto.any(1))[0]:
+        for x in np.nonzero(resto[y])[0][::-1]:
+            R[y, x] = R[y, x + 1]
+    # sul pavimento il marmo piatto, il colore del marmo attorno (le fasce, le strisce di luce, le venature e l'ombra
+    # li rifa' venature())
+    basso = buco & ~alto
+    anello = (cv2.dilate(buco.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))) > 0) & ~buco
+    anello &= poligono(MARMO) & ~fuori_nero(R)
+    gr = R.astype(np.float32).mean(2)
+    anello &= np.abs(gr - np.median(gr[anello])) < 6
+    R[basso] = np.median(R[anello], 0).astype(np.uint8)
+    # letto e panca piccoli al loro posto
+    ys, xs = np.nonzero(sil)
+    bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    k = SCALA * GRUPPO['scala']
+    X, Y = _g((bx0, by0))
+    w, h = int(round((bx1 - bx0) * k)), int(round((by1 - by0) * k))
+    al = sil[by0:by1, bx0:bx1].astype(np.float32)
+    pm = D[by0:by1, bx0:bx1].astype(np.float32) * al[..., None]
+    rid = lambda v: cv2.resize(v, (w, h), interpolation=cv2.INTER_AREA)
+    al_r = rid(al)
+    pm_r = rid(pm)
+    zona = R[Y:Y + h, X:X + w].astype(np.float32)
+    R[Y:Y + h, X:X + w] = np.clip(np.rint(pm_r + zona * (1 - al_r[..., None])), 0, 255).astype(np.uint8)
+    forme = {}
+    for n, f in forme_d.items():
+        fa = rid(f[by0:by1, bx0:bx1].astype(np.float32))
+        mm = np.zeros((H, W), bool)
+        mm[Y:Y + h, X:X + w] = fa > 0.2
+        forme[n] = mm
+    forme.update({n: poligono([_p(q) for q in v]) for n, v in SAGOME_D.items()})
+    print('  letto e panca %dx%d in x %d-%d, y %d-%d; buco %d px' % (w, h, X, X + w, Y, Y + h, int(buco.sum())))
+    DEBUG.update(buco=buco)
+    return R, prima, forme
+
+
+def ombra(mappa, forme):
+    """l'ombra di letto e panca sul marmo (la luce viene da in alto a sinistra): due fasce piatte, i toni delle fasce
+    d'ombra del marmo, spostate in basso a destra; le venature restano"""
+    toni = DEBUG['toni']
+    sil = np.zeros((H, W), bool)
+    for n in GRUPPO['nomi']:
+        sil |= forme[n]
+    k = hl.chiave(mappa)
+    marmo_ = {f: k == hl.chiave(np.array(toni[f])) for f in toni}
+    el = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+    out = mappa.copy()
+    for n, (dx, dy), f, sotto in ((9, (3, 2), 1, (0, 3)), (5, (2, 1), 2, (0, 1, 3, 4))):
+        o = cv2.dilate(sil.astype(np.uint8), el(n)) > 0
+        o = np.roll(np.roll(o, dy, 0), dx, 1) & ~sil
+        dove = o & np.any([marmo_[t] for t in sotto if t in marmo_], 0)
+        out[dove] = toni[f]
+    return out
+
+
+def pulisci(mappa, forme, nomi=('tavolo', 'sgabello'), minimi=20):
+    """i piani bianchi di tavolo e sgabello: via le macchioline chiare che il ricalco lascia dai bordi del riflesso
+    lucido del disegno (le linee scure restano)"""
+    cols, inv = np.unique(mappa.reshape(-1, 3), axis=0, return_inverse=True)
+    idx = inv.reshape(H, W).copy()
+    zona = np.zeros((H, W), bool)
+    for n in nomi:
+        zona |= cv2.erode(forme[n].astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    zona &= mappa.min(2) >= 200
+    return cols[togli_piccole(idx, zona, minimi)].astype(np.uint8)
+
+
+def ricalca(R, cache=None):
     assert R.shape[:2] == (H, W)
     mappa, n = bs.ricalca(R, SCENA)
     print('colori', n)
@@ -410,10 +618,15 @@ def ricalca(file, cache=None):
     return mappa
 
 
-def fai(mappa, file, prove):
+def fai(mappa, dis, prove):
+    R, prima, forme = dis
+    FORME.clear()
+    FORME.update(forme)
     mappa = ali.aggancia([mappa])[0]
-    mappa = ali.liscia([mappa], [file], soglia=LISCIA[0], piatte=LISCIA[1], nomi=[SCENA])[0]
-    mappa = venature(mappa, file)
+    mappa = ali.liscia([mappa], [R], soglia=LISCIA[0], piatte=LISCIA[1], nomi=[SCENA])[0]
+    mappa = venature(mappa, R, prima, forme)
+    mappa = ombra(mappa, forme)
+    mappa = pulisci(mappa, forme)
     mappa = porta(mappa)
     hl.scrivi(SCENA, np.ascontiguousarray(mappa), prove, FONTE, NOTA)
 
@@ -421,13 +634,13 @@ def fai(mappa, file, prove):
 def main():
     a = sys.argv[1:]
     if a[0] == '--cache':
-        ricalca(a[1], a[2])
+        ricalca(disegno(a[1])[0], a[2])
         return
     if a[0] == '--da-cache':
         prove = a[3] if len(a) > 3 else None
         if prove:
             os.makedirs(prove, exist_ok=True)
-        fai(np.load(a[1])['arr_0'], a[2], prove)
+        fai(np.load(a[1])['arr_0'], disegno(a[2]), prove)
         return
     if a[0] == '--passi':
         prove = a[1] if len(a) > 1 else None
@@ -438,7 +651,8 @@ def main():
     prove = a[1] if len(a) > 1 else None
     if prove:
         os.makedirs(prove, exist_ok=True)
-    fai(ricalca(a[0]), a[0], prove)
+    dis = disegno(a[0])
+    fai(ricalca(dis[0]), dis, prove)
 
 
 if __name__ == '__main__':

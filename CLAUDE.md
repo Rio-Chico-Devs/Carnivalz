@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v149).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v150).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -252,6 +252,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (`sagoma_mobile`, `TAGLIO` clips the wall behind the bed); no floor mirror (white floor). The drawn white door is
   replaced by base_ala_sinistra's steel door (the one nearest the corner), its keypad moved beside it, the trim band
   rebuilt as flat rows; the door is a piece (it stands in the front wall, so it hides Lei walking behind it).
+  v150 (Bru: "si dobbiamo aggiustare le proporzioni"): the drawing is at about 1.4x the corridors, so the map is the
+  whole drawing at 0.72 (968x544; the page draws bands around it, as for the cima). Constants are measured on the
+  drawing and scaled by `_s`/`_p`/`_r`. Bed and bench (`GRUPPO`) go a further 0.6 about the bed's corner on the wall
+  (`_g`): bed top at Lei's belt, bench at her knee. `disegno` pastes them in before the trace (BOX, premultiplied) and
+  refills their old spot: the wall panel mirrored about `MURO_D['asse']`, the floor as flat marble. `ombra` draws their
+  contact shadow in the marble band tones. Table and stool use fixed outlines (`SAGOME_D`; the small trace opens the
+  light edge of the table top), and `pulisci` clears the sheen specks on their tops.
 - Veronica and Yhvina (v138, Bru's sprites 24 and 25, not in the repo: "alte come la protagonista", Veronica "piu'
   muscoli", Yhvina "piu' slanciata"): `art/livelli/pezzi/personaggi/veronica.png` and `yhvina.png`, 40x74 like Lei,
   feet on row 72, 22-23 colours. Sampled on their fake-pixel grid (Veronica 18.15 px, Yhvina 11.3x11.7), colours
@@ -446,7 +453,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

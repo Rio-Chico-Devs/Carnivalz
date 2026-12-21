@@ -153,8 +153,8 @@ COLLEGAMENTI = {
     'base_ala_sinistra': [{'rett': [1334, 195, 1344, 300], 'zona': 'base_corridoi', 'entrata': [20, [207, 290, 330, 434]],
                            'verso': [1, 0]},
                           # la porta vicino all'angolo: la stanza della protagonista (strumenti/livelli/stanza.py)
-                          {'rett': [772, 205, 846, 212], 'zona': 'base_stanza', 'entrata': [672, 648], 'verso': [0, -1]}],
-    'base_stanza': [{'rett': [640, 676, 704, 690], 'zona': 'base_ala_sinistra', 'entrata': [809, 226], 'verso': [0, 1]}],
+                          {'rett': [772, 205, 846, 212], 'zona': 'base_stanza', 'entrata': [484, 467], 'verso': [0, -1]}],
+    'base_stanza': [{'rett': [461, 487, 507, 497], 'zona': 'base_ala_sinistra', 'entrata': [809, 226], 'verso': [0, 1]}],
     'base_hall': [{'rett': [628, 100, 717, 112], 'zona': 'base_corridoi', 'entrata': [[632, 712], 740], 'verso': [0, -1]},
                   {'rett': [992, 350, 1029, 364], 'zona': 'base_sotto', 'entrata': [1010, 394], 'verso': [0, 1], 'fermo': True}],
     'base_sotto': [{'rett': [992, 350, 1029, 364], 'zona': 'base_hall', 'entrata': [1010, 394], 'verso': [0, 1], 'fermo': True}],
