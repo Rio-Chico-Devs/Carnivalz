@@ -5,7 +5,8 @@ Ogni figura: passo e fase della griglia per varianza minima dentro le celle, poi
 ogni cella la mediana del suo centro; lo sfondo e' il quasi bianco collegato al bordo (la pelliccia e la pelle chiara
 restano). I colori sono i 23 della posa ferma (`yhvina.png`, Lab con la tinta pesata 1.6), i piedi sulla riga 72 di
 un fotogramma 40x74 come Lei. Di fronte la testa e' quella della posa ferma (righe 4-35: il viso non cambia mai); di
-spalle una sola testa per i quattro (il colore piu' frequente delle quattro teste allineate). Poi via i pixel
+spalle una sola testa per i quattro (il colore piu' frequente delle quattro teste allineate), coi capelli nei toni
+di quelli di fronte. Poi via i pixel
 isolati, il busto reso stabile fra i fotogrammi (stesso materiale -> il colore piu' frequente) e gli aloni chiari
 sul contorno (il bianco del foglio rimasto attaccato).
 
@@ -308,6 +309,12 @@ def main():
         t[y0:34 + a] = testa[y0 - a:34]
     su = stabile(tv, [pulisci(tv, t) for t in su], 34, 50)
     su = [aloni(tv, pulisci(tv, t, giri=1)) for t in su]
+    # i capelli di spalle nei toni di quelli di fronte: nel foglio di spalle sono piu' chiari (mediana 42,44,58 contro
+    # 32,32,48) e verrebbero un gradino sopra (la base 47,54,67 invece di 33,36,48): girandosi cambierebbero colore
+    idx = {tuple(int(v) for v in c): i for i, c in enumerate(tv.P)}
+    for da, a in (((47, 54, 67), (33, 36, 48)), ((14, 28, 42), (2, 6, 18))):
+        for t in su:
+            t[:40][t[:40] == idx[da]] = idx[a]
     for k, fr in (('giu', giu), ('su', su)):
         for t in fr:
             assert (t[PIEDI] >= 0).any() and not (t[PIEDI + 1:] >= 0).any(), k

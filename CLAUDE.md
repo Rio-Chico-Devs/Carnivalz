@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v145).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v146).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -240,7 +240,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   su e giu' per yhvina?"): `/usr/bin/python3 -I strumenti/protagonisti/yhvina_cammino.py FRONTE RETRO [preview_dir]`
   (45 s) writes `pezzi/personaggi/yhvina_giu.png` and `yhvina_su.png` (4 frames 40x74, feet on row 72). Each figure is
   sampled on its fake-pixel grid (front ~8.5, back ~7.4: irregular), mapped to the still's 23 colours; the front frames
-  get the still's head (rows 4-35), the back ones one shared head bobbing with the drawing; speckles, unstable torso
+  get the still's head (rows 4-35), the back ones one shared head bobbing with the drawing, its hair moved to the
+  front tones (v146: the back sheet's hair is lighter, she changed colour turning round); speckles, unstable torso
   pixels and the sheet's white halos cleaned. Their skirt is shorter than the still's (the drawing). In the page,
   `CAMMINATORI` in costruisci.py (infirmary: x 745, y 300-600, 33 px/s, 150 ms) and `CAMM`/`avanzaCamminatori` in
   `modello.html`: down = front, up = back; her feet block Lei (`suiPiedi` in `libero`); at the ends she turns, with
@@ -420,7 +421,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
