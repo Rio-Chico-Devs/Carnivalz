@@ -493,6 +493,7 @@ kbd {
     preparaMacchie();
     preparaFiori();
     ERBA.foglie = []; ERBA.impronte = []; ERBA.ciuffi = [];
+    camminatori();
   }
   function inUscita(x, y) {
     return (Z.uscite || []).some(({ rett: [a, b, c, d] }) => x >= a && x < c && y >= b && y < d);
@@ -602,8 +603,42 @@ kbd {
     return passi ? passi[my * PW + mx] === 1 : true;
   }
   function libero(x, y) {
-    for (const [ax, ay] of ANGOLI) if (!calpestabile(x + ax, y + ay)) return false;
+    for (const [ax, ay] of ANGOLI) if (!calpestabile(x + ax, y + ay) || suiPiedi(x + ax, y + ay)) return false;
     return true;
+  }
+  // ---------------------------------------------------------------- chi cammina da solo
+  // Bru (disegni 30 e 31): "possiamo provare questi frame di camminata su e giu' per yhvina?". Yhvina va avanti e
+  // indietro nell'infermeria (CAMMINATORI in costruisci.py): verso il basso di fronte, verso l'alto di spalle, 4
+  // fotogrammi; i suoi piedi sono un ostacolo per Lei (come i personaggi fermi), e se Lei le sbarra la strada si gira
+  const CAMM = [];
+  function camminatori() {
+    CAMM.length = 0;
+    for (const c of Z.camminatori || []) CAMM.push({ c, x: c.x, y: Math.round((c.y0 + c.y1) / 2), dir: 1, t: 0 });
+  }
+  function piediDi(w, wy, x, y) {
+    return x >= w.x - 14 && x <= w.x + 14 && y >= wy - 8 && y <= wy + 3;
+  }
+  function suiPiedi(x, y) {
+    for (const w of CAMM) if (piediDi(w, w.y, x, y)) return true;
+    return false;
+  }
+  function avanzaCamminatori(dt) {
+    for (const w of CAMM) {
+      const c = w.c, passo = c.vel * dt;
+      const blocca = (y) => !leiNascosta() && ANGOLI.some(([ax, ay]) => piediDi(w, y, lei.x + ax, lei.y + ay));
+      const ny = w.y + w.dir * passo;
+      if (ny >= c.y0 && ny <= c.y1 && !blocca(ny)) { w.y = ny; w.t += dt * 1000; w.ferma = 0; continue; }
+      // in fondo al tratto si gira subito; con Lei davanti si ferma e dopo un attimo torna indietro; se anche dietro
+      // c'e' Lei (16 px), resta ferma
+      w.ferma = (w.ferma || 0) + dt;
+      const fondo = ny < c.y0 || ny > c.y1, dietro = Math.max(c.y0, Math.min(c.y1, w.y - w.dir * 16));
+      if ((fondo || w.ferma > 0.8) && !blocca(dietro)) { w.dir = -w.dir; w.ferma = 0; }
+    }
+  }
+  function figuraCamm(w) {
+    // il foglio (di fronte se scende, di spalle se sale), il fotogramma, il piede intero
+    const c = w.c;
+    return [IM.pezzi[w.dir > 0 ? c.giu : c.su], Math.floor(w.t / c.ms) % c.n, Math.round(w.x), Math.round(w.y)];
   }
   function scivola(x, y, avx, avy, lx, ly, max) {
     for (let k = 1; k < 25; k++) {
@@ -2629,6 +2664,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const im = IM.pezzi[p[0]];
       chi.push([p[2], p[1], (q, x, y) => q.drawImage(im, x - p[3], y - p[4]), 0]);
     }
+    for (const w of CAMM) {
+      const [im, f, x, y] = figuraCamm(w);
+      chi.push([y, x, (q, a, b) => q.drawImage(im, f * 40, 0, 40, 74, a - 20, b - 72, 40, 74), 0]);
+    }
     if (!leiNascosta()) chi.push([ly, lx, (q, x, y) => disegnaLeiTutta(q, x, y), 1]);
     chi.sort((a, b) => a[0] - b[0]);
     for (const [wy, wx, figura, suolo] of chi) riflesso(g, cx, cy, wx, wy, figura, suolo);
@@ -2881,6 +2920,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       } else {
         lista.push([p[2], 0, i, () => g.drawImage(im, x0 - cx, y0 - cy)]);
       }
+    });
+    CAMM.forEach((w, i) => {
+      const [im, f, x, y] = figuraCamm(w);
+      lista.push([y, 0, 100000 + i, () => g.drawImage(im, f * 40, 0, 40, 74, x - 20 - cx, y - 72 - cy, 40, 74)]);
     });
     camera = [cx, cy];
     // il pesciolino che salta: davanti o dietro alle cose come il punto dell'acqua da dove salta
@@ -3484,6 +3527,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       avanzaApparizione(dt);
       avanzaAnima(dt);
       if (!leiFerma()) aggiorna(dt);
+      avanzaCamminatori(dt);
       avanzaTransizione(dt);
       avanzaGuado(dt);
       avanzaVita(dt);
@@ -3515,10 +3559,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         fili: () => (FILI ? FILI.n : 0),
         apparizione: () => { avviaApparizione(); return APPARE.on; }, APPARE,
         livelloFinito, speciale: avviaSpeciale, rialzo: () => avviaAnima("rialzo", "si rialza"), ANIMA,
-        accesi: () => PRATERIA.accesi,
+        accesi: () => PRATERIA.accesi, CAMM,
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaCamminatori(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

@@ -77,10 +77,9 @@ SEMI = {'base_corridoio': [(672, 380), (672, 735)], 'base_combattimento': [(672,
 # l'arco in cima al corridoio: un pezzo col piede alla sua base, cosi' Lei che entra nel passaggio ci va sotto (si
 # vede dentro l'apertura, trasparente nel pezzo)
 ARCO = {'base_corridoio': ([588, 50, 756, 201], (672, 150))}
-# Veronica e Yhvina (strumenti/protagonisti, alla scala di Lei, 40x74 coi piedi sulla riga 72): il piede in (x, y),
-# un ostacolo attorno ai piedi
-PERSONAGGI = {'base_combattimento': [('pezzi/personaggi/veronica.png', 1085, 475)],
-              'base_infermeria': [('pezzi/personaggi/yhvina.png', 745, 455)]}
+# Veronica (strumenti/protagonisti, alla scala di Lei, 40x74 coi piedi sulla riga 72): il piede in (x, y), un
+# ostacolo attorno ai piedi. Yhvina cammina nell'infermeria (CAMMINATORI in costruisci.py): l'ostacolo e' nella pagina
+PERSONAGGI = {'base_combattimento': [('pezzi/personaggi/veronica.png', 1085, 475)]}
 for _z, _ps in PERSONAGGI.items():
     OSTACOLI[_z] = OSTACOLI[_z] + [[x - 14, y - 8, x + 14, y + 3] for _, x, y in _ps]
 

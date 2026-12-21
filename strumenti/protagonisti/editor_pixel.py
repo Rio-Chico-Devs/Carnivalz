@@ -68,6 +68,7 @@ EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: resta
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',
           'Oggetti', 'Scene']
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
+        'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
         'capsula_crio': 'Capsula criogenica', 'capsula_medica': 'Capsula medica (anche quelle a specchio)',
         'capsula_vuota': 'Capsula medica senza monitor', 'carrello_teli': 'Carrello coi teli',
         'carrello_teli_degenza': 'Carrello coi teli (degenza)', 'carrello_flaconi': 'Carrello coi flaconi',
@@ -192,6 +193,19 @@ def catalogo():
                         if n.endswith('.png') and not n.endswith('_specchio.png')) - fermi - set(animati))
     for f in liberi:
         usi[f] = ['da riusare: ancora in nessuna stanza']
+    # i personaggi che non stanno fermi in una stanza: Yhvina cammina nell'infermeria (CAMMINATORI in costruisci.py),
+    # i suoi fogli di 4 fotogrammi 40x74 e la posa ferma (la sua testa e' quella dei fotogrammi di fronte)
+    for n in sorted(os.listdir(os.path.join(LIV, 'pezzi', 'personaggi'))):
+        f = 'pezzi/personaggi/' + n
+        if not n.endswith('.png') or f in fermi:
+            continue
+        w = Image.open(os.path.join(LIV, f)).size[0]
+        if w > 40:
+            animati[f] = {'file': f, 'n': w // 40, 'ms': 150}
+            usi[f] = ["L'infermeria (cammina)"]
+        else:
+            fermi.add(f)
+            usi[f] = ['la posa ferma (yhvina_cammino.py ne prende la testa per i fotogrammi di fronte)']
     for f in sorted(fermi) + sorted(animati) + liberi:
         w, h = Image.open(os.path.join(LIV, f)).size
         a = animati.get(f)

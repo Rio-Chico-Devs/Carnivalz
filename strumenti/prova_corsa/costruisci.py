@@ -145,6 +145,14 @@ COLLEGAMENTI = {
     'caverna': [{'rett': [480, 1108, 544, 1120], 'zona': 'albero', 'entrata': [760, 312], 'verso': [0, 1]}],
 }
 
+# chi cammina da solo (Bru, disegni 30 e 31: "possiamo provare questi frame di camminata su e giu' per yhvina?"):
+# avanti e indietro sulla colonna x fra y0 e y1 (il piede), i fogli di 4 fotogrammi 40x74 col piede sulla riga 72
+# (strumenti/protagonisti/yhvina_cammino.py), vel in px/s, ms per fotogramma; i piedi sono un ostacolo per Lei
+CAMMINATORI = {
+    'base_infermeria': [{'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/personaggi/yhvina_su.png',
+                         'n': 4, 'x': 745, 'y0': 300, 'y1': 600, 'vel': 33, 'ms': 150}],
+}
+
 
 def zona(nome):
     """i dati di una zona per la pagina; e le immagini dei suoi pezzi (file -> data URI)"""
@@ -191,8 +199,10 @@ def zona(nome):
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],
+        'camminatori': CAMMINATORI.get(nome, []),
     }
-    immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi))}
+    immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
+                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su')})}
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
     if nome == 'ruscello':
