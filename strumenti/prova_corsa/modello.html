@@ -561,22 +561,29 @@ kbd {
     return (IM.porte || []).some((d) => davantiPorta(d) && d.t < 1);
   }
   // ---------------------------------------------------------------- la sala teletrasporto
-  // Bru: "dobbiamo fare che parte spenta, interagendo col computer puoi attivarla, se attiva emette quel bagliore
-  // animato, il computer ... lo schermo tipo brilla ... quando la tv e' accesa" (teletrasporto.py). La mappa e' la sala
-  // spenta; davanti al computer in alto a sinistra Invio o Spazio (sul telefono il tasto Usa) accende la piattaforma:
-  // l'oro, il disco dal centro in fuori, la colonna di luce che sale; poi il disco con l'anello che si allarga e gli
-  // anelli di luce che salgono verso la porta (con screen, sopra Lei). Di nuovo davanti al computer: si spegne
-  // (l'accensione al contrario). Lo schermo brilla sempre. La sala resta come la si lascia.
+  // Bru: "dobbiamo fare che parte spenta ... se attiva emette quel bagliore animato", poi "mettiamo una sorta di mappa
+  // come quella del gioco olografica che spunta da quel cilindro sulla parete in fondo da li si attiva tutto"
+  // (teletrasporto.py). La mappa e' la sala spenta; da spenta la lente del cilindro in fondo a sinistra pulsa. Davanti
+  // al cilindro Invio o Spazio (sul telefono il tasto Usa): esce la mappa olografica (il fascio, il piano che si apre,
+  // il Carnivalz e i pianeti), poi si accende tutto: il disco dal centro in fuori, la colonna di luce che sale (con
+  // screen, sopra Lei), i sei computer uno dopo l'altro. Di nuovo davanti al cilindro: si spegne tutto, al contrario.
+  // La sala resta come la si lascia.
   const TELE = { stato: "spento", t: 0 };
-  function davantiComputer() {
+  function davantiCilindro() {
     const T = IM && IM.tele;
     if (!T) return false;
-    const [a, b, c, d] = T.computer;
+    const [a, b, c, d] = T.cilindro;
     return lei.x >= a && lei.x < c && lei.y >= b && lei.y < d;
   }
-  function durataTele() { return IM.tele.disco.n_acc * IM.tele.disco.ms_acc / 1000; }
-  function usaComputer() {
-    if (!davantiComputer()) return false;
+  function durataTele() { return IM.tele.tempi.ologramma + IM.tele.tempi.disco; }
+  function tempoTele() {                  // a che punto dell'accensione si e' (0 spenta, la durata accesa)
+    const D = durataTele();
+    if (TELE.stato === "spento") return 0;
+    if (TELE.stato === "acceso") return D;
+    return TELE.stato === "accende" ? Math.min(D, TELE.t) : Math.max(0, D - TELE.t);
+  }
+  function usaCilindro() {
+    if (!davantiCilindro()) return false;
     if (TELE.stato === "spento") { TELE.stato = "accende"; TELE.t = 0; }
     else if (TELE.stato === "acceso") { TELE.stato = "spegne"; TELE.t = 0; }
     else { TELE.stato = TELE.stato === "accende" ? "spegne" : "accende"; TELE.t = Math.max(0, durataTele() - TELE.t); }
@@ -587,43 +594,55 @@ kbd {
     TELE.t += dt;
     if (TELE.t >= durataTele()) { TELE.stato = TELE.stato === "accende" ? "acceso" : "spento"; TELE.t = 0; }
   }
-  function fotoAcc(n, ms) {               // il fotogramma dell'accensione (al contrario quando si spegne)
-    const k = Math.min(n - 1, Math.floor(TELE.t * 1000 / ms));
-    return TELE.stato === "spegne" ? n - 1 - k : k;
-  }
-  function disegnaTele(g, cx, cy) {       // sulla mappa: lo schermo che brilla e il disco
-    const T = IM.tele;
-    const s = T.schermo, ks = Math.floor(OROLOGIO * 1000 / s.ms) % s.n;
-    g.drawImage(T.atl, ks * s.w, s.ya, s.w, s.h, LX0 + s.x - cx, LY0 + s.y - cy, s.w, s.h);
-    if (TELE.stato === "spento") return;
-    const d = T.disco;
-    if (TELE.stato === "acceso") {
-      const k = Math.floor(OROLOGIO * 1000 / d.ms_giro) % d.n_giro;
-      g.drawImage(T.atl, k * d.w, d.ya_giro, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
-    } else {
-      const k = fotoAcc(d.n_acc, d.ms_acc);
-      g.drawImage(T.atl, k * d.w, d.ya_acc, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
+  const giroTele = (o, n, ms) => Math.floor(OROLOGIO * 1000 / ms) % n;
+  function disegnaTele(g, cx, cy) {       // sulla mappa: la lente, i computer, il disco
+    const T = IM.tele, te = tempoTele(), tO = T.tempi.ologramma;
+    const pezzo = (o, xa, ya, k, w, h) => g.drawImage(T.atl, xa + k * w, ya, w, h, LX0 + o.x - cx, LY0 + o.y - cy, w, h);
+    if (TELE.stato === "spento") {
+      const l = T.lente;
+      pezzo(l, l.xa, l.ya, giroTele(l, l.n, l.ms), l.w, l.h);
     }
+    T.consoli.forEach((c, i) => {
+      const da = tO + i * T.tempi.computer;
+      if (te <= da) return;
+      const k = (te < da + 0.08 && TELE.stato !== "acceso") ? c.n : giroTele(c, c.n, c.ms);
+      pezzo(c, c.xa, c.ya, k, c.w, c.h);
+    });
+    const d = T.disco;
+    if (te > tO) {
+      if (TELE.stato === "acceso") pezzo(d, d.xa_giro, d.ya_giro, giroTele(d, d.n_giro, d.ms_giro), d.w, d.h);
+      else pezzo(d, d.xa_acc, d.ya_acc, Math.min(d.n_acc - 1, Math.floor((te - tO) * 1000 / d.ms_acc)), d.w, d.h);
+    }
+  }
+  function ologrammaTele(g, cx, cy, lista) {   // la mappa olografica: in piedi sul cilindro (Lei davanti la copre)
+    const T = IM.tele, te = tempoTele(), o = T.ologramma;
+    if (te <= 0) return;
+    let xa = o.xa_giro, ya = o.ya_giro, k;
+    if (te < T.tempi.ologramma && TELE.stato !== "acceso") {
+      xa = o.xa_ap; ya = o.ya_ap; k = Math.min(o.n_ap - 1, Math.floor(te * 1000 / o.ms_ap));
+    } else k = giroTele(o, o.n_giro, o.ms_giro);
+    lista.push([o.piede, 0, -2, () => g.drawImage(T.atl, xa + k * o.w, ya, o.w, o.h, LX0 + o.x - cx, LY0 + o.y - cy, o.w, o.h)]);
   }
   function luceTele(g, cx, cy) {          // sopra tutto: la luce della colonna, con screen
     const T = IM.tele;
-    if (!T || TELE.stato === "spento") return;
-    const c = T.colonna, d = T.disco;
-    let ya = c.ya_giro, k;
-    if (TELE.stato === "acceso") k = Math.floor(OROLOGIO * 1000 / c.ms_giro) % c.n_giro;
-    else { ya = c.ya_acc; k = fotoAcc(d.n_acc, d.ms_acc); }
+    if (!T) return;
+    const te = tempoTele(), tO = T.tempi.ologramma, c = T.colonna, d = T.disco;
+    if (te <= tO) return;
+    let xa = c.xa_giro, ya = c.ya_giro, k;
+    if (TELE.stato === "acceso") k = giroTele(c, c.n_giro, c.ms_giro);
+    else { xa = c.xa_acc; ya = c.ya_acc; k = Math.min(d.n_acc - 1, Math.floor((te - tO) * 1000 / d.ms_acc)); }
     g.save();
     g.globalCompositeOperation = "screen";
-    g.drawImage(T.atl, k * c.w, ya, c.w, c.h, LX0 + c.x - cx, LY0 + c.y - cy, c.w, c.h);
+    g.drawImage(T.atl, xa + k * c.w, ya, c.w, c.h, LX0 + c.x - cx, LY0 + c.y - cy, c.w, c.h);
     g.restore();
   }
   const tastoUsa = document.getElementById("tastoUsa");
-  tastoUsa.addEventListener("click", (e) => { e.preventDefault(); usaComputer(); campo.focus(); });
+  tastoUsa.addEventListener("click", (e) => { e.preventDefault(); usaCilindro(); campo.focus(); });
   addEventListener("keydown", (e) => {
     if (e.code !== "Enter" && e.code !== "NumpadEnter" && e.code !== "Space") return;
     if (!pronto || PAUSA.aperta() || PAUSA.visibile() || e.target instanceof HTMLInputElement) return;
-    if (e.repeat) { if (davantiComputer()) e.preventDefault(); return; }
-    if (usaComputer()) e.preventDefault();
+    if (e.repeat) { if (davantiCilindro()) e.preventDefault(); return; }
+    if (usaCilindro()) e.preventDefault();
   });
 
   function disegnaPorte(g, cx, cy) {
@@ -3026,7 +3045,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const luci = LUCI.on && IM.nuvole && !Z.grotta;      // sotto terra niente nuvole
     if (luci) macchieDiSole(g, cx, cy);
     if (IM.porte && IM.porte.length) disegnaPorte(g, cx, cy);    // le porte della base, aperte quanto serve
-    if (IM.tele) disegnaTele(g, cx, cy);                         // la sala teletrasporto: lo schermo e il disco
+    if (IM.tele) disegnaTele(g, cx, cy);                         // la sala teletrasporto: lente, computer, disco
     if (IM.specchio) riflessi(g, cx, cy, lx, ly);    // il pavimento nero della base: Lei e i personaggi riflessi
     // i pezzi che stanno in piedi e Lei, in ordine di piede: chi ha il piede piu' in basso e' davanti
     const lista = [];
@@ -3055,6 +3074,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const S = acqua && ACQ.pesce && ACQ.pesce.salto;
     if (S) lista.push([LY0 + S.y, 0, -1, () => disegnaPesce(g, S, cx, cy)]);
     fiori(g, lista, cx, cy);
+    if (IM.tele) ologrammaTele(g, cx, cy, lista);                 // la mappa olografica sul cilindro
     if (!leiNascosta()) lista.push([ly, 1, 0, () => disegnaLei(g, lx - cx, ly - cy)]);
     if (ERBA.on) {
       for (const c of ERBA.ciuffi) lista.push([c.y, 2, 0, () => ciuffo(g, c, cx, cy)]);
@@ -3107,7 +3127,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       p = "posa " + (i + 1) + " di " + v.n + (v.disegni ? " (disegno " + v.disegni[i] + ")" : "");
     }
     let t = "<b>" + v.nome + "</b><span>· " + p + "</span><span>· " + stanza(lei.x, lei.y) + "</span>";
-    if (davantiComputer()) t += "<span>· Invio: " + (TELE.stato === "spento" || TELE.stato === "spegne" ? "accendi" : "spegni")
+    if (davantiCilindro()) t += "<span>· Invio: " + (TELE.stato === "spento" || TELE.stato === "spegne" ? "accendi" : "spegni")
       + " il teletrasporto</span>";
     if (t !== scritto) { stato.innerHTML = t; scritto = t; }
   }
@@ -3662,7 +3682,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       avanzaCamminatori(dt);
       avanzaPorte(dt);
       avanzaTele(dt);
-      tastoUsa.classList.toggle("attivo", davantiComputer());
+      tastoUsa.classList.toggle("attivo", davantiCilindro());
       avanzaTransizione(dt);
       avanzaGuado(dt);
       avanzaVita(dt);
@@ -3695,7 +3715,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         apparizione: () => { avviaApparizione(); return APPARE.on; }, APPARE,
         livelloFinito, speciale: avviaSpeciale, rialzo: () => avviaAnima("rialzo", "si rialza"), ANIMA,
         accesi: () => PRATERIA.accesi, CAMM,
-        tele: () => ({ stato: TELE.stato, t: TELE.t, vicino: davantiComputer() }), usa: usaComputer,
+        tele: () => ({ stato: TELE.stato, t: TELE.t, vicino: davantiCilindro() }), usa: usaCilindro,
         porte: () => (IM.porte || []).map((d) => ({ nome: d.nome, t: d.t, k: fotPorta(d), davanti: davantiPorta(d) })),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {

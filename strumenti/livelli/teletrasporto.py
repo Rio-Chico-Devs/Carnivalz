@@ -207,8 +207,146 @@ def pulisci(O, dove):
 CREMA_MS, GIRO_N, GIRO_MS = 60, 16, 90          # l'accensione (12 fotogrammi da 60 ms), il giro del disco
 ACC_N = 12
 COL_N, COL_MS = 30, 50                          # il giro della colonna: 30 fotogrammi, gli anelli salgono di 1 px
-SCHERMO = (130, 225, 225, 335)                  # il computer in alto a sinistra
+CONSOLI = [(130, 225, 225, 335), (90, 340, 185, 450), (80, 555, 160, 670), (1120, 245, 1230, 355),
+           (1160, 340, 1255, 475), (1185, 550, 1265, 670)]      # i sei computer: si accendono con tutto il resto
 SCH_N, SCH_MS = 8, 110
+# l'ologramma: la mappa stellare del gioco (Proiezione.gd, i quattro inchiostri di data/stile.json) che esce dal
+# cilindro sulla parete in fondo a sinistra
+CILINDRO = [246, 218, 338, 262]                 # davanti al cilindro (i piedi di Lei): li' Invio accende tutto
+OLO = (246, 82, 336, 184)                       # il riquadro dell'ologramma
+LENTE_C, PIANO_C = (290, 171), (291, 121)       # la lente in cima al cilindro, il centro della mappa
+OLO_AP_N, OLO_AP_MS, OLO_N, OLO_MS = 12, 50, 24, 80
+INCH, INCH_S, CARTA, CARTA_L, SEGN, SEGN_S = (74, 122, 168), (48, 82, 120), (239, 216, 178), (252, 244, 224), \
+    (242, 154, 46), (196, 104, 32)
+LENTE = (268, 160, 312, 182)                    # da spento la lente pulsa (si puo' usare)
+LENTE_N, LENTE_MS = 4, 260
+
+
+def ologramma(k, fase):
+    """un fotogramma dell'ologramma (RGBA, nel riquadro OLO): fase 'apre' (k da 0 a OLO_AP_N - 1) o 'giro'"""
+    x0, y0, x1, y1 = OLO
+    W, H = x1 - x0, y1 - y0
+    f = np.zeros((H, W, 4), np.uint8)
+    lx, ly = LENTE_C[0] - x0, LENTE_C[1] - y0
+    px, py = PIANO_C[0] - x0, PIANO_C[1] - y0
+    RX, RY = 34.0, 10.0
+    def metti(x, y, c, a=255):
+        x, y = int(round(x)), int(round(y))
+        if 0 <= x < W and 0 <= y < H:
+            if a == 255 or f[y, x, 3] == 0:
+                f[y, x, :3] = c; f[y, x, 3] = a
+    # i tempi dell'apertura: la lente, il fascio che sale, la mappa che si apre, i pianeti
+    if fase == 'apre':
+        alto = ly - (ly - py) * min(1.0, max(0.0, (k - 0) / 3.0))
+        scala = min(1.0, max(0.0, (k - 3) / 5.0))
+        pianeti = 0.0 if k < 9 else (0.5 if k == 9 else 1.0)
+        piccoli = k >= 10
+        g = 0
+    else:
+        alto, scala, pianeti, piccoli, g = py, 1.0, 1.0, True, k
+    # il fascio: dalla lente in su, piu' largo in alto, a due gradini di trasparenza
+    for y in range(int(round(alto)), ly + 1):
+        t = (ly - y) / max(1.0, ly - py)
+        mezzo = 7 + (RX * max(scala, 0.15) - 7) * t
+        for x in range(int(lx - mezzo), int(lx + mezzo) + 1):
+            d = abs(x - lx) / max(1.0, mezzo)
+            metti(x, y, (120, 170, 214), 92 if d < 0.55 else 46)
+    if fase == 'apre' and k <= 1:                   # il lampo della lente
+        for y in range(ly - 4, ly + 5):
+            for x in range(lx - 11, lx + 12):
+                if ((x - lx) / 11.0) ** 2 + ((y - ly) / 4.0) ** 2 <= 1:
+                    metti(x, y, CARTA_L if k == 0 else CARTA)
+    if scala <= 0:
+        return f
+    rx, ry = RX * scala, RY * scala
+    D = (6 + round(np.sin(2 * np.pi * g / OLO_N))) * scala      # il pozzo del Carnivalz, respira di un pixel
+    def piano(u, v):
+        h = D * np.exp(-(u * u + v * v) / 0.18)
+        return px + u * rx, py + v * ry + h
+    # la griglia: righe e colonne sul piano, piegate nel pozzo, dentro il cerchio
+    passi = np.linspace(-1, 1, 241)
+    for q in (-0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75):       # le linee verso di noi
+        for t in passi:
+            if q * q + t * t <= 1:
+                metti(*piano(q, t), INCH)
+    for q in (-0.66, -0.33, 0.0, 0.33, 0.66):                 # e quelle di traverso (poche: il piano e' basso)
+        for t in passi:
+            if q * q + t * t <= 1:
+                metti(*piano(t, q), INCH)
+    for a in np.linspace(0, 2 * np.pi, 360, endpoint=False):     # il bordo del piano, piu' scuro
+        x, y = piano(np.cos(a), np.sin(a))
+        metti(x, y, INCH_S)
+    # i pianeti piccoli che girano (le risorse), dietro o davanti al Carnivalz secondo dove sono sul piano
+    orbite = [(0.48, 2, 0.0, 2.0), (0.72, 1, 2.1, 1.0), (0.9, 1, 4.2, -1.0)]
+    def piccolo(r, raggio, fase0, giri):
+        a = fase0 + giri * 2 * np.pi * g / OLO_N
+        u, v = r * np.cos(a), r * np.sin(a)
+        x, y = piano(u, v)
+        y -= 2
+        for yy in range(-raggio, raggio + 1):
+            for xx in range(-raggio, raggio + 1):
+                if xx * xx + yy * yy <= raggio * raggio + 0.5:
+                    c = CARTA_L if (xx + yy) < 0 else (CARTA if (xx + yy) == 0 else INCH_S)
+                    metti(x + xx, y + yy, c)
+        return v
+    davanti = []
+    if piccoli:
+        for o in orbite:
+            a = o[2] + o[3] * 2 * np.pi * g / OLO_N
+            if np.sin(a) < 0: piccolo(*o)
+            else: davanti.append(o)
+    # il Carnivalz: una sfera arancio (il segnale) a tre toni, la luce in alto a sinistra, l'anello attorno
+    if pianeti > 0:
+        cx, cy = px, py - 15
+        R = 6 * pianeti
+        def anello(dietro):
+            for a in np.linspace(0, 2 * np.pi, 120, endpoint=False):
+                if (np.sin(a) < 0) != dietro: continue
+                metti(cx + 11 * pianeti * np.cos(a), cy + 1 + 3 * pianeti * np.sin(a), CARTA)
+        anello(True)
+        for yy in range(-7, 8):
+            for xx in range(-7, 8):
+                d2 = xx * xx + yy * yy
+                if d2 <= R * R:
+                    luce_ = -(xx + yy) / (R * 1.41)
+                    c = CARTA_L if luce_ > 0.45 else (SEGN if luce_ > -0.35 else SEGN_S)
+                    if d2 > (R - 1) ** 2 and luce_ <= 0.45: c = SEGN_S
+                    metti(cx + xx, cy + yy, c)
+        if fase == 'giro' and g % 6 == 0:          # il luccichio
+            metti(cx - 3, cy - 4, (255, 255, 255))
+        anello(False)
+    for o in davanti:
+        piccolo(*o)
+    if fase == 'giro':
+        # la riga di scansione che scende (meta' giro), e un guizzo
+        if g < OLO_N // 2:
+            ys = int(py - 24 + (g / (OLO_N / 2)) * 38)
+            if 0 <= ys < H:
+                riga = f[ys, :, 3] == 255
+                f[ys, riga, :3] = CARTA_L
+        if g == 17:
+            f[:py - 6] = np.roll(f[:py - 6], 1, axis=1)
+    return f
+
+
+def lente_fotogrammi(L):
+    """da spento la lente del cilindro pulsa: i suoi chiari un tono piu' su, due, uno"""
+    x0, y0, x1, y1 = LENTE
+    m = L[y0:y1, x0:x1].copy()
+    lu = luce(m.astype(float))
+    cx, cy = LENTE_C[0] - x0, LENTE_C[1] - y0
+    yy, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]]
+    dentro = (((xx - cx) / 17.0) ** 2 + ((yy - cy) / 6.0) ** 2 <= 1) & (lu > 170)
+    fot = []
+    for k in range(LENTE_N):
+        f = np.dstack([m, np.full(m.shape[:2], 255, np.uint8)])
+        passo = (0, 1, 2, 1)[k]
+        if passo:
+            c = f[..., :3].astype(int)
+            c[dentro] = np.minimum(255, c[dentro] + (14 * passo, 13 * passo, 10 * passo))
+            f[..., :3] = c.astype(np.uint8)
+        fot.append(f)
+    return (x0, y0), fot
 
 
 def rampa_crema(L, disco):
@@ -347,10 +485,10 @@ def colonna_fotogrammi(L, O, mas):
     return (int(x0), int(y0)), [a8(f) for f in accensione], [a8(f) for f in giro]
 
 
-def schermo_fotogrammi(L):
-    """lo schermo del computer acceso che brilla: il vetro scuro diventa chiaro, il chiaro che passa in diagonale e il
-    guizzo (come una tv accesa)"""
-    x0, y0, x1, y1 = SCHERMO
+def schermo_fotogrammi(L, box):
+    """lo schermo di un computer acceso che brilla: il vetro scuro diventa chiaro, il chiaro che passa in diagonale e
+    il guizzo (come una tv accesa); l'ultimo fotogramma e' il lampo quando si accende"""
+    x0, y0, x1, y1 = box
     m = L[y0:y1, x0:x1].astype(int)
     r, g, b = m[..., 0], m[..., 1], m[..., 2]
     lu = luce(m.astype(float))
@@ -367,7 +505,7 @@ def schermo_fotogrammi(L):
     H, W = schermi.shape
     yy, xx = np.mgrid[0:H, 0:W]
     fot = []
-    for k in range(SCH_N):
+    for k in range(SCH_N + 1):
         f = np.zeros((H, W, 4), np.uint8)
         for j in range(1, n2 + 1):
             s_ = lab2 == j
@@ -385,10 +523,13 @@ def schermo_fotogrammi(L):
                 c = umax * (0.15 + 0.25 * k)
                 col[(u >= c) & (u < c + 2)] = BRILLO
                 col[(u >= c + 2) & (u < c + 3)] = ORLO
+            if k == SCH_N:                                # il lampo dell'accensione
+                col[:] = BRILLO
+                col[bordo] = ORLO
             f[s_, :3] = col[s_]
             f[s_, 3] = 255
         fot.append(f)
-    return (x0, y0), fot
+    return (x0, y0), fot, int(schermi.sum())
 
 
 def striscia(fot):
@@ -412,30 +553,69 @@ def main():
     os.makedirs(CART, exist_ok=True)
     (dx, dy), d_acc, d_giro = disco_fotogrammi(L, O, mas)
     (cx_, cy_), c_acc, c_giro = colonna_fotogrammi(L, O, mas)
-    (sx, sy), sch = schermo_fotogrammi(L)
     Image.fromarray(striscia(d_acc)).save(os.path.join(CART, 'disco_accensione.png'))
     Image.fromarray(striscia(d_giro)).save(os.path.join(CART, 'disco_giro.png'))
     Image.fromarray(striscia(c_acc)).save(os.path.join(CART, 'colonna_accensione.png'))
     Image.fromarray(striscia(c_giro)).save(os.path.join(CART, 'colonna_giro.png'))
-    Image.fromarray(striscia(sch)).save(os.path.join(CART, 'schermo_giro.png'))
+    consoli = []
+    for i, box in enumerate(CONSOLI):
+        (sx, sy), sch, npx = schermo_fotogrammi(L, box)
+        Image.fromarray(striscia(sch)).save(os.path.join(CART, 'schermo_%d.png' % (i + 1)))
+        consoli.append({'x': sx, 'y': sy, 'w': sch[0].shape[1], 'h': sch[0].shape[0], 'n': SCH_N, 'ms': SCH_MS,
+                        'file': 'pezzi/base/proiezione/schermo_%d.png' % (i + 1)})
+        print('computer', i + 1, 'schermi px', npx)
+    ap = [ologramma(k, 'apre') for k in range(OLO_AP_N)]
+    giro = [ologramma(k, 'giro') for k in range(OLO_N)]
+    Image.fromarray(striscia(ap)).save(os.path.join(CART, 'ologramma_apre.png'))
+    Image.fromarray(striscia(giro)).save(os.path.join(CART, 'ologramma_giro.png'))
+    (lx_, ly_), lente = lente_fotogrammi(L)
+    Image.fromarray(striscia(lente)).save(os.path.join(CART, 'lente.png'))
+    for vecchio in ('schermo_giro.png',):
+        if os.path.exists(os.path.join(CART, vecchio)): os.remove(os.path.join(CART, vecchio))
     hd, wd = d_acc[0].shape[:2]
     hc, wc = c_acc[0].shape[:2]
-    hs, ws = sch[0].shape[:2]
+    ox, oy, ox1, oy1 = OLO
     dati = {'_nota': 'Scritto da strumenti/livelli/teletrasporto.py: non toccare a mano.', 'zona': 'base_proiezione',
+            # l'ordine: l'ologramma si apre, poi il disco e la colonna si accendono, e i computer uno dopo l'altro
+            'tempi': {'ologramma': OLO_AP_N * OLO_AP_MS / 1000, 'disco': ACC_N * CREMA_MS / 1000, 'computer': 0.08},
             'disco': {'x': dx, 'y': dy, 'w': wd, 'h': hd, 'accensione': 'pezzi/base/proiezione/disco_accensione.png',
                       'giro': 'pezzi/base/proiezione/disco_giro.png', 'n_acc': ACC_N, 'ms_acc': CREMA_MS,
                       'n_giro': GIRO_N, 'ms_giro': GIRO_MS},
             'colonna': {'x': cx_, 'y': cy_, 'w': wc, 'h': hc, 'accensione': 'pezzi/base/proiezione/colonna_accensione.png',
                         'giro': 'pezzi/base/proiezione/colonna_giro.png', 'n_giro': COL_N, 'ms_giro': COL_MS},
-            'schermo': {'x': sx, 'y': sy, 'w': ws, 'h': hs, 'file': 'pezzi/base/proiezione/schermo_giro.png',
-                        'n': SCH_N, 'ms': SCH_MS},
-            # davanti al computer (i piedi di Lei): li' Invio/Spazio accende e spegne
-            'computer': [212, 238, 272, 352]}
+            'consoli': consoli,
+            'ologramma': {'x': ox, 'y': oy, 'w': ox1 - ox, 'h': oy1 - oy, 'piede': 216,
+                          'apre': 'pezzi/base/proiezione/ologramma_apre.png', 'n_ap': OLO_AP_N, 'ms_ap': OLO_AP_MS,
+                          'giro': 'pezzi/base/proiezione/ologramma_giro.png', 'n_giro': OLO_N, 'ms_giro': OLO_MS},
+            'lente': {'x': lx_, 'y': ly_, 'w': lente[0].shape[1], 'h': lente[0].shape[0], 'n': LENTE_N, 'ms': LENTE_MS,
+                      'file': 'pezzi/base/proiezione/lente.png'},
+            # davanti al cilindro (i piedi di Lei): li' Invio/Spazio accende e spegne
+            'cilindro': CILINDRO}
     with open(os.path.join(ART, 'teletrasporto.json'), 'w') as f:
         json.dump(dati, f)
-    print('disco', (dx, dy, wd, hd), 'colonna', (cx_, cy_, wc, hc), 'schermo', (sx, sy, ws, hs))
+    print('disco', (dx, dy, wd, hd), 'colonna', (cx_, cy_, wc, hc), 'ologramma', OLO)
     if prove:
-        anteprime(L, O, (dx, dy), d_acc, d_giro, (cx_, cy_), c_acc, c_giro, (sx, sy), sch, prove)
+        anteprima_olo(L, O, ap, giro, prove)
+
+
+def anteprima_olo(L, O, ap, giro, out):
+    os.makedirs(out, exist_ok=True)
+    x0, y0, x1, y1 = OLO
+    fr = []
+    for f in ap + giro + giro:
+        m = O[y0 - 10:y1 + 50, x0 - 20:x1 + 20].copy()
+        a = f[..., 3:].astype(float) / 255
+        sub = m[10:10 + f.shape[0], 20:20 + f.shape[1]].astype(float)
+        m[10:10 + f.shape[0], 20:20 + f.shape[1]] = (sub * (1 - a) + f[..., :3] * a).round().astype(np.uint8)
+        fr.append(Image.fromarray(m).resize((m.shape[1] * 4, m.shape[0] * 4), Image.NEAREST))
+    dur = [OLO_AP_MS] * len(ap) + [OLO_MS] * (2 * len(giro))
+    pal = [i.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for i in fr]
+    pal[0].save(os.path.join(out, 'ologramma.gif'), save_all=True, append_images=pal[1:], duration=dur, loop=0,
+                disposal=1, optimize=False)
+    o = Image.new('RGB', (6 * (fr[0].width + 6), fr[0].height), (255, 255, 255))
+    for i, k in enumerate((2, 5, 8, 11, 18, 30)):
+        o.paste(fr[k], (i * (fr[0].width + 6), 0))
+    o.save(os.path.join(out, 'ologramma_foglio.png'))
 
 
 def schermo_su(base, luce_):

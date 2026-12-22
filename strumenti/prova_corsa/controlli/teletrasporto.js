@@ -28,25 +28,25 @@ const { chromium } = require('playwright');
   s = await st();
   console.log(s.stato === 'spento' ? 'ok ' : 'NO ', 'lontano Invio non accende:', s.stato);
   // davanti al computer
-  await p.evaluate(() => { window.provaErba.entra('base_proiezione', 240, 300, [-1, 0]); window.provaErba.pausa(true); window.provaErba.guarda([560, 380]); window.provaErba.avanti(17); });
+  await p.evaluate(() => { window.provaErba.entra('base_proiezione', 290, 238, [0, -1]); window.provaErba.pausa(true); window.provaErba.guarda([600, 340]); window.provaErba.avanti(17); });
   s = await st();
-  console.log(s.vicino ? 'ok ' : 'NO ', 'davanti al computer', JSON.stringify(s));
+  console.log(s.vicino ? 'ok ' : 'NO ', 'davanti al cilindro', JSON.stringify(s));
   await passi(400, true, 'a', 0);                       // spenta, lo schermo che brilla
   await p.keyboard.press('Enter');
   s = await st();
   console.log(s.stato === 'accende' ? 'ok ' : 'NO ', 'Invio: accende', s.stato);
-  await passi(800, true, 'a', 10);                      // l'accensione (0,72 s)
+  await passi(1400, true, 'a', 10);                     // l'accensione (1,32 s)
   s = await st();
-  console.log(s.stato === 'acceso' ? 'ok ' : 'NO ', 'dopo 0,8 s:', s.stato, '|', s.stato_testo);
-  await passi(2000, true, 'a', 30);                     // il giro
+  console.log(s.stato === 'acceso' ? 'ok ' : 'NO ', 'dopo 1,4 s:', s.stato, '|', s.stato_testo);
+  await passi(2000, true, 'a', 45);                     // il giro
   await p.keyboard.press('Space');
   s = await st();
   console.log(s.stato === 'spegne' ? 'ok ' : 'NO ', 'Spazio: spegne', s.stato);
-  await passi(800, true, 'a', 80);
+  await passi(1400, true, 'a', 95);
   s = await st();
-  console.log(s.stato === 'spento' ? 'ok ' : 'NO ', 'dopo 0,8 s:', s.stato);
+  console.log(s.stato === 'spento' ? 'ok ' : 'NO ', 'dopo 1,4 s:', s.stato);
   // accesa, poi Lei esce e rientra: resta accesa
-  await p.keyboard.press('Enter'); await passi(1000);
+  await p.keyboard.press('Enter'); await passi(1500);
   await p.evaluate(() => { window.provaErba.entra('base_corridoio', 672, 300, [0, 1]); window.provaErba.avanti(100); window.provaErba.entra('base_proiezione', 672, 640, [0, -1]); window.provaErba.avanti(100); });
   s = await st();
   console.log(s.stato === 'acceso' ? 'ok ' : 'NO ', 'uscita e rientrata: resta', s.stato);

@@ -46,6 +46,30 @@ def atlante(percorsi):
     return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode('ascii'), ys
 
 
+def atlante_scaffali(percorsi):
+    """piu' immagini in una, a scaffali (le piu' alte prima, una accanto all'altra fino alla piu' larga): il dato e la
+    (x, y) di ciascuna"""
+    ims = [Image.open(q).convert('RGBA') for q in percorsi]
+    L = max(i.width for i in ims)
+    ordine = sorted(range(len(ims)), key=lambda i: -ims[i].height)
+    pos, scaffali = [None] * len(ims), []           # ogni scaffale: [y, altezza, x libera]
+    y = 0
+    for i in ordine:
+        im = ims[i]
+        for sc in scaffali:
+            if sc[2] + im.width <= L and im.height <= sc[1]:
+                pos[i] = (sc[2], sc[0]); sc[2] += im.width
+                break
+        else:
+            scaffali.append([y, im.height, im.width]); pos[i] = (0, y); y += im.height
+    tela = Image.new('RGBA', (L, y), (0, 0, 0, 0))
+    for im, (x, yy) in zip(ims, pos):
+        tela.paste(im, (x, yy))
+    b = io.BytesIO()
+    tela.save(b, 'PNG', optimize=True)
+    return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode('ascii'), pos
+
+
 def uri_mappa(percorso):
     """la mappa come WebP senza perdite (circa un terzo dei byte del PNG: la pagina sta sotto i 16 MiB), controllato
     pixel per pixel; tenuto nella cartella di lavoro per le volte dopo"""
@@ -206,12 +230,12 @@ for v in PORTE.values():
         q['w'], q['h'] = im_.width // q['n'], im_.height
         q['ya'] = PORTE_Y[os.path.join(LIV, q['file'])]
         q['yd'] = PORTE_Y[os.path.join(LIV, q['dietro'])] if q.get('dietro') else None
-_TF = [os.path.join(LIV, TELE[a][b]) for a, b in (('disco', 'accensione'), ('disco', 'giro'), ('colonna', 'accensione'),
-                                                   ('colonna', 'giro'), ('schermo', 'file'))]
-TELE_ATL, _ty = atlante(_TF)
-TELE['disco'].update(ya_acc=_ty[0], ya_giro=_ty[1])
-TELE['colonna'].update(ya_acc=_ty[2], ya_giro=_ty[3])
-TELE['schermo'].update(ya=_ty[4])
+_TP = [(TELE['disco'], 'accensione', '_acc'), (TELE['disco'], 'giro', '_giro'), (TELE['colonna'], 'accensione', '_acc'),
+       (TELE['colonna'], 'giro', '_giro'), (TELE['ologramma'], 'apre', '_ap'), (TELE['ologramma'], 'giro', '_giro'),
+       (TELE['lente'], 'file', '')] + [(c, 'file', '') for c in TELE['consoli']]
+TELE_ATL, _tp = atlante_scaffali([os.path.join(LIV, d[k]) for d, k, _ in _TP])
+for (d, k, suf), (x_, y_) in zip(_TP, _tp):
+    d['xa' + suf], d['ya' + suf] = x_, y_
 
 
 def zona(nome):
