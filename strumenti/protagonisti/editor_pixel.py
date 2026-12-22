@@ -71,7 +71,7 @@ GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
         'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
         'yhvina_giu_ferma': 'Yhvina ferma di fronte (nella camminata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (nella camminata)',
-        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)', 'yhvina_lato': 'Yhvina cammina di lato (verso destra)', 'yhvina_posa': 'Yhvina in posa (quando resta ferma)',
+        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)', 'yhvina_lato': 'Yhvina cammina di lato (verso destra)', 'yhvina_posa': 'Yhvina in posa (quando resta ferma; l\'aura la aggiunge il gioco)',
         'capsula_crio': 'Capsula criogenica', 'capsula_medica': 'Capsula medica (anche quelle a specchio)',
         'capsula_vuota': 'Capsula medica senza monitor', 'carrello_teli': 'Carrello coi teli',
         'carrello_teli_degenza': 'Carrello coi teli (degenza)', 'carrello_flaconi': 'Carrello coi flaconi',
@@ -221,6 +221,8 @@ def catalogo():
     for n in sorted(os.listdir(os.path.join(LIV, 'pezzi', 'personaggi'))):
         f = 'pezzi/personaggi/' + n
         if not n.endswith('.png') or f in fermi or f in animati or f in chiavi:
+            continue
+        if n.endswith('_aura.png'):                   # la posa con l'aura: la fa yhvina_lato.py --aura dalla posa
             continue
         w = Image.open(os.path.join(LIV, f)).size[0]
         if f.endswith('yhvina_attesa.png'):

@@ -10,7 +10,11 @@
 #
 # Scrive art/livelli/pezzi/personaggi/yhvina_lato.png (n fotogrammi fw x fh, la durata del GIF). Con --posa (Bru:
 # "implementiamo la posa di yhvina quando rimane ferma per un po come abbiamo fatto per la protagonista", il GIF 46: e'
-# gia' alla misura dell'attesa, testa larga 32) il foglio tale e quale, a 1:1: yhvina_posa.png.
+# gia' alla misura dell'attesa, testa larga 32) il foglio tale e quale, a 1:1: yhvina_posa.png; e con l'aura (Bru:
+# "puoi metterle l'aura come quella del protagonista ma arancione?"): quella della posa JoJo di Lei (jojo_davanti.py: un
+# alone attaccato al corpo, fuori lingue di fiamma che salgono, 4 onde a giro) nei toni arancio del segnale del gioco,
+# su una tela piu' grande (5 px ai lati, 10 sopra, 2 sotto): yhvina_posa_aura.png, quella che usa la pagina.
+#   /usr/bin/python3 -I strumenti/protagonisti/yhvina_lato.py --aura      (solo l'aura, dopo un ritocco della posa)
 import os
 import sys
 
@@ -57,7 +61,59 @@ def ingrandisci_8_7(f):
     return out
 
 
+# l'aura arancio: come quella viola di Lei (stessi gradini e stesse trasparenze), arancio pieno (piu' chiaro il
+# giallo-pesca sul prato sembrava oro)
+AURA = [(255, 160, 60, 200),       # attaccata al corpo
+        (245, 120, 30, 130),       # le fiamme vicine
+        (225, 85, 20, 80)]         # le punte delle fiamme
+BORDI = (5, 10, 5, 2)              # quanto si allarga la tela: sinistra, sopra, destra, sotto
+
+
+def distanze(m, fino):
+    """quanti pixel (anche in diagonale) mancano al corpo, fino a 'fino'"""
+    d = np.full(m.shape, 99, int)
+    d[m] = 0
+    bordo = m.copy()
+    for k in range(1, fino + 1):
+        g = bordo.copy()
+        g[1:] |= bordo[:-1]; g[:-1] |= bordo[1:]
+        g[:, 1:] |= bordo[:, :-1]; g[:, :-1] |= bordo[:, 1:]
+        g[1:, 1:] |= bordo[:-1, :-1]; g[:-1, :-1] |= bordo[1:, 1:]
+        g[1:, :-1] |= bordo[:-1, 1:]; g[:-1, 1:] |= bordo[1:, :-1]
+        d[g & (d == 99)] = k
+        bordo = g
+    return d
+
+
+def con_aura(f, k, n):
+    """il fotogramma k di n su una tela piu' grande, con l'aura (le lingue salgono: 4 onde a giro)"""
+    l, t, r, b = BORDI
+    h, w = f.shape[:2]
+    out = np.zeros((h + t + b, w + l + r, 4), np.uint8)
+    out[t:t + h, l:l + w] = f
+    m = out[..., 3] > 0
+    d = distanze(m, 4)
+    yy, xx = np.mgrid[0:out.shape[0], 0:out.shape[1]]
+    onda = np.sin(0.62 * yy + 2 * np.pi * 4 * k / n + 1.4 * np.sin(0.9 * xx)) + 0.35 * np.sin(1.7 * xx)
+    alta = yy < t + 14                            # sopra la testa le fiamme vanno piu' su
+    strati = [d == 1, (d == 2) & (onda > -0.2), ((d == 3) & (onda > 0.55)) | ((d == 4) & alta & (onda > 0.9))]
+    for s_, c in zip(strati, AURA):
+        out[s_ & ~m] = c
+    return out
+
+
+def aura_posa():
+    a = np.asarray(Image.open(os.path.join(PERS, 'yhvina_posa.png')).convert('RGBA'))
+    fw, n = 34, a.shape[1] // 34
+    fr = [con_aura(a[:, i * fw:(i + 1) * fw], i, n) for i in range(n)]
+    Image.fromarray(np.concatenate(fr, 1)).save(os.path.join(PERS, 'yhvina_posa_aura.png'))
+    print('aura', n, 'fotogrammi', fr[0].shape[1], 'x', fr[0].shape[0], '-> yhvina_posa_aura.png')
+
+
 def main():
+    if sys.argv[1] == '--aura':
+        aura_posa()
+        return
     posa = sys.argv[1] == '--posa'
     out_f = os.path.join(PERS, 'yhvina_posa.png') if posa else OUT
     g = Image.open(sys.argv[2] if posa else sys.argv[1])
@@ -77,6 +133,8 @@ def main():
     cols = np.unique(np.concatenate([o[o[..., 3] > 0][:, :3] for o in out]), axis=0)
     print('blocco', k, 'fotogrammi', len(out), out[0].shape[1], 'x', out[0].shape[0], 'colori', len(cols),
           'durata', g.info.get('duration'), '->', os.path.relpath(out_f))
+    if posa:
+        aura_posa()
 
 
 if __name__ == '__main__':

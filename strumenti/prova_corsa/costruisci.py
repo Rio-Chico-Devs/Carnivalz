@@ -221,9 +221,11 @@ PATTUGLIA_YHVINA = {'tipo': 'lato', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, '
                     'afw': 48, 'afh': 91, 'apx': 24, 'apy': 80,
                     # la posa quando resta ferma un po' (Bru: "implementiamo la posa di yhvina quando rimane ferma per
                     # un po come abbiamo fatto per la protagonista", il loro GIF 46, yhvina_lato.py --posa): a ogni capo
-                    # del giro, dopo l'attesa, due giri della posa (16 fotogrammi 34x74, 80 ms), poi riparte
-                    'posa': 'pezzi/personaggi/yhvina_posa.png', 'pn': 16, 'pms': 80, 'pfw': 34, 'pfh': 74, 'ppx': 16,
-                    'ppy': 72, 'pgiri': 2}
+                    # del giro, dopo l'attesa, due giri della posa (16 fotogrammi, 80 ms), poi riparte. Con l'aura
+                    # arancio come quella di Lei nella posa JoJo (Bru: "puoi metterle l'aura come quella del
+                    # protagonista ma arancione?"): la tela 44x86, la posa a x 5, y 10
+                    'posa': 'pezzi/personaggi/yhvina_posa_aura.png', 'pn': 16, 'pms': 80, 'pfw': 44, 'pfh': 86,
+                    'ppx': 21, 'ppy': 82, 'pgiri': 2}
 CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA]}
 
 # le porte della base che si aprono quando Lei si avvicina (strumenti/livelli/porte.py: i fotogrammi da chiusa ad
