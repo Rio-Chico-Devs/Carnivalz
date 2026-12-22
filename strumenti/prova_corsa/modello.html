@@ -282,6 +282,7 @@ kbd {
         <span class="nome">Ambientazione</span>
         <button type="button" data-vai="radenna" aria-pressed="true">Pianure di Radenna</button>
         <button type="button" data-vai="base" aria-pressed="false">Edge III headquarters</button>
+        <button type="button" data-vai="casa" aria-pressed="false">La grande casa</button>
       </div>
       <div class="fila" role="group" aria-label="Prova le animazioni">
         <span class="nome">Animazioni</span>
@@ -427,6 +428,14 @@ kbd {
     const porteAtl = await immagine(D.porteAtlante), teleAtl = await immagine(D.teleAtlante);
     for (const k of Object.keys(fogli)) im[k] = await fogli[k];
     for (const k of Object.keys(pezzi)) im.pezzi[k] = await pezzi[k];
+    if (D.atlantePezzi) {           // i pezzi della grande casa: un atlante solo, ritagliato qui in tele separate
+      const atl = await immagine(D.atlantePezzi.img);
+      for (const [f, [x, y, w, h]] of Object.entries(D.atlantePezzi.rett)) {
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(atl, x, y, w, h, 0, 0, w, h);
+        im.pezzi[f] = c;
+      }
+    }
     // per ogni zona: la mappa; dove si cammina (senza la maschera, dappertutto dentro la mappa); dove e' prato e i
     // colori della mappa, per l'erba ai passi (se non si possono leggere, niente erba che salta). I pezzi a
     // fotogrammi (l'acqua del ruscello, il goblin che mangia) e la pozza, disegnata dentro la mappa
@@ -927,8 +936,11 @@ kbd {
   // due ambientazioni separate (Bru: "e' un'ambientazione separata dalle pianure di Radenna, la base la chiameremo
   // Edge III headquarters"): i tasti portano dall'una all'altra. La base si apre nei corridoi davanti alla porta;
   // Radenna riporta Lei dove l'aveva lasciata (o alla partenza)
-  const AMBIENTE = (n) => (n || "").startsWith("base_") ? "base" : "radenna";
-  const VAI = { base: { zona: "base_corridoi", entrata: [672, 224], verso: [0, -1] }, radenna: null };
+  // la grande casa (Bru: "cominciamo a creare il livello della grande casa, prima la zona di atterraggio che
+  // ovviamente poi si deforma come per le pianure"): si arriva nel giardino e Lei appare come nelle pianure
+  const AMBIENTE = (n) => (n || "").startsWith("base_") ? "base" : (n || "").startsWith("casa_") ? "casa" : "radenna";
+  const VAI = { base: { zona: "base_corridoi", entrata: [672, 224], verso: [0, -1] }, radenna: null,
+    casa: { zona: "casa_arrivo", entrata: null, verso: [0, 1], appare: true } };
   const zonaOra = () => Object.keys(D.zone).find((k) => D.zone[k] === Z);
   function segnaAmbiente() {
     const a = AMBIENTE(zonaOra());
@@ -938,12 +950,13 @@ kbd {
     b.addEventListener("click", () => {
       const qui = zonaOra(), dove = b.dataset.vai;
       if (IM && !TRANS.fase && AMBIENTE(qui) !== dove) {
-        if (dove === "base") {
+        if (AMBIENTE(qui) === "radenna") {
           const v = Object.keys(VERSI).find((k) => VERSI[k] === lei.verso) || "0,1";
           VAI.radenna = { zona: qui, entrata: [Math.round(lei.x), Math.round(lei.y)], verso: v.split(",").map(Number) };
         }
         const z0 = D.zone[D.inizio];
-        const u = VAI[dove] || { zona: D.inizio, entrata: z0.partenza, verso: z0.verso };
+        let u = VAI[dove] || { zona: D.inizio, entrata: z0.partenza, verso: z0.verso };
+        if (u.appare && D.zone[u.zona]) u = Object.assign({}, u, { entrata: D.zone[u.zona].partenza });
         if (D.zone[u.zona]) { TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = u; }
       }
       b.blur(); campo.focus({ preventScroll: true });
@@ -3158,6 +3171,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         : Math.max(e[0], Math.min(e[1], v));
       entraZona(u.zona, tieni(u.entrata[0], lei.x), tieni(u.entrata[1], lei.y), u.verso);
       if (u.fermo) for (const k of premuti()) ATTENDI.add(k);
+      if (u.appare) avviaApparizione();           // la grande casa: Lei appare, il prato si torce
       TRANS.fase = "entra"; TRANS.t = 0;
     } else if (TRANS.fase === "entra" && TRANS.t >= BUIO) {
       TRANS.fase = null;

@@ -2,7 +2,10 @@
 # lampo che fa vibrare tutto lo schermo appare lei". Qui i fotogrammi del prato della comparsa mentre si torce; il
 # lampo, il tremito e Lei li fa la pagina (strumenti/prova_corsa/modello.html, APPARE).
 #
-#   /usr/bin/python3 strumenti/livelli/apparizione.py [cartella_anteprime]       (un paio di minuti)
+#   /usr/bin/python3 strumenti/livelli/apparizione.py [--zona casa_arrivo] [cartella_anteprime]   (un paio di minuti)
+#
+# La zona: la comparsa (le pianure, arrivo.py) o l'arrivo alla grande casa (casa.py): lo stesso prato torto, coi
+# verdi e le ombre della sua zona. Dove la mappa non e' prato (la terrazza della casa) resta la mappa.
 #
 # Il prato torto della comparsa (arrivo.py) e' il prato di prato.py fatto sul campo delle macchie girato attorno al
 # punto dove appare Lei (arrivo.disfa). Qui la torsione cresce da 0 a 1 (s): il campo delle macchie si gira di s, con
@@ -31,6 +34,23 @@ LIV = rr.LIV
 ZONA = ar.ZONE['comparsa']
 H, W = ZONA['H'], ar.W
 C = ZONA['warp']
+NOME = 'comparsa'
+TAV, RAMPA, SCENDI = ar.PRATO, rr.PRATO_RAMPA, pg.scendi     # i verdi del prato, la sua rampa, le ombre
+
+
+def imposta(nome):
+    """la zona di cui fare i fotogrammi: i suoi dati, i suoi verdi e le sue ombre"""
+    global ZONA, H, W, C, NOME, TAV, RAMPA, SCENDI
+    NOME = nome
+    if nome == 'comparsa':
+        ZONA = ar.ZONE['comparsa']; H, W = ZONA['H'], ar.W
+        TAV, RAMPA, SCENDI = ar.PRATO, rr.PRATO_RAMPA, pg.scendi
+    else:
+        import casa as cs                                    # noqa: E402
+        ZONA = cs.ARRIVO; H, W = ZONA['H'], ZONA['W']
+        TAV, RAMPA = cs.PRATO_CASA, cs.RAMPA_CASA
+        SCENDI = lambda out, giu: cs._scendi(out, np.asarray(giu, int))     # noqa: E731
+    C = ZONA['warp']
 # i fotogrammi (Bru: "deve essere piu' fluido"): la torsione va da 0 a quasi tutta in DURATA secondi, piano
 # all'inizio e sempre piu' in fretta (s = 0.96 (t / DURATA)^1.6), 30 al secondo; dove cambia di poco (all'inizio) un
 # fotogramma resta su di piu'. Il primo e' il prato dritto; dopo l'ultimo il lampo, e sotto la mappa
@@ -121,7 +141,7 @@ def registra(dritto=False):
 
     _prato.timbra, _prato.pulisci, _prato.distanza = timbra, pulisci, distanza
     try:
-        p4, _ = _prato.prato(H, W, seme=ZONA['seme'], tav=ar.PRATO, fiori=[], deforma=deforma)
+        p4, _ = _prato.prato(H, W, seme=ZONA['seme'], tav=TAV, fiori=[], deforma=deforma)
     finally:
         _prato.timbra, _prato.pulisci, _prato.distanza = t0, p0, d0
     scuro = 0.42
@@ -174,7 +194,7 @@ def scelti(passi1, passi0, dadi, s):
 def prato_a(s, F0, soglie, passi):
     """passi: i timbri gia' scelti e messi al posto del fotogramma (scelti())"""
     """il prato della comparsa con la torsione s: le macchie dal campo girato di s, sopra gli stessi timbri spostati"""
-    T = {k: np.array(v, np.uint8) for k, v in ar.PRATO.items()}
+    T = {k: np.array(v, np.uint8) for k, v in TAV.items()}
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
     qx, qy = a_campo(xx, yy, s)
     F = ar._bilineare(F0, qx, qy)
@@ -203,13 +223,14 @@ def prato_a(s, F0, soglie, passi):
     return out
 
 
-def gradini_ombra(G1, M):
+def gradini_ombra(G1, M, erba):
     """di quanti gradini della rampa del prato la mappa e' piu' scura del prato rifatto (le ombre delle cose in piedi);
-    dove il prato era gia' in fondo alla rampa il gradino si prende dai vicini"""
-    rampa = [tuple(int(v) for v in c) for c in rr.PRATO_RAMPA]
+    dove il prato era gia' in fondo alla rampa il gradino si prende dai vicini. Solo dove la mappa e' prato (erba)"""
+    rampa = [tuple(int(v) for v in c) for c in RAMPA]
     idx = lambda a: np.select([np.all(a == np.array(c), -1) for c in rampa], list(range(len(rampa))), -1)
     i1, im = idx(G1), idx(M)
-    assert (i1 >= 0).all() and (im >= 0).all(), 'colori fuori dalla rampa del prato'
+    assert (i1 >= 0).all() and (im[erba] >= 0).all(), 'colori fuori dalla rampa del prato'
+    im = np.where(erba, im, i1)
     giu = np.clip(i1 - im, 0, None)
     ombra = giu > 0
     vicini = ndimage.maximum_filter(giu, size=3)
@@ -222,7 +243,13 @@ def gradini_ombra(G1, M):
 
 
 def main(anteprime=None):
-    M = np.asarray(Image.open(os.path.join(LIV, 'comparsa.png')).convert('RGB'))
+    M = np.asarray(Image.open(os.path.join(LIV, NOME + '.png')).convert('RGB'))
+    # dove la mappa e' prato (nelle pianure: tutta); altrove (la terrazza della casa) i fotogrammi sono la mappa
+    erba = np.zeros(M.shape[:2], bool)
+    for c in RAMPA.astype(int):
+        erba |= np.all(M == c, -1)
+    if NOME == 'comparsa':
+        erba[:] = True
     G1, F0, soglie, passi = registra()
     _G0, F00, _s0, passi0 = registra(dritto=True)
     assert (F00 == F0).all()
@@ -231,11 +258,13 @@ def main(anteprime=None):
     dadi = {g: (rng.random(len(passi[g])), rng.random(len(passi0[g]))) for g in passi}
     rifatto = prato_a(1.0, F0, soglie, scelti(passi, passi0, dadi, 1.0))
     assert (rifatto == G1).all(), 'il prato rifatto coi timbri non e\' quello di prato.py: %d pixel' % (rifatto != G1).any(2).sum()
-    giu = gradini_ombra(G1, M)
-    assert (np.rint(pg.scendi(G1.astype(float), giu)).astype(np.uint8) == M).all(), 'le ombre rimesse non sono quelle della mappa'
+    giu = gradini_ombra(G1, M, erba)
+    rimesse = np.rint(SCENDI(G1.astype(float), giu)).astype(np.uint8)
+    assert (rimesse[erba] == M[erba]).all(), 'le ombre rimesse non sono quelle della mappa'
     fot = []
     for s in S:
-        f = np.rint(pg.scendi(prato_a(s, F0, soglie, scelti(passi, passi0, dadi, s)).astype(float), giu)).astype(np.uint8)
+        f = np.rint(SCENDI(prato_a(s, F0, soglie, scelti(passi, passi0, dadi, s)).astype(float), giu)).astype(np.uint8)
+        f[~erba] = M[~erba]
         fot.append(f)
         print('s %.3f: diverso dalla mappa in %d pixel' % (s, (f != M).any(2).sum()))
     diverso = np.zeros((H, W), bool)
@@ -250,11 +279,11 @@ def main(anteprime=None):
         r, c = divmod(k, COLONNE)
         atl[r * h:(r + 1) * h, c * w:(c + 1) * w] = f[y0:y1, x0:x1]
     # webp senza perdite: un terzo piu' leggero del png; riletto uguale pixel per pixel
-    nome = 'comparsa_apparizione.webp'
+    nome = NOME + '_apparizione.webp'
     Image.fromarray(atl).save(os.path.join(LIV, nome), 'WEBP', lossless=True, quality=100, method=6)
     assert (np.asarray(Image.open(os.path.join(LIV, nome)).convert('RGB')) == atl).all()
     colori = np.unique(atl.reshape(-1, 3), axis=0)
-    pj = os.path.join(LIV, 'comparsa.json')
+    pj = os.path.join(LIV, NOME + '.json')
     with open(pj, encoding='utf-8') as fh:
         pianta = json.load(fh)
     pianta['apparizione'] = {
@@ -274,4 +303,7 @@ def main(anteprime=None):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    a = sys.argv[1:]
+    if a[:1] == ['--zona']:
+        imposta(a[1]); a = a[2:]
+    main(a[0] if a else None)

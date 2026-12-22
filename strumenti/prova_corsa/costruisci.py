@@ -268,7 +268,8 @@ def zona(nome):
         'partenza': pianta['partenza'],
         'verso': pianta['verso'],
         'stanze': [{'nome': s['nome'], 'rett': s['rett']} for s in pianta['stanze']],
-        'grotta': bool(pianta.get('grotta')),             # sotto terra: niente nuvole e niente sole fra le foglie
+        'grotta': bool(pianta.get('grotta')) or pianta.get('nuvole') is False,   # sotto terra (o senza nuvole: il
+                                                          # giardino della grande casa): niente ombre di nuvole
         'buio': pianta.get('buio'),                       # sotto terra: il buio e le luci (caverna.py)
         'luce': uri(os.path.join(LIV, pianta['luce'])) if pianta.get('luce') else None,   # dove arriva la luce
         'guado': uri(os.path.join(LIV, pianta['guado'])) if pianta.get('guado') else None,  # dove Lei guada
@@ -336,6 +337,16 @@ dati = {
 for n in ZONE:
     dati['zone'][n], imm = zona(n)
     dati['immagini'].update(imm)
+# i pezzi della grande casa (casa.py): tutti in un atlante, cosi' le immagini nella pagina restano poche; la pagina li
+# ritaglia in tele separate all'avvio
+_casa = sorted(f for f in dati['immagini'] if f.startswith('pezzi/casa/'))
+dati['atlantePezzi'] = None
+if _casa:
+    _atl, _pos = atlante_scaffali([os.path.join(LIV, f) for f in _casa])
+    dati['atlantePezzi'] = {'img': _atl, 'rett': {f: [x, y] + list(Image.open(os.path.join(LIV, f)).size)
+                                                  for f, (x, y) in zip(_casa, _pos)}}
+    for f in _casa:
+        del dati['immagini'][f]
 # Lei ferma: l'attesa appena si ferma (nelle quattro direzioni); se resta ferma a lungo, una delle animazioni da
 # ferma scelta a caso (il salto della corda, il sonno in piedi, la posa JoJo). Il salto di gioia (tre salti) e' quella
 # di fine livello: una volta sola, come il rialzo.

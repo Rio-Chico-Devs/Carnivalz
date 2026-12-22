@@ -1,0 +1,166 @@
+{
+ "_nota": "Il giardino davanti alla grande casa, fatto da strumenti/livelli/casa.py: dove appare Lei il prato e' torto come nelle pianure; in alto la terrazza e la scala verso la casa, in fondo la cancellata.",
+ "nome": "Il giardino della grande casa",
+ "mappa": "casa_arrivo.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_arrivo_pezzi.json",
+ "passi": "casa_arrivo_passi.png",
+ "prato": "casa_arrivo_prato.png",
+ "fiori": "casa_arrivo_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  720
+ ],
+ "partenza": [
+  640,
+  420
+ ],
+ "verso": [
+  0,
+  1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Dove appare Lei",
+   "rett": [
+    500,
+    320,
+    780,
+    520
+   ]
+  },
+  {
+   "nome": "La scala verso la casa",
+   "rett": [
+    540,
+    60,
+    740,
+    200
+   ]
+  },
+  {
+   "nome": "La cancellata",
+   "rett": [
+    0,
+    600,
+    1280,
+    720
+   ]
+  },
+  {
+   "nome": "Il giardino della grande casa",
+   "rett": [
+    0,
+    0,
+    1280,
+    720
+   ]
+  }
+ ],
+ "apparizione": {
+  "_nota": "Scritto da strumenti/livelli/apparizione.py: il prato mentre si torce (s = torsione, 1 = la mappa), solo il riquadro [x, y, w, h] che cambia; i fotogrammi in un atlante di `colonne` per riga, ognuno dal tempo t (ms dall'inizio della torsione), fino a `durata` (poi il lampo).",
+  "file": "casa_arrivo_apparizione.webp",
+  "n": 40,
+  "rett": [
+   258,
+   150,
+   768,
+   548
+  ],
+  "colonne": 6,
+  "t": [
+   0,
+   133,
+   200,
+   267,
+   333,
+   400,
+   467,
+   500,
+   533,
+   567,
+   600,
+   633,
+   667,
+   700,
+   733,
+   767,
+   800,
+   833,
+   867,
+   900,
+   933,
+   967,
+   1000,
+   1033,
+   1067,
+   1100,
+   1133,
+   1167,
+   1200,
+   1233,
+   1267,
+   1300,
+   1333,
+   1367,
+   1400,
+   1433,
+   1467,
+   1500,
+   1533,
+   1567
+  ],
+  "durata": 1600,
+  "s": [
+   0.0,
+   0.018,
+   0.034,
+   0.055,
+   0.078,
+   0.104,
+   0.134,
+   0.149,
+   0.166,
+   0.182,
+   0.2,
+   0.218,
+   0.237,
+   0.256,
+   0.276,
+   0.296,
+   0.317,
+   0.338,
+   0.36,
+   0.382,
+   0.405,
+   0.429,
+   0.453,
+   0.477,
+   0.502,
+   0.527,
+   0.553,
+   0.579,
+   0.606,
+   0.633,
+   0.661,
+   0.689,
+   0.717,
+   0.746,
+   0.775,
+   0.805,
+   0.835,
+   0.866,
+   0.897,
+   0.928
+  ],
+  "centro": [
+   640,
+   420
+  ]
+ }
+}

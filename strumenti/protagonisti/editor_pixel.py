@@ -63,11 +63,11 @@ LEI_FOGLI = [
 ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 'pozze', 'pianura', 'salita', 'cima',
         'palude_ingresso', 'palude_rane', 'palude_tartaruga', 'valle', 'arena', 'base_corridoio', 'base_proiezione',
         'base_combattimento', 'base_infermeria', 'base_degenza', 'base_corridoi', 'base_hall', 'base_sotto',
-        'base_ala_destra', 'base_svolta', 'base_porta_rossa', 'base_ala_sinistra', 'base_stanza']
+        'base_ala_destra', 'base_svolta', 'base_porta_rossa', 'base_ala_sinistra', 'base_stanza', 'casa_arrivo']
 TESSERA = 64                                           # le scene si salvano a tessere
 EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: restano fuori
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',
-          'Oggetti', 'Scene']
+          'Oggetti', 'La grande casa', 'Scene']
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
         'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
         'yhvina_giu_ferma': 'Yhvina ferma di fronte (nella camminata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (nella camminata)',
@@ -155,6 +155,7 @@ def titolo(f):
 
 
 def gruppo(f):
+    if '/casa/' in f: return 'La grande casa'
     if '/personaggi/' in f: return 'Personaggi'
     if '/base/' in f: return 'Oggetti'
     if '/pasto/goblin' in f or '/pasto/preda' in f or 'slime' in f or 'coniglio' in f: return 'Creature'
@@ -197,6 +198,12 @@ def catalogo():
                         if n.endswith('.png') and not n.endswith('_specchio.png')) - fermi - set(animati))
     for f in liberi:
         usi[f] = ['da riusare: ancora in nessuna stanza']
+    # gli elementi della grande casa (casa.py, dal foglio di Bru) che il giardino dell'arrivo non usa ancora
+    casa = sorted(set('pezzi/casa/' + n for n in os.listdir(os.path.join(LIV, 'pezzi', 'casa')) if n.endswith('.png'))
+                  - fermi - set(animati))
+    for f in casa:
+        usi[f] = ['la grande casa: da usare nelle prossime zone']
+    liberi += casa
     # i personaggi che non stanno in una stanza (Yhvina in attesa e' nell'infermeria, un pezzo a fotogrammi): la
     # camminata di Yhvina, ora in nessuna stanza (CAMMINATA_YHVINA in costruisci.py), i suoi fogli di 12 fotogrammi
     # 40x74, le pose ferme della camminata e la posa ferma da cui sono fatti
