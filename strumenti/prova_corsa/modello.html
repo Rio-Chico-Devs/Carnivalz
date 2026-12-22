@@ -455,6 +455,12 @@ kbd {
         im.animati[k] = { img: await immagine(a.img), n: a.n, ms: a.ms, sempre: !!a.sempre };
       }
       if (z.pozza) im.pozza = Object.assign({}, z.pozza, { img: await immagine(z.pozza.img) });
+      q.porte = [];                 // le porte della base che si aprono (porte.py)
+      for (const d of z.porte || []) {
+        const img = await immagine(d.img);
+        q.porte.push(Object.assign({}, d, { img, dietro: d.dietro ? await immagine(d.dietro) : null,
+          w: img.width / d.n, h: img.height, t: 0 }));
+      }
       im.zone[n] = q;
     }
     if (D.luci) im.nuvole = await immagine(D.luci.ombra);
@@ -484,6 +490,7 @@ kbd {
     IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx; IM.luce = q.luce;
     IM.specchio = q.specchio;
     IM.apparizione = q.apparizione;
+    IM.porte = q.porte || [];
     VITA.zona = n; VITA.chiave = ""; vitaNuova();
     GUADO.m = q.guado; GUADO.W = q.GW; GUADO.cerchi = []; GUADO.gocce = []; GUADO.corone = []; GUADO.tonfi = [];
     GUADO.t = 0;
@@ -521,7 +528,40 @@ kbd {
     [lei.x, lei.y] = liberoVicino(x, y);
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
     lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1; ANIMA.a = null;
+    for (const d of IM.porte) d.t = davantiPorta(d) ? 1 : 0;
     segnaAmbiente();
+  }
+
+  // ---------------------------------------------------------------- le porte che si aprono
+  // Bru: "riusciamo ad animare le porte? tipo che si aprano?". Le porte della base (porte.py): la dorata si divide in
+  // due ante lungo la linea di Bru, quella d'acciaio scorre tutta a sinistra. Quando i piedi di Lei entrano nel
+  // riquadro davanti alla porta si apre (0,4 s, a fotogrammi), quando ne esce si richiude; l'uscita aspetta che sia
+  // aperta. Entrando in una zona, la porta da cui Lei arriva e' gia' aperta e si richiude dietro di lei.
+  function davantiPorta(d) {
+    const [a, b, c, e] = d.vicino;
+    return lei.x >= a && lei.x < c && lei.y >= b && lei.y < e;
+  }
+  function avanzaPorte(dt) {
+    for (const d of IM.porte || []) {
+      const v = dt * 1000 / (d.n * d.ms);
+      d.t = davantiPorta(d) ? Math.min(1, d.t + v) : Math.max(0, d.t - v);
+    }
+  }
+  function fotPorta(d) {
+    return Math.max(0, Math.min(d.n - 1, Math.floor(d.t * (d.n - 1) + 1e-6)));
+  }
+  function portaChiusa() {          // Lei davanti a una porta che non e' ancora aperta del tutto
+    return (IM.porte || []).some((d) => davantiPorta(d) && d.t < 1);
+  }
+  function disegnaPorte(g, cx, cy) {
+    for (const d of IM.porte || []) {
+      const k = fotPorta(d);
+      if (d.pezzo) {                  // la porta nel muro davanti (la stanza): dietro, il pavimento di la'
+        if (k > 0) g.drawImage(d.dietro, LX0 + d.x - cx, LY0 + d.y - cy);
+      } else if (k > 0) {             // il fotogramma 0 e' la mappa
+        g.drawImage(d.img, k * d.w, 0, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
+      }
+    }
   }
 
   // ---------------------------------------------------------------- l'apparizione di Lei
@@ -2912,6 +2952,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (ERBA.on) impronte(g, cx, cy);
     const luci = LUCI.on && IM.nuvole && !Z.grotta;      // sotto terra niente nuvole
     if (luci) macchieDiSole(g, cx, cy);
+    if (IM.porte && IM.porte.length) disegnaPorte(g, cx, cy);    // le porte della base, aperte quanto serve
     if (IM.specchio) riflessi(g, cx, cy, lx, ly);    // il pavimento nero della base: Lei e i personaggi riflessi
     // i pezzi che stanno in piedi e Lei, in ordine di piede: chi ha il piede piu' in basso e' davanti
     const lista = [];
@@ -2920,7 +2961,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const x0 = p[1] - p[3], y0 = p[2] - p[4];
       if (x0 >= cx + gw || y0 >= cy + gh || x0 + im.width <= cx || y0 + im.height <= cy) return;
       const an0 = IM.animati[p[0]], an = an0 && (an0.sempre || acqua) ? an0 : null;
-      if (an) {
+      const porta = (IM.porte || []).find((d) => d.pezzo === p[0]);
+      if (porta) {
+        const k = fotPorta(porta), w = im.width, h = im.height;
+        lista.push([p[2], 0, i, () => g.drawImage(porta.img, k * w, 0, w, h, x0 - cx, y0 - cy, w, h)]);
+      } else if (an) {
         const w = im.width, h = im.height;
         lista.push([p[2], 0, i, () => g.drawImage(an.img, fotogramma(an) * w, 0, w, h, x0 - cx, y0 - cy, w, h)]);
       } else {
@@ -2998,6 +3043,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       for (const u of Z.uscite || []) {
         const [a, b, c, d] = u.rett;
         if (lei.x >= a && lei.x < c && lei.y >= b && lei.y < d) {
+          if (portaChiusa()) break;     // la porta si sta ancora aprendo
           TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = u;
           break;
         }
@@ -3537,6 +3583,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       avanzaAnima(dt);
       if (!leiFerma()) aggiorna(dt);
       avanzaCamminatori(dt);
+      avanzaPorte(dt);
       avanzaTransizione(dt);
       avanzaGuado(dt);
       avanzaVita(dt);
@@ -3569,9 +3616,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         apparizione: () => { avviaApparizione(); return APPARE.on; }, APPARE,
         livelloFinito, speciale: avviaSpeciale, rialzo: () => avviaAnima("rialzo", "si rialza"), ANIMA,
         accesi: () => PRATERIA.accesi, CAMM,
+        porte: () => (IM.porte || []).map((d) => ({ nome: d.nome, t: d.t, k: fotPorta(d), davanti: davantiPorta(d) })),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaCamminatori(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

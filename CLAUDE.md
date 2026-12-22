@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v153).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v154).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -97,6 +97,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - `gif_vista.py DIR out.gif x0,y0,x1,y1 k ms` makes a zoomed GIF of one box;
   - `affianca.py DIR_BEFORE DIR_AFTER out.gif x0,y0,x1,y1 k ms` makes a before|after GIF.
 - `scena.py zona out.png [k]` renders a whole scene still: the map plus its objects, without Lei.
+- `node porte.js PAGE [DIR]` walks Lei through the 7 base doors and back: expect `casi 10 ok 10` and `errori []`
+  (DIR: frames at zoom 1 with the camera on each door).
 - Playwright and Chromium are preinstalled (`require('playwright')`). Never reinstall them.
 - Use `/usr/bin/python3`, which has numpy and Pillow.
 
@@ -321,6 +323,24 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   reflection, as in the drawing. `riflessi` in `modello.html` mirrors Lei's current frame and the `personaggi/` pieces
   below the feet (in the air: below the ground), in 5 alpha steps 0.25-0.09 (the drawing's reflections: 0.27 at the
   foot, -0.0023 a pixel), clipped to the mask, over the map and under the figures.
+- Doors (v154, Bru's sketches 40 and 41 on our doors, not in the repo: "riusciamo ad animare le porte? tipo che si
+  aprano? in giallo le parti che si muovono, per quella dorata sono due porte che si dividono ti ho lineato il confine,
+  per quella metallica va tutta la porta a sinistra"): `/usr/bin/python3 -I strumenti/livelli/porte.py [preview_dir]`
+  (5 s, from the maps) writes `pezzi/base/porte/<nome>.png` (10 frames, 40 ms, closed to open) and
+  `art/livelli/porte.json`, embedded by costruisci.py (`PORTE`). The 7 doors that lead somewhere (`PORTE` in porte.py):
+  corridoio left and right, infermeria back, corridoi top, degenza bottom (golden: two leaves split on the dark seam
+  and round the right side of the inner hexagon, which goes with the left leaf, `divisione`); the ala_sinistra corner
+  door and the room's door (steel: the whole leaf slides left; the room's is the piece `pezzi/base/stanza/porta.png`,
+  its frames with the opening see-through, and `stanza_porta_dietro.png`, the floor behind, drawn under Lei). The
+  opening: `vano_rilevato` (white-frame golden doors), `righe_corridoi` and `righe_acciaio` (by hand). The doorway is
+  (16,23,28) with the floor (22,29,34) in its last 6 rows; the leaves slide under the frame; the painted floor reflection
+  slides with them (mirror rows offset by `asse`, measured on the reflected hexagon), the bared reflection is dark, the
+  gold tint on grout and threshold rows takes the nearest cool colour of the row. In `modello.html` (`davantiPorta`,
+  `avanzaPorte`, `disegnaPorte`): a door opens while Lei's feet are in its `vicino` box (about 100 px in front),
+  closes when she leaves; the exit waits until it is open (`portaChiusa`); entering a zone, the door she comes through
+  starts open. Test hook `provaErba.porte()`. Rerun porte.py after any change to these maps (base.py, hall.py, ali.py,
+  stanza.py, degenza.py, scene imports). The other steel doors (one more in ala_sinistra, 2 in ala_destra, 2 in
+  svolta) and the corridoio's vestibule door lead nowhere and stay closed.
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
   the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
   lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
@@ -476,7 +496,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; v154 the 7 base doors that lead somewhere open as Lei comes (golden in two leaves on Bru's line, steel to the left); no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

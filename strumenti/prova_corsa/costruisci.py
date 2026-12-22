@@ -176,6 +176,12 @@ CAMMINATA_YHVINA = {'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/perso
                     'n': 12, 'x': 745, 'y0': 300, 'y1': 600, 'vel': 33, 'ms': 90}
 CAMMINATORI = {}
 
+# le porte della base che si aprono quando Lei si avvicina (strumenti/livelli/porte.py: i fotogrammi da chiusa ad
+# aperta, dove stanno, il riquadro dove Lei le apre; la porta della stanza e' un pezzo, coi fotogrammi al posto suo)
+with open(os.path.join(LIV, 'porte.json'), encoding='utf-8') as _f:
+    PORTE = _f.read()
+PORTE = json.loads(PORTE)['porte']
+
 
 def zona(nome):
     """i dati di una zona per la pagina; e le immagini dei suoi pezzi (file -> data URI)"""
@@ -223,6 +229,9 @@ def zona(nome):
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],
         'camminatori': CAMMINATORI.get(nome, []),
+        'porte': [dict({k: v for k, v in q.items() if k not in ('file', 'dietro')}, img=uri(os.path.join(LIV, q['file'])),
+                       dietro=uri(os.path.join(LIV, q['dietro'])) if q.get('dietro') else None)
+                  for q in PORTE.get(nome, [])],
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma')})}
