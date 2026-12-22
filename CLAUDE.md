@@ -78,8 +78,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     base_ala_sinistra (steps down a level at its connector; its far left end is closed for now; its door nearest the
     corner leads to base_stanza, the protagonist's room, whose bottom steel door leads back); base_hall (the glass tube is a lift, v167: its doors open with Lei in front facing up, she steps in
     and the ride plays by itself, `TUBO` in `modello.html`: in to the spot, turn, doors close, the fade, inside the other
-    tube with the doors closed, they open, out, they close; a held "up" is ignored after it, `ATTENDI`); base_sotto and back;
-    after the ride the held keys are ignored until released: `fermo` exits, `ATTENDI` in `modello.html`); base_sotto
+    tube with the doors closed, they open, out, they close; a held "up" is ignored after it, `ATTENDI`); base_sotto
     (the lower hall: the laser door at the bottom is closed, the top is an alcove). The Ambientazione button arrives in
     base_corridoi in front of the golden door (672,224).
   - The big house, "La grande casa" (v161, Bru's sheet 42 of garden elements, not in the repo: "implementiamo questi
