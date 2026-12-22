@@ -3,73 +3,73 @@
  "pezzi": [
   [
    "pezzi/casa/balaustra_vasi.png",
-   77,
+   75,
    76,
-   67,
-   67
+   65,
+   64
   ],
   [
    "pezzi/casa/balaustra.png",
-   219,
+   214,
    76,
-   74,
-   51
+   73,
+   47
   ],
   [
    "pezzi/casa/balaustra_vasi.png",
-   360,
+   353,
    76,
-   67,
-   67
+   65,
+   64
   ],
   [
    "pezzi/casa/balaustra.png",
-   502,
+   492,
    76,
-   74,
-   51
+   73,
+   47
   ],
   [
    "pezzi/casa/balaustra.png",
-   758,
+   757,
    76,
-   74,
-   51
+   73,
+   47
   ],
   [
    "pezzi/casa/balaustra_vasi.png",
-   899,
+   896,
    76,
-   67,
-   67
+   65,
+   64
   ],
   [
    "pezzi/casa/balaustra.png",
-   1041,
+   1035,
    76,
-   74,
-   51
+   73,
+   47
   ],
   [
    "pezzi/casa/balaustra_vasi.png",
-   1182,
+   1174,
    76,
-   67,
-   67
+   65,
+   64
   ],
   [
    "pezzi/casa/scale_fronte.png",
    640,
    150,
-   43,
-   81
+   41,
+   80
   ],
   [
    "pezzi/casa/lampione_edera.png",
    574,
    160,
-   18,
-   151
+   17,
+   149
   ],
   [
    "pezzi/casa/lampione_acceso.png",
@@ -83,210 +83,189 @@
    318,
    196,
    15,
-   66
+   63
   ],
   [
    "pezzi/casa/lanterna_pietra_2.png",
    962,
    196,
-   17,
-   67
+   15,
+   64
   ],
   [
    "pezzi/casa/statua_donna.png",
    404,
    238,
-   24,
-   130
+   21,
+   126
   ],
   [
    "pezzi/casa/statua_uomo.png",
    878,
    238,
-   24,
-   127
+   21,
+   126
   ],
   [
    "pezzi/casa/mausoleo.png",
    128,
    250,
-   81,
-   133
+   79,
+   130
   ],
   [
    "pezzi/casa/gazebo.png",
    1150,
    290,
-   80,
-   202
-  ],
-  [
-   "pezzi/casa/radici_3.png",
-   300,
-   300,
-   68,
-   99
+   78,
+   197
   ],
   [
    "pezzi/casa/felce.png",
    46,
    300,
-   48,
-   83
+   46,
+   82
   ],
   [
    "pezzi/casa/rose.png",
    1010,
    300,
-   40,
-   71
+   38,
+   67
   ],
   [
    "pezzi/casa/pianta_larga.png",
    1250,
    330,
-   46,
-   82
-  ],
-  [
-   "pezzi/casa/siepe_cervo.png",
-   968,
-   430,
-   48,
-   95
-  ],
-  [
-   "pezzi/casa/siepe_gatto.png",
-   310,
-   440,
-   50,
-   98
+   43,
+   79
   ],
   [
    "pezzi/casa/obelisco.png",
    1248,
    446,
-   19,
-   115
+   17,
+   109
   ],
   [
-   "pezzi/casa/albero_viola.png",
+   "pezzi/casa/salice.png",
    150,
    506,
-   90,
-   194
+   71,
+   179
   ],
   [
    "pezzi/casa/salice.png",
    1138,
    520,
-   72,
-   180
+   71,
+   179
   ],
   [
    "pezzi/casa/statua_caduta.png",
    290,
    590,
-   28,
-   79
-  ],
-  [
-   "pezzi/casa/roseto_spine.png",
-   104,
-   600,
-   64,
-   85
+   26,
+   76
   ],
   [
    "pezzi/casa/panchina_rotta.png",
    960,
    600,
-   45,
-   46
+   43,
+   43
+  ],
+  [
+   "pezzi/casa/rose.png",
+   104,
+   606,
+   38,
+   67
   ],
   [
    "pezzi/casa/vaso_alto.png",
    860,
    610,
-   31,
-   94
+   27,
+   91
   ],
   [
    "pezzi/casa/pianta_larga_2.png",
    400,
    620,
-   44,
-   77
+   43,
+   76
   ],
   [
    "pezzi/casa/roseto.png",
    1196,
    620,
-   63,
-   80
+   62,
+   77
   ],
   [
    "pezzi/casa/cancellata_cancello.png",
    523,
    716,
    117,
-   118
+   113
   ],
   [
    "pezzi/casa/cancello_aperto.png",
-   688,
+   687,
    716,
-   48,
-   115
+   47,
+   113
   ],
   [
    "pezzi/casa/cancellata.png",
-   300,
+   301,
    716,
-   106,
-   109
+   105,
+   104
   ],
   [
    "pezzi/casa/cancellata.png",
-   88,
+   91,
    716,
-   106,
-   109
+   105,
+   104
   ],
   [
    "pezzi/casa/cancellata.png",
-   -124,
+   -119,
    716,
-   106,
-   109
+   105,
+   104
   ],
   [
    "pezzi/casa/cancellata.png",
-   843,
+   840,
    716,
-   106,
-   109
+   105,
+   104
   ],
   [
    "pezzi/casa/cancellata.png",
-   1055,
+   1050,
    716,
-   106,
-   109
+   105,
+   104
   ],
   [
    "pezzi/casa/cancellata.png",
-   1267,
+   1260,
    716,
-   106,
-   109
+   105,
+   104
   ],
   [
    "pezzi/casa/cancellata.png",
-   1479,
+   1470,
    716,
-   106,
-   109
+   105,
+   104
   ]
  ]
 }

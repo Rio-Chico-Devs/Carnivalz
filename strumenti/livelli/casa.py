@@ -190,6 +190,42 @@ def taglia(R, m):
     return im, (int(x0), int(y0))
 
 
+# Bru (v162): "le statue e i vari elementi vanno rifiniti meglio per farli blendare meglio con l'ambiente". Attorno ai
+# pezzi restava il fondo del foglio, un bordo scuro blu-grigio frastagliato: si toglie (i pixel del bordo color fondo,
+# tre giri). Poi i colori verso il giardino: un poco piu' scuri e verdi (la luce sotto il cielo coperto), tranne le
+# luci accese dei lumi
+GRADO = (0.86, 0.06)              # quanto restano i colori e quanto prendono del verde del prato
+
+
+def rifinisci(im):
+    a = im[..., 3] > 0
+    rgb = im[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    d = np.abs(rgb - FONDO).sum(-1)
+    lu = rgb @ np.array([0.3, 0.59, 0.11])
+    simile = (d < 34) & (lu < 75) & (g - r >= 4) & (b - r >= 2)       # blu-grigio scuro come il fondo (non il ferro)
+    for _ in range(3):
+        fuori = np.pad(~a, 1, constant_values=True)
+        tocca = ndimage.binary_dilation(fuori, structure=np.ones((3, 3)))[1:-1, 1:-1]
+        via = a & tocca & simile
+        if not via.any():
+            break
+        a &= ~via
+    lab, n = ndimage.label(a, structure=np.ones((3, 3)))
+    if n > 1:
+        dim = ndimage.sum(a, lab, np.arange(1, n + 1))
+        a &= np.isin(lab, 1 + np.nonzero(dim >= 6)[0])
+    out = np.zeros_like(im)
+    luce = ((r > 190) & (g > 168) & (r - b > 25)) | ((g > 200) & (g - b > 18))     # il vetro acceso dei lumi
+    k, t = GRADO
+    verde = np.array(PRATO_CASA['base'], float)
+    gr = np.clip(np.rint(rgb * k + verde * t), 0, 255).astype(np.uint8)
+    out[..., :3] = np.where(luce[..., None], im[..., :3], gr)
+    out[..., 3] = np.where(a, 255, 0)
+    out[~a, :3] = 0
+    return out
+
+
 def vasca(R):
     parti = [R[y0:y1, x0:x1] for x0, y0, x1, y1 in VASCA]
     su = np.concatenate([parti[0], parti[1]], 1)
@@ -205,6 +241,11 @@ def scrivi_pezzi(F, R):
     for nome, m in ms.items():
         im, (x, y) = taglia(R, m)
         tipo = ELEMENTI[nome][2]
+        if tipo != 'terreno':
+            im = rifinisci(im)
+            ys, xs = np.nonzero(im[..., 3])
+            im = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            x, y = x + int(xs.min()), y + int(ys.min())
         h, w = im.shape[:2]
         piede = [0, 0] if tipo == 'terreno' else [w // 2, h - 1]
         Image.fromarray(im).save(os.path.join(ART, CART + nome + '.png'))
@@ -271,11 +312,12 @@ def pezzi_arrivo(el):
     p += [('scale_fronte', 640, 150), ('lampione_edera', 574, 160), ('lampione_acceso', 707, 160)]
     p += [('statua_donna', 404, 238), ('statua_uomo', 878, 238), ('lanterna_pietra', 318, 196),
           ('lanterna_pietra_2', 962, 196)]
-    p += [('mausoleo', 128, 250), ('radici_3', 300, 300), ('felce', 46, 300)]
+    # Bru (v162): "alcuni elementi stonano usa solo il salice piangente, togli quelle radici anche gli arbusti animali e
+    # i rovi, terremo le altre piante usate e le rose"
+    p += [('mausoleo', 128, 250), ('felce', 46, 300)]
     p += [('gazebo', 1150, 290), ('rose', 1010, 300), ('pianta_larga', 1250, 330)]
-    p += [('albero_viola', 150, 506), ('siepe_gatto', 310, 440), ('statua_caduta', 290, 590), ('roseto_spine', 104, 600),
-          ('pianta_larga_2', 400, 620)]
-    p += [('salice', 1138, 520), ('siepe_cervo', 968, 430), ('panchina_rotta', 960, 600), ('roseto', 1196, 620),
+    p += [('salice', 150, 506), ('statua_caduta', 290, 590), ('rose', 104, 606), ('pianta_larga_2', 400, 620)]
+    p += [('salice', 1138, 520), ('panchina_rotta', 960, 600), ('roseto', 1196, 620),
           ('vaso_alto', 860, 610), ('obelisco', 1248, 446)]
     # la cancellata in fondo: il cancello aperto nel mezzo (le due ante), la recinzione ai lati
     gx, y = 640, 716
@@ -310,7 +352,7 @@ def ombre_arrivo(H, W, pezzi, el):
     for n, fx, fy in pezzi:
         w = el[n]['w']
         if n in ('albero_viola', 'salice'):
-            rx, ry, cx, cy = 0.5 * w, 0.2 * w, fx + 6, fy - 2
+            rx, ry, cx, cy = 0.5 * w, 0.2 * w, fx + 6, fy - 2          # l'ombra della chioma
             e = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
             giu[e <= 0.8] += 1
         if n.startswith('cancell') or n.startswith('balaustra'):
@@ -354,7 +396,9 @@ def terrazza(W):
     pezzi_, x, i = [], 0, 0
     while x < W:
         pezzi_.append(fila if i % 2 == 0 else fila[:, ::-1]); x += fila.shape[1]; i += 1
-    return np.concatenate(pezzi_, 1)[:, :W]
+    t = np.concatenate(pezzi_, 1)[:, :W].astype(float)
+    k, g = GRADO                                   # la pietra come i pezzi: piu' scura e verde
+    return np.clip(np.rint(t * k + np.array(PRATO_CASA['base'], float) * g), 0, 255)
 
 
 def arrivo(el, prove=None):

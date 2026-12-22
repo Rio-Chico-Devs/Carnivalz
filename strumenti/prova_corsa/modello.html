@@ -753,10 +753,17 @@ kbd {
   // (CAMMINATORI in costruisci.py, yhvina_cammino.py): verso il basso di fronte, verso l'alto di spalle, 12
   // fotogrammi; i suoi piedi sono un ostacolo per Lei (come i personaggi fermi). In fondo al tratto si ferma (la posa
   // ferma) e poi si gira; se Lei le sbarra la strada si ferma e dopo un attimo torna indietro
+  // Yhvina di lato (Bru: "implementiamo la camminata verso sinistra di yhvina"): un camminatore 'lato' va e viene in
+  // orizzontale fra x0 e x1; ai capi resta in attesa (il foglio dell'attesa, di fronte) per 'sosta' secondi, poi
+  // cammina; il disegno la mostra verso destra, verso sinistra si specchia. Con Lei davanti resta in attesa e dopo
+  // 0.8 s torna indietro
   const CAMM = [];
   function camminatori() {
     CAMM.length = 0;
-    for (const c of Z.camminatori || []) CAMM.push({ c, x: c.x, y: Math.round((c.y0 + c.y1) / 2), dir: 1, t: 0 });
+    for (const c of Z.camminatori || []) {
+      if (c.tipo === "lato") CAMM.push({ c, x: c.x1, y: c.y, dir: -1, t: 0, sosta: c.sosta, st: 0, ferma: 0 });
+      else CAMM.push({ c, x: c.x, y: Math.round((c.y0 + c.y1) / 2), dir: 1, t: 0 });
+    }
   }
   function piediDi(w, wy, x, y) {
     return x >= w.x - 14 && x <= w.x + 14 && y >= wy - 8 && y <= wy + 3;
@@ -765,8 +772,30 @@ kbd {
     for (const w of CAMM) if (piediDi(w, w.y, x, y)) return true;
     return false;
   }
+  function avanzaLato(w, dt) {
+    const c = w.c;
+    w.st += dt * 1000;                                   // l'orologio dell'attesa
+    if (w.sosta > 0) {
+      w.sosta -= dt;
+      if (w.sosta <= 0) { w.t = 0; w.ferma = 0; }
+      return;
+    }
+    const nx = w.x + w.dir * c.vel * dt;
+    const blocca = (x) => !leiNascosta() && ANGOLI.some(([ax, ay]) => piediDi({ x }, w.y, lei.x + ax, lei.y + ay));
+    if (blocca(nx)) {                                    // Lei davanti: si ferma, poi torna indietro
+      w.ferma += dt;
+      if (w.ferma > 0.8 && !blocca(w.x - w.dir * 16)) { w.dir = -w.dir; w.ferma = 0; w.t = 0; }
+      return;
+    }
+    w.ferma = 0;
+    if (nx <= c.x0 || nx >= c.x1) {                      // al capo: resta in attesa, poi torna
+      w.x = Math.max(c.x0, Math.min(c.x1, nx)); w.dir = -w.dir; w.sosta = c.sosta; return;
+    }
+    w.x = nx; w.t += dt * 1000;
+  }
   function avanzaCamminatori(dt) {
     for (const w of CAMM) {
+      if (w.c.tipo === "lato") { avanzaLato(w, dt); continue; }
       const c = w.c, passo = c.vel * dt;
       const blocca = (y) => !leiNascosta() && ANGOLI.some(([ax, ay]) => piediDi(w, y, lei.x + ax, lei.y + ay));
       const ny = w.y + w.dir * passo;
@@ -779,10 +808,27 @@ kbd {
     }
   }
   function figuraCamm(w) {
-    // il foglio (di fronte se scende, di spalle se sale), il fotogramma, il piede intero; ferma: la posa ferma
-    const c = w.c;
-    if (w.ferma > 0 && c.giu_ferma) return [IM.pezzi[w.dir > 0 ? c.giu_ferma : c.su_ferma], 0, Math.round(w.x), Math.round(w.y)];
-    return [IM.pezzi[w.dir > 0 ? c.giu : c.su], Math.floor(w.t / c.ms) % c.n, Math.round(w.x), Math.round(w.y)];
+    // [immagine, x, y, w, h nel foglio, piede x, y nel disegno, specchiata, x, y del piede nel mondo]. Su e giu': il
+    // foglio (di fronte se scende, di spalle se sale), il fotogramma; ferma: la posa ferma. Di lato: in attesa il
+    // foglio dell'attesa, camminando quello di lato (specchiato verso sinistra)
+    const c = w.c, X = Math.round(w.x), Y = Math.round(w.y);
+    if (c.tipo === "lato") {
+      if (w.sosta > 0 || w.ferma > 0) {
+        const k = Math.floor(w.st / c.ams) % c.an;
+        return [IM.pezzi[c.attesa], k * c.afw, 0, c.afw, c.afh, c.apx, c.apy, false, X, Y];
+      }
+      const k = Math.floor(w.t / c.ms) % c.n;
+      return [IM.pezzi[c.lato], k * c.fw, 0, c.fw, c.fh, c.px, c.py, w.dir < 0, X, Y];
+    }
+    if (w.ferma > 0 && c.giu_ferma) return [IM.pezzi[w.dir > 0 ? c.giu_ferma : c.su_ferma], 0, 0, 40, 74, 20, 72, false, X, Y];
+    return [IM.pezzi[w.dir > 0 ? c.giu : c.su], (Math.floor(w.t / c.ms) % c.n) * 40, 0, 40, 74, 20, 72, false, X, Y];
+  }
+  function disegnaFigura(q, F, x, y) {                   // una figura di figuraCamm col piede in (x, y)
+    const [im, sx, sy, sw, sh, px, py, spec] = F;
+    if (!spec) { q.drawImage(im, sx, sy, sw, sh, x - px, y - py, sw, sh); return; }
+    q.save(); q.translate(x, y); q.scale(-1, 1);
+    q.drawImage(im, sx, sy, sw, sh, -px, -py, sw, sh);
+    q.restore();
   }
   function scivola(x, y, avx, avy, lx, ly, max) {
     for (let k = 1; k < 25; k++) {
@@ -2816,8 +2862,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         : (q, x, y) => q.drawImage(im, x - p[3], y - p[4]), 0]);
     }
     for (const w of CAMM) {
-      const [im, f, x, y] = figuraCamm(w);
-      chi.push([y, x, (q, a, b) => q.drawImage(im, f * 40, 0, 40, 74, a - 20, b - 72, 40, 74), 0]);
+      const F = figuraCamm(w);
+      chi.push([F[9], F[8], (q, a, b) => disegnaFigura(q, F, a, b), 0]);
     }
     if (!leiNascosta()) chi.push([ly, lx, (q, x, y) => disegnaLeiTutta(q, x, y), 1]);
     chi.sort((a, b) => a[0] - b[0]);
@@ -3079,8 +3125,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       }
     });
     CAMM.forEach((w, i) => {
-      const [im, f, x, y] = figuraCamm(w);
-      lista.push([y, 0, 100000 + i, () => g.drawImage(im, f * 40, 0, 40, 74, x - 20 - cx, y - 72 - cy, 40, 74)]);
+      const F = figuraCamm(w);
+      lista.push([F[9], 0, 100000 + i, () => disegnaFigura(g, F, F[8] - cx, F[9] - cy)]);
     });
     camera = [cx, cy];
     // il pesciolino che salta: davanti o dietro alle cose come il punto dell'acqua da dove salta

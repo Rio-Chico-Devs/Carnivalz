@@ -101,20 +101,48 @@
   },
   "scale_fronte": {
    "file": "pezzi/casa/scale_fronte.png",
-   "w": 87,
-   "h": 82,
+   "w": 82,
+   "h": 81,
    "piede": [
-    43,
-    81
+    41,
+    80
    ],
    "tipo": "in_piedi",
    "foglio": [
-    820,
-    47
+    822,
+    48
    ]
   },
   "scale_lato": {
    "file": "pezzi/casa/scale_lato.png",
+   "w": 81,
+   "h": 80,
+   "piede": [
+    40,
+    79
+   ],
+   "tipo": "in_piedi",
+   "foglio": [
+    908,
+    48
+   ]
+  },
+  "scale_fronte_2": {
+   "file": "pezzi/casa/scale_fronte_2.png",
+   "w": 82,
+   "h": 81,
+   "piede": [
+    41,
+    80
+   ],
+   "tipo": "in_piedi",
+   "foglio": [
+    822,
+    136
+   ]
+  },
+  "scale_lato_2": {
+   "file": "pezzi/casa/scale_lato_2.png",
    "w": 81,
    "h": 82,
    "piede": [
@@ -123,36 +151,8 @@
    ],
    "tipo": "in_piedi",
    "foglio": [
-    908,
-    47
-   ]
-  },
-  "scale_fronte_2": {
-   "file": "pezzi/casa/scale_fronte_2.png",
-   "w": 84,
-   "h": 84,
-   "piede": [
-    42,
-    83
-   ],
-   "tipo": "in_piedi",
-   "foglio": [
-    820,
-    136
-   ]
-  },
-  "scale_lato_2": {
-   "file": "pezzi/casa/scale_lato_2.png",
-   "w": 82,
-   "h": 84,
-   "piede": [
-    41,
-    83
-   ],
-   "tipo": "in_piedi",
-   "foglio": [
     910,
-    136
+    137
    ]
   },
   "stagno": {
@@ -171,81 +171,81 @@
   },
   "albero_viola": {
    "file": "pezzi/casa/albero_viola.png",
-   "w": 180,
-   "h": 195,
+   "w": 177,
+   "h": 191,
    "piede": [
-    90,
-    194
+    88,
+    190
    ],
    "tipo": "in_piedi",
    "foglio": [
-    19,
-    265
+    21,
+    268
    ]
   },
   "salice": {
    "file": "pezzi/casa/salice.png",
-   "w": 144,
-   "h": 181,
+   "w": 142,
+   "h": 180,
    "piede": [
-    72,
-    180
+    71,
+    179
    ],
    "tipo": "in_piedi",
    "foglio": [
-    208,
+    209,
     277
    ]
   },
   "siepe_gatto": {
    "file": "pezzi/casa/siepe_gatto.png",
-   "w": 100,
-   "h": 99,
+   "w": 94,
+   "h": 97,
    "piede": [
-    50,
-    98
+    47,
+    96
    ],
    "tipo": "in_piedi",
    "foglio": [
-    392,
-    269
+    394,
+    271
    ]
   },
   "siepe_cervo": {
    "file": "pezzi/casa/siepe_cervo.png",
-   "w": 96,
+   "w": 93,
    "h": 96,
    "piede": [
-    48,
+    46,
     95
    ],
    "tipo": "in_piedi",
    "foglio": [
-    492,
+    494,
     272
    ]
   },
   "siepe_gatto_seduto": {
    "file": "pezzi/casa/siepe_gatto_seduto.png",
-   "w": 84,
-   "h": 88,
+   "w": 81,
+   "h": 84,
    "piede": [
-    42,
-    87
+    40,
+    83
    ],
    "tipo": "in_piedi",
    "foglio": [
-    392,
-    372
+    394,
+    374
    ]
   },
   "siepe_quadrata": {
    "file": "pezzi/casa/siepe_quadrata.png",
-   "w": 59,
-   "h": 58,
+   "w": 57,
+   "h": 56,
    "piede": [
-    29,
-    57
+    28,
+    55
    ],
    "tipo": "in_piedi",
    "foglio": [
@@ -255,11 +255,11 @@
   },
   "siepe_spirale": {
    "file": "pezzi/casa/siepe_spirale.png",
-   "w": 117,
-   "h": 175,
+   "w": 115,
+   "h": 172,
    "piede": [
-    58,
-    174
+    57,
+    171
    ],
    "tipo": "in_piedi",
    "foglio": [
@@ -270,10 +270,10 @@
   "roseto_spine": {
    "file": "pezzi/casa/roseto_spine.png",
    "w": 128,
-   "h": 86,
+   "h": 84,
    "piede": [
     64,
-    85
+    83
    ],
    "tipo": "in_piedi",
    "foglio": [
@@ -283,11 +283,11 @@
   },
   "rose": {
    "file": "pezzi/casa/rose.png",
-   "w": 80,
-   "h": 72,
+   "w": 77,
+   "h": 68,
    "piede": [
-    40,
-    71
+    38,
+    67
    ],
    "tipo": "in_piedi",
    "foglio": [
@@ -297,21 +297,35 @@
   },
   "roseto": {
    "file": "pezzi/casa/roseto.png",
-   "w": 127,
-   "h": 81,
+   "w": 125,
+   "h": 78,
    "piede": [
-    63,
-    80
+    62,
+    77
    ],
    "tipo": "in_piedi",
    "foglio": [
-    680,
+    681,
     378
    ]
   },
   "pianta_larga": {
    "file": "pezzi/casa/pianta_larga.png",
-   "w": 92,
+   "w": 87,
+   "h": 80,
+   "piede": [
+    43,
+    79
+   ],
+   "tipo": "in_piedi",
+   "foglio": [
+    914,
+    285
+   ]
+  },
+  "felce": {
+   "file": "pezzi/casa/felce.png",
+   "w": 93,
    "h": 83,
    "piede": [
     46,
@@ -319,162 +333,148 @@
    ],
    "tipo": "in_piedi",
    "foglio": [
-    912,
-    285
-   ]
-  },
-  "felce": {
-   "file": "pezzi/casa/felce.png",
-   "w": 97,
-   "h": 84,
-   "piede": [
-    48,
-    83
-   ],
-   "tipo": "in_piedi",
-   "foglio": [
-    815,
+    817,
     376
    ]
   },
   "pianta_larga_2": {
    "file": "pezzi/casa/pianta_larga_2.png",
-   "w": 89,
-   "h": 78,
+   "w": 86,
+   "h": 77,
    "piede": [
-    44,
-    77
+    43,
+    76
    ],
    "tipo": "in_piedi",
    "foglio": [
-    913,
+    915,
     382
    ]
   },
   "radici_1": {
    "file": "pezzi/casa/radici_1.png",
-   "w": 132,
-   "h": 85,
+   "w": 130,
+   "h": 83,
    "piede": [
-    66,
-    84
+    65,
+    82
    ],
    "tipo": "in_piedi",
    "foglio": [
-    1013,
-    292
+    1015,
+    293
    ]
   },
   "radici_2": {
    "file": "pezzi/casa/radici_2.png",
-   "w": 129,
-   "h": 86,
+   "w": 122,
+   "h": 83,
    "piede": [
-    64,
-    85
+    61,
+    82
    ],
    "tipo": "in_piedi",
    "foglio": [
-    1017,
-    376
+    1023,
+    377
    ]
   },
   "radici_3": {
    "file": "pezzi/casa/radici_3.png",
-   "w": 136,
-   "h": 100,
+   "w": 126,
+   "h": 99,
    "piede": [
-    68,
-    99
+    63,
+    98
    ],
    "tipo": "in_piedi",
    "foglio": [
-    1179,
-    276
+    1182,
+    277
    ]
   },
   "cancellata": {
    "file": "pezzi/casa/cancellata.png",
-   "w": 212,
-   "h": 110,
+   "w": 210,
+   "h": 105,
    "piede": [
-    106,
-    109
+    105,
+    104
    ],
    "tipo": "in_piedi",
    "foglio": [
     20,
-    508
+    511
    ]
   },
   "cancello_pilastro": {
    "file": "pezzi/casa/cancello_pilastro.png",
-   "w": 104,
-   "h": 110,
+   "w": 103,
+   "h": 107,
    "piede": [
-    52,
-    109
+    51,
+    106
    ],
    "tipo": "in_piedi",
    "foglio": [
-    260,
-    508
+    261,
+    509
    ]
   },
   "cancellata_cancello": {
    "file": "pezzi/casa/cancellata_cancello.png",
    "w": 234,
-   "h": 119,
+   "h": 114,
    "piede": [
     117,
-    118
+    113
    ],
    "tipo": "in_piedi",
    "foglio": [
     20,
-    624
+    626
    ]
   },
   "cancello_aperto": {
    "file": "pezzi/casa/cancello_aperto.png",
-   "w": 97,
-   "h": 116,
+   "w": 95,
+   "h": 114,
    "piede": [
-    48,
-    115
+    47,
+    113
    ],
    "tipo": "in_piedi",
    "foglio": [
-    267,
-    624
+    269,
+    626
    ]
   },
   "lampione": {
    "file": "pezzi/casa/lampione.png",
-   "w": 36,
-   "h": 152,
+   "w": 30,
+   "h": 151,
    "piede": [
-    18,
-    151
+    15,
+    150
    ],
    "tipo": "in_piedi",
    "foglio": [
-    393,
-    512
+    398,
+    513
    ]
   },
   "lampione_edera": {
    "file": "pezzi/casa/lampione_edera.png",
-   "w": 36,
-   "h": 152,
+   "w": 34,
+   "h": 150,
    "piede": [
-    18,
-    151
+    17,
+    149
    ],
    "tipo": "in_piedi",
    "foglio": [
-    445,
-    512
+    446,
+    513
    ]
   },
   "lampione_acceso": {
@@ -493,221 +493,221 @@
   },
   "lampione_acceso_verde": {
    "file": "pezzi/casa/lampione_acceso_verde.png",
-   "w": 34,
-   "h": 152,
+   "w": 32,
+   "h": 149,
    "piede": [
-    17,
-    151
+    16,
+    148
    ],
    "tipo": "sagoma",
    "foglio": [
     544,
-    512
+    513
    ]
   },
   "lanterna_muro_accesa": {
    "file": "pezzi/casa/lanterna_muro_accesa.png",
-   "w": 52,
+   "w": 51,
    "h": 63,
    "piede": [
-    26,
+    25,
     62
    ],
    "tipo": "acceso",
    "foglio": [
-    588,
+    589,
     520
    ]
   },
   "lanterna_muro": {
    "file": "pezzi/casa/lanterna_muro.png",
-   "w": 52,
-   "h": 61,
+   "w": 48,
+   "h": 57,
    "piede": [
-    26,
-    60
+    24,
+    56
    ],
    "tipo": "in_piedi",
    "foglio": [
-    589,
-    589
+    590,
+    591
    ]
   },
   "lanterna_pietra": {
    "file": "pezzi/casa/lanterna_pietra.png",
-   "w": 31,
-   "h": 67,
+   "w": 30,
+   "h": 64,
    "piede": [
     15,
-    66
+    63
    ],
    "tipo": "in_piedi",
    "foglio": [
-    397,
-    672
+    398,
+    674
    ]
   },
   "lanterna_pietra_2": {
    "file": "pezzi/casa/lanterna_pietra_2.png",
-   "w": 34,
-   "h": 68,
+   "w": 30,
+   "h": 65,
    "piede": [
-    17,
-    67
+    15,
+    64
    ],
    "tipo": "in_piedi",
    "foglio": [
-    446,
-    672
+    447,
+    673
    ]
   },
   "balaustra_vasi": {
    "file": "pezzi/casa/balaustra_vasi.png",
-   "w": 135,
-   "h": 68,
+   "w": 131,
+   "h": 65,
    "piede": [
-    67,
-    67
+    65,
+    64
    ],
    "tipo": "in_piedi",
    "foglio": [
-    500,
-    672
+    502,
+    673
    ]
   },
   "statua_donna": {
    "file": "pezzi/casa/statua_donna.png",
-   "w": 48,
-   "h": 131,
+   "w": 43,
+   "h": 127,
    "piede": [
-    24,
-    130
+    21,
+    126
    ],
    "tipo": "in_piedi",
    "foglio": [
-    672,
-    513
+    674,
+    516
    ]
   },
   "statua_uomo": {
    "file": "pezzi/casa/statua_uomo.png",
-   "w": 49,
-   "h": 128,
+   "w": 43,
+   "h": 127,
    "piede": [
-    24,
-    127
+    21,
+    126
    ],
    "tipo": "in_piedi",
    "foglio": [
-    731,
+    735,
     516
    ]
   },
   "statua_angelo": {
    "file": "pezzi/casa/statua_angelo.png",
-   "w": 68,
-   "h": 128,
+   "w": 65,
+   "h": 123,
    "piede": [
-    34,
-    127
+    32,
+    122
    ],
    "tipo": "in_piedi",
    "foglio": [
-    784,
-    516
+    786,
+    519
    ]
   },
   "statua_caduta": {
    "file": "pezzi/casa/statua_caduta.png",
-   "w": 56,
-   "h": 80,
+   "w": 53,
+   "h": 77,
    "piede": [
-    28,
-    79
+    26,
+    76
    ],
    "tipo": "in_piedi",
    "foglio": [
-    672,
-    657
+    674,
+    659
    ]
   },
   "statua_caduta_2": {
    "file": "pezzi/casa/statua_caduta_2.png",
-   "w": 57,
-   "h": 79,
+   "w": 53,
+   "h": 77,
    "piede": [
-    28,
-    78
+    26,
+    76
    ],
    "tipo": "in_piedi",
    "foglio": [
-    739,
-    658
+    740,
+    659
    ]
   },
   "fontana": {
    "file": "pezzi/casa/fontana.png",
-   "w": 178,
-   "h": 184,
+   "w": 175,
+   "h": 182,
    "piede": [
-    89,
-    183
+    87,
+    181
    ],
    "tipo": "in_piedi",
    "foglio": [
     806,
-    556
+    557
    ]
   },
   "balaustra": {
    "file": "pezzi/casa/balaustra.png",
-   "w": 148,
-   "h": 52,
+   "w": 147,
+   "h": 48,
    "piede": [
-    74,
-    51
+    73,
+    47
    ],
    "tipo": "in_piedi",
    "foglio": [
     944,
-    508
+    509
    ]
   },
   "vaso": {
    "file": "pezzi/casa/vaso.png",
-   "w": 56,
-   "h": 73,
+   "w": 53,
+   "h": 70,
    "piede": [
-    28,
-    72
+    26,
+    69
    ],
    "tipo": "in_piedi",
    "foglio": [
-    944,
-    571
+    946,
+    572
    ]
   },
   "vaso_alto": {
    "file": "pezzi/casa/vaso_alto.png",
-   "w": 63,
-   "h": 95,
+   "w": 54,
+   "h": 92,
    "piede": [
-    31,
-    94
+    27,
+    91
    ],
    "tipo": "in_piedi",
    "foglio": [
-    1097,
-    513
+    1101,
+    515
    ]
   },
   "panchina": {
    "file": "pezzi/casa/panchina.png",
-   "w": 76,
-   "h": 40,
+   "w": 73,
+   "h": 39,
    "piede": [
-    38,
-    39
+    36,
+    38
    ],
    "tipo": "in_piedi",
    "foglio": [
@@ -717,71 +717,71 @@
   },
   "panchina_rotta": {
    "file": "pezzi/casa/panchina_rotta.png",
-   "w": 90,
-   "h": 47,
+   "w": 87,
+   "h": 44,
    "piede": [
-    45,
-    46
+    43,
+    43
    ],
    "tipo": "in_piedi",
    "foglio": [
-    1005,
-    623
+    1006,
+    624
    ]
   },
   "panchina_ferro": {
    "file": "pezzi/casa/panchina_ferro.png",
-   "w": 94,
-   "h": 60,
+   "w": 91,
+   "h": 58,
    "piede": [
-    47,
-    59
+    45,
+    57
    ],
    "tipo": "in_piedi",
    "foglio": [
-    996,
-    676
+    998,
+    678
    ]
   },
   "obelisco": {
    "file": "pezzi/casa/obelisco.png",
-   "w": 38,
-   "h": 116,
+   "w": 35,
+   "h": 110,
    "piede": [
-    19,
-    115
+    17,
+    109
    ],
    "tipo": "in_piedi",
    "foglio": [
-    1108,
-    624
+    1109,
+    626
    ]
   },
   "gazebo": {
    "file": "pezzi/casa/gazebo.png",
-   "w": 161,
-   "h": 203,
+   "w": 157,
+   "h": 198,
    "piede": [
-    80,
-    202
+    78,
+    197
    ],
    "tipo": "in_piedi",
    "foglio": [
-    1163,
-    396
+    1166,
+    399
    ]
   },
   "mausoleo": {
    "file": "pezzi/casa/mausoleo.png",
-   "w": 163,
-   "h": 134,
+   "w": 158,
+   "h": 131,
    "piede": [
-    81,
-    133
+    79,
+    130
    ],
    "tipo": "in_piedi",
    "foglio": [
-    1164,
+    1166,
     608
    ]
   },

@@ -71,7 +71,7 @@ GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
         'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
         'yhvina_giu_ferma': 'Yhvina ferma di fronte (nella camminata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (nella camminata)',
-        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)',
+        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)', 'yhvina_lato': 'Yhvina cammina di lato (verso destra)',
         'capsula_crio': 'Capsula criogenica', 'capsula_medica': 'Capsula medica (anche quelle a specchio)',
         'capsula_vuota': 'Capsula medica senza monitor', 'carrello_teli': 'Carrello coi teli',
         'carrello_teli_degenza': 'Carrello coi teli (degenza)', 'carrello_flaconi': 'Carrello coi flaconi',
@@ -207,11 +207,24 @@ def catalogo():
     # i personaggi che non stanno in una stanza (Yhvina in attesa e' nell'infermeria, un pezzo a fotogrammi): la
     # camminata di Yhvina, ora in nessuna stanza (CAMMINATA_YHVINA in costruisci.py), i suoi fogli di 12 fotogrammi
     # 40x74, le pose ferme della camminata e la posa ferma da cui sono fatti
+    # Yhvina che va e viene nell'infermeria (PATTUGLIA_YHVINA in costruisci.py): l'attesa (24 fotogrammi 48x91) e la
+    # camminata di lato (12 fotogrammi 43x69, il disegno rivolto a destra: verso sinistra la pagina la specchia)
+    for f, (fw, ms, uso) in {'pezzi/personaggi/yhvina_attesa_fotogrammi.png': (48, 50, "l'infermeria: ai due capi del "
+                                                                              "suo giro, in attesa"),
+                             'pezzi/personaggi/yhvina_lato.png': (43, 70, "l'infermeria: cammina di lato (verso "
+                                                                  "sinistra specchiata)")}.items():
+        if os.path.exists(os.path.join(LIV, f)) and f not in animati:
+            animati[f] = {'file': f, 'n': Image.open(os.path.join(LIV, f)).size[0] // fw, 'ms': ms}
+            usi[f] = [uso]
     for n in sorted(os.listdir(os.path.join(LIV, 'pezzi', 'personaggi'))):
         f = 'pezzi/personaggi/' + n
         if not n.endswith('.png') or f in fermi or f in animati or f in chiavi:
             continue
         w = Image.open(os.path.join(LIV, f)).size[0]
+        if f.endswith('yhvina_attesa.png'):
+            fermi.add(f)
+            usi[f] = ["il primo fotogramma dell'attesa (la pagina ne usa solo la misura)"]
+            continue
         if w > 40:
             animati[f] = {'file': f, 'n': w // 40, 'ms': 90}
             usi[f] = ["la camminata (per ora in nessuna stanza: nell'infermeria c'e' Yhvina in attesa)"]

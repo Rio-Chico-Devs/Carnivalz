@@ -81,12 +81,11 @@ ARCO = {'base_corridoio': ([588, 50, 756, 201], (672, 150))}
 # ostacolo attorno ai piedi. Yhvina in attesa nell'infermeria (Bru, dicembre 2026: "ecco lo sprite esatto e perfetto per
 # la idle pose di yhvina ... lascia stare la camminata nella stanza infermeria, metteremo lei idle pose per testarla"):
 # il suo foglio tale e quale, 24 fotogrammi 48x91 a 50 ms, fluttua: il suolo e' la riga 80 (il fotogramma 1, il piu'
-# basso); dove stava in v138
-PERSONAGGI = {'base_combattimento': [('pezzi/personaggi/veronica.png', 1085, 475)],
-              'base_infermeria': [('pezzi/personaggi/yhvina_attesa.png', 745, 455)]}
-PIEDI = {'pezzi/personaggi/yhvina_attesa.png': (24, 80)}           # il piede nel disegno (gli altri 20, 72)
-ANIMATI = {'base_infermeria': {'pezzi/personaggi/yhvina_attesa.png': {
-    'file': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'n': 24, 'ms': 50}}}
+# basso); dove stava in v138. Dalla v162 (Bru: "implementiamo la camminata verso sinistra di yhvina") Yhvina non e'
+# piu' un pezzo fermo: va e viene nell'infermeria, in attesa ai due capi (CAMMINATORI in costruisci.py, la pagina)
+PERSONAGGI = {'base_combattimento': [('pezzi/personaggi/veronica.png', 1085, 475)]}
+PIEDI = {}                                                         # il piede nel disegno (se non e' 20, 72)
+ANIMATI = {}
 for _z, _ps in PERSONAGGI.items():
     OSTACOLI[_z] = OSTACOLI[_z] + [[x - 14, y - 8, x + 14, y + 3] for _, x, y in _ps]
 
