@@ -6,8 +6,11 @@
 # un pixel ogni 7 (dal quarto). Niente colori nuovi, niente sfocature; i fotogrammi sono 49x79.
 #
 #   /usr/bin/python3 -I strumenti/protagonisti/yhvina_lato.py GIF
+#   /usr/bin/python3 -I strumenti/protagonisti/yhvina_lato.py --posa GIF
 #
-# Scrive art/livelli/pezzi/personaggi/yhvina_lato.png (n fotogrammi fw x fh, la durata del GIF).
+# Scrive art/livelli/pezzi/personaggi/yhvina_lato.png (n fotogrammi fw x fh, la durata del GIF). Con --posa (Bru:
+# "implementiamo la posa di yhvina quando rimane ferma per un po come abbiamo fatto per la protagonista", il GIF 46: e'
+# gia' alla misura dell'attesa, testa larga 32) il foglio tale e quale, a 1:1: yhvina_posa.png.
 import os
 import sys
 
@@ -15,7 +18,8 @@ import numpy as np
 from PIL import Image, ImageSequence
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(QUI, '..', '..', 'art', 'livelli', 'pezzi', 'personaggi', 'yhvina_lato.png')
+PERS = os.path.join(QUI, '..', '..', 'art', 'livelli', 'pezzi', 'personaggi')
+OUT = os.path.join(PERS, 'yhvina_lato.png')
 
 
 def blocco(a):
@@ -54,7 +58,9 @@ def ingrandisci_8_7(f):
 
 
 def main():
-    g = Image.open(sys.argv[1])
+    posa = sys.argv[1] == '--posa'
+    out_f = os.path.join(PERS, 'yhvina_posa.png') if posa else OUT
+    g = Image.open(sys.argv[2] if posa else sys.argv[1])
     fr = [np.asarray(f.convert('RGBA')) for f in ImageSequence.Iterator(g)]
     k = blocco(fr[0])
     H, W = fr[0].shape[:2]
@@ -66,11 +72,11 @@ def main():
         n = f[k // 2::k, k // 2::k].copy()
         n[n[..., 3] < 128] = 0
         n[n[..., 3] >= 128, 3] = 255
-        out.append(ingrandisci_8_7(n))
-    Image.fromarray(np.concatenate(out, 1)).save(OUT)
+        out.append(n if posa else ingrandisci_8_7(n))
+    Image.fromarray(np.concatenate(out, 1)).save(out_f)
     cols = np.unique(np.concatenate([o[o[..., 3] > 0][:, :3] for o in out]), axis=0)
     print('blocco', k, 'fotogrammi', len(out), out[0].shape[1], 'x', out[0].shape[0], 'colori', len(cols),
-          'durata', g.info.get('duration'), '->', os.path.relpath(OUT))
+          'durata', g.info.get('duration'), '->', os.path.relpath(out_f))
 
 
 if __name__ == '__main__':

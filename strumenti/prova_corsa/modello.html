@@ -761,7 +761,7 @@ kbd {
   function camminatori() {
     CAMM.length = 0;
     for (const c of Z.camminatori || []) {
-      if (c.tipo === "lato") CAMM.push({ c, x: c.x1, y: c.y, dir: -1, t: 0, sosta: c.sosta, st: 0, ferma: 0 });
+      if (c.tipo === "lato") CAMM.push({ c, x: c.x1, y: c.y, dir: -1, t: 0, sosta: sostaLato(c), st: 0, ferma: 0 });
       else CAMM.push({ c, x: c.x, y: Math.round((c.y0 + c.y1) / 2), dir: 1, t: 0 });
     }
   }
@@ -772,6 +772,9 @@ kbd {
     for (const w of CAMM) if (piediDi(w, w.y, x, y)) return true;
     return false;
   }
+  // ai capi: l'attesa per c.sosta secondi, poi (se c'e') la posa di quando resta ferma un po', pgiri volte
+  function durataPosa(c) { return c.posa ? c.pn * c.pms * (c.pgiri || 1) / 1000 : 0; }
+  function sostaLato(c) { return c.sosta + durataPosa(c); }
   function avanzaLato(w, dt) {
     const c = w.c;
     w.st += dt * 1000;                                   // l'orologio dell'attesa
@@ -789,7 +792,7 @@ kbd {
     }
     w.ferma = 0;
     if (nx <= c.x0 || nx >= c.x1) {                      // al capo: resta in attesa, poi torna
-      w.x = Math.max(c.x0, Math.min(c.x1, nx)); w.dir = -w.dir; w.sosta = c.sosta; return;
+      w.x = Math.max(c.x0, Math.min(c.x1, nx)); w.dir = -w.dir; w.sosta = sostaLato(c); w.st = 0; return;
     }
     w.x = nx; w.t += dt * 1000;
   }
@@ -814,6 +817,11 @@ kbd {
     const c = w.c, X = Math.round(w.x), Y = Math.round(w.y);
     if (c.tipo === "lato") {
       if (w.sosta > 0 || w.ferma > 0) {
+        const fermo = sostaLato(c) - w.sosta;             // da quanto e' ferma al capo
+        if (w.ferma <= 0 && c.posa && fermo >= c.sosta) {  // ferma da un po': la posa
+          const k = Math.floor((fermo - c.sosta) * 1000 / c.pms) % c.pn;
+          return [IM.pezzi[c.posa], k * c.pfw, 0, c.pfw, c.pfh, c.ppx, c.ppy, false, X, Y];
+        }
         const k = Math.floor(w.st / c.ams) % c.an;
         return [IM.pezzi[c.attesa], k * c.afw, 0, c.afw, c.afh, c.apx, c.apy, false, X, Y];
       }

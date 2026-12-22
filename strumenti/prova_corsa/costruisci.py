@@ -218,7 +218,12 @@ CAMMINATA_YHVINA = {'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/perso
 PATTUGLIA_YHVINA = {'tipo': 'lato', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
                     'lato': 'pezzi/personaggi/yhvina_lato.png', 'n': 12, 'ms': 70, 'fw': 49, 'fh': 79, 'px': 17,
                     'py': 77, 'attesa': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'an': 24, 'ams': 50,
-                    'afw': 48, 'afh': 91, 'apx': 24, 'apy': 80}
+                    'afw': 48, 'afh': 91, 'apx': 24, 'apy': 80,
+                    # la posa quando resta ferma un po' (Bru: "implementiamo la posa di yhvina quando rimane ferma per
+                    # un po come abbiamo fatto per la protagonista", il loro GIF 46, yhvina_lato.py --posa): a ogni capo
+                    # del giro, dopo l'attesa, due giri della posa (16 fotogrammi 34x74, 80 ms), poi riparte
+                    'posa': 'pezzi/personaggi/yhvina_posa.png', 'pn': 16, 'pms': 80, 'pfw': 34, 'pfh': 74, 'ppx': 16,
+                    'ppy': 72, 'pgiri': 2}
 CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA]}
 
 # le porte della base che si aprono quando Lei si avvicina (strumenti/livelli/porte.py: i fotogrammi da chiusa ad
@@ -298,7 +303,7 @@ def zona(nome):
         'tele': dict(TELE) if TELE['zona'] == nome else None,
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
-                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa') if k in c})}
+                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'posa') if k in c})}
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
     if nome == 'ruscello':
@@ -346,9 +351,9 @@ dati = {
 for n in ZONE:
     dati['zone'][n], imm = zona(n)
     dati['immagini'].update(imm)
-# i pezzi della grande casa (casa.py): tutti in un atlante, cosi' le immagini nella pagina restano poche; la pagina li
-# ritaglia in tele separate all'avvio
-_casa = sorted(f for f in dati['immagini'] if f.startswith('pezzi/casa/'))
+# i pezzi della grande casa (casa.py) e i fogli di Yhvina che va e viene (l'attesa, la camminata, la posa): tutti in
+# un atlante, cosi' le immagini nella pagina restano poche; la pagina li ritaglia in tele separate all'avvio
+_casa = sorted(f for f in dati['immagini'] if f.startswith('pezzi/casa/') or f.startswith('pezzi/personaggi/yhvina_'))
 dati['atlantePezzi'] = None
 if _casa:
     _atl, _pos = atlante_scaffali([os.path.join(LIV, f) for f in _casa])

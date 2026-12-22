@@ -71,7 +71,7 @@ GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
         'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
         'yhvina_giu_ferma': 'Yhvina ferma di fronte (nella camminata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (nella camminata)',
-        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)', 'yhvina_lato': 'Yhvina cammina di lato (verso destra)',
+        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)', 'yhvina_lato': 'Yhvina cammina di lato (verso destra)', 'yhvina_posa': 'Yhvina in posa (quando resta ferma)',
         'capsula_crio': 'Capsula criogenica', 'capsula_medica': 'Capsula medica (anche quelle a specchio)',
         'capsula_vuota': 'Capsula medica senza monitor', 'carrello_teli': 'Carrello coi teli',
         'carrello_teli_degenza': 'Carrello coi teli (degenza)', 'carrello_flaconi': 'Carrello coi flaconi',
@@ -211,6 +211,8 @@ def catalogo():
     # camminata di lato (12 fotogrammi 43x69, il disegno rivolto a destra: verso sinistra la pagina la specchia)
     for f, (fw, ms, uso) in {'pezzi/personaggi/yhvina_attesa_fotogrammi.png': (48, 50, "l'infermeria: ai due capi del "
                                                                               "suo giro, in attesa"),
+                             'pezzi/personaggi/yhvina_posa.png': (34, 80, "l'infermeria: la posa quando resta ferma "
+                                                                  "un po' (ai capi del giro, dopo l'attesa)"),
                              'pezzi/personaggi/yhvina_lato.png': (49, 70, "l'infermeria: cammina di lato (verso "
                                                                   "sinistra specchiata)")}.items():
         if os.path.exists(os.path.join(LIV, f)) and f not in animati:

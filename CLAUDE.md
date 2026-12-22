@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v163).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v164).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -107,7 +107,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (DIR: frames at zoom 1 with the camera on each door).
 - `node teletrasporto.js PAGE [DIR]` turns the teleport room on and off from its cylinder: expect 7 `ok` and
   `errori []`.
-- The page must stay under about 536 embedded images (it has 535 since v161): above that the artifact tool warns
+- The page must stay under about 536 embedded images (it has 533 since v164): above that the artifact tool warns
   that people outside the organization can't open it. Pack new strips into an atlas (`atlante` in costruisci.py)
   instead; the next zone must pack its maps or save images elsewhere first.
 - Playwright and Chromium are preinstalled (`require('playwright')`). Never reinstall them.
@@ -312,6 +312,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   40 px/s to x 540 (foot 17,77: the middle of her feet, row 77 the lowest), idles, walks back. In `modello.html`:
   `avanzaLato`, `figuraCamm` (now [image, sx, sy, w, h, px, py, mirrored, x, y]), `disegnaFigura`; with Lei in the way
   she idles and after 0.8 s turns back; her feet block Lei; reflections as before. The editor lists both strips.
+  Her pose when still a while (v164, Bru's GIF 46, not in the repo: "implementiamo la posa di yhvina quando rimane
+  ferma per un po come abbiamo fatto per la protagonista"): `yhvina_lato.py --posa GIF` writes
+  `pezzi/personaggi/yhvina_posa.png` as it is (16 frames 34x74, 80 ms, 20 colours; already at her idle's size, head 32;
+  foot 16,72). At each end of her patrol she idles 3 s, then plays the pose twice (`durataPosa`, `sostaLato`), then
+  walks. Her strips go into the pieces atlas with the casa pieces (`atlantePezzi`): the page has 533 images.
 - Yhvina idle (v152, Bru's sprite 37-39: "ecco lo sprite esatto e perfetto per la idle pose di yhvina implementalo cosi'
   lo posso editare, lascia stare la camminata nella stanza infermeria, metteremo lei idle pose per testarla"): their
   strip as is, the game asset: `pezzi/personaggi/yhvina_attesa_fotogrammi.png` (24 frames 48x91, 50 ms, 27 colours; she
@@ -575,7 +580,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; v154 the 7 base doors that lead somewhere open as Lei comes (golden in two leaves on Bru's line, steel to the left); v155 Bru's second retouch of Yhvina's idle (collar, choker and gloves in all 24 frames); v156 their ear retouch in 17 of the 24 frames; v158 the teleport room starts off and the top-left computer turns it on (v157 was the same with too many embedded images); v159 (Bru changed their mind: "no anzi non va bene") the holographic star map rises from the back-left cylinder and turns everything on, pad, column and all six consoles; v160 (Bru didn't like the portal animation copied from their drawing) the portal redone in cyan energy (rings, waves, a beam with round top, rising rings and streaks); v161 the big house: the garden sheet's 57 elements as pieces and the landing garden where Lei appears with the twist; v162 Yhvina's side walk (Bru's 12 frames) going to and fro in the infirmary with her idle at the ends, and the garden without the purple tree, roots, topiaries and brambles, its pieces without the dark fringe and in the garden's light; v163 the side walk enlarged by 8/7 to her idle's size (Bru: "ingrandiscila tu"); no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; v154 the 7 base doors that lead somewhere open as Lei comes (golden in two leaves on Bru's line, steel to the left); v155 Bru's second retouch of Yhvina's idle (collar, choker and gloves in all 24 frames); v156 their ear retouch in 17 of the 24 frames; v158 the teleport room starts off and the top-left computer turns it on (v157 was the same with too many embedded images); v159 (Bru changed their mind: "no anzi non va bene") the holographic star map rises from the back-left cylinder and turns everything on, pad, column and all six consoles; v160 (Bru didn't like the portal animation copied from their drawing) the portal redone in cyan energy (rings, waves, a beam with round top, rising rings and streaks); v161 the big house: the garden sheet's 57 elements as pieces and the landing garden where Lei appears with the twist; v162 Yhvina's side walk (Bru's 12 frames) going to and fro in the infirmary with her idle at the ends, and the garden without the purple tree, roots, topiaries and brambles, its pieces without the dark fringe and in the garden's light; v163 the side walk enlarged by 8/7 to her idle's size (Bru: "ingrandiscila tu"); v164 Yhvina's pose when she stays still a while (Bru's 16 frames) at both ends of her patrol; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
