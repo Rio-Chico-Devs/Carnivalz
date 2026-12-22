@@ -71,10 +71,10 @@ def maschere(L):
     for _ in range(2):
         disco |= nd.binary_dilation(disco) & chiaro
     rho, _ = ellisse(disco)
-    disco &= rho <= 1.0
     box = np.zeros((H, W), bool)
     x0, y0, x1, y1 = PIATTAFORMA
     box[y0:y1, x0:x1] = True
+    disco = box & (rho <= 1.0)          # il disco e' l'ellisse intera: il bordo sotto l'oro netto, senza denti
     colonna = np.zeros((H, W), bool)
     cx0, cy0, cx1 = COLONNA
     for x in range(cx0, cx1):
@@ -172,6 +172,7 @@ def spenta(L, I):
     lu = luce(L.astype(float))
     passi = np.digitize(lu[oro], [130, 175, 205, 235])
     O[oro] = np.array(ORO_SPENTO)[passi]
+    O = liscia_oro(O, oro & (rho <= 1.25), rho, (rx, ry))
     # l'acciaio tinto di crema dalla luce: il grigio neutro piu' vicino della stessa luminosita'
     r, g, b = (L[..., i].astype(int) for i in range(3))
     neutri = acciaio & (np.abs(r - b) <= 6)
@@ -185,6 +186,37 @@ def spenta(L, I):
     cambiato = (O != L).any(2)
     O = pulisci(O, nd.binary_dilation(cambiato, iterations=1))
     return O, (disco, oro, colonna, acciaio)
+
+
+def tono_oro(cols):
+    """l'indice del tono d'oro (ORO_SPENTO) piu' vicino a ogni colore"""
+    t = np.array(ORO_SPENTO, float)
+    return ((cols.astype(float)[:, None, :] - t[None]) ** 2).sum(2).argmin(1)
+
+
+def liscia_oro(O, anello, rho, raggi):
+    """l'anello d'oro a fasce pulite (dalla luce del disegno veniva a macchie): ogni pixel prende il tono piu' comune
+    fra quelli dell'anello alla stessa distanza dal disco (mezzo pixel) entro 10 px lungo l'ellisse"""
+    rx, ry = raggi
+    cx, cy = CENTRO
+    ys, xs = np.nonzero(anello)
+    t = tono_oro(O[ys, xs])
+    u, v = (xs - cx) / rx, (ys - cy) / ry
+    fi = np.arctan2(v, u)
+    r = rho[ys, xs]
+    radiale = np.sqrt((rx * np.cos(fi)) ** 2 + (ry * np.sin(fi)) ** 2)      # px per unita' di raggio
+    lungo = r * np.sqrt((rx * np.sin(fi)) ** 2 + (ry * np.cos(fi)) ** 2)    # px per radiante
+    nuovo = t.copy()
+    for a in range(0, len(t), 400):
+        b = min(len(t), a + 400)
+        dr = np.abs(r[a:b, None] - r[None]) * radiale[a:b, None]
+        df = np.abs((fi[a:b, None] - fi[None] + np.pi) % (2 * np.pi) - np.pi) * lungo[a:b, None]
+        vicini = (dr <= 0.5) & (df <= 10)
+        conta = np.stack([(vicini & (t[None] == k)).sum(1) for k in range(len(ORO_SPENTO))], 1)
+        nuovo[a:b] = conta.argmax(1)
+    O = O.copy()
+    O[ys, xs] = np.array(ORO_SPENTO)[nuovo]
+    return pulisci(O, nd.binary_dilation(anello, iterations=1))
 
 
 def pulisci(O, dove):
@@ -204,9 +236,20 @@ def pulisci(O, dove):
 
 
 # ---------------------------------------------------------------- i fotogrammi
-CREMA_MS, GIRO_N, GIRO_MS = 60, 16, 90          # l'accensione (12 fotogrammi da 60 ms), il giro del disco
-ACC_N = 12
-COL_N, COL_MS = 30, 50                          # il giro della colonna: 30 fotogrammi, gli anelli salgono di 1 px
+ACC_MS, ACC_N = 60, 12                          # l'accensione: 12 fotogrammi da 60 ms
+GIRO_N, GIRO_MS = 30, 50                        # il giro del disco e quello del fascio: insieme (stesso orologio)
+COL_N, COL_MS = GIRO_N, GIRO_MS
+# il portale acceso (Bru: "non devi farlo per forza uguale al mio esempio, fai qualcosa che ci stia bene"): non il
+# bagliore crema del disegno ma energia azzurra, come gli schermi e l'ologramma, a toni netti. La luce si somma con
+# screen: sul disco i solchi incisi si accendono, un'onda parte dal centro e quando passa l'anello del fascio un anello
+# di luce sale; l'oro dell'anello si scalda e tre riflessi gli girano attorno
+LUCE_DISCO = np.array([[0, 0, 0], [0.04, 0.12, 0.14], [0.08, 0.22, 0.25], [0.20, 0.52, 0.56], [0.36, 0.78, 0.80],
+                       [0.70, 0.97, 0.98]])     # niente, alone lontano, alone vicino, solco, solco forte, lampo
+LUCE_FASCIO = np.array([[0, 0, 0], [0.05, 0.15, 0.18], [0.09, 0.26, 0.30], [0.15, 0.40, 0.45], [0.26, 0.60, 0.64],
+                        [0.50, 0.88, 0.90], [0.80, 1.0, 1.0]])
+ORO_ACCESO = ORO_SPENTO + [(236, 206, 128), (250, 232, 168)]
+FASCIO = 0.5                                    # il fascio sta sull'anello inciso a meta' disco
+FASCIO_ALTO = (150, 182, 206, 222)              # dove il fascio cala di un tono (altezza sopra il centro del disco)
 CONSOLI = [(130, 225, 225, 335), (90, 340, 185, 450), (80, 555, 160, 670), (1120, 245, 1230, 355),
            (1160, 340, 1255, 475), (1185, 550, 1265, 670)]      # i sei computer: si accendono con tutto il resto
 SCH_N, SCH_MS = 8, 110
@@ -349,140 +392,162 @@ def lente_fotogrammi(L):
     return (x0, y0), fot
 
 
-def rampa_crema(L, disco):
-    """i toni del disco acceso, dal piu' scuro al piu' chiaro"""
-    cols, cnt = np.unique(L[disco].reshape(-1, 3), axis=0, return_counts=True)
-    r, g, b = cols[:, 0].astype(int), cols[:, 1].astype(int), cols[:, 2].astype(int)
-    cols = cols[(cnt >= 50) & (r - b >= 8) & (np.abs(r - g) <= 6)]
-    return cols[np.argsort(luce(cols.astype(float)))]
-
-
-def schiarisci(cols, rampa, passi=1):
-    """ogni colore della rampa di passi toni piu' chiaro (i colori fuori rampa restano)"""
-    chiave = lambda c: (c[..., 0].astype(np.int64) << 16) | (c[..., 1].astype(np.int64) << 8) | c[..., 2]
-    kr = chiave(rampa)
-    k = chiave(cols)
-    i = np.searchsorted(np.sort(kr), k)
-    ordine = np.argsort(kr)
-    pos = {int(kr[j]): n for n, j in enumerate(range(len(kr)))}
-    out = cols.copy()
-    lr = luce(rampa.astype(float))
-    for n, kk in enumerate(k):
-        if int(kk) in pos:
-            out[n] = rampa[min(len(rampa) - 1, pos[int(kk)] + passi)]
-        else:                       # un colore fuori rampa: il tono di rampa con la luce piu' vicina, poi su
-            j = int(np.abs(lr - luce(cols[n:n + 1].astype(float))[0]).argmin())
-            out[n] = rampa[min(len(rampa) - 1, j + passi)]
-    return out
+def schermo_su(base, luce_):
+    """la luce (0-1) sommata con screen, come fa la pagina"""
+    a = base.astype(float) / 255
+    return ((1 - (1 - a) * (1 - luce_)) * 255).round().astype(np.uint8)
 
 
 def disco_fotogrammi(L, O, mas):
-    """la regione della piattaforma (dove spenta e accesa sono diverse): accensione e giro"""
+    """il disco del portale sulla mappa spenta: l'accensione (dal centro i solchi si accendono uno alla volta, poi
+    l'oro, un lampo) e il giro (l'onda dal centro, i riflessi che girano sull'oro)"""
     disco, oro, colonna, acciaio = mas
-    diverso = (O != L).any(2) & ~colonna
-    ys, xs = np.nonzero(diverso)
-    x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-    rho, _ = ellisse(disco)
-    rampa = rampa_crema(L, disco)
-    r_ = lambda a: a[y0:y1, x0:x1]
+    rho, (rx, ry) = ellisse(disco)
+    ys, xs = np.nonzero(nd.binary_dilation(disco | oro, iterations=1))
+    x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+    c_ = lambda a: a[y0:y1, x0:x1]
+    O_, D, R, G = c_(O), c_(disco), c_(rho), c_(oro)
+    H, W = D.shape
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    cx, cy = CENTRO
+    v = (yy - cy) / ry
+    ang = np.arctan2(v, (xx - cx) / rx)
+    anello_oro = G & (R <= 1.25)
+    t_oro = np.zeros((H, W), int)
+    t_oro[G] = tono_oro(O_[G])
+    solchi = {a: D & (R - a >= -0.012) & (R - a < 0.012) for a in ANELLI_INCISI}
+    smussi = {a: D & (R - a >= 0.012) & (R - a < 0.03) & (v > 0) for a in ANELLI_INCISI}
+    def componi(liv_solchi, tinta=0, emett=0, oro_piu=0, onda=None, giro=None):
+        lv = np.zeros((H, W), int)
+        if tinta >= 1: lv[D & (R >= 0.75)] = 1
+        if tinta >= 1: lv[D & (R >= FASCIO) & (R < 0.75)] = tinta
+        if onda is not None:                              # l'onda sull'acciaio: una riga, e una piu' tenue dietro
+            lv[D & (np.abs(R - onda) < 0.014)] = np.maximum(lv[D & (np.abs(R - onda) < 0.014)], 3)
+            dietro = D & (R < onda - 0.014) & (R > onda - 0.05)
+            lv[dietro] = np.maximum(lv[dietro], 2)
+        for a, l in liv_solchi.items():
+            if l:
+                lv[smussi[a]] = np.maximum(lv[smussi[a]], 2)
+                lv[solchi[a]] = l
+        if emett:                                         # la lente al centro
+            if emett == 1: lv[D & (R < 0.04)] = 3
+            else:
+                lv[D & (R < 0.11)] = np.maximum(lv[D & (R < 0.11)], 3 if emett == 2 else 4)
+                lv[D & (R < 0.065)] = 4 if emett == 2 else 5
+        f = schermo_su(O_, LUCE_DISCO[lv])
+        if oro_piu or giro is not None:
+            piu = np.zeros((H, W), int)
+            piu[G] = oro_piu
+            if giro is not None:                          # tre riflessi che girano sull'anello
+                for i in range(3):
+                    d = np.abs((ang - giro - 2 * np.pi * i / 3 + np.pi) % (2 * np.pi) - np.pi)
+                    piu[anello_oro & (d < 0.24)] += 1
+                    piu[anello_oro & (d < 0.09)] += 1
+            f[G] = np.array(ORO_ACCESO)[np.minimum(len(ORO_ACCESO) - 1, t_oro[G] + piu[G])]
+        return f
+    fermo = {0.30: 3, 0.50: 4, 0.70: 3, 0.90: 3}
+    spenti = {a: 0 for a in ANELLI_INCISI}
     accensione = []
     for k in range(ACC_N):
-        f = O.copy()
-        if k >= 1:                                        # l'oro e l'acciaio si accendono subito, in due passi
-            parte = diverso & ~disco
-            if k == 1:
-                f[parte] = ((O[parte].astype(int) + L[parte].astype(int)) // 2)
-            else:
-                f[parte] = L[parte]
-        if k >= 3:                                        # il disco dal centro in fuori, col fronte piu' chiaro
-            raggio = min(1.0, (k - 2) / 7.0)
-            dentro = disco & (rho <= raggio)
-            f[dentro] = L[dentro]
-            fronte = disco & (rho > raggio - 0.07) & (rho <= raggio)
-            if raggio < 1.0:
-                f[fronte] = schiarisci(L[fronte], rampa, 2)
-        if k == ACC_N - 2:                                # il lampo quando e' tutto acceso
-            f[disco] = schiarisci(L[disco], rampa, 1)
-        accensione.append(r_(f).copy())
+        if k == 0: f = componi(spenti, emett=1)
+        elif k == 1: f = componi(spenti, emett=2)
+        elif k <= 5:                                      # i solchi dal centro in fuori, ognuno con un lampo
+            liv = {a: (5 if i == k - 2 else (fermo[a] if i < k - 2 else 0)) for i, a in enumerate(ANELLI_INCISI)}
+            f = componi(liv, tinta=0 if k < 4 else 1, emett=2)
+        elif k == 6: f = componi(fermo, tinta=2, emett=2, oro_piu=2)
+        elif k == ACC_N - 2: f = componi({a: 5 for a in ANELLI_INCISI}, tinta=2, emett=3, oro_piu=2)
+        else: f = componi(fermo, tinta=2, emett=2, oro_piu=1)
+        accensione.append(f)
     giro = []
     for k in range(GIRO_N):
-        f = L.copy()
-        raggio = k / GIRO_N * 1.1                        # un anello di luce che si allarga dal centro
-        anello = disco & (np.abs(rho - raggio) < 0.035)
-        f[anello] = schiarisci(L[anello], rampa, 2)
-        alone = disco & (np.abs(rho - raggio) >= 0.035) & (np.abs(rho - raggio) < 0.08)
-        f[alone] = schiarisci(L[alone], rampa, 1)
-        giro.append(r_(f).copy())
-    return (int(x0), int(y0)), accensione, giro
-
-
-def schermo_luce(L, O):
-    """la luce della colonna da sola (L = O schiarito con screen): b = 1 - (1 - L) / (1 - O)"""
-    l = L.astype(float) / 255
-    o = O.astype(float) / 255
-    b = 1 - (1 - l) / np.maximum(1e-3, 1 - o)
-    return np.clip(b, 0, 1)
+        j = (k + 7) % 15                                  # due onde a giro: passano l'anello del fascio a k 0 e 15
+        p = j / 15 * 1.1
+        liv = {a: (5 if abs(a - p) < 0.06 else fermo[a]) for a in ANELLI_INCISI}
+        giro.append(componi(liv, tinta=2, emett=3 if j < 2 else 2, oro_piu=2 if p >= 0.95 else 1, onda=p,
+                            giro=2 * np.pi / 3 * k / GIRO_N))
+    return (x0, y0), accensione, giro
 
 
 def colonna_fotogrammi(L, O, mas):
-    """la luce della colonna, da sommare con screen: l'alone (dal disegno, a tre gradini) e gli anelli che salgono"""
-    disco, oro, colonna, acciaio = mas
-    ys, xs = np.nonzero(colonna)
-    x0, y0, x1, y1 = xs.min() - 2, ys.min(), xs.max() + 3, ys.max() + 8
-    H, W = L.shape[:2]
-    cx = 677
-    basso, alto = 318, 196                     # dove nasce un anello (sul disco) e dove si spegne (sotto la porta)
-    # l'alone: la colonna di luce larga quanto gli anelli, piu' forte vicino al disco; a gradini in altezza e ai lati
-    yy0, xx0 = np.mgrid[0:H, 0:W]
-    lato = np.abs(xx0 - cx) / 60.0
-    su0 = np.clip((basso - yy0) / (basso - alto), 0, 1) + 0.35 * lato ** 2    # i gradini curvi: piu' alti in mezzo
-    forza0 = np.where(su0 < 0.3, 3, np.where(su0 < 0.62, 2, np.where(su0 < 0.9, 1, 0)))
-    forza0 = forza0 - (lato > 0.82).astype(int) - (lato > 0.94).astype(int)
-    forza0[(lato > 1.0) | ~colonna] = 0
-    toni = np.array([[0, 0, 0], [0.09, 0.09, 0.06], [0.17, 0.17, 0.12], [0.27, 0.26, 0.18]])
-    alone_q = toni[np.clip(forza0, 0, 3)]
-    corsa = basso - alto
-    P = COL_N                                  # distanza fra due anelli = i fotogrammi del giro (1 px a fotogramma)
-    rng = np.random.default_rng(7)
-    scintille = [(int(rng.integers(cx - 52, cx + 52)), int(rng.integers(0, corsa)), int(rng.integers(0, 4))) for _ in range(16)]
-    giro = []
-    yy, xx = np.mgrid[0:H, 0:W]
-    for k in range(COL_N):
-        f = alone_q.copy()
-        for i in range(corsa // P + 1):
-            cy = basso - ((k + i * P) % (corsa + 1))
-            su = (basso - cy) / corsa                       # 0 in basso, 1 in alto
-            forza = 1.0 if su < 0.75 else (0.66 if su < 0.88 else 0.33)
-            if su < 0.06: forza = 0.5
-            rx, ry = 57, 15
-            d = np.abs(np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) - 1)
-            anello = (d < 0.035) & colonna
-            davanti = anello & (yy >= cy)                    # l'arco davanti piu' chiaro di quello dietro
-            dietro = anello & (yy < cy)
-            f[davanti] = np.maximum(f[davanti], np.array([0.78, 0.76, 0.55]) * forza)
-            f[dietro] = np.maximum(f[dietro], np.array([0.45, 0.44, 0.30]) * forza)
-            # i punti piu' chiari dell'anello: a sinistra e a destra davanti, e in mezzo davanti
-            for ang in (0.25, 0.5, 0.75, 1.9, 2.6):
-                px, py = int(round(cx + rx * np.cos(ang))), int(round(cy + ry * np.sin(ang)))
-                if colonna[py, px]:
-                    f[py, px] = np.maximum(f[py, px], np.array([1.0, 0.98, 0.8]) * forza)
-        for sx, sy, fase in scintille:              # le scintille salgono di 2 px a fotogramma e brillano a turno
-            y = basso - ((sy + 2 * k * corsa // (2 * P) * 2) % corsa) if False else basso - ((sy + 4 * k) % corsa)
-            if (k + fase) % 4 == 0 or not colonna[y, sx]: continue
-            c = np.array([0.95, 0.93, 0.75]) if (k + fase) % 4 == 1 else np.array([0.55, 0.54, 0.40])
-            f[y, sx] = np.maximum(f[y, sx], c)
-        giro.append(f[y0:y1, x0:x1].copy())
-    # l'accensione: l'alone e gli anelli del primo giro salgono dal disco (il fronte da basso ad alto)
+    """il fascio di luce sul disco, da sommare con screen sopra tutto (Lei dietro la piattaforma ci cammina dentro):
+    tre fasce a gradini che in cima calano a scalini tondi, i filamenti che salgono veloci, due anelli a giro che
+    partono dall'anello del fascio quando ci passa l'onda del disco, e i granelli che salgono dal disco"""
+    disco = mas[0]
+    rho, (rx, ry) = ellisse(disco)
+    cx, cy = CENTRO
+    rb, qb = FASCIO * rx, FASCIO * ry
+    x0, x1, y0, y1 = int(cx - rb) - 2, int(cx + rb) + 3, 186, int(cy + qb) + 3
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    dx = xx - cx
+    fondo = cy + qb * np.sqrt(np.clip(1 - (dx / rb) ** 2, 0, 1))      # il bordo davanti della base del fascio
+    dentro = (np.abs(dx) <= rb) & (yy <= fondo)
+    h = cy - yy
+    cala = sum((h >= a).astype(int) for a in FASCIO_ALTO)
+    # le fasce del fascio: quattro cupole una dentro l'altra (mezza larghezza, cima, quanto e' tonda in cima): la luce
+    # piu' forte sta in basso e in mezzo, verso l'alto si stringe e finisce tonda
+    cupole = [(rb, 228, 64), (42, 206, 52), (20, 182, 40), (2, 160, 26)]
+    def corpo(k, scala=1.0, extra=0):
+        respiro = 2 * np.sin(2 * np.pi * k / GIRO_N)
+        lv = np.zeros(dentro.shape, int)
+        for i, (w, T, R) in enumerate(cupole):
+            q = np.clip((T * scala + respiro * scala - h) / (R * scala), 0, 1)
+            lv[dentro & (np.abs(dx) <= w * np.sqrt(q))] = i + 1
+        return np.clip(lv + extra * (lv > 0), 0, 6)
+    rng = np.random.default_rng(11)
+    filamenti, usati = [], []
+    while len(filamenti) < 12:
+        o = int(rng.integers(-int(rb) + 6, int(rb) - 6))
+        if all(abs(o - u) >= 5 for u in usati):
+            usati.append(o)
+            filamenti.append((o, int(rng.integers(14, 27)), int(rng.integers(0, 240))))
+    granelli = [(int(rng.integers(-int(rb) + 8, int(rb) - 8)), int(rng.integers(0, 120)), int(rng.integers(0, 6)),
+                 i % 3 == 0) for i in range(14)]
+    def cala_a(y, x):
+        return int(cala[y - y0, x - x0])
+    def giro_fot(k):
+        lv = corpo(k)
+        for i in range(2):                                # gli anelli: partono dall'anello del fascio, salgono e
+            hh = (8 * k + 120 * i) % 240                  # nella cupola in cima si stringono con lei
+            w0, T0, R0 = cupole[0]
+            stretto = np.sqrt(np.clip((T0 - hh) / R0, 0, 1))
+            if hh > FASCIO_ALTO[-1] or stretto < 0.25: continue
+            yc = cy - hh
+            a_, b_ = rb * stretto + 1, qb * stretto
+            fx, fy = (xx - cx) / a_, (yy - yc) / b_
+            fval = fx ** 2 + fy ** 2 - 1
+            grad = np.sqrt((2 * (xx - cx) / a_ ** 2) ** 2 + (2 * (yy - yc) / b_ ** 2) ** 2) + 1e-6
+            riga = np.abs(fval / grad) <= 0.5
+            giu = sum(hh >= a for a in FASCIO_ALTO[:3])
+            lv[riga & (yy >= yc)] = np.maximum(lv[riga & (yy >= yc)], 5 - giu)
+            lv[riga & (yy < yc)] = np.maximum(lv[riga & (yy < yc)], 4 - giu)
+        for o, n, fase in filamenti:                      # i filamenti: 8 px a fotogramma
+            x = int(round(cx + o)) - (1 if o < 0 else 0)
+            testa = int(fondo[0, x - x0]) - ((fase + 8 * k) % 240)
+            for t in range(n):
+                y = testa + t
+                if y < y0 or y >= y1 or not dentro[y - y0, x - x0]: continue
+                l = (6 if t < 3 else (5 if t < n * 0.4 else 4)) - cala_a(y, x)
+                if l > 0: lv[y - y0, x - x0] = max(lv[y - y0, x - x0], l)
+        for o, fase, tw, largo in granelli:               # i granelli: 4 px a fotogramma, brillano a turno
+            if (k + tw) % 6 >= 4: continue
+            x = int(round(cx + o))
+            salita = (fase + 4 * k) % 120
+            y = int(fondo[0, x - x0]) - 6 - salita
+            l = (6 if (k + tw) % 6 == 0 else 5) - (1 if salita > 80 else 0) - cala_a(y, x)
+            for xx_ in ((x, x + 1) if largo else (x,)):
+                if l > 0 and dentro[y - y0, xx_ - x0]: lv[y - y0, xx_ - x0] = max(lv[y - y0, xx_ - x0], l)
+        return lv
+    a8 = lambda lv: (LUCE_FASCIO[lv] * 255).round().astype(np.uint8)
+    giro = [a8(giro_fot(k)) for k in range(GIRO_N)]
     accensione = []
     for k in range(ACC_N):
-        f = np.zeros_like(giro[0])
-        if k >= 6:
-            fronte = basso - (k - 5) / (ACC_N - 6) * (basso - alto + 6)
-            sotto = (np.arange(y0, y1)[:, None] >= fronte)
-            f = giro[0] * sotto[..., None]
-        accensione.append(f)
-    a8 = lambda f: (np.clip(f, 0, 1) * 255).round().astype(np.uint8)
-    return (int(x0), int(y0)), [a8(f) for f in accensione], [a8(f) for f in giro]
+        if k < 6: lv = np.zeros_like(dentro, dtype=int)
+        elif k < ACC_N - 2:                               # il fascio sale dal disco
+            lv = corpo(0, scala=(k - 5) / 4.0)
+        elif k == ACC_N - 2: lv = corpo(0, extra=1)         # il lampo
+        else: lv = giro_fot(0)
+        accensione.append(a8(lv))
+    return (x0, y0), accensione, giro
 
 
 def schermo_fotogrammi(L, box):
@@ -577,9 +642,9 @@ def main():
     ox, oy, ox1, oy1 = OLO
     dati = {'_nota': 'Scritto da strumenti/livelli/teletrasporto.py: non toccare a mano.', 'zona': 'base_proiezione',
             # l'ordine: l'ologramma si apre, poi il disco e la colonna si accendono, e i computer uno dopo l'altro
-            'tempi': {'ologramma': OLO_AP_N * OLO_AP_MS / 1000, 'disco': ACC_N * CREMA_MS / 1000, 'computer': 0.08},
+            'tempi': {'ologramma': OLO_AP_N * OLO_AP_MS / 1000, 'disco': ACC_N * ACC_MS / 1000, 'computer': 0.08},
             'disco': {'x': dx, 'y': dy, 'w': wd, 'h': hd, 'accensione': 'pezzi/base/proiezione/disco_accensione.png',
-                      'giro': 'pezzi/base/proiezione/disco_giro.png', 'n_acc': ACC_N, 'ms_acc': CREMA_MS,
+                      'giro': 'pezzi/base/proiezione/disco_giro.png', 'n_acc': ACC_N, 'ms_acc': ACC_MS,
                       'n_giro': GIRO_N, 'ms_giro': GIRO_MS},
             'colonna': {'x': cx_, 'y': cy_, 'w': wc, 'h': hc, 'accensione': 'pezzi/base/proiezione/colonna_accensione.png',
                         'giro': 'pezzi/base/proiezione/colonna_giro.png', 'n_giro': COL_N, 'ms_giro': COL_MS},
@@ -596,6 +661,8 @@ def main():
     print('disco', (dx, dy, wd, hd), 'colonna', (cx_, cy_, wc, hc), 'ologramma', OLO)
     if prove:
         anteprima_olo(L, O, ap, giro, prove)
+        anteprima_portale(np.asarray(Image.open(MAPPA).convert('RGB')), (dx, dy), d_acc, d_giro, (cx_, cy_), c_acc,
+                          c_giro, prove)
 
 
 def anteprima_olo(L, O, ap, giro, out):
@@ -618,43 +685,31 @@ def anteprima_olo(L, O, ap, giro, out):
     o.save(os.path.join(out, 'ologramma_foglio.png'))
 
 
-def schermo_su(base, luce_):
-    a = base.astype(float) / 255
-    b = luce_.astype(float) / 255
-    return ((1 - (1 - a) * (1 - b)) * 255).round().astype(np.uint8)
-
-
-def anteprime(L, O, dxy, d_acc, d_giro, cxy, c_acc, c_giro, sxy, sch, out):
-    """i fotogrammi messi sulla mappa: l'accensione, il giro, e lo schermo"""
+def anteprima_portale(O, dxy, d_acc, d_giro, cxy, c_acc, c_giro, out):
+    """il portale sulla mappa spenta: l'accensione e due giri, e un foglio di fotogrammi"""
     os.makedirs(out, exist_ok=True)
-    X0, Y0, X1, Y1 = 420, 180, 930, 580
-    def compon(k_d, k_c, fase):
+    X0, Y0, X1, Y1 = 420, 160, 930, 580
+    def compon(d, c):
         m = O.copy()
         dx, dy = dxy
-        d = (d_acc if fase == 'acc' else d_giro)[k_d]
         m[dy:dy + d.shape[0], dx:dx + d.shape[1]] = d
-        cx, cy = cxy
-        c = (c_acc if fase == 'acc' else c_giro)[k_c]
-        m[cy:cy + c.shape[0], cx:cx + c.shape[1]] = schermo_su(m[cy:cy + c.shape[0], cx:cx + c.shape[1]], c)
+        x, y = cxy
+        m[y:y + c.shape[0], x:x + c.shape[1]] = schermo_su(m[y:y + c.shape[0], x:x + c.shape[1]], c / 255.0)
         return m[Y0:Y1, X0:X1]
-    fr = [compon(k, k, 'acc') for k in range(ACC_N)] + [compon(k % GIRO_N, k % COL_N, 'giro') for k in range(48)]
-    durate = [CREMA_MS] * ACC_N + [50] * 48
-    k = 2
-    ims = [Image.fromarray(f).resize((f.shape[1] * k, f.shape[0] * k), Image.NEAREST) for f in fr]
+    fr = [compon(O[dxy[1]:dxy[1] + d_acc[0].shape[0], dxy[0]:dxy[0] + d_acc[0].shape[1]], c_acc[0] * 0)] * 4
+    fr += [compon(d_acc[k], c_acc[k]) for k in range(ACC_N)] + [compon(d_giro[k % GIRO_N], c_giro[k % GIRO_N])
+                                                                for k in range(2 * GIRO_N)]
+    durate = [200] * 4 + [ACC_MS] * ACC_N + [GIRO_MS] * (2 * GIRO_N)
+    ims = [Image.fromarray(f).resize((f.shape[1] * 2, f.shape[0] * 2), Image.NEAREST) for f in fr]
     pal = [i.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for i in ims]
-    pal[0].save(os.path.join(out, 'accensione.gif'), save_all=True, append_images=pal[1:], duration=durate, loop=0,
+    pal[0].save(os.path.join(out, 'portale.gif'), save_all=True, append_images=pal[1:], duration=durate, loop=0,
                 disposal=1, optimize=False)
-    # lo schermo
-    sx, sy = sxy
-    fr = []
-    for f in sch:
-        m = L[sy:sy + f.shape[0], sx:sx + f.shape[1]].copy()
-        a = f[..., 3] > 0
-        m[a] = f[..., :3][a]
-        fr.append(Image.fromarray(m).resize((m.shape[1] * 5, m.shape[0] * 5), Image.NEAREST))
-    pal = [i.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for i in fr]
-    pal[0].save(os.path.join(out, 'schermo.gif'), save_all=True, append_images=pal[1:], duration=SCH_MS, loop=0,
-                disposal=1, optimize=False)
+    sel = [0, 5, 7, 9, 12, 14, 16, 20, 25, 30]
+    w, hh = fr[0].shape[1], fr[0].shape[0]
+    o = Image.new('RGB', (5 * (w + 4), 2 * (hh + 4)), (255, 255, 255))
+    for i, k in enumerate(sel):
+        o.paste(Image.fromarray(fr[k]), ((i % 5) * (w + 4), (i // 5) * (hh + 4)))
+    o.save(os.path.join(out, 'portale_foglio.png'))
 
 
 if __name__ == '__main__':

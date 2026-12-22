@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v159).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v160).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -354,13 +354,19 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   The drawing's lit room is kept in `base_proiezione_accesa.png` (taken again from the map whenever the map's disc is
   lit, i.e. after base.py's full run); `base_proiezione.png` becomes the room off, only where it differs (edits
   elsewhere stay): the light column replaced by the infirmary's floor under the same door (its door reflection), mapped
-  to this room's floor colours; the disc dark steel (`DISCO_SPENTO`) with engraved rings and the rim's shadow; the gold
-  rim (the whole band round the disc, minus the two front claws found inside their dark outline, `ARTIGLI_DAVANTI`; its
-  top edge a parabola) and the claws' gold on the walls' gold ramp; cream-tinted steel made neutral; lone pixels
-  cleaned. Frames in `pezzi/base/proiezione/`: `disco_accensione` (12 x 60 ms: the gold, then the disc from the centre
-  out with a bright front, a flash) and `disco_giro` (16 x 90 ms: a ring of light widening on the drawn disc);
-  `colonna_*` the column's light alone, drawn with `screen` over everything (Lei behind the pad walks in it): a stepped
-  haze with curved steps, rings rising 1 px a frame and fading near the door, sparkles (30 x 50 ms);
+  to this room's floor colours; the disc (the whole ellipse, so its edge under the gold is clean) dark steel
+  (`DISCO_SPENTO`) with engraved rings and the rim's shadow; the gold rim (the whole band round the disc, minus the two
+  front claws found inside their dark outline, `ARTIGLI_DAVANTI`; its top edge a parabola) and the claws' gold on the
+  walls' gold ramp, the rim in clean bands (`liscia_oro`: the commonest tone along the ellipse); cream-tinted steel made
+  neutral; lone pixels cleaned. The portal on (v160, Bru: "non mi piace l'animazione del portale non devi farlo per
+  forza uguale al mio esempio, fai qualcosa che ci stia bene": not the drawing's cream glow any more): cyan energy in
+  flat steps, light added with screen (`LUCE_DISCO`, `LUCE_FASCIO`). Frames in `pezzi/base/proiezione/`:
+  `disco_accensione` (12 x 60 ms: the centre lens, the engraved rings from the centre out each with a flash, the gold
+  warmer, a flash) and `disco_giro` (30 x 50 ms: two waves a loop from the centre out, the rings flash as they pass,
+  the gold flashes when they reach it, three glints running round the rim, `ORO_ACCESO`); `colonna_*` the beam alone,
+  drawn with `screen` over everything (Lei behind the pad walks in it): it stands on the 0.5 ring (`FASCIO`), four
+  nested domes (bright in the middle and low, round at the top), 12 fast streaks, two rings a loop that leave the beam's
+  ring as the disc wave passes it and narrow in the dome, motes (30 x 50 ms, the same clock as the disc);
   `ologramma_apre` (12 x 50 ms) and `ologramma_giro` (24 x 80 ms): the game's star map (`ologramma`, data/stile.json's
   inks: blue ink grid bent into the Carnivalz well, the orange Carnivalz with its cream ring, three small cream planets
   orbiting, a scan line, a 1-px glitch) on a light beam from the lens of the small cylinder at the back-left (`CILINDRO`
@@ -527,7 +533,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; v154 the 7 base doors that lead somewhere open as Lei comes (golden in two leaves on Bru's line, steel to the left); v155 Bru's second retouch of Yhvina's idle (collar, choker and gloves in all 24 frames); v156 their ear retouch in 17 of the 24 frames; v158 the teleport room starts off and the top-left computer turns it on (v157 was the same with too many embedded images); v159 (Bru changed their mind: "no anzi non va bene") the holographic star map rises from the back-left cylinder and turns everything on, pad, column and all six consoles; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; v154 the 7 base doors that lead somewhere open as Lei comes (golden in two leaves on Bru's line, steel to the left); v155 Bru's second retouch of Yhvina's idle (collar, choker and gloves in all 24 frames); v156 their ear retouch in 17 of the 24 frames; v158 the teleport room starts off and the top-left computer turns it on (v157 was the same with too many embedded images); v159 (Bru changed their mind: "no anzi non va bene") the holographic star map rises from the back-left cylinder and turns everything on, pad, column and all six consoles; v160 (Bru didn't like the portal animation copied from their drawing) the portal redone in cyan energy (rings, waves, a beam with round top, rising rings and streaks); no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
