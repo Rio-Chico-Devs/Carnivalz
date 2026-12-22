@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v167).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v168).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -108,7 +108,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (DIR: frames at zoom 1 with the camera on each door).
 - `node teletrasporto.js PAGE [DIR]` turns the teleport room on and off from its cylinder: expect 7 `ok` and
   `errori []`.
-- The page must stay under about 536 embedded images (it has 533 since v164): above that the artifact tool warns
+- The page must stay under about 536 embedded images (it has 534 since v168): above that the artifact tool warns
   that people outside the organization can't open it. Pack new strips into an atlas (`atlante` in costruisci.py)
   instead; the next zone must pack its maps or save images elsewhere first.
 - Playwright and Chromium are preinstalled (`require('playwright')`). Never reinstall them.
@@ -403,13 +403,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   forza uguale al mio esempio, fai qualcosa che ci stia bene": not the drawing's cream glow any more): cyan energy in
   flat steps, light added with screen (`LUCE_DISCO`, `LUCE_FASCIO`). Frames in `pezzi/base/proiezione/`:
   `disco_accensione` (12 x 60 ms: the centre lens, the engraved rings from the centre out, each in two steps, the gold
-  warmer) and `disco_giro`; `colonna_*` the beam alone, drawn with `screen` over everything (Lei behind the pad walks
-  in it): it stands on the 0.5 ring (`FASCIO`), four nested domes (bright in the middle and low, round at the top).
+  warmer) and `disco_giro`. No light column over the pad any more (v168, Bru: "Dal portale elimina il fascio luminoso
+  che va verso su e' cringe l'animazione per terra lasciala"): `colonna_*`, `luceTele` and its json entry are gone.
   v166 (Bru: "miglioriamo l'animazione della piattaforma un semplice bagliore continuo di luce tipo flusso di luce
   soave e morbido"): no flashes, streaks, rising rings, motes or rim glints any more. `disco_giro` (24 x 120 ms): one
   broad band of light, a step brighter, flowing slowly from the centre to the rim, the rings it crosses a step up;
-  `colonna_giro` (32 x 75 ms, its own clock): the domes breathe 2 px and three broad bands a step brighter (22 px every
-  80, curved like the beam's front, never past the 4th step) flow slowly up;
   `ologramma_apre` (12 x 50 ms) and `ologramma_giro` (24 x 80 ms): the game's star map (`ologramma`, data/stile.json's
   inks: blue ink grid bent into the Carnivalz well, the orange Carnivalz with its cream ring, three small cream planets
   orbiting, a scan line, a 1-px glitch) on a light beam from the lens of the small cylinder at the back-left (`CILINDRO`
@@ -445,6 +443,16 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   peeled off the outline (three passes, not the iron: it is reddish) and its colours graded toward the garden
   (`GRADO`: x0.86 plus 6% of the grass base; the lit glass kept); the terrace stone too. Rerun apparizione.py --zona
   casa_arrivo after any change to the garden (the shadows are in the frames).
+  The garden at night (v168, Bru: "puoi mettere un effetto tetro nella parte esterna alla casa nella grande casa? Come
+  se fosse notte con luce di luna piena"): `/usr/bin/python3 -I strumenti/livelli/notte.py [preview_dir]` (2 s, from the
+  map and pieces) writes `casa_arrivo_notte.png` and `_notte.json` (costruisci.py `notte_di`, one data URI): on top a
+  map-sized light layer the page multiplies over everything (map, pieces, Lei): the moon's blue (`NOTTE`), brighter
+  from the top-left in 3 wide steps (`LUNA`), the edges darker in 2 steps (`BORDI`); the lit glass of the lamp post and
+  the two stone lanterns white (they stay lit), warm light round them in steps (`LUMI`: a squashed ellipse on the
+  ground from the foot, a round halo from the glass); below it each lamp's extra warm light, added with 'lighter' in 4
+  steps, each lamp on its own clock (the flicker). Then `ALZO` (screen: shadows blue, not black) and a low mist (the
+  swamp's veils, cooler, `NEBBIA`, none on the terrace rows). `notte()` in `modello.html`, after the pieces and Lei,
+  before the flashes; rerun notte.py after casa.py.
 - Walking (v102, Bru: invisible obstacles, stuck when going back): walk masks keep only what Lei's feet reach from
   the main area (`principale` in pozze.py, also used by palude.py); in the swamp small holes are wadeable except
   lilies, reeds and flowers, and edges are smoothed; swamp exits span the whole channel; on entering a zone Lei moves
@@ -600,7 +608,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; v154 the 7 base doors that lead somewhere open as Lei comes (golden in two leaves on Bru's line, steel to the left); v155 Bru's second retouch of Yhvina's idle (collar, choker and gloves in all 24 frames); v156 their ear retouch in 17 of the 24 frames; v158 the teleport room starts off and the top-left computer turns it on (v157 was the same with too many embedded images); v159 (Bru changed their mind: "no anzi non va bene") the holographic star map rises from the back-left cylinder and turns everything on, pad, column and all six consoles; v160 (Bru didn't like the portal animation copied from their drawing) the portal redone in cyan energy (rings, waves, a beam with round top, rising rings and streaks); v161 the big house: the garden sheet's 57 elements as pieces and the landing garden where Lei appears with the twist; v162 Yhvina's side walk (Bru's 12 frames) going to and fro in the infirmary with her idle at the ends, and the garden without the purple tree, roots, topiaries and brambles, its pieces without the dark fringe and in the garden's light; v163 the side walk enlarged by 8/7 to her idle's size (Bru: "ingrandiscila tu"); v164 Yhvina's pose when she stays still a while (Bru's 16 frames) at both ends of her patrol; v165 an orange aura on that pose, like Lei's JoJo aura; v166 the teleport pad as a soft continuous flow of light (no flashes, streaks or rings); v167 the hall tube as a lift (doors open, Lei steps in, they close, fade, out of the other tube); no feedback yet. Waiting for Yhvina's two still-idle animations (hands to her face, holding an orange object): their GIFs reach us only as the first frame in JPG, asked for PNG strips or an editor upload. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; v154 the 7 base doors that lead somewhere open as Lei comes (golden in two leaves on Bru's line, steel to the left); v155 Bru's second retouch of Yhvina's idle (collar, choker and gloves in all 24 frames); v156 their ear retouch in 17 of the 24 frames; v158 the teleport room starts off and the top-left computer turns it on (v157 was the same with too many embedded images); v159 (Bru changed their mind: "no anzi non va bene") the holographic star map rises from the back-left cylinder and turns everything on, pad, column and all six consoles; v160 (Bru didn't like the portal animation copied from their drawing) the portal redone in cyan energy (rings, waves, a beam with round top, rising rings and streaks); v161 the big house: the garden sheet's 57 elements as pieces and the landing garden where Lei appears with the twist; v162 Yhvina's side walk (Bru's 12 frames) going to and fro in the infirmary with her idle at the ends, and the garden without the purple tree, roots, topiaries and brambles, its pieces without the dark fringe and in the garden's light; v163 the side walk enlarged by 8/7 to her idle's size (Bru: "ingrandiscila tu"); v164 Yhvina's pose when she stays still a while (Bru's 16 frames) at both ends of her patrol; v165 an orange aura on that pose, like Lei's JoJo aura; v166 the teleport pad as a soft continuous flow of light (no flashes, streaks or rings); v167 the hall tube as a lift (doors open, Lei steps in, they close, fade, out of the other tube); v168 the teleport pad without its light column, the big house garden at night under a full moon; no feedback yet. Waiting for Yhvina's two still-idle animations (hands to her face, holding an orange object): their GIFs reach us only as the first frame in JPG, asked for PNG strips or an editor upload. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

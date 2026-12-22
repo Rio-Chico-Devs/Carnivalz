@@ -475,6 +475,15 @@ kbd {
       }
       if (z.pozza) im.pozza = Object.assign({}, z.pozza, { img: await immagine(z.pozza.img) });
       if (z.tele) q.tele = Object.assign({}, z.tele, { atl: teleAtl });   // la sala teletrasporto (un atlante)
+      if (z.notte) {                    // la notte: la luce (grande come la mappa) e i tremolii dei lumi, ritagliati
+        const img = await immagine(z.notte.img), N = z.notte;
+        const taglia = (x, y, w, h) => {
+          const c = document.createElement("canvas"); c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, x, y, w, h, 0, 0, w, h);
+          return c;
+        };
+        q.notte = { luce: taglia(0, 0, N.w, N.h), lumi: N.lumi.map((l) => Object.assign({}, l, { c: taglia(l.ax, l.ay, l.w, l.h) })) };
+      }
       q.porte = (z.porte || []).map((d) => Object.assign({}, d, { atl: porteAtl, t: 0 }));   // le porte (porte.py)
       im.zone[n] = q;
     }
@@ -507,6 +516,7 @@ kbd {
     IM.apparizione = q.apparizione;
     IM.porte = q.porte || [];
     IM.tele = q.tele || null;
+    IM.notte = q.notte || null;
     VITA.zona = n; VITA.chiave = ""; vitaNuova();
     GUADO.m = q.guado; GUADO.W = q.GW; GUADO.cerchi = []; GUADO.gocce = []; GUADO.corone = []; GUADO.tonfi = [];
     GUADO.t = 0;
@@ -651,8 +661,8 @@ kbd {
   // come quella del gioco olografica che spunta da quel cilindro sulla parete in fondo da li si attiva tutto"
   // (teletrasporto.py). La mappa e' la sala spenta; da spenta la lente del cilindro in fondo a sinistra pulsa. Davanti
   // al cilindro Invio o Spazio (sul telefono il tasto Usa): esce la mappa olografica (il fascio, il piano che si apre,
-  // il Carnivalz e i pianeti), poi si accende tutto: il disco dal centro in fuori, la colonna di luce che sale (con
-  // screen, sopra Lei), i sei computer uno dopo l'altro. Di nuovo davanti al cilindro: si spegne tutto, al contrario.
+  // il Carnivalz e i pianeti), poi si accende tutto: il disco dal centro in fuori (niente fascio che sale: Bru, "elimina
+  // il fascio luminoso che va verso su"), i sei computer uno dopo l'altro. Di nuovo davanti al cilindro: si spegne tutto.
   // La sala resta come la si lascia.
   const TELE = { stato: "spento", t: 0 };
   function davantiCilindro() {
@@ -708,19 +718,6 @@ kbd {
       xa = o.xa_ap; ya = o.ya_ap; k = Math.min(o.n_ap - 1, Math.floor(te * 1000 / o.ms_ap));
     } else k = giroTele(o, o.n_giro, o.ms_giro);
     lista.push([o.piede, 0, -2, () => g.drawImage(T.atl, xa + k * o.w, ya, o.w, o.h, LX0 + o.x - cx, LY0 + o.y - cy, o.w, o.h)]);
-  }
-  function luceTele(g, cx, cy) {          // sopra tutto: la luce della colonna, con screen
-    const T = IM.tele;
-    if (!T) return;
-    const te = tempoTele(), tO = T.tempi.ologramma, c = T.colonna, d = T.disco;
-    if (te <= tO) return;
-    let xa = c.xa_giro, ya = c.ya_giro, k;
-    if (TELE.stato === "acceso") k = giroTele(c, c.n_giro, c.ms_giro);
-    else { xa = c.xa_acc; ya = c.ya_acc; k = Math.min(d.n_acc - 1, Math.floor((te - tO) * 1000 / d.ms_acc)); }
-    g.save();
-    g.globalCompositeOperation = "screen";
-    g.drawImage(T.atl, xa + k * c.w, ya, c.w, c.h, LX0 + c.x - cx, LY0 + c.y - cy, c.w, c.h);
-    g.restore();
   }
   const tastoUsa = document.getElementById("tastoUsa");
   tastoUsa.addEventListener("click", (e) => { e.preventDefault(); usaCilindro(); campo.focus(); });
@@ -3154,6 +3151,57 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
   }
 
+  // ---------------------------------------------------------------- la notte (la grande casa, fuori)
+  // Bru: "puoi mettere un effetto tetro nella parte esterna alla casa nella grande casa? Come se fosse notte con luce di
+  // luna piena" (notte.py). Sopra tutto (mappa, pezzi, Lei) la luce della notte, moltiplicata: il blu della luna piena,
+  // piu' forte in alto a sinistra a gradini, i bordi piu' scuri a gradini; i vetri accesi del lampione e delle lanterne
+  // restano accesi e attorno la luce calda a gradini, che trema a gradini, ogni lume col suo tempo; poi il buio alzato
+  // un poco (le ombre blu, non nere) e la nebbiolina bassa che scorre piano (non sulla terrazza)
+  const NOTTE_C = { c: null, g: null, n: null, ng: null, veli: null };
+  function notte(g, cx, cy) {
+    const Q = IM.notte, N = Z.notte;
+    if (!NOTTE_C.c) {
+      NOTTE_C.c = document.createElement("canvas"); NOTTE_C.g = NOTTE_C.c.getContext("2d");
+      NOTTE_C.n = document.createElement("canvas"); NOTTE_C.ng = NOTTE_C.n.getContext("2d");
+    }
+    for (const c of [NOTTE_C.c, NOTTE_C.n]) if (c.width !== gw || c.height !== gh) { c.width = gw; c.height = gh; }
+    const q = NOTTE_C.g, t = OROLOGIO;
+    q.imageSmoothingEnabled = false;
+    q.globalCompositeOperation = "source-over"; q.globalAlpha = 1;
+    q.fillStyle = "rgb(" + N.fuori.join(",") + ")";            // fuori dalla mappa: la notte com'e' ai bordi
+    q.fillRect(0, 0, gw, gh);
+    q.drawImage(Q.luce, LX0 - cx, LY0 - cy);
+    q.globalCompositeOperation = "lighter";
+    Q.lumi.forEach((l, i) => {                                   // la luce calda che trema, a quattro gradini
+      const f = 0.5 + 0.5 * (0.5 * Math.sin(6.283 * (0.43 * t + 0.37 * i)) + 0.3 * Math.sin(6.283 * (1.13 * t + 1.9 * i))
+        + 0.2 * Math.sin(6.283 * (2.71 * t + 3.3 * i)));
+      q.globalAlpha = Math.round(f * 3) / 3;
+      if (q.globalAlpha > 0) q.drawImage(l.c, LX0 + l.x - cx, LY0 + l.y - cy);
+    });
+    q.globalAlpha = 1;
+    g.save();
+    g.globalCompositeOperation = "multiply";
+    g.drawImage(NOTTE_C.c, 0, 0);
+    g.globalCompositeOperation = "screen";
+    g.fillStyle = "rgb(" + N.alzo.join(",") + ")";
+    g.fillRect(0, 0, gw, gh);
+    g.restore();
+    // la nebbiolina: i veli della palude, piu' freddi; niente sulla terrazza, a meta' sul suo bordo
+    const B = N.nebbia, m = NOTTE_C.ng;
+    if (!NOTTE_C.veli) NOTTE_C.veli = veli(B);
+    m.imageSmoothingEnabled = false;
+    m.globalCompositeOperation = "source-over"; m.globalAlpha = 1;
+    m.clearRect(0, 0, gw, gh);
+    nebbiolina(m, cx, cy, B, NOTTE_C.veli);
+    m.globalCompositeOperation = "destination-out";
+    m.fillStyle = "#000";
+    m.fillRect(0, 0, gw, LY0 + B.da[0] - cy);
+    m.globalAlpha = 0.5;
+    m.fillRect(0, LY0 + B.da[0] - cy, gw, B.da[1] - B.da[0]);
+    m.globalAlpha = 1;
+    m.globalCompositeOperation = "source-over";
+    g.drawImage(NOTTE_C.n, 0, 0);
+  }
   function disegna() {
     const g = mctx;
     g.imageSmoothingEnabled = false;
@@ -3242,8 +3290,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     lista.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     for (const voce of lista) voce[3]();
-    if (IM.tele) luceTele(g, cx, cy);                             // la colonna di luce, sopra Lei
     if (Z.vita) vitaSopra(g, cx, cy);
+    if (IM.notte) notte(g, cx, cy);                              // la grande casa di notte, sopra tutto
     if (luci) nuvole(g, cx, cy);
     if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
     // una zona piu' stretta o piu' bassa della vista (la cima e' larga 756): fuori dalla mappa il fondo, senza le

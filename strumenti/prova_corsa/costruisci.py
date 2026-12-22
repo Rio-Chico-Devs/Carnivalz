@@ -258,12 +258,23 @@ for v in PORTE.values():
                 f_ = os.path.join(LIV, q[k].pop('file'))
                 im_ = Image.open(f_)
                 q[k].update({'w': im_.width // q['n'], 'h': im_.height, 'ya': PORTE_Y[f_]})
-_TP = [(TELE['disco'], 'accensione', '_acc'), (TELE['disco'], 'giro', '_giro'), (TELE['colonna'], 'accensione', '_acc'),
-       (TELE['colonna'], 'giro', '_giro'), (TELE['ologramma'], 'apre', '_ap'), (TELE['ologramma'], 'giro', '_giro'),
+_TP = [(TELE['disco'], 'accensione', '_acc'), (TELE['disco'], 'giro', '_giro'),
+       (TELE['ologramma'], 'apre', '_ap'), (TELE['ologramma'], 'giro', '_giro'),
        (TELE['lente'], 'file', '')] + [(c, 'file', '') for c in TELE['consoli']]
 TELE_ATL, _tp = atlante_scaffali([os.path.join(LIV, d[k]) for d, k, _ in _TP])
 for (d, k, suf), (x_, y_) in zip(_TP, _tp):
     d['xa' + suf], d['ya' + suf] = x_, y_
+
+
+def notte_di(nome):
+    f = os.path.join(LIV, nome + '_notte.json')
+    if not os.path.exists(f):
+        return None
+    with open(f, encoding='utf-8') as g:
+        n = json.load(g)
+    n.pop('_nota', None)
+    n['img'] = uri(os.path.join(LIV, n.pop('file')))
+    return n
 
 
 def zona(nome):
@@ -315,6 +326,8 @@ def zona(nome):
         'camminatori': CAMMINATORI.get(nome, []),
         'porte': [{k: v for k, v in q.items() if k not in ('file', 'dietro')} for q in PORTE.get(nome, [])],
         'tele': dict(TELE) if TELE['zona'] == nome else None,
+        # la notte (strumenti/livelli/notte.py, la grande casa fuori): la luce della notte e i tremolii dei lumi
+        'notte': notte_di(nome),
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'posa') if k in c})}

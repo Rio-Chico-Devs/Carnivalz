@@ -14,8 +14,7 @@ base.py riscrive la mappa dal disegno, questa la riprende). La mappa base_proiez
   - l'oro dell'anello e degli artigli senza la luce (la rampa dell'oro dei muri), l'acciaio senza il riflesso crema.
 Da accesa (pezzi/base/proiezione/): `disco_accensione.png` (dalla spenta al disegno: l'oro, poi il disco dal centro in
 fuori) e `disco_giro.png` (il disco come nel disegno, con un anello di luce che si allarga dal centro, a gradini);
-`colonna_*.png` la luce della colonna da sola (si somma con `screen`, sopra Lei: Lei dietro la piattaforma ci passa
-dentro): gli anelli che salgono dal disco verso la porta e si spengono in alto, le scintille, l'alone. Il computer in
+niente colonna di luce sopra il disco (v168, Bru: "elimina il fascio luminoso che va verso su"). Il computer in
 alto a sinistra: `schermo_giro.png`, lo schermo acceso che brilla (il chiaro che passa in diagonale e il guizzo).
 Scrive art/livelli/teletrasporto.json; costruisci.py lo mette nella pagina, modello.html accende la piattaforma con
 Invio/Spazio (o il tasto Usa sul telefono) davanti al computer e la spegne di nuovo allo stesso modo.
@@ -239,18 +238,16 @@ def pulisci(O, dove):
 ACC_MS, ACC_N = 60, 12                          # l'accensione: 12 fotogrammi da 60 ms
 # v166 (Bru: "un semplice bagliore continuo di luce tipo flusso di luce soave e morbido"): giri lenti e senza lampi
 GIRO_N, GIRO_MS = 24, 120                       # il disco: un anello largo di luce che va piano verso l'orlo (2.9 s)
-COL_N, COL_MS = 32, 75                          # il fascio: fasce di luce che salgono piano, la cima che respira (2.4 s)
 # il portale acceso (Bru: "non devi farlo per forza uguale al mio esempio, fai qualcosa che ci stia bene"): non il
 # bagliore crema del disegno ma energia azzurra, come gli schermi e l'ologramma, a toni netti. La luce si somma con
 # screen: sul disco i solchi incisi si accendono, un'onda parte dal centro e quando passa l'anello del fascio un anello
 # di luce sale; l'oro dell'anello si scalda e tre riflessi gli girano attorno
 LUCE_DISCO = np.array([[0, 0, 0], [0.04, 0.12, 0.14], [0.08, 0.22, 0.25], [0.20, 0.52, 0.56], [0.36, 0.78, 0.80],
                        [0.70, 0.97, 0.98]])     # niente, alone lontano, alone vicino, solco, solco forte, lampo
-LUCE_FASCIO = np.array([[0, 0, 0], [0.05, 0.15, 0.18], [0.09, 0.26, 0.30], [0.15, 0.40, 0.45], [0.26, 0.60, 0.64],
-                        [0.50, 0.88, 0.90], [0.80, 1.0, 1.0]])
 ORO_ACCESO = ORO_SPENTO + [(236, 206, 128), (250, 232, 168)]
-FASCIO = 0.5                                    # il fascio sta sull'anello inciso a meta' disco
-FASCIO_ALTO = (150, 182, 206, 222)              # dove il fascio cala di un tono (altezza sopra il centro del disco)
+FASCIO = 0.5                                    # l'anello inciso a meta' disco: da qui all'orlo il disco e' tinto
+# v168 (Bru: "Dal portale elimina il fascio luminoso che va verso su e' cringe l'animazione per terra lasciala"): niente
+# piu' colonna di luce sopra il disco, resta solo la luce per terra
 CONSOLI = [(130, 225, 225, 335), (90, 340, 185, 450), (80, 555, 160, 670), (1120, 245, 1230, 355),
            (1160, 340, 1255, 475), (1185, 550, 1265, 670)]      # i sei computer: si accendono con tutto il resto
 SCH_N, SCH_MS = 8, 110
@@ -467,52 +464,6 @@ def disco_fotogrammi(L, O, mas):
     return (x0, y0), accensione, giro
 
 
-def colonna_fotogrammi(L, O, mas):
-    """il fascio di luce sul disco, da sommare con screen sopra tutto (Lei dietro la piattaforma ci cammina dentro):
-    quattro cupole una dentro l'altra (la luce piu' forte in basso e in mezzo, tonda in cima) che respirano piano, e
-    sopra il flusso: fasce larghe un gradino piu' chiare che salgono lente (Bru: "flusso di luce soave e morbido")"""
-    disco = mas[0]
-    rho, (rx, ry) = ellisse(disco)
-    cx, cy = CENTRO
-    rb, qb = FASCIO * rx, FASCIO * ry
-    x0, x1, y0, y1 = int(cx - rb) - 2, int(cx + rb) + 3, 186, int(cy + qb) + 3
-    yy, xx = np.mgrid[y0:y1, x0:x1]
-    dx = xx - cx
-    fondo = cy + qb * np.sqrt(np.clip(1 - (dx / rb) ** 2, 0, 1))      # il bordo davanti della base del fascio
-    dentro = (np.abs(dx) <= rb) & (yy <= fondo)
-    h = cy - yy
-    cala = sum((h >= a).astype(int) for a in FASCIO_ALTO)
-    # le fasce del fascio: quattro cupole una dentro l'altra (mezza larghezza, cima, quanto e' tonda in cima): la luce
-    # piu' forte sta in basso e in mezzo, verso l'alto si stringe e finisce tonda
-    cupole = [(rb, 228, 64), (42, 206, 52), (20, 182, 40), (2, 160, 26)]
-    def corpo(k, scala=1.0, extra=0):
-        respiro = 2 * np.sin(2 * np.pi * k / COL_N)
-        lv = np.zeros(dentro.shape, int)
-        for i, (w, T, R) in enumerate(cupole):
-            q = np.clip((T * scala + respiro * scala - h) / (R * scala), 0, 1)
-            lv[dentro & (np.abs(dx) <= w * np.sqrt(q))] = i + 1
-        return np.clip(lv + extra * (lv > 0), 0, 6)
-    def giro_fot(k):
-        # il flusso: tre fasce larghe (22 px, ogni 80) un gradino piu' chiare, che salgono di 2.5 px a fotogramma
-        # (un periodo a giro), un poco incurvate come il davanti del cilindro; mai oltre il quarto gradino
-        lv = corpo(k)
-        curva = 4 * np.sqrt(np.clip(1 - (dx / rb) ** 2, 0, 1))
-        fase = (h + 2.5 * k + curva) % 80
-        su = (fase < 22) & (lv > 0)
-        lv[su] = np.minimum(4, lv[su] + 1)
-        return lv
-    a8 = lambda lv: (LUCE_FASCIO[lv] * 255).round().astype(np.uint8)
-    giro = [a8(giro_fot(k)) for k in range(COL_N)]
-    accensione = []
-    for k in range(ACC_N):
-        if k < 6: lv = np.zeros_like(dentro, dtype=int)
-        elif k < ACC_N - 2:                               # il fascio sale dal disco
-            lv = corpo(0, scala=(k - 5) / 4.0)
-        else: lv = giro_fot(0)
-        accensione.append(a8(lv))
-    return (x0, y0), accensione, giro
-
-
 def schermo_fotogrammi(L, box):
     """lo schermo di un computer acceso che brilla: il vetro scuro diventa chiaro, il chiaro che passa in diagonale e
     il guizzo (come una tv accesa); l'ultimo fotogramma e' il lampo quando si accende"""
@@ -580,11 +531,8 @@ def main():
     Image.fromarray(attuale).save(MAPPA)
     os.makedirs(CART, exist_ok=True)
     (dx, dy), d_acc, d_giro = disco_fotogrammi(L, O, mas)
-    (cx_, cy_), c_acc, c_giro = colonna_fotogrammi(L, O, mas)
     Image.fromarray(striscia(d_acc)).save(os.path.join(CART, 'disco_accensione.png'))
     Image.fromarray(striscia(d_giro)).save(os.path.join(CART, 'disco_giro.png'))
-    Image.fromarray(striscia(c_acc)).save(os.path.join(CART, 'colonna_accensione.png'))
-    Image.fromarray(striscia(c_giro)).save(os.path.join(CART, 'colonna_giro.png'))
     consoli = []
     for i, box in enumerate(CONSOLI):
         (sx, sy), sch, npx = schermo_fotogrammi(L, box)
@@ -598,19 +546,16 @@ def main():
     Image.fromarray(striscia(giro)).save(os.path.join(CART, 'ologramma_giro.png'))
     (lx_, ly_), lente = lente_fotogrammi(L)
     Image.fromarray(striscia(lente)).save(os.path.join(CART, 'lente.png'))
-    for vecchio in ('schermo_giro.png',):
+    for vecchio in ('schermo_giro.png', 'colonna_accensione.png', 'colonna_giro.png'):
         if os.path.exists(os.path.join(CART, vecchio)): os.remove(os.path.join(CART, vecchio))
     hd, wd = d_acc[0].shape[:2]
-    hc, wc = c_acc[0].shape[:2]
     ox, oy, ox1, oy1 = OLO
     dati = {'_nota': 'Scritto da strumenti/livelli/teletrasporto.py: non toccare a mano.', 'zona': 'base_proiezione',
-            # l'ordine: l'ologramma si apre, poi il disco e la colonna si accendono, e i computer uno dopo l'altro
+            # l'ordine: l'ologramma si apre, poi il disco si accende, e i computer uno dopo l'altro
             'tempi': {'ologramma': OLO_AP_N * OLO_AP_MS / 1000, 'disco': ACC_N * ACC_MS / 1000, 'computer': 0.08},
             'disco': {'x': dx, 'y': dy, 'w': wd, 'h': hd, 'accensione': 'pezzi/base/proiezione/disco_accensione.png',
                       'giro': 'pezzi/base/proiezione/disco_giro.png', 'n_acc': ACC_N, 'ms_acc': ACC_MS,
                       'n_giro': GIRO_N, 'ms_giro': GIRO_MS},
-            'colonna': {'x': cx_, 'y': cy_, 'w': wc, 'h': hc, 'accensione': 'pezzi/base/proiezione/colonna_accensione.png',
-                        'giro': 'pezzi/base/proiezione/colonna_giro.png', 'n_giro': COL_N, 'ms_giro': COL_MS},
             'consoli': consoli,
             'ologramma': {'x': ox, 'y': oy, 'w': ox1 - ox, 'h': oy1 - oy, 'piede': 216,
                           'apre': 'pezzi/base/proiezione/ologramma_apre.png', 'n_ap': OLO_AP_N, 'ms_ap': OLO_AP_MS,
@@ -621,11 +566,10 @@ def main():
             'cilindro': CILINDRO}
     with open(os.path.join(ART, 'teletrasporto.json'), 'w') as f:
         json.dump(dati, f)
-    print('disco', (dx, dy, wd, hd), 'colonna', (cx_, cy_, wc, hc), 'ologramma', OLO)
+    print('disco', (dx, dy, wd, hd), 'ologramma', OLO)
     if prove:
         anteprima_olo(L, O, ap, giro, prove)
-        anteprima_portale(np.asarray(Image.open(MAPPA).convert('RGB')), (dx, dy), d_acc, d_giro, (cx_, cy_), c_acc,
-                          c_giro, prove)
+        anteprima_portale(np.asarray(Image.open(MAPPA).convert('RGB')), (dx, dy), d_acc, d_giro, prove)
 
 
 def anteprima_olo(L, O, ap, giro, out):
@@ -648,21 +592,19 @@ def anteprima_olo(L, O, ap, giro, out):
     o.save(os.path.join(out, 'ologramma_foglio.png'))
 
 
-def anteprima_portale(O, dxy, d_acc, d_giro, cxy, c_acc, c_giro, out):
+def anteprima_portale(O, dxy, d_acc, d_giro, out):
     """il portale sulla mappa spenta: l'accensione e due giri, e un foglio di fotogrammi"""
     os.makedirs(out, exist_ok=True)
     X0, Y0, X1, Y1 = 420, 160, 930, 580
-    def compon(d, c):
+    def compon(d):
         m = O.copy()
         dx, dy = dxy
         m[dy:dy + d.shape[0], dx:dx + d.shape[1]] = d
-        x, y = cxy
-        m[y:y + c.shape[0], x:x + c.shape[1]] = schermo_su(m[y:y + c.shape[0], x:x + c.shape[1]], c / 255.0)
         return m[Y0:Y1, X0:X1]
-    fr = [compon(O[dxy[1]:dxy[1] + d_acc[0].shape[0], dxy[0]:dxy[0] + d_acc[0].shape[1]], c_acc[0] * 0)] * 4
-    fr += [compon(d_acc[k], c_acc[k]) for k in range(ACC_N)]
-    passo = 60                                     # come nella pagina: ognuno col suo orologio
-    giri = [compon(d_giro[(t // GIRO_MS) % GIRO_N], c_giro[(t // COL_MS) % COL_N]) for t in range(0, 6000, passo)]
+    fr = [compon(O[dxy[1]:dxy[1] + d_acc[0].shape[0], dxy[0]:dxy[0] + d_acc[0].shape[1]])] * 4
+    fr += [compon(d_acc[k]) for k in range(ACC_N)]
+    passo = 60
+    giri = [compon(d_giro[(t // GIRO_MS) % GIRO_N]) for t in range(0, 6000, passo)]
     fr += giri
     durate = [200] * 4 + [ACC_MS] * ACC_N + [passo] * len(giri)
     ims = [Image.fromarray(f).resize((f.shape[1] * 2, f.shape[0] * 2), Image.NEAREST) for f in fr]
