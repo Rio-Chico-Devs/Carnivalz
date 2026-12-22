@@ -184,6 +184,14 @@ kbd {
 .tasto-pausa svg { width: 20px; height: 20px; pointer-events: none; }
 @media (pointer: coarse) { .tasto-pausa { display: grid; } }
 .tocco .tasto-pausa { display: grid; }
+/* il tasto Usa (il computer della sala teletrasporto), solo col dito e solo davanti al computer */
+.tasto-usa {
+  position: absolute; right: 12px; bottom: 12px; display: none; padding: 0 14px; height: 44px;
+  border: 1px solid var(--croce-bordo); border-radius: 12px; background: var(--croce-fondo); color: var(--croce-segno);
+  font: 600 15px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse) { .tasto-usa.attivo { display: block; } }
+.tocco .tasto-usa.attivo { display: block; }
 .solo-tocco { display: none; }
 @media (pointer: coarse) {
   .croce { display: grid; }
@@ -263,6 +271,7 @@ kbd {
       <button type="button" data-d="destra" aria-label="Destra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" data-d="giu" aria-label="Giù"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
+    <button type="button" class="tasto-usa" id="tastoUsa">Usa</button>
     <button type="button" class="tasto-pausa" id="tastoPausa" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
   </div>
   <div class="stato" id="stato" aria-live="off"></div>
@@ -415,6 +424,7 @@ kbd {
     const pezzi = {};
     for (const k of Object.keys(D.immagini)) pezzi[k] = immagine(D.immagini[k]);
     const im = { pezzi: {}, animati: {}, zone: {} };
+    const porteAtl = await immagine(D.porteAtlante), teleAtl = await immagine(D.teleAtlante);
     for (const k of Object.keys(fogli)) im[k] = await fogli[k];
     for (const k of Object.keys(pezzi)) im.pezzi[k] = await pezzi[k];
     // per ogni zona: la mappa; dove si cammina (senza la maschera, dappertutto dentro la mappa); dove e' prato e i
@@ -455,12 +465,8 @@ kbd {
         im.animati[k] = { img: await immagine(a.img), n: a.n, ms: a.ms, sempre: !!a.sempre };
       }
       if (z.pozza) im.pozza = Object.assign({}, z.pozza, { img: await immagine(z.pozza.img) });
-      q.porte = [];                 // le porte della base che si aprono (porte.py)
-      for (const d of z.porte || []) {
-        const img = await immagine(d.img);
-        q.porte.push(Object.assign({}, d, { img, dietro: d.dietro ? await immagine(d.dietro) : null,
-          w: img.width / d.n, h: img.height, t: 0 }));
-      }
+      if (z.tele) q.tele = Object.assign({}, z.tele, { atl: teleAtl });   // la sala teletrasporto (un atlante)
+      q.porte = (z.porte || []).map((d) => Object.assign({}, d, { atl: porteAtl, t: 0 }));   // le porte (porte.py)
       im.zone[n] = q;
     }
     if (D.luci) im.nuvole = await immagine(D.luci.ombra);
@@ -491,6 +497,7 @@ kbd {
     IM.specchio = q.specchio;
     IM.apparizione = q.apparizione;
     IM.porte = q.porte || [];
+    IM.tele = q.tele || null;
     VITA.zona = n; VITA.chiave = ""; vitaNuova();
     GUADO.m = q.guado; GUADO.W = q.GW; GUADO.cerchi = []; GUADO.gocce = []; GUADO.corone = []; GUADO.tonfi = [];
     GUADO.t = 0;
@@ -553,13 +560,79 @@ kbd {
   function portaChiusa() {          // Lei davanti a una porta che non e' ancora aperta del tutto
     return (IM.porte || []).some((d) => davantiPorta(d) && d.t < 1);
   }
+  // ---------------------------------------------------------------- la sala teletrasporto
+  // Bru: "dobbiamo fare che parte spenta, interagendo col computer puoi attivarla, se attiva emette quel bagliore
+  // animato, il computer ... lo schermo tipo brilla ... quando la tv e' accesa" (teletrasporto.py). La mappa e' la sala
+  // spenta; davanti al computer in alto a sinistra Invio o Spazio (sul telefono il tasto Usa) accende la piattaforma:
+  // l'oro, il disco dal centro in fuori, la colonna di luce che sale; poi il disco con l'anello che si allarga e gli
+  // anelli di luce che salgono verso la porta (con screen, sopra Lei). Di nuovo davanti al computer: si spegne
+  // (l'accensione al contrario). Lo schermo brilla sempre. La sala resta come la si lascia.
+  const TELE = { stato: "spento", t: 0 };
+  function davantiComputer() {
+    const T = IM && IM.tele;
+    if (!T) return false;
+    const [a, b, c, d] = T.computer;
+    return lei.x >= a && lei.x < c && lei.y >= b && lei.y < d;
+  }
+  function durataTele() { return IM.tele.disco.n_acc * IM.tele.disco.ms_acc / 1000; }
+  function usaComputer() {
+    if (!davantiComputer()) return false;
+    if (TELE.stato === "spento") { TELE.stato = "accende"; TELE.t = 0; }
+    else if (TELE.stato === "acceso") { TELE.stato = "spegne"; TELE.t = 0; }
+    else { TELE.stato = TELE.stato === "accende" ? "spegne" : "accende"; TELE.t = Math.max(0, durataTele() - TELE.t); }
+    return true;
+  }
+  function avanzaTele(dt) {
+    if (!IM || !IM.tele || (TELE.stato !== "accende" && TELE.stato !== "spegne")) return;
+    TELE.t += dt;
+    if (TELE.t >= durataTele()) { TELE.stato = TELE.stato === "accende" ? "acceso" : "spento"; TELE.t = 0; }
+  }
+  function fotoAcc(n, ms) {               // il fotogramma dell'accensione (al contrario quando si spegne)
+    const k = Math.min(n - 1, Math.floor(TELE.t * 1000 / ms));
+    return TELE.stato === "spegne" ? n - 1 - k : k;
+  }
+  function disegnaTele(g, cx, cy) {       // sulla mappa: lo schermo che brilla e il disco
+    const T = IM.tele;
+    const s = T.schermo, ks = Math.floor(OROLOGIO * 1000 / s.ms) % s.n;
+    g.drawImage(T.atl, ks * s.w, s.ya, s.w, s.h, LX0 + s.x - cx, LY0 + s.y - cy, s.w, s.h);
+    if (TELE.stato === "spento") return;
+    const d = T.disco;
+    if (TELE.stato === "acceso") {
+      const k = Math.floor(OROLOGIO * 1000 / d.ms_giro) % d.n_giro;
+      g.drawImage(T.atl, k * d.w, d.ya_giro, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
+    } else {
+      const k = fotoAcc(d.n_acc, d.ms_acc);
+      g.drawImage(T.atl, k * d.w, d.ya_acc, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
+    }
+  }
+  function luceTele(g, cx, cy) {          // sopra tutto: la luce della colonna, con screen
+    const T = IM.tele;
+    if (!T || TELE.stato === "spento") return;
+    const c = T.colonna, d = T.disco;
+    let ya = c.ya_giro, k;
+    if (TELE.stato === "acceso") k = Math.floor(OROLOGIO * 1000 / c.ms_giro) % c.n_giro;
+    else { ya = c.ya_acc; k = fotoAcc(d.n_acc, d.ms_acc); }
+    g.save();
+    g.globalCompositeOperation = "screen";
+    g.drawImage(T.atl, k * c.w, ya, c.w, c.h, LX0 + c.x - cx, LY0 + c.y - cy, c.w, c.h);
+    g.restore();
+  }
+  const tastoUsa = document.getElementById("tastoUsa");
+  tastoUsa.addEventListener("click", (e) => { e.preventDefault(); usaComputer(); campo.focus(); });
+  addEventListener("keydown", (e) => {
+    if (e.code !== "Enter" && e.code !== "NumpadEnter" && e.code !== "Space") return;
+    if (!pronto || PAUSA.aperta() || PAUSA.visibile() || e.target instanceof HTMLInputElement) return;
+    if (e.repeat) { if (davantiComputer()) e.preventDefault(); return; }
+    if (usaComputer()) e.preventDefault();
+  });
+
   function disegnaPorte(g, cx, cy) {
     for (const d of IM.porte || []) {
       const k = fotPorta(d);
       if (d.pezzo) {                  // la porta nel muro davanti (la stanza): dietro, il pavimento di la'
-        if (k > 0) g.drawImage(d.dietro, LX0 + d.x - cx, LY0 + d.y - cy);
+        if (k > 0) g.drawImage(d.atl, 0, d.yd, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
       } else if (k > 0) {             // il fotogramma 0 e' la mappa
-        g.drawImage(d.img, k * d.w, 0, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
+        g.drawImage(d.atl, k * d.w, d.ya, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
       }
     }
   }
@@ -2953,6 +3026,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const luci = LUCI.on && IM.nuvole && !Z.grotta;      // sotto terra niente nuvole
     if (luci) macchieDiSole(g, cx, cy);
     if (IM.porte && IM.porte.length) disegnaPorte(g, cx, cy);    // le porte della base, aperte quanto serve
+    if (IM.tele) disegnaTele(g, cx, cy);                         // la sala teletrasporto: lo schermo e il disco
     if (IM.specchio) riflessi(g, cx, cy, lx, ly);    // il pavimento nero della base: Lei e i personaggi riflessi
     // i pezzi che stanno in piedi e Lei, in ordine di piede: chi ha il piede piu' in basso e' davanti
     const lista = [];
@@ -2964,7 +3038,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const porta = (IM.porte || []).find((d) => d.pezzo === p[0]);
       if (porta) {
         const k = fotPorta(porta), w = im.width, h = im.height;
-        lista.push([p[2], 0, i, () => g.drawImage(porta.img, k * w, 0, w, h, x0 - cx, y0 - cy, w, h)]);
+        lista.push([p[2], 0, i, () => g.drawImage(porta.atl, k * w, porta.ya, w, h, x0 - cx, y0 - cy, w, h)]);
       } else if (an) {
         const w = im.width, h = im.height;
         lista.push([p[2], 0, i, () => g.drawImage(an.img, fotogramma(an) * w, 0, w, h, x0 - cx, y0 - cy, w, h)]);
@@ -2988,6 +3062,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     lista.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     for (const voce of lista) voce[3]();
+    if (IM.tele) luceTele(g, cx, cy);                             // la colonna di luce, sopra Lei
     if (Z.vita) vitaSopra(g, cx, cy);
     if (luci) nuvole(g, cx, cy);
     if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
@@ -3031,7 +3106,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const i = posa(v, lei.tempo);
       p = "posa " + (i + 1) + " di " + v.n + (v.disegni ? " (disegno " + v.disegni[i] + ")" : "");
     }
-    const t = "<b>" + v.nome + "</b><span>· " + p + "</span><span>· " + stanza(lei.x, lei.y) + "</span>";
+    let t = "<b>" + v.nome + "</b><span>· " + p + "</span><span>· " + stanza(lei.x, lei.y) + "</span>";
+    if (davantiComputer()) t += "<span>· Invio: " + (TELE.stato === "spento" || TELE.stato === "spegne" ? "accendi" : "spegni")
+      + " il teletrasporto</span>";
     if (t !== scritto) { stato.innerHTML = t; scritto = t; }
   }
 
@@ -3584,6 +3661,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       if (!leiFerma()) aggiorna(dt);
       avanzaCamminatori(dt);
       avanzaPorte(dt);
+      avanzaTele(dt);
+      tastoUsa.classList.toggle("attivo", davantiComputer());
       avanzaTransizione(dt);
       avanzaGuado(dt);
       avanzaVita(dt);
@@ -3616,10 +3695,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         apparizione: () => { avviaApparizione(); return APPARE.on; }, APPARE,
         livelloFinito, speciale: avviaSpeciale, rialzo: () => avviaAnima("rialzo", "si rialza"), ANIMA,
         accesi: () => PRATERIA.accesi, CAMM,
+        tele: () => ({ stato: TELE.stato, t: TELE.t, vicino: davantiComputer() }), usa: usaComputer,
         porte: () => (IM.porte || []).map((d) => ({ nome: d.nome, t: d.t, k: fotPorta(d), davanti: davantiPorta(d) })),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

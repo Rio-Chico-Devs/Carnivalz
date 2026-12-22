@@ -34,6 +34,18 @@ def uri(percorso):
         return 'data:' + tipo + ';base64,' + base64.b64encode(f.read()).decode('ascii')
 
 
+def atlante(percorsi):
+    """piu' immagini in una (una sotto l'altra): meno immagini nella pagina. Il dato e le y di ciascuna"""
+    ims = [Image.open(q).convert('RGBA') for q in percorsi]
+    tela = Image.new('RGBA', (max(i.width for i in ims), sum(i.height for i in ims)), (0, 0, 0, 0))
+    ys, y = [], 0
+    for i in ims:
+        tela.paste(i, (0, y)); ys.append(y); y += i.height
+    b = io.BytesIO()
+    tela.save(b, 'PNG', optimize=True)
+    return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode('ascii'), ys
+
+
 def uri_mappa(percorso):
     """la mappa come WebP senza perdite (circa un terzo dei byte del PNG: la pagina sta sotto i 16 MiB), controllato
     pixel per pixel; tenuto nella cartella di lavoro per le volte dopo"""
@@ -181,6 +193,25 @@ CAMMINATORI = {}
 with open(os.path.join(LIV, 'porte.json'), encoding='utf-8') as _f:
     PORTE = _f.read()
 PORTE = json.loads(PORTE)['porte']
+# la sala teletrasporto (strumenti/livelli/teletrasporto.py): la piattaforma che si accende dal computer
+with open(os.path.join(LIV, 'teletrasporto.json'), encoding='utf-8') as _f:
+    TELE = json.load(_f)
+# le porte e la sala teletrasporto in due immagini sole (la pagina ha gia' tante immagini): le loro y nell'atlante
+_PF = sorted({os.path.join(LIV, q[k]) for v in PORTE.values() for q in v for k in ('file', 'dietro') if q.get(k)})
+PORTE_ATL, _ys = atlante(_PF)
+PORTE_Y = dict(zip(_PF, _ys))
+for v in PORTE.values():
+    for q in v:
+        im_ = Image.open(os.path.join(LIV, q['file']))
+        q['w'], q['h'] = im_.width // q['n'], im_.height
+        q['ya'] = PORTE_Y[os.path.join(LIV, q['file'])]
+        q['yd'] = PORTE_Y[os.path.join(LIV, q['dietro'])] if q.get('dietro') else None
+_TF = [os.path.join(LIV, TELE[a][b]) for a, b in (('disco', 'accensione'), ('disco', 'giro'), ('colonna', 'accensione'),
+                                                   ('colonna', 'giro'), ('schermo', 'file'))]
+TELE_ATL, _ty = atlante(_TF)
+TELE['disco'].update(ya_acc=_ty[0], ya_giro=_ty[1])
+TELE['colonna'].update(ya_acc=_ty[2], ya_giro=_ty[3])
+TELE['schermo'].update(ya=_ty[4])
 
 
 def zona(nome):
@@ -229,9 +260,8 @@ def zona(nome):
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],
         'camminatori': CAMMINATORI.get(nome, []),
-        'porte': [dict({k: v for k, v in q.items() if k not in ('file', 'dietro')}, img=uri(os.path.join(LIV, q['file'])),
-                       dietro=uri(os.path.join(LIV, q['dietro'])) if q.get('dietro') else None)
-                  for q in PORTE.get(nome, [])],
+        'porte': [{k: v for k, v in q.items() if k not in ('file', 'dietro')} for q in PORTE.get(nome, [])],
+        'tele': dict(TELE) if TELE['zona'] == nome else None,
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma')})}
@@ -277,6 +307,7 @@ dati = {
         'latoSx': uri(os.path.join(LEI, 'lato_sinistro_corsa.png')),
     },
     'zone': {}, 'inizio': ZONA, 'immagini': {},
+    'porteAtlante': PORTE_ATL, 'teleAtlante': TELE_ATL,
 }
 for n in ZONE:
     dati['zone'][n], imm = zona(n)
