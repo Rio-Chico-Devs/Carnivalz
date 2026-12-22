@@ -216,7 +216,33 @@ PORTE = [
     {'nome': 'ala_sinistra_stanza', 'zona': 'base_ala_sinistra', 'vano': ('acciaio', 0, 0), 'tipo': 'acciaio', 'riflesso': 60},
     {'nome': 'stanza_porta', 'zona': 'base_stanza', 'vano': ('acciaio', -325, 318), 'tipo': 'acciaio', 'riflesso': 0,
      'pezzo': 'pezzi/base/stanza/porta.png'},
+    # il tubo di vetro delle due hall (l'ascensore): due ante di vetro, divise sul filo in mezzo
+    {'nome': 'tubo_hall', 'zona': 'base_hall', 'tipo': 'tubo', 'pezzo': 'pezzi/base/hall/ascensore.png'},
+    {'nome': 'tubo_sotto', 'zona': 'base_sotto', 'tipo': 'tubo', 'pezzo': 'pezzi/base/sotto/ascensore.png'},
 ]
+
+# il tubo (Bru: "Quando andiamo verso il tubo, devono aprirsi le porte poi il personaggio entra si chiudono le porte e
+# con un uscita come quella attuale fade in black, appari dall'altra parte dentro il tubo che apre la porta fa uscire il
+# personaggio e richiude le porte"). Il vano fra i due montanti d'acciaio (x 980-1038), sotto l'anello di mezzo e sopra
+# l'anello del fondo; le ante di vetro si dividono sul filo scuro (x 1009: la sinistra fino a li') e scorrono sotto i
+# montanti. Il vetro e' un velo chiaro (VELO, alfa) sopra l'interno: chiuse, i pixel della mappa; aperte, l'interno senza
+# il velo (piu' scuro e piu' netto). Coi fotogrammi del vano: quelli del riflesso dipinto sul pavimento (le ante riflesse
+# scorrono con loro, il vano aperto riflesso un tono piu' scuro) e quelli del vetro da mettere sopra Lei quando e' dentro
+# (l'anello di mezzo pieno, i fili delle ante pieni, il vetro velato: Lei dietro le ante chiuse si vede velata)
+TUBO = {'x0': 980, 'x1': 1039, 'filo': 1009,
+        # i fili delle ante (colonne che scorrono con loro): i due bordi chiari, il filo scuro di mezzo e i suoi chiari
+        'fili': {980: 982, 981: 982, 1007: 1006, 1008: 1006, 1009: 1006, 1010: 1012, 1011: 1012, 1037: 1036, 1038: 1036},
+        'rif': (980, 378, 1039, 431),           # il riflesso dipinto delle ante, fra le due fughe del pavimento
+        'vetro': (969, 255, 1051, 371),         # il riquadro del vetro sopra Lei (l'anello, i montanti, il vano)
+        'velo': (190, 214, 217), 'alfa': 0.25, 'scuro_rif': 0.85,
+        'su': 304,                             # sopra: il vetro col suo lucido scorre tutto; sotto: il fondo resta
+        'pavimento': 316,                      # da qui in giu' il fondo e' piano: gli altri colori sono del vetro
+        # l'orlo del fondo del tubo (aperto, ridisegnato netto: nel ricalco e' rumoroso): un'ellisse misurata sui due
+        # fili scuri del ricalco (306 e 309 in mezzo, 310 e 313 ai lati), il filo scuro, due righe chiare, il filo scuro
+        'orlo': {'cx': 1008.5, 'y': 306, 'a': 40.0, 'b': 17.0},
+        'vicino': [980, 340, 1040, 445],       # i piedi di Lei qui, girata verso il tubo: le ante si aprono
+        'soglia': 366,                         # sopra questa riga Lei e' dentro il tubo
+        'dentro': [1009, 346], 'fuori': [1009, 404]}
 
 
 def ante_di(m, righe, tipo):
@@ -232,12 +258,158 @@ def ante_di(m, righe, tipo):
     return [(A & S, -1), (A & ~S, 1)], div
 
 
+def tubo(p, m, prove):
+    """le porte del tubo: i fotogrammi del vano, del riflesso e del vetro sopra Lei"""
+    T = TUBO
+    L = m.astype(int).sum(2)
+    x0, x1, filo = T['x0'], T['x1'], T['filo']
+    alto, basso = {}, {}
+    for x in range(x0, x1):
+        # in alto: sotto il filo scuro dell'anello di mezzo; in basso: sopra il labbro chiaro dell'anello del fondo
+        # (il primo filo scuro dal basso del vetro, poi fino a 3 righe scure-medie, poi fino a 3 righe chiare)
+        alto[x] = int(np.argmin(L[266:283, x])) + 266 + 1
+        c = L[:, x] // 3
+        y = next(y for y in range(352, 369) if c[y] <= 100)
+        k = 0
+        while k < 3 and c[y - 1] < 160: y -= 1; k += 1
+        k = 0
+        while k < 3 and c[y - 1] >= 160: y -= 1; k += 1
+        basso[x] = y - 1
+    for x, da in T['fili'].items():      # i fili: il vano della colonna accanto
+        alto[x], basso[x] = alto[da], basso[da]
+    y0, y1 = min(alto.values()), max(basso.values()) + 1
+    H, W = y1 - y0, x1 - x0
+    A = np.zeros((H, W), bool)
+    for x in range(x0, x1):
+        A[alto[x] - y0:basso[x] - y0 + 1, x - x0] = True
+    reg = m[y0:y1, x0:x1].astype(float)
+    liscio = reg.copy()                 # senza i fili: l'interno visto dal vetro
+    for x, da in T['fili'].items():
+        liscio[:, x - x0] = reg[:, da - x0]
+    filo_col = np.zeros(W, bool)
+    for x in T['fili']: filo_col[x - x0] = True
+    G, a = np.array(T['velo'], float), T['alfa']
+    su = T['su'] - y0
+    fondo = liscio.copy()                # sopra: l'interno e' il colore piu' comune della riga (il lucido e' del vetro)
+    for r in range(su):
+        v = reg[r][A[r]].astype(int)
+        if not len(v): continue
+        q, n = np.unique(v, axis=0, return_counts=True)
+        fondo[r] = q[n.argmax()]
+    # l'interno aperto dall'orlo in giu', ridisegnato: sopra l'orlo il vetro di fondo, l'orlo, il fondo piano
+    O = T['orlo']
+    def colore(v):
+        q, n = np.unique(v.reshape(-1, 3).astype(int), axis=0, return_counts=True)
+        return q[n.argmax()]
+    vetro_fondo = colore(reg[su - 4:su][A[su - 4:su]])
+    piano = colore(reg[T['pavimento'] - y0:][A[T['pavimento'] - y0:] & ~filo_col[None, :]])
+    tavolozza = np.unique(reg[A].astype(int), axis=0)
+    def tono(b):                         # il colore del vano piu' vicino a questa luce, del tono del fondo
+        d = np.abs(tavolozza.sum(1) / 3 - b) + 0.2 * np.abs(tavolozza - piano).sum(1)
+        return tavolozza[np.argmin(d)]
+    scuro, chiaro = tono(126), tono(172)
+    for x in range(x0, x1):
+        yo = O['y'] + int(round(O['b'] * (1 - np.sqrt(max(0.0, 1 - ((x - O['cx']) / O['a']) ** 2)))))
+        c = x - x0
+        for y in range(T['su'], y1):
+            r = y - y0
+            if not A[r, c]: continue
+            fondo[r, c] = (vetro_fondo if y < yo else scuro if y in (yo, yo + 3) else chiaro if y < yo + 3 else piano)
+    # sul fondo piano quello che non e' il colore del fondo (i riflessi chiari e scuri sul vetro: nella hall di sotto
+    # le macchie dei divani) e' del vetro: scorre con le ante, e sotto c'e' il fondo
+    pr = T['pavimento'] - y0
+    zona_f = A.copy(); zona_f[:pr] = False; zona_f &= ~filo_col[None, :]
+    q, n = np.unique(reg[zona_f].astype(int), axis=0, return_counts=True)
+    moda = q[n.argmax()]
+    lucido = zona_f & (np.abs(reg - moda).sum(2) > 20)
+    aperto = np.clip(np.round((fondo - a * G) / (1 - a)), 0, 255)       # l'interno senza il velo del vetro
+    cols = np.arange(W) + x0
+    ante = [(A & (cols <= filo)[None, :], -1), (A & (cols > filo)[None, :], 1)]
+    larg = max(int(q.sum(1).max()) for q, _ in ante)
+    # il riflesso
+    rx0, ry0, rx1, ry1 = T['rif']
+    rr = m[ry0:ry1, rx0:rx1].astype(float)
+    rcols = np.arange(rx1 - rx0) + rx0
+    rante = [((rcols <= filo)[None, :].repeat(ry1 - ry0, 0), -1), ((rcols > filo)[None, :].repeat(ry1 - ry0, 0), 1)]
+    # il vetro sopra Lei
+    vx0, vy0, vx1, vy1 = T['vetro']
+    vreg = m[vy0:vy1, vx0:vx1]
+    pieno = np.zeros((vy1 - vy0, vx1 - vx0), bool)      # l'anello di mezzo (e i montanti): sopra il vano
+    for x in range(vx0, vx1):
+        xa = min(max(x, x0), x1 - 1)
+        pieno[:alto[xa] - vy0, x - vx0] = True
+    fr, rf, vt = [], [], []
+    for k in range(N):
+        off = int(round(larg * facile(k / (N - 1))))
+        f = aperto.copy()
+        vv = np.zeros((vy1 - vy0, vx1 - vx0, 4), np.uint8)
+        vv[pieno, :3] = vreg[pieno]; vv[pieno, 3] = 255
+        for q, verso in ante:
+            ay, ax = np.nonzero(q)
+            nx = ax + verso * off
+            ok = (nx >= 0) & (nx < W)
+            ok[ok] &= A[ay[ok], nx[ok]]
+            ay, ax, nx = ay[ok], ax[ok], nx[ok]
+            fl = filo_col[ax] | (ay < su) | lucido[ay, ax]       # i fili, il lucido, in alto tutto: scorrono
+            chiusa = np.where(lucido[..., None], fondo, liscio)       # il vetro sul fondo: il colore di chiusa, li'
+            f[ay[~fl], nx[~fl]] = chiusa[ay[~fl], nx[~fl]]
+            f[ay[fl], nx[fl]] = reg[ay[fl], ax[fl]]
+            Y, X = ay + y0 - vy0, nx + x0 - vx0
+            fi = filo_col[ax]                                          # sopra Lei: i fili pieni, il resto velo
+            vv[Y[~fi], X[~fi], :3] = G.astype(np.uint8); vv[Y[~fi], X[~fi], 3] = int(round(a * 255))
+            vv[Y[fi], X[fi], :3] = reg[ay[fi], ax[fi]]; vv[Y[fi], X[fi], 3] = 255
+        im = np.zeros((H, W, 4), np.uint8)
+        im[..., :3] = f; im[..., 3] = np.where(A, 255, 0)
+        fr.append(im)
+        g = np.round(rr * T['scuro_rif'])
+        for q, verso in rante:
+            ay, ax = np.nonzero(q)
+            nx = ax + verso * off
+            ok = (nx >= 0) & (nx < rx1 - rx0)
+            ok[ok] &= q[ay[ok], nx[ok]]
+            g[ay[ok], nx[ok]] = rr[ay[ok], ax[ok]]
+        ri = np.zeros(g.shape[:2] + (4,), np.uint8); ri[..., :3] = g; ri[..., 3] = 255
+        rf.append(ri)
+        vt.append(vv)
+    assert (fr[0][..., :3][A] == m[y0:y1, x0:x1][A]).all(), 'vano chiuso diverso dalla mappa'
+    assert (rf[0][..., :3] == m[ry0:ry1, rx0:rx1]).all(), 'riflesso chiuso diverso dalla mappa'
+    nome = p['nome']
+    Image.fromarray(np.concatenate(fr, axis=1)).save(os.path.join(CART, nome + '.png'))
+    Image.fromarray(np.concatenate(rf, axis=1)).save(os.path.join(CART, nome + '_rif.png'))
+    Image.fromarray(np.concatenate(vt, axis=1)).save(os.path.join(CART, nome + '_vetro.png'))
+    voce = {'nome': nome, 'n': N, 'ms': MS, 'tubo': True, 'pezzo': p['pezzo'], 'x': x0, 'y': y0,
+            'file': 'pezzi/base/porte/' + nome + '.png',
+            'rif': {'x': rx0, 'y': ry0, 'file': 'pezzi/base/porte/' + nome + '_rif.png'},
+            'vetro': {'x': vx0, 'y': vy0, 'file': 'pezzi/base/porte/' + nome + '_vetro.png'},
+            'vicino': T['vicino'], 'soglia': T['soglia'], 'dentro': T['dentro'], 'fuori': T['fuori']}
+    print(nome, p['zona'], 'vano x %d-%d y %d-%d' % (x0, x1 - 1, y0, y1 - 1), 'ante', [int(q.sum()) for q, _ in ante])
+    if prove:
+        os.makedirs(prove, exist_ok=True)
+        k = 4
+        bx0, by0 = vx0, vy0
+        tiles = []
+        for i in (0, 3, 6, 9):
+            c = m[by0:ry1, bx0:vx1].copy()
+            c[y0 - by0:y1 - by0, x0 - bx0:x1 - bx0][A] = fr[i][..., :3][A]
+            c[ry0 - by0:ry1 - by0, rx0 - bx0:rx1 - bx0] = rf[i][..., :3]
+            tiles.append(Image.fromarray(c))
+        w, h = tiles[0].size
+        o = Image.new('RGB', (len(tiles) * (w * k + 6), h * k), (255, 255, 255))
+        for i, t in enumerate(tiles):
+            o.paste(t.resize((w * k, h * k), Image.NEAREST), (i * (w * k + 6), 0))
+        o.save(os.path.join(prove, nome + '.png'))
+    return voce
+
+
 def main():
     prove = sys.argv[1] if len(sys.argv) > 1 else None
     os.makedirs(CART, exist_ok=True)
     dati = {}
     for p in PORTE:
         m = np.asarray(Image.open(os.path.join(ART, p['zona'] + '.png')).convert('RGB'))
+        if p['tipo'] == 'tubo':
+            dati.setdefault(p['zona'], []).append(tubo(p, m, prove))
+            continue
         v = p['vano']
         righe = righe_corridoi(m) if v == 'corridoi' else righe_acciaio(v[1], v[2]) if v[0] == 'acciaio' \
             else vano_rilevato(m, v)

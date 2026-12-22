@@ -192,8 +192,13 @@ COLLEGAMENTI = {
                           {'rett': [772, 205, 846, 212], 'zona': 'base_stanza', 'entrata': [484, 467], 'verso': [0, -1]}],
     'base_stanza': [{'rett': [461, 487, 507, 497], 'zona': 'base_ala_sinistra', 'entrata': [809, 226], 'verso': [0, 1]}],
     'base_hall': [{'rett': [628, 100, 717, 112], 'zona': 'base_corridoi', 'entrata': [[632, 712], 740], 'verso': [0, -1]},
-                  {'rett': [992, 350, 1029, 364], 'zona': 'base_sotto', 'entrata': [1010, 394], 'verso': [0, 1], 'fermo': True}],
-    'base_sotto': [{'rett': [992, 350, 1029, 364], 'zona': 'base_hall', 'entrata': [1010, 394], 'verso': [0, 1], 'fermo': True}],
+                  {'rett': [988, 340, 1033, 366], 'zona': 'base_sotto', 'entrata': [1009, 346], 'verso': [0, 1],
+                   'tubo': True}],
+    # il tubo (Bru: "devono aprirsi le porte poi il personaggio entra si chiudono le porte ... appari dall'altra parte
+    # dentro il tubo che apre la porta fa uscire il personaggio e richiude le porte"): entrando nel vano con le ante
+    # aperte la corsa va da sola (TUBO in modello.html), e di la' Lei e' dentro l'altro tubo, nel punto 'entrata'
+    'base_sotto': [{'rett': [988, 340, 1033, 366], 'zona': 'base_hall', 'entrata': [1009, 346], 'verso': [0, 1],
+                    'tubo': True}],
     'base_combattimento': [{'rett': [590, 748, 754, 756], 'zona': 'base_corridoio', 'entrata': [1245, 338],
                             'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
@@ -237,7 +242,9 @@ PORTE = json.loads(PORTE)['porte']
 with open(os.path.join(LIV, 'teletrasporto.json'), encoding='utf-8') as _f:
     TELE = json.load(_f)
 # le porte e la sala teletrasporto in due immagini sole (la pagina ha gia' tante immagini): le loro y nell'atlante
-_PF = sorted({os.path.join(LIV, q[k]) for v in PORTE.values() for q in v for k in ('file', 'dietro') if q.get(k)})
+# (il tubo delle due hall: anche il riflesso delle ante sul pavimento e il vetro da mettere sopra Lei quando e' dentro)
+_PF = sorted({os.path.join(LIV, q[k]) for v in PORTE.values() for q in v for k in ('file', 'dietro') if q.get(k)}
+             | {os.path.join(LIV, q[k]['file']) for v in PORTE.values() for q in v for k in ('rif', 'vetro') if q.get(k)})
 PORTE_ATL, _ys = atlante(_PF)
 PORTE_Y = dict(zip(_PF, _ys))
 for v in PORTE.values():
@@ -246,6 +253,11 @@ for v in PORTE.values():
         q['w'], q['h'] = im_.width // q['n'], im_.height
         q['ya'] = PORTE_Y[os.path.join(LIV, q['file'])]
         q['yd'] = PORTE_Y[os.path.join(LIV, q['dietro'])] if q.get('dietro') else None
+        for k in ('rif', 'vetro'):
+            if q.get(k):
+                f_ = os.path.join(LIV, q[k].pop('file'))
+                im_ = Image.open(f_)
+                q[k].update({'w': im_.width // q['n'], 'h': im_.height, 'ya': PORTE_Y[f_]})
 _TP = [(TELE['disco'], 'accensione', '_acc'), (TELE['disco'], 'giro', '_giro'), (TELE['colonna'], 'accensione', '_acc'),
        (TELE['colonna'], 'giro', '_giro'), (TELE['ologramma'], 'apre', '_ap'), (TELE['ologramma'], 'giro', '_giro'),
        (TELE['lente'], 'file', '')] + [(c, 'file', '') for c in TELE['consoli']]

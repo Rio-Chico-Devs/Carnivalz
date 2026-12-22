@@ -539,12 +539,13 @@ kbd {
   }
   function entraZona(n, x, y, verso) {
     APPARE.on = false;
+    if (TUBO.fase !== "buio") TUBO.fase = null;     // (la corsa nel tubo cambia zona solo al buio)
     ATTENDI.clear();
     usaZona(n);
     [lei.x, lei.y] = liberoVicino(x, y);
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
     lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1; ANIMA.a = null;
-    for (const d of IM.porte) d.t = davantiPorta(d) ? 1 : 0;
+    for (const d of IM.porte) { d.t = !d.tubo && davantiPorta(d) ? 1 : 0; d.forza = null; }
     segnaAmbiente();
   }
 
@@ -560,14 +561,90 @@ kbd {
   function avanzaPorte(dt) {
     for (const d of IM.porte || []) {
       const v = dt * 1000 / (d.n * d.ms);
-      d.t = davantiPorta(d) ? Math.min(1, d.t + v) : Math.max(0, d.t - v);
+      // il tubo: si apre solo con Lei davanti girata verso di lui (uscita, girata in giu', le ante si richiudono);
+      // durante la corsa le ante le muove la corsa (forza)
+      const apri = d.tubo ? (d.forza != null ? d.forza === 1 : davantiPorta(d) && lei.verso === "su") : davantiPorta(d);
+      d.t = apri ? Math.min(1, d.t + v) : Math.max(0, d.t - v);
     }
   }
   function fotPorta(d) {
     return Math.max(0, Math.min(d.n - 1, Math.floor(d.t * (d.n - 1) + 1e-6)));
   }
   function portaChiusa() {          // Lei davanti a una porta che non e' ancora aperta del tutto
-    return (IM.porte || []).some((d) => davantiPorta(d) && d.t < 1);
+    return (IM.porte || []).some((d) => !d.tubo && davantiPorta(d) && d.t < 1);
+  }
+  // ---------------------------------------------------------------- il tubo: l'ascensore di vetro delle due hall
+  // Bru: "Quando andiamo verso il tubo, devono aprirsi le porte poi il personaggio entra si chiudono le porte e con un
+  // uscita come quella attuale fade in black, appari dall'altra parte dentro il tubo che apre la porta fa uscire il
+  // personaggio e richiude le porte". Le ante di vetro (porte.py) si aprono con Lei davanti girata verso il tubo; quando
+  // i suoi piedi entrano nel vano con le ante aperte la corsa va da sola: Lei entra fino al punto, si gira, le ante si
+  // chiudono, il buio (come le altre uscite), di la' e' dentro l'altro tubo a ante chiuse, si aprono, Lei esce e le ante
+  // si richiudono. Dentro il tubo Lei sta fra il fondo e il vetro: il tubo prima di lei, e su di lei il vetro (l'anello
+  // di mezzo, i fili delle ante, il velo dove le ante la coprono) disegnato solo sui suoi pixel (source-atop)
+  const TUBO = { fase: null, t: 0, u: null };
+  const VEL_TUBO = 110;                 // la camminata dentro e fuori dal tubo (px/s, al massimo la velocita' scelta)
+  function portaTubo() { return (IM.porte || []).find((d) => d.tubo) || null; }
+  function dentroTubo() {
+    const d = TUBO.fase && portaTubo();
+    return !!d && lei.y < d.soglia;
+  }
+  function nelVanoTubo() {              // sulla soglia o dentro: niente riflesso sul pavimento (il tubo non e' specchio)
+    const d = portaTubo();
+    return !!d && lei.y < d.soglia + 6 && lei.x >= d.x && lei.x < d.x + d.w;
+  }
+  function avviaTubo(u, d) {
+    TUBO.fase = "entra"; TUBO.t = 0; TUBO.u = u;
+    d.forza = 1;
+    lei.speciale = null; lei.quieta = 0;
+  }
+  function camminaVerso(x, y, dt) {     // Lei va da sola fino a (x, y), di passo; vero quando c'e'
+    const dx = x - lei.x, dy = y - lei.y, l = Math.hypot(dx, dy);
+    if (l < 0.5) { lei.x = x; lei.y = y; lei.corre = false; lei.tempo = 0; lei.posaPrima = -1; return true; }
+    const verso = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "destra" : "sinistra") : (dy > 0 ? "giu" : "su");
+    if (verso !== lei.verso) { lei.verso = verso; lei.posaPrima = -1; }
+    const s = Math.min(l, Math.min(velocita, VEL_TUBO) * dt);
+    lei.x += dx / l * s; lei.y += dy / l * s;
+    lei.tempo += s / velocita * 1000 * ritmo;
+    lei.corre = true; lei.quieta = 0;
+    passo(VISTE[lei.verso]);
+    return false;
+  }
+  function avanzaTubo(dt) {
+    if (!TUBO.fase) return;
+    const d = portaTubo();
+    if (!d) { TUBO.fase = null; return; }
+    TUBO.t += dt;
+    if (TUBO.fase === "entra") {
+      if (camminaVerso(d.dentro[0], d.dentro[1], dt)) { TUBO.fase = "gira"; TUBO.t = 0; }
+    } else if (TUBO.fase === "gira") {            // si gira verso le ante, poi le ante si chiudono
+      if (TUBO.t >= 0.12 && lei.verso !== "giu") { lei.verso = "giu"; lei.quieta = 0; }
+      if (TUBO.t >= 0.4) { d.forza = 0; TUBO.fase = "chiude"; TUBO.t = 0; }
+    } else if (TUBO.fase === "chiude") {          // chiuse: il buio, e di la'
+      if (d.t <= 0 && TUBO.t >= 0.55) { TUBO.fase = "buio"; TUBO.t = 0; TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = TUBO.u; }
+    } else if (TUBO.fase === "arriva") {          // dentro l'altro tubo, a ante chiuse: si aprono
+      if (TUBO.t >= 0.3) { d.forza = 1; TUBO.fase = "apre"; TUBO.t = 0; }
+    } else if (TUBO.fase === "apre") {
+      if (d.t >= 1) { TUBO.fase = "esce"; TUBO.t = 0; }
+    } else if (TUBO.fase === "esce") {            // fuori: le ante si richiudono (Lei e' girata in giu')
+      if (camminaVerso(d.fuori[0], d.fuori[1], dt)) {
+        TUBO.fase = null; d.forza = null;
+        if (premuti().has("su")) ATTENDI.add("su");     // col tasto su tenuto Lei non rientra subito
+      }
+    }
+    if (TUBO.fase && !lei.corre) lei.quieta += dt * 1000;      // ferma nel tubo: respira
+  }
+  const TUBO_C = document.createElement("canvas"), TUBO_G = TUBO_C.getContext("2d");
+  function leiNelTubo(g, cx, cy, x, y) {
+    const d = portaTubo(), v = d.vetro, k = fotPorta(d);
+    if (TUBO_C.width !== v.w || TUBO_C.height !== v.h) { TUBO_C.width = v.w; TUBO_C.height = v.h; }
+    const ox = LX0 + v.x - cx, oy = LY0 + v.y - cy;
+    TUBO_G.clearRect(0, 0, v.w, v.h);
+    TUBO_G.globalCompositeOperation = "source-over";
+    disegnaLei(TUBO_G, x - ox, y - oy);
+    TUBO_G.globalCompositeOperation = "source-atop";             // il vetro solo dove c'e' Lei
+    TUBO_G.drawImage(d.atl, k * v.w, v.ya, v.w, v.h, 0, 0, v.w, v.h);
+    TUBO_G.globalCompositeOperation = "source-over";
+    g.drawImage(TUBO_C, ox, oy);
   }
   // ---------------------------------------------------------------- la sala teletrasporto
   // Bru: "dobbiamo fare che parte spenta ... se attiva emette quel bagliore animato", poi "mettiamo una sorta di mappa
@@ -657,7 +734,10 @@ kbd {
   function disegnaPorte(g, cx, cy) {
     for (const d of IM.porte || []) {
       const k = fotPorta(d);
-      if (d.pezzo) {                  // la porta nel muro davanti (la stanza): dietro, il pavimento di la'
+      if (d.tubo) {                   // il tubo: qui solo il riflesso delle ante sul pavimento (le ante col pezzo)
+        const r = d.rif;
+        if (k > 0) g.drawImage(d.atl, k * r.w, r.ya, r.w, r.h, LX0 + r.x - cx, LY0 + r.y - cy, r.w, r.h);
+      } else if (d.pezzo) {                  // la porta nel muro davanti (la stanza): dietro, il pavimento di la'
         if (k > 0) g.drawImage(d.atl, 0, d.yd, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
       } else if (k > 0) {             // il fotogramma 0 e' la mappa
         g.drawImage(d.atl, k * d.w, d.ya, d.w, d.h, LX0 + d.x - cx, LY0 + d.y - cy, d.w, d.h);
@@ -712,7 +792,7 @@ kbd {
   }
   function leiNascosta() { return APPARE.on && apLampoT() < 0; }
   function leiFerma() {
-    return !!ANIMA.a || (APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, rialzoDurata()));
+    return !!ANIMA.a || !!TUBO.fase || (APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, rialzoDurata()));
   }
   function apparizioneLampo() {
     if (!APPARE.on) return 0;
@@ -745,7 +825,12 @@ kbd {
   }
   function libero(x, y) {
     for (const [ax, ay] of ANGOLI) if (!calpestabile(x + ax, y + ay) || suiPiedi(x + ax, y + ay)) return false;
+    if (vetroChiuso(x, y)) return false;
     return true;
+  }
+  function vetroChiuso(x, y) {          // le ante del tubo non ancora aperte: non ci si passa attraverso
+    const d = TUBO.fase ? null : portaTubo();
+    return !!d && d.t < 1 && y < d.soglia && x >= d.x && x < d.x + d.w;
   }
   // ---------------------------------------------------------------- chi cammina da solo
   // Bru (disegni 30 e 31): "possiamo provare questi frame di camminata su e giu' per yhvina?", poi "non rende come la
@@ -2873,7 +2958,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const F = figuraCamm(w);
       chi.push([F[9], F[8], (q, a, b) => disegnaFigura(q, F, a, b), 0]);
     }
-    if (!leiNascosta()) chi.push([ly, lx, (q, x, y) => disegnaLeiTutta(q, x, y), 1]);
+    if (!leiNascosta() && !nelVanoTubo()) chi.push([ly, lx, (q, x, y) => disegnaLeiTutta(q, x, y), 1]);   // nel tubo no
     chi.sort((a, b) => a[0] - b[0]);
     for (const [wy, wx, figura, suolo] of chi) riflesso(g, cx, cy, wx, wy, figura, suolo);
   }
@@ -3122,7 +3207,14 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       if (x0 >= cx + gw || y0 >= cy + gh || x0 + im.width <= cx || y0 + im.height <= cy) return;
       const an0 = IM.animati[p[0]], an = an0 && (an0.sempre || acqua) ? an0 : null;
       const porta = (IM.porte || []).find((d) => d.pezzo === p[0]);
-      if (porta) {
+      if (porta && porta.tubo) {        // il tubo: il pezzo, sopra il vano delle ante; con Lei dentro va prima di lei
+        const k = fotPorta(porta);
+        lista.push([dentroTubo() ? ly - 0.5 : p[2], 0, i, () => {
+          g.drawImage(im, x0 - cx, y0 - cy);
+          if (k > 0) g.drawImage(porta.atl, k * porta.w, porta.ya, porta.w, porta.h, LX0 + porta.x - cx, LY0 + porta.y - cy,
+            porta.w, porta.h);
+        }]);
+      } else if (porta) {
         const k = fotPorta(porta), w = im.width, h = im.height;
         lista.push([p[2], 0, i, () => g.drawImage(porta.atl, k * w, porta.ya, w, h, x0 - cx, y0 - cy, w, h)]);
       } else if (an) {
@@ -3142,7 +3234,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (S) lista.push([LY0 + S.y, 0, -1, () => disegnaPesce(g, S, cx, cy)]);
     fiori(g, lista, cx, cy);
     if (IM.tele) ologrammaTele(g, cx, cy, lista);                 // la mappa olografica sul cilindro
-    if (!leiNascosta()) lista.push([ly, 1, 0, () => disegnaLei(g, lx - cx, ly - cy)]);
+    if (!leiNascosta()) lista.push([ly, 1, 0, () => dentroTubo() ? leiNelTubo(g, cx, cy, lx - cx, ly - cy)
+      : disegnaLei(g, lx - cx, ly - cy)]);
     if (ERBA.on) {
       for (const c of ERBA.ciuffi) lista.push([c.y, 2, 0, () => ciuffo(g, c, cx, cy)]);
       for (const f of ERBA.foglie) lista.push([f.y, 2, 0, () => foglia(g, f, cx, cy)]);
@@ -3204,9 +3297,15 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   const TRANS = { fase: null, t: 0, u: null }, BUIO = 0.3;
   function avanzaTransizione(dt) {
     if (!TRANS.fase) {
+      if (TUBO.fase) return;            // la corsa nel tubo va da sola
       for (const u of Z.uscite || []) {
         const [a, b, c, d] = u.rett;
         if (lei.x >= a && lei.x < c && lei.y >= b && lei.y < d) {
+          if (u.tubo) {                 // nel vano del tubo con le ante aperte: comincia la corsa
+            const p = portaTubo();
+            if (p && p.t >= 1) avviaTubo(u, p);
+            break;
+          }
           if (portaChiusa()) break;     // la porta si sta ancora aprendo
           TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = u;
           break;
@@ -3225,10 +3324,16 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         : Math.max(e[0], Math.min(e[1], v));
       entraZona(u.zona, tieni(u.entrata[0], lei.x), tieni(u.entrata[1], lei.y), u.verso);
       if (u.fermo) for (const k of premuti()) ATTENDI.add(k);
+      if (u.tubo && TUBO.fase === "buio") {       // di la': dentro l'altro tubo, a ante chiuse
+        const p = portaTubo();
+        [lei.x, lei.y] = u.entrata; lei.verso = "giu"; lei.corre = false; lei.quieta = 0;
+        if (p) { p.t = 0; p.forza = 0; }
+      }
       if (u.appare) avviaApparizione();           // la grande casa: Lei appare, il prato si torce
       TRANS.fase = "entra"; TRANS.t = 0;
     } else if (TRANS.fase === "entra" && TRANS.t >= BUIO) {
       TRANS.fase = null;
+      if (TUBO.fase === "buio") { TUBO.fase = "arriva"; TUBO.t = 0; }
     }
   }
   function buio() {
@@ -3747,6 +3852,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       avanzaApparizione(dt);
       avanzaAnima(dt);
       if (!leiFerma()) aggiorna(dt);
+      avanzaTubo(dt);
       avanzaCamminatori(dt);
       avanzaPorte(dt);
       avanzaTele(dt);
@@ -3785,9 +3891,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         accesi: () => PRATERIA.accesi, CAMM,
         tele: () => ({ stato: TELE.stato, t: TELE.t, vicino: davantiCilindro() }), usa: usaCilindro,
         porte: () => (IM.porte || []).map((d) => ({ nome: d.nome, t: d.t, k: fotPorta(d), davanti: davantiPorta(d) })),
+        tubo: () => ({ fase: TUBO.fase, t: TUBO.t, dentro: dentroTubo(), porta: portaTubo() && portaTubo().t }),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }
