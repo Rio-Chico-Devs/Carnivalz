@@ -211,7 +211,7 @@ def catalogo():
     # camminata di lato (12 fotogrammi 43x69, il disegno rivolto a destra: verso sinistra la pagina la specchia)
     for f, (fw, ms, uso) in {'pezzi/personaggi/yhvina_attesa_fotogrammi.png': (48, 50, "l'infermeria: ai due capi del "
                                                                               "suo giro, in attesa"),
-                             'pezzi/personaggi/yhvina_lato.png': (43, 70, "l'infermeria: cammina di lato (verso "
+                             'pezzi/personaggi/yhvina_lato.png': (49, 70, "l'infermeria: cammina di lato (verso "
                                                                   "sinistra specchiata)")}.items():
         if os.path.exists(os.path.join(LIV, f)) and f not in animati:
             animati[f] = {'file': f, 'n': Image.open(os.path.join(LIV, f)).size[0] // fw, 'ms': ms}

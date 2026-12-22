@@ -213,10 +213,11 @@ CAMMINATA_YHVINA = {'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/perso
 # Yhvina va e viene nell'infermeria (Bru, dicembre 2026: "implementiamo la camminata verso sinistra di yhvina", il loro
 # GIF di 12 fotogrammi, yhvina_lato.py): ai due capi resta in attesa (fluttua, il loro foglio dell'attesa), poi cammina
 # di lato fino all'altro capo; il disegno la mostra rivolta a destra, verso sinistra la pagina la specchia. Il piede:
-# nella camminata il mezzo dei piedi (riga 67, la piu' bassa: fluttua anche camminando), nell'attesa (24, 80)
+# nella camminata il mezzo dei piedi (riga 77, la piu' bassa: fluttua anche camminando), nell'attesa (24, 80). Dalla
+# v163 (Bru: "ingrandiscila tu") la camminata e' ingrandita di 8/7, alla misura dell'attesa: fotogrammi 49x79
 PATTUGLIA_YHVINA = {'tipo': 'lato', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
-                    'lato': 'pezzi/personaggi/yhvina_lato.png', 'n': 12, 'ms': 70, 'fw': 43, 'fh': 69, 'px': 15,
-                    'py': 67, 'attesa': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'an': 24, 'ams': 50,
+                    'lato': 'pezzi/personaggi/yhvina_lato.png', 'n': 12, 'ms': 70, 'fw': 49, 'fh': 79, 'px': 17,
+                    'py': 77, 'attesa': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'an': 24, 'ams': 50,
                     'afw': 48, 'afh': 91, 'apx': 24, 'apy': 80}
 CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA]}
 
