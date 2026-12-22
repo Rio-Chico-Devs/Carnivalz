@@ -117,6 +117,12 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
       <div class="riga"><input id="nuovo" type="color" aria-label="Nuovo colore"><button id="originale" disabled>Torna all'originale</button></div>
       <p class="nota" id="notacolore" style="margin-top:6px"></p>
     </div>
+    <div id="areasel">
+      <h2>Selezione</h2>
+      <div class="riga"><button id="copiasel" disabled title="Copia l'area scelta (Ctrl+C; Ctrl+X la taglia)">Copia area</button><button id="incollasel" disabled title="Incolla l'area copiata in questo fotogramma, nello stesso punto (Ctrl+V)">Incolla area</button></div>
+      <div class="riga" style="margin-top:6px"><button id="metasel" disabled title="Meta' della misura, in proporzione">½</button><button id="doppiosel" disabled title="Il doppio, in proporzione">×2</button><button id="partenzasel" disabled title="Torna alla misura di partenza">100%</button><button id="proporzioni" aria-pressed="true" title="Con gli angoli in proporzione (Maiusc fa il contrario)">Proporzioni fisse</button></div>
+      <p class="nota" id="notasel" style="margin-top:6px"></p>
+    </div>
     <div id="questo">
       <h2>Questo fotogramma</h2>
       <div class="riga" id="rigadurata" style="margin-bottom:6px"><label for="durata">Durata</label><input id="durata" type="number" min="20" max="5000" step="10"><span>ms</span></div>
@@ -130,7 +136,7 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
     <p class="nota" id="uso"></p>
     <div class="riga"><button id="copia">Copia per la chat</button></div>
     <p class="nota" id="notacopia">Ogni tratto si salva da solo. Le frecce ← → cambiano fotogramma, O cambia oggetto.</p>
-    <p class="nota">Selezione (M): disegna a mano libera attorno all'area, poi trascinala da dentro per spostarla (con Alt ne sposti una copia, con Maiusc aggiungi altri pezzi). Le frecce la spostano di 1 pixel (Maiusc: 10), Canc la svuota, Invio o Esc la lasciano. Ctrl+A sceglie tutto.</p>
+    <p class="nota">Selezione (M): disegna a mano libera attorno all'area, poi trascinala da dentro per spostarla (con Alt ne sposti una copia, con Maiusc aggiungi altri pezzi). Le frecce la spostano di 1 pixel (Maiusc: 10), Canc la svuota, Invio o Esc la lasciano. Ctrl+A sceglie tutto. Ctrl+C la copia (Ctrl+X la taglia), Ctrl+V la incolla nello stesso punto di un altro fotogramma o di un altro oggetto. Le maniglie sul bordo la ingrandiscono o rimpiccioliscono: gli angoli in proporzione con "Proporzioni fisse" (Maiusc fa il contrario), i lati la allungano da una parte sola; si rifa' sempre dai pixel di partenza.</p>
   </div>
 </main>
 <div id="catalogo" hidden role="dialog" aria-modal="true" aria-labelledby="cattit">
@@ -151,7 +157,7 @@ const CARATTERI = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxy
 const TUTTI = CARATTERI + Array.from({ length: 192 }, (_, i) => String.fromCharCode(0xC0 + i)).join('');   // le scene hanno tanti colori
 const nn = (i) => String(i + 1).padStart(2, '0');
 let O = null, S = null, cur = 0, tool = 'matita', zoom = 10, griglia = true, sfondo = 0, fantasma = false;
-let pronto = false, salvaOk = false, appunti = null, db = null, sel = null;
+let pronto = false, salvaOk = false, appunti = null, db = null, sel = null, appuntiSel = null, proporzioni = true, notaSel = '';
 const sporche = new Set(), timer = {}, inVolo = {};
 // i colori cambiati: ambito|#originale -> [r, g, b] (Lei: tutti i suoi fogli; un oggetto: tutti i fotogrammi, anche la
 // sua copia specchiata; una scena: tutta la scena). L'originale resta sempre: ogni voce della tavolozza ha base (il
@@ -293,7 +299,12 @@ function disegna() {
       if (x === w - 1 || !m[y * w + x + 1]) { g.moveTo(X + z - .5, Y); g.lineTo(X + z - .5, Y + z); }
     }
     filo();
+    if (!(tratto && tratto.lazo)) for (const [, X, Y] of maniglie()) {   // le maniglie per ingrandire e rimpicciolire
+      g.fillStyle = '#fff'; g.fillRect(X - 3.5, Y - 3.5, 7, 7);
+      g.lineWidth = 1; g.setLineDash([]); g.strokeStyle = '#000'; g.strokeRect(X - 3.5, Y - 3.5, 7, 7);
+    }
   }
+  statoSel();
   if (tratto && tratto.lazo && tratto.p.length > 1) {   // il lazo mentre lo disegni
     g.beginPath(); g.moveTo(tratto.p[0][0] * zoom, tratto.p[0][1] * zoom);
     for (const [x, y] of tratto.p) g.lineTo(x * zoom, y * zoom);
@@ -422,7 +433,13 @@ tela.addEventListener('pointerdown', (e) => {
   metti(q[0], q[1], v); tratto = { v, ult: q }; disegna();
 });
 tela.addEventListener('pointermove', (e) => {
-  if (!tratto) { tela.classList.toggle('sposta', tool === 'sel' && !spazio && dentroSel(libero(e))); return; }
+  if (!tratto) {
+    const h = tool === 'sel' && !spazio ? manigliaSotto(e) : null;
+    tela.style.cursor = h ? CURSORI[h] : '';
+    tela.classList.toggle('sposta', !h && tool === 'sel' && !spazio && dentroSel(libero(e)));
+    return;
+  }
+  if (tratto.scala) { trascinaScala(e); return; }
   if (tratto.mano) { $('foglio').scrollLeft = tratto.sl - (e.clientX - tratto.x); $('foglio').scrollTop = tratto.st - (e.clientY - tratto.y); return; }
   if (tratto.sposta) {
     const dx = Math.round((e.clientX - tratto.cx) / zoom), dy = Math.round((e.clientY - tratto.cy) / zoom);
@@ -440,7 +457,7 @@ tela.addEventListener('pointermove', (e) => {
   linea(tratto.ult, q, tratto.v); tratto.ult = q; disegna();
 });
 const smetti = () => {
-  if (tratto && tratto.sposta) { if (tratto.cambiato) fine(); }
+  if (tratto && (tratto.sposta || tratto.scala)) { if (tratto.cambiato) fine(); }
   else if (tratto && tratto.lazo) { chiudiLazo(tratto); tratto = null; disegna(); }
   else if (tratto && !tratto.mano) fine();
   tratto = null;
@@ -462,6 +479,8 @@ function dentroSel([x, y]) {
   return !!sel && x >= sel.x && y >= sel.y && x < sel.x + sel.w && y < sel.y + sel.h && !!sel.m[(y - sel.y) * sel.w + x - sel.x];
 }
 function iniziaSel(e) {
+  const h = manigliaSotto(e);
+  if (h) { iniziaScala(e, h); return; }
   const q = libero(e);
   if (dentroSel(q) && !e.shiftKey) { tratto = { sposta: true, cx: e.clientX, cy: e.clientY, x0: sel.x, y0: sel.y, copia: e.altKey }; return; }
   const somma = e.shiftKey && sel && !sel.su;
@@ -531,7 +550,7 @@ function ritaglia() {               // la selezione lasciata: solo i suoi pixel 
 }
 function deseleziona(zitto) {       // l'area resta dove l'hai messa (il fotogramma e' gia' salvato)
   if (!sel) return;
-  sel = null; if (tratto && (tratto.sposta || tratto.lazo)) tratto = null;
+  sel = null; if (tratto && (tratto.sposta || tratto.lazo || tratto.scala)) tratto = null;
   tela.classList.remove('sposta');
   if (!zitto) disegna();
 }
@@ -548,6 +567,110 @@ function svuotaSel() {
   }
   fine();
 }
+// le maniglie: gli angoli e i lati del riquadro della selezione (in pixel dello schermo, come la tela)
+const CURSORI = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize' };
+function maniglie() {
+  if (!sel) return [];
+  const z = zoom, a = sel.x * z, b = sel.y * z, c = (sel.x + sel.w) * z, d = (sel.y + sel.h) * z, mx = (a + c) / 2, my = (b + d) / 2;
+  return [['nw', a, b], ['n', mx, b], ['ne', c, b], ['e', c, my], ['se', c, d], ['s', mx, d], ['sw', a, d], ['w', a, my]];
+}
+function manigliaSotto(e) {
+  if (!sel || !O) return null;
+  const [ox, oy] = origine(), x = e.clientX - ox, y = e.clientY - oy;
+  for (const [h, X, Y] of maniglie()) if (Math.abs(x - X) <= 6 && Math.abs(y - Y) <= 6) return h;
+  return null;
+}
+function partenza() {               // i pixel di partenza dell'area in mano: ogni misura si rifa' da questi
+  if (!sel.su) { solleva(false); S.fr[cur].d = composto(); }       // presa in mano: per ora resta dov'era
+  if (!sel.src) sel.src = { w: sel.w, h: sel.h, m: sel.m.slice(), su: sel.su.slice() };
+}
+function iniziaScala(e, h) {
+  partenza();
+  tratto = { scala: true, h, box: [sel.x, sel.y, sel.x + sel.w, sel.y + sel.h] };
+}
+function trascinaScala(e) {
+  const t = tratto, h = t.h, [fx, fy] = fraz(e), px = Math.round(fx), py = Math.round(fy);
+  let [x0, y0, x1, y1] = t.box;
+  if (h.includes('w')) x0 = Math.min(px, x1 - 1);
+  if (h.includes('e')) x1 = Math.max(px, x0 + 1);
+  if (h.includes('n')) y0 = Math.min(py, y1 - 1);
+  if (h.includes('s')) y1 = Math.max(py, y0 + 1);
+  if (h.length === 2 && proporzioni !== e.shiftKey) {   // un angolo in proporzione: l'angolo opposto resta fermo
+    const W0 = t.box[2] - t.box[0], H0 = t.box[3] - t.box[1], k = Math.max((x1 - x0) / W0, (y1 - y0) / H0);
+    const w = Math.max(1, Math.round(W0 * k)), hh = Math.max(1, Math.round(H0 * k));
+    if (h.includes('w')) x0 = x1 - w; else x1 = x0 + w;
+    if (h.includes('n')) y0 = y1 - hh; else y1 = y0 + hh;
+  }
+  if (x0 === sel.x && y0 === sel.y && x1 - x0 === sel.w && y1 - y0 === sel.h) return;
+  ridimensiona(x0, y0, x1 - x0, y1 - y0); t.cambiato = true; disegna();
+}
+function ridimensiona(x, y, w, h) { // pixel pieni (il piu' vicino), dai pixel di partenza
+  const s = sel.src, m = new Uint8Array(w * h), su = new Uint8Array(w * h);
+  for (let j = 0; j < h; j++) {
+    const sj = Math.min(s.h - 1, Math.floor((j + 0.5) * s.h / h));
+    for (let i = 0; i < w; i++) {
+      const si = Math.min(s.w - 1, Math.floor((i + 0.5) * s.w / w)), k = sj * s.w + si;
+      if (s.m[k]) { m[j * w + i] = 1; su[j * w + i] = s.su[k]; }
+    }
+  }
+  sel.x = x; sel.y = y; sel.w = w; sel.h = h; sel.m = m; sel.su = su;
+  S.fr[cur].d = composto();
+}
+function scalaSel(k) {              // ½, ×2 (in proporzione, il centro resta) e la misura di partenza
+  if (!sel || !pronto) return;
+  partenza();
+  const w = k ? Math.max(1, Math.round(sel.w * k)) : sel.src.w, h = k ? Math.max(1, Math.round(sel.h * k)) : sel.src.h;
+  ridimensiona(Math.round(sel.x + sel.w / 2 - w / 2), Math.round(sel.y + sel.h / 2 - h / 2), w, h); fine();
+}
+function copiaArea(taglia) {        // l'area cosi' com'e' (anche in mano, spostata o ridimensionata)
+  if (!sel || !pronto) return;
+  const d = S.fr[cur].d, px = new Uint8Array(sel.w * sel.h);
+  for (let y = 0; y < sel.h; y++) for (let x = 0; x < sel.w; x++) {
+    const k = y * sel.w + x; if (!sel.m[k]) continue;
+    if (sel.su) { px[k] = sel.su[k]; continue; }
+    const X = sel.x + x, Y = sel.y + y;
+    if (X >= 0 && Y >= 0 && X < O.fw && Y < O.fh) px[k] = d[Y * O.fw + X];
+  }
+  appuntiSel = { x: sel.x, y: sel.y, w: sel.w, h: sel.h, m: sel.m.slice(), px, o: O, da: cur };
+  if (taglia) svuotaSel();
+  nota(`Area copiata (${appuntiSel.w} × ${appuntiSel.h}): vai su un altro fotogramma o oggetto e premi Incolla area (Ctrl+V).`);
+  statoSel(true);
+}
+function incollaArea() {            // nello stesso punto da cui viene, in mano: si sposta e si ridimensiona
+  if (!appuntiSel || !pronto) return;
+  const a = appuntiSel, px = a.px.slice();
+  if (tool !== 'sel') scegliTool('sel');
+  deseleziona(true); salvaUndo();
+  if (a.o !== O) {
+    for (let k = 0; k < px.length; k++) if (px[k]) px[k] = coloreVisto(O, a.o.pal[px[k] - 1][1]);
+    tavolozza(); sceglie(S.colore);
+  }
+  const x = Math.min(Math.max(a.x, 0), Math.max(0, O.fw - a.w)), y = Math.min(Math.max(a.y, 0), Math.max(0, O.fh - a.h));
+  sel = { x, y, w: a.w, h: a.h, m: a.m.slice(), su: px, base: S.fr[cur].d.slice(), src: null };
+  S.fr[cur].d = composto();
+  nota('Area incollata: trascinala, spostala con le frecce o ridimensionala; Invio la lascia.');
+  fine();
+}
+function percento(q) {               // la misura rispetto alla partenza: una sola se in proporzione
+  const px = Math.round(100 * q.w / q.src.w), py = Math.round(100 * q.h / q.src.h);
+  return px === py ? px + '%' : px + '% × ' + py + '%';
+}
+function statoSel(forza) {          // i bottoni della selezione e la sua misura
+  const t = (sel ? `Area ${sel.w} × ${sel.h} px` + (sel.src && (sel.src.w !== sel.w || sel.src.h !== sel.h)
+    ? ` (era ${sel.src.w} × ${sel.src.h}, ${percento(sel)})` : '') + '. ' : 'Nessuna area scelta. ') +
+    (appuntiSel ? `In memoria ${appuntiSel.w} × ${appuntiSel.h} px dal fotogramma ${appuntiSel.da + 1}` +
+      (appuntiSel.o !== O ? ` di ${appuntiSel.o.titolo}` : '') + '.' : '');
+  if (t === notaSel && !forza) return;
+  notaSel = t; $('notasel').textContent = t;
+  $('copiasel').disabled = !sel; $('incollasel').disabled = !appuntiSel;
+  for (const b of ['metasel', 'doppiosel', 'partenzasel']) $(b).disabled = !sel;
+}
+$('copiasel').addEventListener('click', () => copiaArea(false));
+$('incollasel').addEventListener('click', incollaArea);
+$('metasel').addEventListener('click', () => scalaSel(0.5));
+$('doppiosel').addEventListener('click', () => scalaSel(2));
+$('partenzasel').addEventListener('click', () => scalaSel(0));
+$('proporzioni').addEventListener('click', (e) => { proporzioni = !proporzioni; e.currentTarget.setAttribute('aria-pressed', proporzioni); e.currentTarget.textContent = proporzioni ? 'Proporzioni fisse' : 'Proporzioni libere'; });
 function tutto() { deseleziona(true); sel = { x: 0, y: 0, w: O.fw, h: O.fh, m: new Uint8Array(O.fw * O.fh).fill(1), su: null, base: null }; scegliTool('sel'); disegna(); }
 function cambiata(o, i) { o.st.ver[i]++; o.st.toccati.add(i); sporche.add(o.id + '#' + i); pianifica(o, i); rifaiAnteprima(); aggiornaBottoni(); }
 
@@ -580,6 +703,8 @@ addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? rifai() : annulla(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); rifai(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'a' && pronto) { e.preventDefault(); tutto(); return; }
+  if ((e.ctrlKey || e.metaKey) && (k === 'c' || k === 'x') && sel && pronto) { e.preventDefault(); copiaArea(k === 'x'); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'v' && appuntiSel && pronto) { e.preventDefault(); incollaArea(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === ' ') { spazio = true; e.preventDefault(); return; }
   if (sel && pronto) {

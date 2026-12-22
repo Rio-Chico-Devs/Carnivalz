@@ -39,7 +39,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v152).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v153).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -295,7 +295,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   uses only its size). base.py: `PERSONAGGI` (infirmary 745,455, where the still stood in v138; the obstacle at her
   feet, Lei goes round her), `PIEDI` (24, 80), `ANIMATI` (into the zone json, `base.py --passi`); `riflessi` in
   `modello.html` mirrors an animated character's current frame, detached from the floor when she floats. Editor:
-  "Yhvina in attesa (fluttua)".
+  "Yhvina in attesa (fluttua)". v153: Bru retouched all 24 frames (heads realigned in 1-3, 7, 10, 19, 22, the skirt in
+  12-13); after importing them set `yhvina_attesa.png` to frame 1 again.
 - Degenza (v143, Bru's drawings 26 and 27, not in the repo: the ward after the infirmary, plus the objects split out
   "cosi da renderli riutilizzabili"): `/usr/bin/python3 -I strumenti/livelli/degenza.py STANZA ELEMENTI [preview_dir]`
   (75 s; `--passi`). Room and element sheet traced together (base.ricalca, one palette); each element is a reusable
@@ -359,7 +360,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   colours by hue family); "Cambia oggetto" (or O) opens the catalogue. Selezione (M; Bru: "un modo per selezionare un'intera area e
   spostarla liberamente", "non rettangolo devo scegliere liberamente"): a freehand lasso picks the pixels inside it,
   drag from inside moves them (Alt a copy, Shift adds), arrows 1 px (Shift 10), Canc empties, Invio/Esc leave it;
-  pixels under it are kept until it is left, the frame is saved at each move. Palette (v141 editor, Bru: "devo poter
+  pixels under it are kept until it is left, the frame is saved at each move. v153 (Bru: "da un frame posso selezionare e
+  copiare una parte e incollarla su un altro frame, e anche ... ingrandire o rimpicciolire in modo libero e uniforme"):
+  Ctrl+C / Ctrl+X / Ctrl+V and the "Selezione" panel copy the area (`appuntiSel`, apart from the whole-frame Copia) and
+  paste it at the same spot in another frame or object (colours mapped by `coloreVisto`), held: it moves and scales;
+  8 handles (`maniglie`): corners in proportion with "Proporzioni fisse" (Shift inverts), sides one axis; ½, ×2 and
+  100% keep the centre; every size is redone nearest-neighbour from the starting pixels (`sel.src`). Palette (v141 editor, Bru: "devo poter
   cambiare un colore della palette ... il colore originale salvato"): "Cambia questo colore" recolours every pixel of
   that colour in its `ambito` (all of Lei's sheets; an object with its `_specchio` copy; a scene), saved as
   `tavolozze/<ambito>-<original hex>` {ambito, originale, colore}; "Torna all'originale" brings it back; a colour equal to
@@ -470,7 +476,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; no feedback yet. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
