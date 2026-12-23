@@ -526,7 +526,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   always in front (no pieces); the clock and the candle table on the side walls are blocked boxes (`via`). Exits in
   costruisci.py: 16 px wide strips (Lei walks in 9 px steps and stops where the next one is out), the arrival spots
   outside them, the y ranges mapped (the corner's corridor is shallower). The porta's door and the rubble lead
-  nowhere yet.- The big house (v161): `/usr/bin/python3 -I strumenti/livelli/casa.py SHEET [preview_dir]` (1.5 min;
+  nowhere yet. A redraw test (Bru: "fai una prova di ridisegno solo su un corridoio", after asking whether tools would
+  spot the AI): `strumenti/livelli/ridisegno_corridoio.py MAP DRAWING OUT` (1 min) redraws casa_corridoio's
+  architecture by rule in flat tones (designed ramps `T`, 3-5 per material, light from the top-left: cornice, damask
+  rosettes, rail, panelled wainscot, bevelled tiles with the drawing's cracks and stains, runner with a gold wave
+  border) and keeps the objects from the trace (outlines: GrabCut on the drawing, hand polygons for the dark clock,
+  tables and vases, colour distance for windows and sconces), then merges near-equal object tones (deltaE < 5): 66
+  colours against 86. Not in the game yet; waiting for Bru's verdict.- The big house (v161): `/usr/bin/python3 -I strumenti/livelli/casa.py SHEET [preview_dir]` (1.5 min;
   `--cache SHEET CACHE.npz`, then `--da-cache CACHE.npz [preview_dir]`, 25 s). The sheet is already at game scale
   (a statue on its plinth 130 px, a lamp post 150): base.ricalca at 1:1, then each element (`ELEMENTI`: seed points,
   a box, a type) is cut off the sheet's uniform blue-grey (`FONDO`, distance < 16) into `pezzi/casa/<nome>.png` (57,
