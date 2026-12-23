@@ -3156,7 +3156,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   // luna piena" (notte.py). Sopra tutto (mappa, pezzi, Lei) la luce della notte, moltiplicata: il blu della luna piena,
   // piu' forte in alto a sinistra a gradini, i bordi piu' scuri a gradini; i vetri accesi del lampione e delle lanterne
   // restano accesi e attorno la luce calda a gradini, che trema a gradini, ogni lume col suo tempo; poi il buio alzato
-  // un poco (le ombre blu, non nere) e la nebbiolina bassa che scorre piano (non sulla terrazza)
+  // un poco (le ombre blu, non nere). La nebbiolina bassa che scorre piano (non sulla terrazza) va sotto la luce.
+  // v169 (Bru: "piu' atmosfera misteriosa ai confini delle scene piu' buio mentre piu' chiaro verso il centro e dove ci
+  // sono le luci"): cinque gradini dal mezzo chiaro ai bordi bui, le luci dei lumi piu' larghe e piu' forti
   const NOTTE_C = { c: null, g: null, n: null, ng: null, veli: null };
   function notte(g, cx, cy) {
     const Q = IM.notte, N = Z.notte;
@@ -3165,6 +3167,23 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       NOTTE_C.n = document.createElement("canvas"); NOTTE_C.ng = NOTTE_C.n.getContext("2d");
     }
     for (const c of [NOTTE_C.c, NOTTE_C.n]) if (c.width !== gw || c.height !== gh) { c.width = gw; c.height = gh; }
+    // prima la nebbiolina (i veli della palude, piu' freddi; niente sulla terrazza, a meta' sul suo bordo): poi la luce
+    // della notte la scurisce come tutto il resto, quindi ai bordi si perde nel buio e sotto i lumi si scalda (v169)
+    const B = N.nebbia, m = NOTTE_C.ng;
+    if (!NOTTE_C.veli) NOTTE_C.veli = veli(B);
+    m.imageSmoothingEnabled = false;
+    m.globalCompositeOperation = "source-over"; m.globalAlpha = 1;
+    m.clearRect(0, 0, gw, gh);
+    nebbiolina(m, cx, cy, B, NOTTE_C.veli);
+    m.globalCompositeOperation = "destination-out";
+    m.fillStyle = "#000";
+    m.fillRect(0, 0, gw, LY0 + B.da[0] - cy);
+    m.globalAlpha = 0.5;
+    m.fillRect(0, LY0 + B.da[0] - cy, gw, B.da[1] - B.da[0]);
+    m.globalAlpha = 1;
+    m.globalCompositeOperation = "source-over";
+    g.drawImage(NOTTE_C.n, 0, 0);
+    // la luce della notte, moltiplicata sopra tutto: chiara in mezzo, buia ai bordi, calda attorno ai lumi
     const q = NOTTE_C.g, t = OROLOGIO;
     q.imageSmoothingEnabled = false;
     q.globalCompositeOperation = "source-over"; q.globalAlpha = 1;
@@ -3186,21 +3205,6 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.fillStyle = "rgb(" + N.alzo.join(",") + ")";
     g.fillRect(0, 0, gw, gh);
     g.restore();
-    // la nebbiolina: i veli della palude, piu' freddi; niente sulla terrazza, a meta' sul suo bordo
-    const B = N.nebbia, m = NOTTE_C.ng;
-    if (!NOTTE_C.veli) NOTTE_C.veli = veli(B);
-    m.imageSmoothingEnabled = false;
-    m.globalCompositeOperation = "source-over"; m.globalAlpha = 1;
-    m.clearRect(0, 0, gw, gh);
-    nebbiolina(m, cx, cy, B, NOTTE_C.veli);
-    m.globalCompositeOperation = "destination-out";
-    m.fillStyle = "#000";
-    m.fillRect(0, 0, gw, LY0 + B.da[0] - cy);
-    m.globalAlpha = 0.5;
-    m.fillRect(0, LY0 + B.da[0] - cy, gw, B.da[1] - B.da[0]);
-    m.globalAlpha = 1;
-    m.globalCompositeOperation = "source-over";
-    g.drawImage(NOTTE_C.n, 0, 0);
   }
   function disegna() {
     const g = mctx;

@@ -4,8 +4,9 @@ Come se fosse notte con luce di luna piena").
 Uso: /usr/bin/python3 -I strumenti/livelli/notte.py [anteprima_dir]   (dalla mappa e dai pezzi del giardino, 2 s)
 
 Scrive art/livelli/casa_arrivo_notte.png: in alto, grande come la mappa, la luce della notte, che la pagina moltiplica
-sopra tutto (mappa, pezzi, Lei): il blu della luna piena, piu' forte in alto a sinistra (da li' viene la luce) a tre
-gradini larghi, i bordi della scena piu' scuri a due gradini; i vetri accesi del lampione e delle due lanterne di pietra
+sopra tutto (mappa, pezzi, Lei): il blu della luna piena, piu' chiaro in mezzo e sempre piu' scuro verso i bordi a
+cinque gradini (v169, Bru: "serve che ci sia piu' atmosfera misteriosa ai confini delle scene piu' buio mentre piu'
+chiaro verso il centro e dove ci sono le luci"); i vetri accesi del lampione e delle due lanterne di pietra
 bianchi (restano accesi), attorno la luce calda a gradini (per terra un'ellisse schiacciata, attorno al vetro un alone
 tondo). Sotto, una accanto all'altra, la stessa luce calda in piu' (il tremolio) del lampione e di ognuna delle due
 lanterne: la pagina la somma con 'lighter' a gradini, ognuna col suo tempo. I numeri in casa_arrivo_notte.json
@@ -25,17 +26,18 @@ ZONA = 'casa_arrivo'
 NOTTE = np.array([0.43, 0.51, 0.74])           # la luce della luna: quanto resta di ogni canale (e il blu)
 ALZO = (9, 12, 22)                             # poi il buio alzato un poco (screen): le ombre blu, non nere
 CALDA = np.array([1.0, 0.86, 0.58])            # la luce dei lumi
-LUNA = {'centro': (-260, -220), 'raggi': (760, 1120), 'forza': (1.08, 1.0, 0.93)}   # la luna da in alto a sinistra
-BORDI = {'margini': (0.64, 0.82), 'forza': (0.86, 0.72)}       # i bordi piu' scuri (1 negli angoli, 0.71 ai lati)
+# la luce della scena: piu' chiara in mezzo al prato, a gradini sempre piu' scura verso i bordi (la distanza dal mezzo
+# e' una superellisse, p 2.5: i gradini seguono i bordi della scena; 1 a meta' dei lati)
+LUCE = {'centro': (640, 390), 'p': 2.5, 'soglie': (0.42, 0.62, 0.78, 0.92), 'forza': (1.16, 1.0, 0.82, 0.64, 0.48)}
 # i lumi accesi: il pezzo, (raggi per terra, pesi), (raggi dell'alone, pesi), quanto trema
 LUMI = {
-    'pezzi/casa/lampione_acceso.png': ((26, 50, 78), (0.72, 0.44, 0.2), (9, 17, 27), (0.8, 0.5, 0.24), 0.16),
-    'pezzi/casa/lanterna_pietra.png': ((14, 26, 40), (0.6, 0.36, 0.16), (6, 11, 17), (0.7, 0.42, 0.18), 0.22),
-    'pezzi/casa/lanterna_pietra_2.png': ((14, 26, 40), (0.6, 0.36, 0.16), (6, 11, 17), (0.7, 0.42, 0.18), 0.22),
+    'pezzi/casa/lampione_acceso.png': ((34, 64, 100), (0.85, 0.58, 0.3), (10, 22, 36), (0.9, 0.58, 0.28), 0.16),
+    'pezzi/casa/lanterna_pietra.png': ((20, 38, 60), (0.78, 0.5, 0.24), (8, 16, 26), (0.8, 0.5, 0.22), 0.22),
+    'pezzi/casa/lanterna_pietra_2.png': ((20, 38, 60), (0.78, 0.5, 0.24), (8, 16, 26), (0.8, 0.5, 0.22), 0.22),
 }
 SCHIACCIA = 0.5                                # per terra le luci sono ellissi schiacciate (vista 3/4)
 NEBBIA = {'lato': 256, 'semi': [7171, 9393], 'ottave': [[3, 14, 0.55], [6, 28, 0.3], [12, 56, 0.15]],
-          'quanto': [0.5, 0.3, 0.14], 'veli': [0.04, 0.07, 0.1], 'colore': [176, 194, 218],
+          'quanto': [0.5, 0.3, 0.14], 'veli': [0.06, 0.1, 0.15], 'colore': [176, 194, 218],
           'vento': [[5.0, 0.3], [-3.5, 0.2]], 'da': (70, 96)}   # da: sopra la prima riga niente, fino alla seconda meta'
 
 
@@ -59,19 +61,13 @@ def main():
     H, W = mappa.shape[:2]
     pezzi = json.load(open(os.path.join(ART, ZONA + '_pezzi.json')))['pezzi']
     yy, xx = np.mgrid[0:H, 0:W]
-    # la luna: tre gradini a cerchi larghi da fuori in alto a sinistra
-    cx, cy = LUNA['centro']
-    d = np.hypot(xx - cx, yy - cy)
-    luna = np.full((H, W), LUNA['forza'][2])
-    luna[d < LUNA['raggi'][1]] = LUNA['forza'][1]
-    luna[d < LUNA['raggi'][0]] = LUNA['forza'][0]
-    # i bordi: due gradini a ellissi dal mezzo
-    e = np.hypot((xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2)) / np.sqrt(2)
-    bordo = np.ones((H, W))
-    a1, a2 = BORDI['margini']
-    bordo[e >= a1] = BORDI['forza'][0]
-    bordo[e >= a2] = BORDI['forza'][1]
-    base = NOTTE[None, None, :] * (luna * bordo)[..., None]
+    # la luce della scena a gradini: chiara in mezzo, scura ai bordi
+    cx, cy, P = LUCE['centro'][0], LUCE['centro'][1], LUCE['p']
+    e = ((np.abs(xx - cx) / (W / 2)) ** P + (np.abs(yy - cy) / (H / 2)) ** P) ** (1 / P)
+    livello = np.full((H, W), LUCE['forza'][-1])
+    for s_, f_ in sorted(zip(LUCE['soglie'], LUCE['forza']), reverse=True):
+        livello[e < s_] = f_
+    base = NOTTE[None, None, :] * livello[..., None]
     peso = np.zeros((H, W))
     tremi = []                                     # la luce in piu' di ogni lume, per il tremolio
     vetri = np.zeros((H, W), bool)
@@ -117,7 +113,7 @@ def main():
     Image.fromarray(tela).save(os.path.join(ART, ZONA + '_notte.png'), optimize=True)
     dati = {'_nota': 'Scritto da strumenti/livelli/notte.py: non toccare a mano.', 'file': ZONA + '_notte.png',
             'w': W, 'h': H, 'alzo': list(ALZO), 'lumi': voci, 'nebbia': NEBBIA,
-            'fuori': [int(v) for v in np.round(NOTTE * BORDI['forza'][1] * 255)]}   # fuori dalla mappa
+            'fuori': [int(v) for v in np.round(NOTTE * LUCE['forza'][-1] * 255)]}   # fuori dalla mappa
     with open(os.path.join(ART, ZONA + '_notte.json'), 'w') as f:
         json.dump(dati, f)
     print('notte', tela.shape, 'lumi', [(v['pezzo'].split('/')[-1], v['vetro']) for v in voci])
