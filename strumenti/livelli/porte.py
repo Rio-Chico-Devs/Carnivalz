@@ -214,6 +214,16 @@ PORTE = [
     {'nome': 'degenza_basso', 'zona': 'base_degenza', 'vano': (608, 700, 736, 756), 'tipo': 'oro', 'riflesso': 0,
      'davanti': True},
     {'nome': 'ala_sinistra_stanza', 'zona': 'base_ala_sinistra', 'vano': ('acciaio', 0, 0), 'tipo': 'acciaio', 'riflesso': 60},
+    # le porte d'acciaio che portavano da nessuna parte (base_stanze.py, Bru: "puoi fare anche le parti restanti della
+    # base"): uguali a quella della stanza, spostate dove le trova cv2.matchTemplate
+    {'nome': 'ala_destra_armeria', 'zona': 'base_ala_destra', 'vano': ('acciaio', -493, 128), 'tipo': 'acciaio',
+     'riflesso': 60},
+    {'nome': 'ala_destra_laboratorio', 'zona': 'base_ala_destra', 'vano': ('acciaio', 223, 128), 'tipo': 'acciaio',
+     'riflesso': 60},
+    {'nome': 'svolta_comando', 'zona': 'base_svolta', 'vano': ('acciaio', -493, 128), 'tipo': 'acciaio', 'riflesso': 60},
+    {'nome': 'svolta_alloggi', 'zona': 'base_svolta', 'vano': ('acciaio', 0, 128), 'tipo': 'acciaio', 'riflesso': 60},
+    {'nome': 'ala_sinistra_mensa', 'zona': 'base_ala_sinistra', 'vano': ('acciaio', 233, 0), 'tipo': 'acciaio',
+     'riflesso': 60},
     {'nome': 'stanza_porta', 'zona': 'base_stanza', 'vano': ('acciaio', -325, 318), 'tipo': 'acciaio', 'riflesso': 0,
      'pezzo': 'pezzi/base/stanza/porta.png'},
     # il tubo di vetro delle due hall (l'ascensore): due ante di vetro, divise sul filo in mezzo

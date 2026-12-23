@@ -1,0 +1,39 @@
+{
+ "_nota": "La mensa di Edge III headquarters, fatta da strumenti/livelli/base_stanze.py coi pezzi dei disegni di Bru e i segnaposto di quel che manca.",
+ "nome": "La mensa",
+ "mappa": "base_mensa.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_mensa_pezzi.json",
+ "passi": "base_mensa_passi.png",
+ "prato": "base_mensa_prato.png",
+ "fiori": "base_mensa_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  600
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "grotta": true,
+ "specchio": "base_mensa_specchio.png",
+ "stanze": [
+  {
+   "nome": "La mensa",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

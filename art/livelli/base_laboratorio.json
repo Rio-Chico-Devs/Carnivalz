@@ -1,0 +1,39 @@
+{
+ "_nota": "Il laboratorio di Edge III headquarters, fatta da strumenti/livelli/base_stanze.py coi pezzi dei disegni di Bru e i segnaposto di quel che manca.",
+ "nome": "Il laboratorio",
+ "mappa": "base_laboratorio.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_laboratorio_pezzi.json",
+ "passi": "base_laboratorio_passi.png",
+ "prato": "base_laboratorio_prato.png",
+ "fiori": "base_laboratorio_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  600
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "grotta": true,
+ "specchio": "base_laboratorio_specchio.png",
+ "stanze": [
+  {
+   "nome": "Il laboratorio",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

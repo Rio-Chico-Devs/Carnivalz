@@ -1,0 +1,39 @@
+{
+ "_nota": "L'armeria di Edge III headquarters, fatta da strumenti/livelli/base_stanze.py coi pezzi dei disegni di Bru e i segnaposto di quel che manca.",
+ "nome": "L'armeria",
+ "mappa": "base_armeria.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_armeria_pezzi.json",
+ "passi": "base_armeria_passi.png",
+ "prato": "base_armeria_prato.png",
+ "fiori": "base_armeria_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  600
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "grotta": true,
+ "specchio": "base_armeria_specchio.png",
+ "stanze": [
+  {
+   "nome": "L'armeria",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

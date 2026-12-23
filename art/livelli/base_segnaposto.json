@@ -1,0 +1,149 @@
+{
+ "_nota": "Scritto da strumenti/livelli/base_stanze.py: non toccare a mano. I segnaposto: gli elementi da procurare.",
+ "segnaposto": [
+  {
+   "numero": 30,
+   "nome": "rastrelliera di armi appesa al muro (fucili, spade, scudi)",
+   "stanza": "armeria",
+   "larghezza": 150,
+   "altezza": 92,
+   "dove": "muro"
+  },
+  {
+   "numero": 31,
+   "nome": "fila di armadietti d'acciaio",
+   "stanza": "armeria",
+   "larghezza": 160,
+   "altezza": 110,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 32,
+   "nome": "banco da lavoro con attrezzi e pezzi di armi",
+   "stanza": "armeria",
+   "larghezza": 140,
+   "altezza": 72,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 33,
+   "nome": "manichino con armatura o tuta da combattimento",
+   "stanza": "armeria",
+   "larghezza": 50,
+   "altezza": 92,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 34,
+   "nome": "banco da laboratorio con provette, ampolle e un monitor",
+   "stanza": "laboratorio",
+   "larghezza": 150,
+   "altezza": 72,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 35,
+   "nome": "microscopio su un tavolino",
+   "stanza": "laboratorio",
+   "larghezza": 52,
+   "altezza": 62,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 36,
+   "nome": "frigorifero dei campioni con l'anta di vetro",
+   "stanza": "laboratorio",
+   "larghezza": 62,
+   "altezza": 112,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 37,
+   "nome": "grande schermo sul muro con la mappa e i dati",
+   "stanza": "sala comandi",
+   "larghezza": 300,
+   "altezza": 112,
+   "dove": "muro"
+  },
+  {
+   "numero": 38,
+   "nome": "consolle di comando curva con tastiere e schermi",
+   "stanza": "sala comandi",
+   "larghezza": 260,
+   "altezza": 72,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 39,
+   "nome": "tavolo tattico olografico",
+   "stanza": "sala comandi",
+   "larghezza": 162,
+   "altezza": 82,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 40,
+   "nome": "poltrona del comandante",
+   "stanza": "sala comandi",
+   "larghezza": 52,
+   "altezza": 62,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 41,
+   "nome": "armadietto personale",
+   "stanza": "alloggi",
+   "larghezza": 52,
+   "altezza": 102,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 42,
+   "nome": "scrivania con lampada e computer",
+   "stanza": "alloggi",
+   "larghezza": 112,
+   "altezza": 70,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 43,
+   "nome": "bancone del self-service con vassoi e cibo",
+   "stanza": "mensa",
+   "larghezza": 300,
+   "altezza": 82,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 44,
+   "nome": "distributore automatico di bibite e snack",
+   "stanza": "mensa",
+   "larghezza": 62,
+   "altezza": 112,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 45,
+   "nome": "scaffale metallico con scatole e casse",
+   "stanza": "magazzino",
+   "larghezza": 142,
+   "altezza": 122,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 46,
+   "nome": "bidoni di metallo",
+   "stanza": "magazzino",
+   "larghezza": 62,
+   "altezza": 56,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 47,
+   "nome": "muletto (carrello elevatore) piccolo",
+   "stanza": "magazzino",
+   "larghezza": 92,
+   "altezza": 82,
+   "dove": "in_piedi"
+  }
+ ]
+}

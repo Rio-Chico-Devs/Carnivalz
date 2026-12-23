@@ -1,0 +1,39 @@
+{
+ "_nota": "La sala comandi di Edge III headquarters, fatta da strumenti/livelli/base_stanze.py coi pezzi dei disegni di Bru e i segnaposto di quel che manca.",
+ "nome": "La sala comandi",
+ "mappa": "base_comando.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_comando_pezzi.json",
+ "passi": "base_comando_passi.png",
+ "prato": "base_comando_prato.png",
+ "fiori": "base_comando_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  600
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "grotta": true,
+ "specchio": "base_comando_specchio.png",
+ "stanze": [
+  {
+   "nome": "La sala comandi",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

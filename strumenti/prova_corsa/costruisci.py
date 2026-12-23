@@ -231,9 +231,12 @@ COLLEGAMENTI = {
 # le stanze della grande casa composte coi pezzi e i segnaposto (strumenti/livelli/casa_stanze.py, Bru: "Puoi creare
 # il tutto e mettere dei placeholder nei punti dove ti serve qualcosa?"): le loro uscite, e quelle nuove dell'atrio (a
 # destra il salotto) e di casa_porta (la porta intagliata: la biblioteca), scritte da casa_stanze.py
-with open(os.path.join(LIV, 'casa_collegamenti.json'), encoding='utf-8') as _f:
-    for _z, _u in json.load(_f)['uscite'].items():
-        COLLEGAMENTI.setdefault(_z, []).extend(_u)
+# e allo stesso modo le stanze nuove della base (strumenti/livelli/base_stanze.py, Bru: "puoi fare anche le parti
+# restanti della base"): dietro le porte d'acciaio dei corridoi e in fondo al corridoio a sinistra
+for _nome in ('casa_collegamenti.json', 'base_collegamenti.json'):
+    with open(os.path.join(LIV, _nome), encoding='utf-8') as _f:
+        for _z, _u in json.load(_f)['uscite'].items():
+            COLLEGAMENTI.setdefault(_z, []).extend(_u)
 
 # chi cammina da solo (Bru, disegni 30 e 31: "possiamo provare questi frame di camminata su e giu' per yhvina?"):
 # avanti e indietro sulla colonna x fra y0 e y1 (il piede), i fogli di 12 fotogrammi 40x74 col piede sulla riga 72 e

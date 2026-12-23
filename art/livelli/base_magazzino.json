@@ -1,0 +1,39 @@
+{
+ "_nota": "Il magazzino di Edge III headquarters, fatta da strumenti/livelli/base_stanze.py coi pezzi dei disegni di Bru e i segnaposto di quel che manca.",
+ "nome": "Il magazzino",
+ "mappa": "base_magazzino.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "base_magazzino_pezzi.json",
+ "passi": "base_magazzino_passi.png",
+ "prato": "base_magazzino_prato.png",
+ "fiori": "base_magazzino_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  960,
+  480
+ ],
+ "verso": [
+  -1,
+  0
+ ],
+ "grotta": true,
+ "specchio": "base_magazzino_specchio.png",
+ "stanze": [
+  {
+   "nome": "Il magazzino",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

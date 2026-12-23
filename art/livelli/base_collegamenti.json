@@ -1,0 +1,237 @@
+{
+ "_nota": "Scritto da strumenti/livelli/base_stanze.py: non toccare a mano. Le uscite delle stanze nuove della base, aggiunte a quelle di costruisci.py.",
+ "uscite": {
+  "base_ala_destra": [
+   {
+    "rett": [
+     279,
+     333,
+     353,
+     340
+    ],
+    "zona": "base_armeria",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     995,
+     333,
+     1069,
+     340
+    ],
+    "zona": "base_laboratorio",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "base_armeria": [
+   {
+    "rett": [
+     456,
+     628,
+     568,
+     640
+    ],
+    "zona": "base_ala_destra",
+    "entrata": [
+     316,
+     354
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "base_laboratorio": [
+   {
+    "rett": [
+     456,
+     628,
+     568,
+     640
+    ],
+    "zona": "base_ala_destra",
+    "entrata": [
+     1032,
+     354
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "base_svolta": [
+   {
+    "rett": [
+     279,
+     333,
+     353,
+     340
+    ],
+    "zona": "base_comando",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     772,
+     333,
+     846,
+     340
+    ],
+    "zona": "base_alloggi",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "base_comando": [
+   {
+    "rett": [
+     456,
+     628,
+     568,
+     640
+    ],
+    "zona": "base_svolta",
+    "entrata": [
+     316,
+     354
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "base_alloggi": [
+   {
+    "rett": [
+     456,
+     628,
+     568,
+     640
+    ],
+    "zona": "base_svolta",
+    "entrata": [
+     809,
+     354
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "base_ala_sinistra": [
+   {
+    "rett": [
+     1005,
+     205,
+     1079,
+     212
+    ],
+    "zona": "base_mensa",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     474,
+     10,
+     575
+    ],
+    "zona": "base_magazzino",
+    "entrata": [
+     994,
+     [
+      474,
+      575,
+      424,
+      536
+     ]
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "base_mensa": [
+   {
+    "rett": [
+     456,
+     628,
+     568,
+     640
+    ],
+    "zona": "base_ala_sinistra",
+    "entrata": [
+     1042,
+     226
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "base_magazzino": [
+   {
+    "rett": [
+     1014,
+     424,
+     1024,
+     536
+    ],
+    "zona": "base_ala_sinistra",
+    "entrata": [
+     20,
+     [
+      424,
+      536,
+      474,
+      575
+     ]
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ]
+ }
+}
