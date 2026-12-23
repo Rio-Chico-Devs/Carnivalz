@@ -226,6 +226,31 @@ CAMMINATA_YHVINA = {'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/perso
 # di lato fino all'altro capo; il disegno la mostra rivolta a destra, verso sinistra la pagina la specchia. Il piede:
 # nella camminata il mezzo dei piedi (riga 77, la piu' bassa: fluttua anche camminando), nell'attesa (24, 80). Dalla
 # v163 (Bru: "ingrandiscila tu") la camminata e' ingrandita di 8/7, alla misura dell'attesa: fotogrammi 49x79
+def _anim(nome):
+    """un'animazione di Bru riportata a 1:1 (strumenti/protagonisti/animazione_gif.py): striscia e tempi"""
+    with open(os.path.join(LIV, 'pezzi', 'personaggi', nome + '.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def _posa(file, fw, fh, px, py, seq):
+    """una posa di quando resta ferma un po': la striscia, il fotogramma, il piede e la sequenza [fotogramma, ms]"""
+    return {'file': file, 'fw': fw, 'fh': fh, 'px': px, 'py': py, 'seq': seq}
+
+
+_YA2, _YA3, _VGA = _anim('yhvina_attesa_2'), _anim('yhvina_attesa_3'), _anim('veronica_guardia_alta')
+# le pose di quando resta ferma un po', una a caso a ogni sosta (mai la stessa due volte di fila). Bru: "ecco le altre
+# animazioni da implementare per i personaggi quando restano troppo tempo fermi" (le loro GIF 62, 63, 64 a 3x e 4x):
+# Yhvina sbadiglia (72 fotogrammi, comincia e finisce come la sua attesa); Yhvina legge (fluttua, compare lo sgabello,
+# si siede, compare il libro e gira le pagine coi tempi di Bru; il disegno finisce seduta: si rialza rifacendo
+# l'inizio al contrario); Veronica in guardia alta (i guantoni davanti al viso, due colpi), due giri
+_INIZIO_LETTURA = 65                       # i fotogrammi prima delle pagine: lo sgabello e il libro che compaiono
+POSE_YHVINA = [
+    _posa('pezzi/personaggi/yhvina_posa_aura.png', 44, 86, 21, 82, [[k, 80] for k in range(16)] * 2),
+    _posa('pezzi/personaggi/yhvina_attesa_3.png', 48, 91, 24, 80, [[k, _YA3['tempi'][k]] for k in range(_YA3['n'])]),
+    _posa('pezzi/personaggi/yhvina_attesa_2.png', 48, 91, 24, 80,
+          [[k, _YA2['tempi'][k]] for k in range(_YA2['n'])]
+          + [[k, _YA2['tempi'][k]] for k in range(_INIZIO_LETTURA - 1, -1, -1)]),
+]
 PATTUGLIA_YHVINA = {'tipo': 'lato', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
                     'lato': 'pezzi/personaggi/yhvina_lato.png', 'n': 12, 'ms': 70, 'fw': 49, 'fh': 79, 'px': 17,
                     'py': 77, 'attesa': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'an': 24, 'ams': 50,
@@ -235,16 +260,18 @@ PATTUGLIA_YHVINA = {'tipo': 'lato', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, '
                     # del giro, dopo l'attesa, due giri della posa (16 fotogrammi, 80 ms), poi riparte. Con l'aura
                     # arancio come quella di Lei nella posa JoJo (Bru: "puoi metterle l'aura come quella del
                     # protagonista ma arancione?"): la tela 44x86, la posa a x 5, y 10
-                    'posa': 'pezzi/personaggi/yhvina_posa_aura.png', 'pn': 16, 'pms': 80, 'pfw': 44, 'pfh': 86,
-                    'ppx': 21, 'ppy': 82, 'pgiri': 2}
+                    'pose': POSE_YHVINA}
 # Veronica nella sala combattimento (Bru, la loro striscia 56: "ecco le altre animazioni da implementare per i
 # personaggi quando restano troppo tempo fermi"; strumenti/protagonisti/veronica_guardia.py): un camminatore 'fermo',
 # che non cammina: la posa ferma per 'sosta' secondi, poi la guardia (16 fotogrammi 48x76, 80 ms, rivolta a sinistra
 # verso l'arena) pgiri volte, poi di nuovo ferma. Il piede: il mezzo delle suole, la riga piu' bassa
 GUARDIA_VERONICA = {'tipo': 'fermo', 'x': 1085, 'y': 475, 'sosta': 5.0,
                     'ferma': 'pezzi/personaggi/veronica.png', 'fw': 40, 'fh': 74, 'px': 20, 'py': 72,
-                    'posa': 'pezzi/personaggi/veronica_guardia.png', 'pn': 16, 'pms': 80, 'pfw': 48, 'pfh': 76,
-                    'ppx': 22, 'ppy': 74, 'pgiri': 3}
+                    'pose': [_posa('pezzi/personaggi/veronica_guardia.png', 48, 76, 22, 74,
+                                   [[k, 80] for k in range(16)] * 3),
+                             _posa('pezzi/personaggi/veronica_guardia_alta.png', _VGA['fw'], _VGA['fh'],
+                                   _VGA['piede'][0], _VGA['piede'][1],
+                                   [[k, _VGA['tempi'][k]] for k in range(_VGA['n'])] * 2)]}
 CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA], 'base_combattimento': [GUARDIA_VERONICA]}
 
 # le porte della base che si aprono quando Lei si avvicina (strumenti/livelli/porte.py: i fotogrammi da chiusa ad
@@ -345,7 +372,8 @@ def zona(nome):
         'notte': notte_di(nome),
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
-                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'posa', 'ferma') if k in c})}
+                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'ferma') if k in c}
+                                                               | {p['file'] for c in CAMMINATORI.get(nome, []) for p in c.get('pose', [])})}
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
     if nome == 'ruscello':

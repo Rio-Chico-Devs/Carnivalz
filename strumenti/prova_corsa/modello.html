@@ -979,9 +979,17 @@ kbd {
   function camminatori() {
     CAMM.length = 0;
     for (const c of Z.camminatori || []) {
-      if (c.tipo === "lato") CAMM.push({ c, x: c.x1, y: c.y, dir: -1, t: 0, sosta: sostaLato(c), st: 0, ferma: 0 });
-      else if (c.tipo === "fermo") CAMM.push({ c, x: c.x, y: c.y, dir: 1, t: 0, st: 0 });
-      else CAMM.push({ c, x: c.x, y: Math.round((c.y0 + c.y1) / 2), dir: 1, t: 0 });
+      for (const p of c.pose || []) if (!p.cum) {          // i tempi della posa, sommati (per trovare il fotogramma)
+        let s = 0; p.cum = p.seq.map(([, ms]) => (s += ms)); p.dur = s / 1000;
+      }
+      if (c.tipo === "lato") {
+        const w = { c, x: c.x1, y: c.y, dir: -1, t: 0, st: 0, ferma: 0, posa: -1 };
+        w.posa = sceltaPosa(w); w.sosta = w.sostaTot = c.sosta + durataPosa(w);
+        CAMM.push(w);
+      } else if (c.tipo === "fermo") {
+        const w = { c, x: c.x, y: c.y, dir: 1, t: 0, st: 0, posa: -1 };
+        w.posa = sceltaPosa(w); CAMM.push(w);
+      } else CAMM.push({ c, x: c.x, y: Math.round((c.y0 + c.y1) / 2), dir: 1, t: 0 });
     }
   }
   function piediDi(w, wy, x, y) {
@@ -991,9 +999,23 @@ kbd {
     for (const w of CAMM) if (piediDi(w, w.y, x, y)) return true;
     return false;
   }
-  // ai capi: l'attesa per c.sosta secondi, poi (se c'e') la posa di quando resta ferma un po', pgiri volte
-  function durataPosa(c) { return c.posa ? c.pn * c.pms * (c.pgiri || 1) / 1000 : 0; }
-  function sostaLato(c) { return c.sosta + durataPosa(c); }
+  // ai capi: l'attesa per c.sosta secondi, poi una delle pose di quando resta ferma un po' (c.pose: a caso, mai la
+  // stessa due volte di fila), ognuna una sequenza [fotogramma, ms] coi tempi di Bru
+  function posaDi(w) { return w.c.pose && w.c.pose.length ? w.c.pose[Math.max(0, w.posa)] : null; }
+  function durataPosa(w) { const p = posaDi(w); return p ? p.dur : 0; }
+  function sceltaPosa(w) {
+    const n = (w.c.pose || []).length;
+    if (n < 2) return 0;
+    if (w.posa < 0) return Math.floor(Math.random() * n);
+    const k = Math.floor(Math.random() * (n - 1));
+    return k >= w.posa ? k + 1 : k;
+  }
+  function fotogrammaPosa(p, ms) {                       // il fotogramma della posa dopo ms dall'inizio
+    const c = p.cum;
+    let lo = 0, hi = c.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] > ms) hi = m; else lo = m + 1; }
+    return p.seq[lo][0];
+  }
   function avanzaLato(w, dt) {
     const c = w.c;
     w.st += dt * 1000;                                   // l'orologio dell'attesa
@@ -1011,14 +1033,19 @@ kbd {
     }
     w.ferma = 0;
     if (nx <= c.x0 || nx >= c.x1) {                      // al capo: resta in attesa, poi torna
-      w.x = Math.max(c.x0, Math.min(c.x1, nx)); w.dir = -w.dir; w.sosta = sostaLato(c); w.st = 0; return;
+      w.x = Math.max(c.x0, Math.min(c.x1, nx)); w.dir = -w.dir;
+      w.posa = sceltaPosa(w); w.sosta = w.sostaTot = c.sosta + durataPosa(w); w.st = 0; return;
     }
     w.x = nx; w.t += dt * 1000;
   }
   function avanzaCamminatori(dt) {
     for (const w of CAMM) {
       if (w.c.tipo === "lato") { avanzaLato(w, dt); continue; }
-      if (w.c.tipo === "fermo") { w.st = (w.st + dt) % sostaLato(w.c); continue; }   // ferma, poi la posa, da capo
+      if (w.c.tipo === "fermo") {                        // ferma, poi una posa, da capo con un'altra
+        w.st += dt;
+        if (w.st >= w.c.sosta + durataPosa(w)) { w.st = 0; w.posa = sceltaPosa(w); }
+        continue;
+      }
       const c = w.c, passo = c.vel * dt;
       const blocca = (y) => !leiNascosta() && ANGOLI.some(([ax, ay]) => piediDi(w, y, lei.x + ax, lei.y + ay));
       const ny = w.y + w.dir * passo;
@@ -1035,17 +1062,18 @@ kbd {
     // foglio (di fronte se scende, di spalle se sale), il fotogramma; ferma: la posa ferma. Di lato: in attesa il
     // foglio dell'attesa, camminando quello di lato (specchiato verso sinistra)
     const c = w.c, X = Math.round(w.x), Y = Math.round(w.y);
-    if (c.tipo === "fermo") {                            // Veronica: ferma, e da un po' ferma la sua posa
-      if (w.st < c.sosta) return [IM.pezzi[c.ferma], 0, 0, c.fw, c.fh, c.px, c.py, false, X, Y];
-      const k = Math.floor((w.st - c.sosta) * 1000 / c.pms) % c.pn;
-      return [IM.pezzi[c.posa], k * c.pfw, 0, c.pfw, c.pfh, c.ppx, c.ppy, false, X, Y];
+    if (c.tipo === "fermo") {                            // Veronica: ferma, e da un po' ferma una sua posa
+      const p = posaDi(w);
+      if (w.st < c.sosta || !p) return [IM.pezzi[c.ferma], 0, 0, c.fw, c.fh, c.px, c.py, false, X, Y];
+      const k = fotogrammaPosa(p, (w.st - c.sosta) * 1000);
+      return [IM.pezzi[p.file], k * p.fw, 0, p.fw, p.fh, p.px, p.py, false, X, Y];
     }
     if (c.tipo === "lato") {
       if (w.sosta > 0 || w.ferma > 0) {
-        const fermo = sostaLato(c) - w.sosta;             // da quanto e' ferma al capo
-        if (w.ferma <= 0 && c.posa && fermo >= c.sosta) {  // ferma da un po': la posa
-          const k = Math.floor((fermo - c.sosta) * 1000 / c.pms) % c.pn;
-          return [IM.pezzi[c.posa], k * c.pfw, 0, c.pfw, c.pfh, c.ppx, c.ppy, false, X, Y];
+        const fermo = w.sostaTot - w.sosta, p = posaDi(w);   // da quanto e' ferma al capo
+        if (w.ferma <= 0 && p && fermo >= c.sosta) {        // ferma da un po': la posa scelta
+          const k = fotogrammaPosa(p, (fermo - c.sosta) * 1000);
+          return [IM.pezzi[p.file], k * p.fw, 0, p.fw, p.fh, p.px, p.py, false, X, Y];
         }
         const k = Math.floor(w.st / c.ams) % c.an;
         return [IM.pezzi[c.attesa], k * c.afw, 0, c.afw, c.afh, c.apx, c.apy, false, X, Y];
