@@ -220,6 +220,10 @@ def catalogo():
                                                                   "un po' (ai capi del giro, dopo l'attesa)"),
                              'pezzi/personaggi/yhvina_lato.png': (49, 70, "l'infermeria: cammina di lato (verso "
                                                                   "sinistra specchiata)"),
+                             'pezzi/personaggi/veronica_giu.png': (48, 50, "la sala combattimento: Veronica corre verso il basso (12 fotogrammi)"),
+                             'pezzi/personaggi/veronica_su.png': (48, 50, "la sala combattimento: Veronica corre verso l'alto (12 fotogrammi)"),
+                             'pezzi/personaggi/veronica_destra.png': (48, 50, "la sala combattimento: Veronica corre verso destra (12 fotogrammi)"),
+                             'pezzi/personaggi/veronica_sinistra.png': (48, 50, "la sala combattimento: Veronica corre verso sinistra (12 fotogrammi)"),
                              'pezzi/personaggi/veronica_guardia.png': (48, 80, "la sala combattimento: la guardia "
                                                                        "quando resta ferma un po'"),
                              'pezzi/personaggi/veronica_guardia_alta.png': (88, 50, "la sala combattimento: la guardia "

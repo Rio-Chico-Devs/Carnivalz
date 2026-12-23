@@ -289,7 +289,20 @@ GUARDIA_VERONICA = {'tipo': 'fermo', 'x': 1085, 'y': 475, 'sosta': 5.0,
                              _posa('pezzi/personaggi/veronica_guardia_alta.png', _VGA['fw'], _VGA['fh'],
                                    _VGA['piede'][0], _VGA['piede'][1],
                                    [[k, _VGA['tempi'][k]] for k in range(_VGA['n'])] * 2)]}
-CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA], 'base_combattimento': [GUARDIA_VERONICA]}
+# Dal v183 Veronica corre (Bru, il foglio 71: "implementiamo i frame per i movimenti nelle 4 direzioni di veronica";
+# strumenti/protagonisti/veronica_cammino.py, 12 fotogrammi 48x80 per verso, 50 ms come la loro GIF): un camminatore
+# 'giro' che fa un rettangolo sul lato destro della sala, accanto all'arena: su, a destra, giu', a sinistra. Al suo
+# posto (il primo punto, rivolta all'arena) resta ferma 4 s e fa una delle pose di guardia; negli angoli non si ferma.
+# GUARDIA_VERONICA resta per rimetterla ferma.
+GIRO_VERONICA = {'tipo': 'giro', 'vel': 56,
+                 'punti': [[1085, 475, 4.0, True], [1085, 300, 0, False], [1180, 300, 0, False], [1180, 475, 0, False]],
+                 'ferma': 'pezzi/personaggi/veronica.png', 'fw': 40, 'fh': 74, 'px': 20, 'py': 72,
+                 'giu': 'pezzi/personaggi/veronica_giu.png', 'su': 'pezzi/personaggi/veronica_su.png',
+                 'destra': 'pezzi/personaggi/veronica_destra.png', 'sinistra': 'pezzi/personaggi/veronica_sinistra.png',
+                 'n': 12, 'ms': 50, 'cfw': 48, 'cfh': 80,
+                 'piedi': {'giu': [23, 78], 'su': [23, 78], 'destra': [22, 78], 'sinistra': [25, 78]},
+                 'pose': GUARDIA_VERONICA['pose']}
+CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA], 'base_combattimento': [GIRO_VERONICA]}
 
 # le porte della base che si aprono quando Lei si avvicina (strumenti/livelli/porte.py: i fotogrammi da chiusa ad
 # aperta, dove stanno, il riquadro dove Lei le apre; la porta della stanza e' un pezzo, coi fotogrammi al posto suo)
@@ -389,7 +402,7 @@ def zona(nome):
         'notte': notte_di(nome),
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
-                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'ferma') if k in c}
+                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}
                                                                | {p['file'] for c in CAMMINATORI.get(nome, []) for p in c.get('pose', [])})}
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza

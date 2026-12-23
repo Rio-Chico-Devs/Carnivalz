@@ -989,6 +989,10 @@ kbd {
       } else if (c.tipo === "fermo") {
         const w = { c, x: c.x, y: c.y, dir: 1, t: 0, st: 0, posa: -1 };
         w.posa = sceltaPosa(w); CAMM.push(w);
+      } else if (c.tipo === "giro") {                     // Veronica: corre un giro fra i punti, al suo posto le pose
+        const [x, y] = c.punti[0];
+        const w = { c, x, y, i: 0, fase: "sosta", t: 0, st: 0, ferma: 0, posa: -1, verso: "giu" };
+        w.posa = sceltaPosa(w); CAMM.push(w);
       } else CAMM.push({ c, x: c.x, y: Math.round((c.y0 + c.y1) / 2), dir: 1, t: 0 });
     }
   }
@@ -1038,9 +1042,33 @@ kbd {
     }
     w.x = nx; w.t += dt * 1000;
   }
+  // il giro (Bru, il foglio 71: "implementiamo i frame per i movimenti nelle 4 direzioni di veronica"): da un punto
+  // all'altro di c.punti [x, y, sosta, posa], col foglio della direzione (destra, sinistra, giu', su); in un punto
+  // resta ferma 'sosta' secondi (la posa ferma) e, se il punto lo dice, fa poi una delle sue pose; con Lei davanti
+  // aspetta (il primo fotogramma della corsa) finche' non passa
+  function avanzaGiro(w, dt) {
+    const c = w.c, P = c.punti;
+    if (w.fase === "sosta") {
+      const p = P[w.i];
+      w.st += dt;
+      if (w.st >= p[2] + (p[3] ? durataPosa(w) : 0)) { w.fase = "corre"; w.i = (w.i + 1) % P.length; w.t = 0; w.st = 0; }
+      return;
+    }
+    const q = P[w.i], dx = q[0] - w.x, dy = q[1] - w.y, d = Math.hypot(dx, dy), passo = c.vel * dt;
+    if (d > 0.5) w.verso = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? "destra" : "sinistra") : (dy > 0 ? "giu" : "su");
+    const blocca = (x, y) => !leiNascosta() && ANGOLI.some(([ax, ay]) => piediDi({ x }, y, lei.x + ax, lei.y + ay));
+    const nx = d <= passo ? q[0] : w.x + dx / d * passo, ny = d <= passo ? q[1] : w.y + dy / d * passo;
+    if (blocca(nx, ny)) { w.ferma += dt; return; }
+    w.ferma = 0; w.x = nx; w.y = ny; w.t += dt * 1000;
+    if (d <= passo) {                                   // arrivata al punto
+      w.fase = "sosta"; w.st = 0;
+      if (q[3]) w.posa = sceltaPosa(w);
+    }
+  }
   function avanzaCamminatori(dt) {
     for (const w of CAMM) {
       if (w.c.tipo === "lato") { avanzaLato(w, dt); continue; }
+      if (w.c.tipo === "giro") { avanzaGiro(w, dt); continue; }
       if (w.c.tipo === "fermo") {                        // ferma, poi una posa, da capo con un'altra
         w.st += dt;
         if (w.st >= w.c.sosta + durataPosa(w)) { w.st = 0; w.posa = sceltaPosa(w); }
@@ -1067,6 +1095,19 @@ kbd {
       if (w.st < c.sosta || !p) return [IM.pezzi[c.ferma], 0, 0, c.fw, c.fh, c.px, c.py, false, X, Y];
       const k = fotogrammaPosa(p, (w.st - c.sosta) * 1000);
       return [IM.pezzi[p.file], k * p.fw, 0, p.fw, p.fh, p.px, p.py, false, X, Y];
+    }
+    if (c.tipo === "giro") {
+      if (w.fase === "sosta") {
+        const p = c.punti[w.i], pp = posaDi(w);
+        if (p[3] && pp && w.st >= p[2]) {                  // ferma da un po' al suo posto: la posa scelta
+          const k = fotogrammaPosa(pp, (w.st - p[2]) * 1000);
+          return [IM.pezzi[pp.file], k * pp.fw, 0, pp.fw, pp.fh, pp.px, pp.py, false, X, Y];
+        }
+        if (p[2] >= 0.3) return [IM.pezzi[c.ferma], 0, 0, c.fw, c.fh, c.px, c.py, false, X, Y];
+      }
+      const v = w.verso, [px, py] = c.piedi[v];
+      const k = (w.fase === "sosta" || w.ferma > 0) ? 0 : Math.floor(w.t / c.ms) % c.n;
+      return [IM.pezzi[c[v]], k * c.cfw, 0, c.cfw, c.cfh, px, py, false, X, Y];
     }
     if (c.tipo === "lato") {
       if (w.sosta > 0 || w.ferma > 0) {
