@@ -248,6 +248,13 @@ ORO_ACCESO = ORO_SPENTO + [(236, 206, 128), (250, 232, 168)]
 FASCIO = 0.5                                    # l'anello inciso a meta' disco: da qui all'orlo il disco e' tinto
 # v168 (Bru: "Dal portale elimina il fascio luminoso che va verso su e' cringe l'animazione per terra lasciala"): niente
 # piu' colonna di luce sopra il disco, resta solo la luce per terra
+# v172 (Bru: "nel teletrasporto non puoi fare un effetto cono di luce sfumato che va verso su con piccole particelle?"):
+# un cono di luce che sfuma senza confini (niente gradini: Bru li odia), dalla piattaforma verso l'alto, un poco piu'
+# stretto in cima, con un flusso morbido che sale e piccole particelle che salgono e si spengono; lo fa la pagina
+# (`luceTele` in modello.html) con questi numeri: la base a 'base' del raggio del disco, la cima alla riga 'alto', in
+# cima largo 1 - 'stringe' della base, il colore, quante particelle
+CONO = {'base': 0.8, 'alto': 140, 'stringe': 0.6, 'colore': [96, 210, 222], 'forza': 0.82, 'particelle': 60,
+        'nucleo': 0.3, 'sfuma': 0.9, 'sul_disco': 0.45}   # nucleo pieno, quanto sfuma in alto, la luce sul disco
 CONSOLI = [(130, 225, 225, 335), (90, 340, 185, 450), (80, 555, 160, 670), (1120, 245, 1230, 355),
            (1160, 340, 1255, 475), (1185, 550, 1265, 670)]      # i sei computer: si accendono con tutto il resto
 SCH_N, SCH_MS = 8, 110
@@ -524,6 +531,7 @@ def main():
     L = np.asarray(Image.open(ACCESA).convert('RGB'))
     I = np.asarray(Image.open(INFERMERIA).convert('RGB'))
     O, mas = spenta(L, I)
+    _, (rx, ry) = ellisse(mas[0])                   # i raggi del disco (per il cono di luce della pagina)
     # la mappa spenta: solo dove cambia (fuori resta la mappa com'e', coi ritocchi dell'editor)
     attuale = np.asarray(Image.open(MAPPA).convert('RGB')).copy()
     cambia = (O != L).any(2)
@@ -563,7 +571,8 @@ def main():
             'lente': {'x': lx_, 'y': ly_, 'w': lente[0].shape[1], 'h': lente[0].shape[0], 'n': LENTE_N, 'ms': LENTE_MS,
                       'file': 'pezzi/base/proiezione/lente.png'},
             # davanti al cilindro (i piedi di Lei): li' Invio/Spazio accende e spegne
-            'cilindro': CILINDRO}
+            'cilindro': CILINDRO,
+            'cono': dict(CONO, cx=CENTRO[0], cy=CENTRO[1], rx=float(rx), ry=float(ry))}
     with open(os.path.join(ART, 'teletrasporto.json'), 'w') as f:
         json.dump(dati, f)
     print('disco', (dx, dy, wd, hd), 'ologramma', OLO)

@@ -719,6 +719,91 @@ kbd {
     } else k = giroTele(o, o.n_giro, o.ms_giro);
     lista.push([o.piede, 0, -2, () => g.drawImage(T.atl, xa + k * o.w, ya, o.w, o.h, LX0 + o.x - cx, LY0 + o.y - cy, o.w, o.h)]);
   }
+  // il cono di luce sopra la piattaforma accesa (v172, Bru: "un effetto cono di luce sfumato che va verso su con piccole
+  // particelle"): sfuma senza confini (niente gradini, niente bordi), un poco piu' stretto in cima; dentro, un flusso
+  // morbido che sale e piccole particelle che partono dal disco, salgono e si spengono. Si somma con screen sopra tutto
+  // (Lei dietro la piattaforma ci passa dentro) e si accende e si spegne col disco
+  const CONO = { c: null, bande: null, f: null, fg: null, p: null, box: null };
+  const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function preparaCono(K) {
+    const rb = K.base * K.rx, qb = K.base * K.ry, H = K.cy - K.alto;
+    const x0 = Math.floor(K.cx - rb) - 2, x1 = Math.ceil(K.cx + rb) + 3, y0 = K.alto, y1 = Math.ceil(K.cy + qb) + 3;
+    const w = x1 - x0, h = y1 - y0;
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"), im = x.createImageData(w, h), d = im.data;
+    for (let j = 0; j < h; j++) {
+      const Y = y0 + j + 0.5;
+      for (let i = 0; i < w; i++) {
+        const dx = x0 + i + 0.5 - K.cx;
+        const n0 = K.nucleo, u = Math.max(0, (K.cy - Y) / H);
+        // sul disco la base, piu' leggera (il disco ha gia' la sua luce); in su il cono che si stringe e sfuma
+        const base = (1 - sm(n0, 1, Math.hypot(dx / rb, Math.max(0, Y - K.cy) / qb))) * K.sul_disco;
+        const corpo = Y >= K.cy ? 0 : (1 - sm(n0, 1, Math.abs(dx) / (rb * (1 - K.stringe * u)))) * Math.pow(1 - u, K.sfuma);
+        const I = Math.max(Y >= K.cy ? base : 0, corpo * (1 - sm(0, 0.06, -u)) );
+        const k = 4 * (j * w + i);
+        d[k] = K.colore[0] * I; d[k + 1] = K.colore[1] * I; d[k + 2] = K.colore[2] * I; d[k + 3] = 255;
+      }
+    }
+    x.putImageData(im, 0, 0);
+    // le bande del flusso: una colonna morbida che si ripete ogni P righe (stirata in largo)
+    const P = 72, b = document.createElement("canvas"); b.width = 1; b.height = P;
+    const bx = b.getContext("2d"), bi = bx.createImageData(1, P);
+    for (let y = 0; y < P; y++) {
+      const v = Math.round(255 * (0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(6.2832 * y / P), 2)));
+      bi.data[4 * y] = bi.data[4 * y + 1] = bi.data[4 * y + 2] = v; bi.data[4 * y + 3] = 255;
+    }
+    bx.putImageData(bi, 0, 0);
+    const f = document.createElement("canvas"); f.width = w; f.height = h;
+    // le particelle: dove partono sul disco, quanto vanno svelte, il dondolio; un terzo fa una crocetta
+    let s = 9137;
+    const caso = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    const parti = [];
+    for (let i = 0; i < K.particelle; i++) {
+      parti.push({ xo: caso() * 2 - 1, yo: caso() * 2 - 1, v: 0.22 + 0.2 * caso(), ph: caso(), w: 1.2 + caso() * 1.6, croce: i % 3 === 0 });
+    }
+    Object.assign(CONO, { c, bande: b, P, f, fg: f.getContext("2d"), p: parti, box: [x0, y0, w, h], rb, qb, H });
+  }
+  function luceTele(g, cx, cy) {          // sopra tutto: il cono di luce e le particelle, quando il disco e' acceso
+    const T = IM.tele;
+    if (!T || !T.cono) return;
+    const K = T.cono, te = tempoTele(), tO = T.tempi.ologramma, kk = sm(tO, tO + T.tempi.disco, te);
+    if (kk <= 0) return;
+    if (!CONO.c) preparaCono(K);
+    const [x0, y0, w, h] = CONO.box, t = OROLOGIO, q = CONO.fg;
+    // il flusso: il cono per le bande che salgono
+    q.globalCompositeOperation = "copy"; q.drawImage(CONO.c, 0, 0);
+    q.globalCompositeOperation = "multiply";
+    q.imageSmoothingEnabled = false;
+    const off = Math.round((t * 26) % CONO.P);
+    for (let y = -CONO.P - off; y < h; y += CONO.P) q.drawImage(CONO.bande, 0, 0, 1, CONO.P, 0, y, w, CONO.P);
+    q.globalCompositeOperation = "source-over";
+    g.save();
+    g.globalCompositeOperation = "screen";
+    g.globalAlpha = kk * K.forza * (0.85 + 0.15 * Math.sin(t * 1.3));          // il cono che respira piano
+    g.drawImage(CONO.c, LX0 + x0 - cx, LY0 + y0 - cy);
+    g.globalAlpha = kk * K.forza * 0.7;
+    g.drawImage(CONO.f, LX0 + x0 - cx, LY0 + y0 - cy);
+    // le particelle: dal disco in su, si accendono, salgono dondolando, si spengono
+    g.globalCompositeOperation = "lighter";
+    for (const p of CONO.p) {
+      const f = (t * p.v + p.ph) % 1, hh = f * CONO.H * 0.9, u = hh / CONO.H;
+      const X = Math.round(K.cx + p.xo * CONO.rb * (1 - K.stringe * u) * 0.8 + Math.sin(t * p.w + p.ph * 6.28) * 1.5);
+      const Y = Math.round(K.cy + p.yo * CONO.qb * 0.6 - hh);
+      const b = (f < 0.1 ? f / 0.1 : f > 0.55 ? Math.max(0, 1 - (f - 0.55) / 0.45) : 1) * kk;
+      if (b <= 0.02) continue;
+      const px = LX0 + X - cx, py = LY0 + Y - cy;
+      g.globalAlpha = b;
+      g.fillStyle = f < 0.4 ? "rgb(220,255,255)" : "rgb(140,232,238)";
+      g.fillRect(px, py, 1, 1);
+      g.globalAlpha = b * 0.35;                       // un filo di scia sotto
+      g.fillRect(px, py + 1, 1, 1);
+      if (p.croce && b > 0.55) {
+        g.globalAlpha = b * 0.4;
+        g.fillRect(px - 1, py, 1, 1); g.fillRect(px + 1, py, 1, 1); g.fillRect(px, py - 1, 1, 1); g.fillRect(px, py + 1, 1, 1);
+      }
+    }
+    g.restore();
+  }
   const tastoUsa = document.getElementById("tastoUsa");
   tastoUsa.addEventListener("click", (e) => { e.preventDefault(); usaCilindro(); campo.focus(); });
   addEventListener("keydown", (e) => {
@@ -3298,6 +3383,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     lista.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     for (const voce of lista) voce[3]();
+    if (IM.tele) luceTele(g, cx, cy);                             // il cono di luce sopra la piattaforma, sopra Lei
     if (Z.vita) vitaSopra(g, cx, cy);
     if (IM.notte) notte(g, cx, cy);                              // la grande casa di notte, sopra tutto
     if (luci) nuvole(g, cx, cy);
