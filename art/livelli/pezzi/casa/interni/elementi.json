@@ -720,6 +720,26 @@
     48
    ],
    "tipo": "in_piedi"
+  },
+  "scalone_porta": {
+   "file": "pezzi/casa/interni/scalone_porta.png",
+   "w": 298,
+   "h": 371,
+   "piede": [
+    149,
+    370
+   ],
+   "tipo": "in_piedi"
+  },
+  "scalone_imperiale": {
+   "file": "pezzi/casa/interni/scalone_imperiale.png",
+   "w": 363,
+   "h": 303,
+   "piede": [
+    181,
+    302
+   ],
+   "tipo": "in_piedi"
   }
  }
 }

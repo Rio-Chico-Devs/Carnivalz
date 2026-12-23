@@ -132,6 +132,13 @@ NUOVI = {
     'ringhiera_corta': (1, (1184, 623, 1296, 704), 0.6, 'buchi'),
 }
 MARGINE = 4                       # i riquadri dei NUOVI sono stretti: il bordo deve essere fondo
+# Il foglio 67, gli scaloni rifatti (Bru: "ecco altri pezzi, devo poter salire le scale"):
+#   casa_interni.py --scaloni FOGLIO [cartella_anteprime]
+# alla scala delle scale del 66 (la porta in cima alta come le porte, ~96 px; gli scalini 10-12 px)
+SCALONI = {
+    'scalone_porta': (0, (87, 65, 583, 686), 0.6, 'buchi'),          # dritto fino al pianerottolo con la porta
+    'scalone_imperiale': (0, (665, 176, 1271, 681), 0.6, 'buchi'),   # una rampa, poi due ai lati
+}
 
 
 def fondo(a, tutto=False):
@@ -332,7 +339,7 @@ def scrivi_pezzi(pezzi):
                  else 'pavimento' if nome in PARETI_PAVIMENTO else 'tappeto'))
         if tipo == 'buchi':
             tipo = 'in_piedi'
-        if nome in ELEMENTI or nome in NUOVI or nome.startswith('strappo'):   # le tessere delle pareti restano intere
+        if nome in ELEMENTI or nome in NUOVI or nome in SCALONI or nome.startswith('strappo'):   # le tessere delle pareti restano intere
             t = rifinisci(t)
             ys, xs = np.nonzero(t[..., 3])
             t = t[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
@@ -360,11 +367,12 @@ def scrivi_pezzi(pezzi):
 
 
 def scrivi_elenco(elenco):
-    """elementi.json; i pezzi dei NUOVI gia' scritti restano (il giro coi primi tre fogli non li rifa')"""
+    """elementi.json; i pezzi dei NUOVI e degli SCALONI gia' scritti restano (il giro coi primi tre fogli non li
+    rifa')"""
     p = os.path.join(ART, CART, 'elementi.json')
     if os.path.exists(p):
         vecchi = json.load(open(p))['elementi']
-        for nome in NUOVI:
+        for nome in list(NUOVI) + list(SCALONI):
             if nome not in elenco and nome in vecchi and os.path.exists(os.path.join(ART, vecchi[nome]['file'])):
                 elenco[nome] = vecchi[nome]
     with open(p, 'w') as f:
@@ -372,9 +380,11 @@ def scrivi_elenco(elenco):
                   f, indent=1)
 
 
-def nuovi(fogli, prove=None):
-    """i quadri e le scale dei fogli 65 e 66: staccati, alla scala del gioco, ricalcati insieme, nell'elenco"""
-    parti = taglia(fogli, NUOVI, MARGINE)
+def nuovi(fogli, prove=None, elementi=None):
+    """i quadri e le scale dei fogli 65 e 66 (o gli scaloni del 67): staccati, alla scala del gioco, ricalcati
+    insieme, nell'elenco"""
+    elementi = NUOVI if elementi is None else elementi
+    parti = taglia(fogli, elementi, MARGINE)
     pezzi, tela, R = ricalca_tutto(parti)
     p = os.path.join(ART, CART, 'elementi.json')
     elenco = json.load(open(p))['elementi']
@@ -386,7 +396,7 @@ def nuovi(fogli, prove=None):
         f = CART + nome + '.png'
         Image.fromarray(t).save(os.path.join(ART, f))
         h, w = t.shape[:2]
-        tipo = NUOVI[nome][3]
+        tipo = elementi[nome][3]
         elenco[nome] = {'file': f, 'w': w, 'h': h, 'piede': [w // 2, h - 1],
                         'tipo': 'in_piedi' if tipo == 'buchi' else tipo}
         fatti[nome] = t
@@ -398,6 +408,7 @@ def nuovi(fogli, prove=None):
         Image.fromarray(R).save(os.path.join(prove, 'tela_nuovi_ricalco.png'))
         lei = Image.open(os.path.join(QUI, '..', 'protagonisti', 'lei_chibi', 'davanti_ferma.png')).convert('RGBA')
         foglio_prova(fatti, os.path.join(prove, 'pezzi_nuovi.png'), lei.crop((0, 0, 40, 74)) if lei.width > 40 else lei)
+        Image.fromarray(R).save(os.path.join(prove, 'tela_ricalco.png'))
     return elenco
 
 
@@ -409,25 +420,30 @@ def nuovi(fogli, prove=None):
 # davanti si vedono dall'alto, come una cornice scura.
 ATRIO = {'nome': 'casa_atrio', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'porta': (476, 548), 'seme': 11}
 CORNICE = 14                      # la cornice in cima alla parete
-# La scala (v180, il foglio 66 al posto dello scalone del 55): sale a sinistra lungo la parete di fondo fino al
-# pianerottolo nell'angolo, sopra il pianerottolo la porta del piano di sopra (chiusa, per ora). Il pezzo poggia sul
-# muro di sinistra; 'base': la riga del pezzo dove la scala tocca il muro di fondo (il bordo dietro del pianerottolo,
-# 36, piu' la sua altezza da terra, 58); 'pianerottolo': la riga del bordo dietro, dove poggia la porta.
-SCALA = {'pezzo': 'scala_tappeto', 'base': 94, 'pianerottolo': 36, 'porta': 'porta_arco', 'porta_x': 30}
-# La galleria dei ritratti di famiglia (v180, foglio 65) in fondo alla passatoia, nell'ordine del foglio, centrata,
-# fra le due colonne; ognuno a meta' del damascato
-GALLERIA = ['ritratto_vecchia', 'ritratto_famiglia', 'ritratto_signore', 'ritratto_fanciulla']
-GALLERIA_SPAZIO = 10
+# Lo scalone (v181, foglio 67, Bru: "devo poter salire le scale"): quello dritto, fino al pianerottolo con la porta
+# del piano di sopra (chiusa, per ora), contro il muro di sinistra. Sta nella mappa e Lei ci cammina sopra: sul
+# pianerottolo e sulla rampa fra le ringhiere. Righe e colonne del pezzo: 'dietro' dove il pianerottolo tocca il muro
+# di fondo, 'davanti' il suo bordo, 'faccia' il fondo del suo spessore; 'alto' quanto sta sopra il pavimento (px sullo
+# schermo). Sotto il bordo, ai lati della rampa, il pianerottolo poggia su una parete a pannelli (la boiserie).
+SCALONE = {'pezzo': 'scalone_porta', 'x': 22, 'dietro': 92, 'davanti': 160, 'faccia': 173, 'alto': 100,
+           'pianerottolo': (10, 100, 288, 158),
+           'rampa': [(104, 152), (194, 152), (218, 378), (82, 378)],
+           # i due pilastrini in cima alla rampa (riquadri nel pezzo): pezzi a parte col piede alla loro base, cosi'
+           # coprono Lei che passa dietro di loro sul pianerottolo (tagliati dal pezzo a ogni giro, non nell'editor)
+           'pilastrini': {'sx': (80, 112, 100, 160), 'dx': (198, 112, 218, 160)}}
+# Il camino al centro, in fondo alla passatoia, e sopra il ritratto di famiglia (v181, Bru: "il camino fallo centrale e
+# sopra il ritratto di famiglia"; "nella prima sala d'entrata quello della famiglia, poi gli altri mano a mano che
+# avanziamo"): il camino sporge dal muro di 22 px, il ritratto 4 px sopra la sua cappa
+CAMINO = ('camino', 512, 22)
+RITRATTO = 'ritratto_famiglia'
 # sulla parete (nella mappa): nome, x del centro, y della cima (notte.py ci cerca le finestre)
-SUL_MURO = [('finestra_viola', 232, 44), ('finestra_oro', 930, 44)]
-# in piedi (pezzi): nome, x del piede, y del piede, (largo, fondo) dell'ostacolo ai piedi, specchiato. Il baule sta
-# sotto il pianerottolo (il disegno non ha niente sotto).
-IN_PIEDI = [('colonna', 352, 254, (58, 14), False), ('colonna', 672, 254, (58, 14), True),
-            ('pendolo', 290, 246, (36, 8), False), ('camino', 790, 248, (140, 8), False),
-            ('armatura_rotta', 228, 302, (40, 14), False), ('armatura', 880, 304, (44, 14), False),
-            ('vaso', 438, 282, (28, 10), False), ('vaso_2', 586, 282, (28, 10), False),
-            ('baule', 46, 292, (50, 10), False), ('libri', 846, 340, (30, 10), False),
-            ('piedistallo_chiave', 962, 358, (40, 14), False), ('gabbia', 960, 500, (32, 10), False)]
+SUL_MURO = [('finestra_viola', 62, 30), ('finestra_viola', 690, 44), ('finestra_oro', 916, 44)]
+# in piedi (pezzi): nome, x del piede, y del piede, (largo, fondo) dell'ostacolo ai piedi, specchiato
+IN_PIEDI = [('pendolo', 374, 246, (36, 8), False),
+            ('vaso', 418, 292, (28, 10), False), ('vaso_2', 606, 292, (28, 10), False),
+            ('armatura', 803, 304, (44, 14), False), ('armatura_rotta', 960, 318, (40, 14), False),
+            ('baule', 74, 566, (50, 10), False), ('libri', 336, 470, (30, 10), False),
+            ('piedistallo_chiave', 768, 460, (40, 14), False), ('gabbia', 952, 560, (32, 10), False)]
 
 
 def _carica(el, nome):
@@ -456,6 +472,33 @@ def _tessera(M, t, x0, y0, x1, y1, specchia=True):
             if specchia and j % 2: q = q[::-1]
             q = q[:min(h, y1 - y), :min(w, x1 - x)]
             M[y:y + q.shape[0], x:x + q.shape[1]] = q[..., :3]
+
+
+def riduci_colori(M, massimo=250):
+    """al piu' 'massimo' colori (l'editor tiene 254 colori per scena): i pezzi vengono da ricalchi diversi, coi loro
+    toni quasi uguali; si unisce ogni volta la coppia piu' vicina (Lab), il piu' raro nel piu' usato. Nell'atrio di
+    v181: 48 unioni, deltaE al piu' 2,2 (non si vede)"""
+    cols, inv, cnt = np.unique(M.reshape(-1, 3), axis=0, return_inverse=True, return_counts=True)
+    if len(cols) <= massimo:
+        return M
+    lab = cv2.cvtColor(cols.reshape(1, -1, 3).astype(np.uint8), cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(float)
+    lab[:, 0] *= 100 / 255
+    lab[:, 1:] -= 128
+    D = np.sqrt(((lab[:, None] - lab[None]) ** 2).sum(-1))
+    np.fill_diagonal(D, 1e9)
+    cnt = cnt.astype(float)
+    dove = np.arange(len(cols))
+    vivi = list(range(len(cols)))
+    while len(vivi) > massimo:
+        sub = D[np.ix_(vivi, vivi)]
+        i, j = np.unravel_index(np.argmin(sub), sub.shape)
+        a, b = vivi[i], vivi[j]
+        if cnt[a] > cnt[b]:
+            a, b = b, a
+        cnt[b] += cnt[a]
+        dove[dove == a] = b
+        vivi.remove(a)
+    return cols[dove[inv.reshape(-1)]].reshape(M.shape).astype(np.uint8)
 
 
 def atrio(el, prove=None):
@@ -524,18 +567,23 @@ def atrio(el, prove=None):
     for nome, x, y in SUL_MURO:
         t = _carica(el, nome)
         _metti(M, t, x - t.shape[1] // 2, y)
-    # i ritratti: centrati sulla parete, ognuno col suo mezzo a meta' del damascato
-    qs = [_carica(el, n) for n in GALLERIA]
-    x = W // 2 - (sum(q.shape[1] for q in qs) + GALLERIA_SPAZIO * (len(qs) - 1)) // 2
-    mezzo_y = (y0c + y_lb) // 2
-    for q in qs:
-        _metti(M, q, x, mezzo_y - q.shape[0] // 2)
-        x += q.shape[1] + GALLERIA_SPAZIO
-    # la scala: dove sta il pezzo, e la porta del piano di sopra sul pianerottolo
-    sc = el[SCALA['pezzo']]
-    sx0, sy0 = lato, muro - SCALA['base']
-    porta = _carica(el, SCALA['porta'])
-    _metti(M, porta, sx0 + SCALA['porta_x'] - porta.shape[1] // 2, sy0 + SCALA['pianerottolo'] - porta.shape[0])
+    # il ritratto di famiglia sopra la cappa del camino
+    cam = el[CAMINO[0]]
+    cam_y = muro + CAMINO[2]
+    q = _carica(el, RITRATTO)
+    _metti(M, q, CAMINO[1] - q.shape[1] // 2, cam_y - cam['h'] + 1 - 4 - q.shape[0])
+    # lo scalone: prima la parete a pannelli sotto il bordo del pianerottolo, poi il pezzo (si cammina sopra)
+    S_ = SCALONE
+    sc = el[S_['pezzo']]
+    sx0, sy0 = S_['x'], muro - S_['alto'] - S_['dietro']
+    terra = muro + S_['davanti'] - S_['dietro']             # il pavimento sotto il bordo del pianerottolo
+    for x in range(sx0, sx0 + sc['w'], bois.shape[1]):
+        y = terra
+        while y > sy0 + S_['faccia']:
+            y0 = max(sy0 + S_['faccia'], y - hb)
+            M[y0:y, x:min(x + bois.shape[1], sx0 + sc['w'])] = bois[hb - (y - y0):, :min(bois.shape[1], sx0 + sc['w'] - x)]
+            y -= hb
+    _metti(M, _carica(el, S_['pezzo']), sx0, sy0)
     # i muri ai lati e quello davanti, visti dall'alto: il legno scuro col filo chiaro verso la stanza
     for x0, x1, filo in ((0, lato, lato - 2), (W - lato, W, W - lato)):
         M[:, x0:x1] = scuro
@@ -544,8 +592,17 @@ def atrio(el, prove=None):
     M[H - lato:, :p0] = scuro; M[H - lato:, p1:] = scuro
     M[H - lato:H - lato + 2, :p0] = medio; M[H - lato:H - lato + 2, p1:] = medio
     M[H - lato:, lato - 2:lato] = medio; M[H - lato:, W - lato:W - lato + 2] = medio
-    # i pezzi in piedi: la scala, poi gli altri
-    pezzi, ostacoli = [[sc['file'], sx0 + sc['w'] // 2, sy0 + sc['h'] - 1, sc['w'] // 2, sc['h'] - 1]], []
+    # i pezzi in piedi: il camino, i pilastrini dello scalone, poi gli altri
+    pezzi, ostacoli = [[cam['file'], CAMINO[1], cam_y, cam['w'] // 2, cam['h'] - 1]], []
+    ostacoli.append((CAMINO[1] - 70, cam_y - 10, CAMINO[1] + 70, cam_y + 3))
+    tutto = _carica(el, S_['pezzo'])
+    os.makedirs(os.path.join(ART, CART, 'parti'), exist_ok=True)
+    pilastrini = []
+    for lato_p, (x0, y0, x1, y1) in S_['pilastrini'].items():
+        f = CART + 'parti/%s_pilastrino_%s.png' % (S_['pezzo'], lato_p)
+        Image.fromarray(tutto[y0:y1, x0:x1]).save(os.path.join(ART, f))
+        pezzi.append([f, sx0 + (x0 + x1) // 2, sy0 + y1 - 1, (x1 - x0) // 2, y1 - y0 - 1])
+        pilastrini.append((sx0 + x0 + 3, sy0 + y1 - 8, sx0 + x1 - 3, sy0 + y1 + 2))
     for nome, x, y, osta, spec in IN_PIEDI:
         e = el[nome]
         f = e['file']
@@ -561,9 +618,23 @@ def atrio(el, prove=None):
     ok = np.zeros((H, W), bool)
     ok[muro + 8:H - lato - 2, lato + 4:W - lato - 4] = True
     ok[H - lato - 4:, p0 + 6:p1 - 6] = True
-    ok[:sy0 + sc['h'] + 3, :sx0 + sc['w'] + 4] = False
+    # lo scalone: niente pavimento sotto il pianerottolo ne' accanto alla rampa (Lei non ci sta dietro), poi il
+    # pianerottolo e la rampa
+    piena = np.zeros((H, W), bool)
+    piena[sy0:sy0 + sc['h'], sx0:sx0 + sc['w']] = _carica(el, S_['pezzo'])[..., 3] > 0
+    ok[:terra + 6, :sx0 + sc['w'] + 6] = False
+    vicino = ndimage.binary_dilation(piena, structure=np.ones((3, 3)), iterations=22)
+    ok[vicino & (np.arange(H)[:, None] < sy0 + sc['h'] + 4)] = False
+    x0p, y0p, x1p, y1p = S_['pianerottolo']
+    ok[sy0 + y0p:sy0 + y1p, sx0 + x0p:sx0 + x1p] = True
+    rampa = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(rampa, [np.array([(sx0 + x, sy0 + y) for x, y in S_['rampa']], np.int32)], 1)
+    ok |= rampa.astype(bool) & (np.arange(H)[:, None] < H - lato - 2)
+    for x0, y0, x1, y1 in pilastrini:
+        ok[y0:y1, x0:x1] = False
     for x0, y0, x1, y1 in ostacoli:
         ok[max(0, y0):y1, max(0, x0):x1] = False
+    M = riduci_colori(M)
     Image.fromarray(M).save(os.path.join(ART, A['nome'] + '.png'))
     im = np.zeros((H, W, 4), np.uint8); im[ok] = 255
     Image.fromarray(im).save(os.path.join(ART, A['nome'] + '_passi.png'))
@@ -579,8 +650,8 @@ def atrio(el, prove=None):
             'ingrandimento': 2, 'pezzi': A['nome'] + '_pezzi.json', 'passi': A['nome'] + '_passi.png',
             'prato': A['nome'] + '_prato.png', 'fiori': A['nome'] + '_fiori.json', 'limiti': [0, 0, W, H],
             'partenza': [512, 590], 'verso': [0, -1], 'nuvole': False, 'grotta': True,
-            'stanze': [{'nome': 'La scala', 'rett': [sx0, sy0, sx0 + sc['w'] + 8, sy0 + sc['h'] + 12]},
-                       {'nome': 'I ritratti di famiglia', 'rett': [340, muro, 684, muro + 70]},
+            'stanze': [{'nome': 'Lo scalone', 'rett': [sx0, sy0, sx0 + sc['w'], sy0 + sc['h'] + 8]},
+                       {'nome': 'Il camino', 'rett': [CAMINO[1] - 90, muro, CAMINO[1] + 90, muro + 70]},
                        {'nome': "L'atrio della grande casa", 'rett': [0, 0, W, H]}]}
     with open(os.path.join(ART, A['nome'] + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
@@ -598,6 +669,12 @@ def atrio(el, prove=None):
 
 
 def main():
+    if sys.argv[1] == '--scaloni':               # gli scaloni rifatti (foglio 67), poi la stanza
+        fogli = [np.asarray(Image.open(sys.argv[2]).convert('RGB'))]
+        prove = sys.argv[3] if len(sys.argv) > 3 else None
+        el = nuovi(fogli, prove, SCALONI)
+        atrio(el, prove)
+        return
     if sys.argv[1] == '--nuovi':                 # i quadri e le scale (fogli 65 e 66), poi la stanza
         fogli = [np.asarray(Image.open(p).convert('RGB')) for p in sys.argv[2:4]]
         prove = sys.argv[4] if len(sys.argv) > 4 else None
