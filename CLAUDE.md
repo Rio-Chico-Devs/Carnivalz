@@ -532,7 +532,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   rosettes, rail, panelled wainscot, bevelled tiles with the drawing's cracks and stains, runner with a gold wave
   border) and keeps the objects from the trace (outlines: GrabCut on the drawing, hand polygons for the dark clock,
   tables and vases, colour distance for windows and sconces), then merges near-equal object tones (deltaE < 5): 66
-  colours against 86. Not in the game yet; waiting for Bru's verdict.- The big house (v161): `/usr/bin/python3 -I strumenti/livelli/casa.py SHEET [preview_dir]` (1.5 min;
+  colours against 86. Bru dropped it ("no dai chissenefrega"): the game keeps the trace; don't propose it again.- The big house (v161): `/usr/bin/python3 -I strumenti/livelli/casa.py SHEET [preview_dir]` (1.5 min;
   `--cache SHEET CACHE.npz`, then `--da-cache CACHE.npz [preview_dir]`, 25 s). The sheet is already at game scale
   (a statue on its plinth 130 px, a lamp post 150): base.ricalca at 1:1, then each element (`ELEMENTI`: seed points,
   a box, a type) is cut off the sheet's uniform blue-grey (`FONDO`, distance < 16) into `pezzi/casa/<nome>.png` (57,

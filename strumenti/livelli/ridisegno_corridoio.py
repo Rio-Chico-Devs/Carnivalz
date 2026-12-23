@@ -4,7 +4,7 @@
 # il tono piu' scuro dello stesso materiale. Gli oggetti (finestre, mobili, applique) presi dal ricalco con la sagoma del
 # disegno e ridotti a pochi toni loro; strappi, ragnatele e brandelli dal ricalco, a 2 toni chiari.
 #   /usr/bin/python3 -I strumenti/livelli/ridisegno_corridoio.py art/livelli/casa_corridoio.png DISEGNO_69.jpg OUT_DIR
-# Solo una prova (v182, dicembre 2026): il gioco usa ancora il ricalco di casa_corridoi.py; scrive in OUT_DIR.
+# Solo una prova (v182, dicembre 2026), lasciata cadere da Bru: il gioco usa il ricalco di casa_corridoi.py.
 import sys, os
 import numpy as np, cv2
 from PIL import Image
