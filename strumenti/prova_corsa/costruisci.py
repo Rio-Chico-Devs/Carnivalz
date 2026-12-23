@@ -268,7 +268,7 @@ POSE_YHVINA = [
           [[k, _YA2['tempi'][k]] for k in range(_YA2['n'])]
           + [[k, _YA2['tempi'][k]] for k in range(_INIZIO_LETTURA - 1, -1, -1)]),
 ]
-PATTUGLIA_YHVINA = {'tipo': 'lato', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
+PATTUGLIA_YHVINA = {'tipo': 'lato', 'chi': 'yhvina', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
                     'lato': 'pezzi/personaggi/yhvina_lato.png', 'n': 12, 'ms': 70, 'fw': 49, 'fh': 79, 'px': 17,
                     'py': 77, 'attesa': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'an': 24, 'ams': 50,
                     'afw': 48, 'afh': 91, 'apx': 24, 'apy': 80,
@@ -294,7 +294,7 @@ GUARDIA_VERONICA = {'tipo': 'fermo', 'x': 1085, 'y': 475, 'sosta': 5.0,
 # 'giro' che fa un rettangolo sul lato destro della sala, accanto all'arena: su, a destra, giu', a sinistra. Al suo
 # posto (il primo punto, rivolta all'arena) resta ferma 4 s e fa una delle pose di guardia; negli angoli non si ferma.
 # GUARDIA_VERONICA resta per rimetterla ferma.
-GIRO_VERONICA = {'tipo': 'giro', 'vel': 56,
+GIRO_VERONICA = {'tipo': 'giro', 'chi': 'veronica', 'vel': 56,
                  'punti': [[1085, 475, 4.0, True], [1085, 300, 0, False], [1180, 300, 0, False], [1180, 475, 0, False]],
                  'ferma': 'pezzi/personaggi/veronica.png', 'fw': 40, 'fh': 74, 'px': 20, 'py': 72,
                  'giu': 'pezzi/personaggi/veronica_giu.png', 'su': 'pezzi/personaggi/veronica_su.png',
@@ -303,6 +303,35 @@ GIRO_VERONICA = {'tipo': 'giro', 'vel': 56,
                  'piedi': {'giu': [23, 78], 'su': [23, 78], 'destra': [22, 78], 'sinistra': [25, 78]},
                  'pose': GUARDIA_VERONICA['pose']}
 CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA], 'base_combattimento': [GIRO_VERONICA]}
+
+# I personaggi da provare (Bru: "puoi mettere un pulsante con il quale cambio personaggio cosi provo anche gli altri
+# due"): oltre a Lei, Veronica e Yhvina coi loro fogli. Per verso la corsa e la posa ferma (n > 1: un'attesa animata;
+# k il fotogramma coi piedi piu' vicini), le pose di quando resta ferma un po' (dopo 'sosta' secondi), 'vel' rispetto
+# alla velocita' di Lei: il passo dei loro disegni (Veronica corre a circa 62 px/s, misurato sul piede a terra nei
+# fotogrammi di lato; Yhvina cammina a 40 come nel suo giro), per 1,15 (il ritmo delle gambe), diviso i 185 di Lei. Nella sala dove sta, il suo doppione ('chi') non si vede.
+def _pg(file, n, ms, fw, fh, px, py, k=0, specchio=False):
+    return {'file': 'pezzi/personaggi/' + file, 'n': n, 'ms': ms, 'fw': fw, 'fh': fh, 'px': px, 'py': py, 'k': k,
+            'specchio': specchio}
+PG = {
+    'veronica': {'nome': 'Veronica', 'vel': 0.38, 'sosta': 5.0, 'pose': GUARDIA_VERONICA['pose'],
+                 'corsa': {'giu': _pg('veronica_giu.png', 12, 50, 48, 80, 23, 78),
+                           'su': _pg('veronica_su.png', 12, 50, 48, 80, 23, 78),
+                           'destra': _pg('veronica_destra.png', 12, 50, 48, 80, 22, 78),
+                           'sinistra': _pg('veronica_sinistra.png', 12, 50, 48, 80, 25, 78)},
+                 'ferma': {'giu': _pg('veronica.png', 1, 0, 40, 74, 20, 72),
+                           'su': _pg('veronica_su.png', 1, 0, 48, 80, 23, 78, k=3),
+                           'destra': _pg('veronica_destra.png', 1, 0, 48, 80, 22, 78),
+                           'sinistra': _pg('veronica_sinistra.png', 1, 0, 48, 80, 25, 78)}},
+    'yhvina': {'nome': 'Yhvina', 'vel': 0.25, 'sosta': 4.0, 'pose': POSE_YHVINA,
+               'corsa': {'giu': _pg('yhvina_giu.png', 12, 90, 40, 74, 20, 72),
+                         'su': _pg('yhvina_su.png', 12, 90, 40, 74, 20, 72),
+                         'destra': _pg('yhvina_lato.png', 12, 70, 49, 79, 17, 77),
+                         'sinistra': _pg('yhvina_lato.png', 12, 70, 49, 79, 17, 77, specchio=True)},
+               'ferma': {'giu': _pg('yhvina_attesa_fotogrammi.png', 24, 50, 48, 91, 24, 80),
+                         'su': _pg('yhvina_su_ferma.png', 1, 0, 40, 74, 20, 72),
+                         'destra': _pg('yhvina_lato.png', 1, 0, 49, 79, 17, 77, k=3),
+                         'sinistra': _pg('yhvina_lato.png', 1, 0, 49, 79, 17, 77, k=3, specchio=True)}},
+}
 
 # le porte della base che si aprono quando Lei si avvicina (strumenti/livelli/porte.py: i fotogrammi da chiusa ad
 # aperta, dove stanno, il riquadro dove Lei le apre; la porta della stanza e' un pezzo, coi fotogrammi al posto suo)
@@ -451,6 +480,12 @@ dati = {
 for n in ZONE:
     dati['zone'][n], imm = zona(n)
     dati['immagini'].update(imm)
+# i fogli dei personaggi da provare: in ogni zona (quelli di Yhvina finiscono nell'atlante qui sotto)
+dati['pg'] = PG
+for _p in PG.values():
+    for _f in [v['file'] for g in ('corsa', 'ferma') for v in _p[g].values()] + [q['file'] for q in _p['pose']]:
+        if _f not in dati['immagini']:
+            dati['immagini'][_f] = uri(os.path.join(LIV, _f))
 # i pezzi della grande casa (casa.py) e i fogli di Yhvina che va e viene (l'attesa, la camminata, la posa): tutti in
 # un atlante, cosi' le immagini nella pagina restano poche; la pagina li ritaglia in tele separate all'avvio
 # v175: anche i pezzi della base (i mobili delle hall tagliati a fasce di 8 righe sono quasi duecento immagini): la

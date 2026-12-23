@@ -284,6 +284,12 @@ kbd {
         <button type="button" data-vai="base" aria-pressed="false">Edge III headquarters</button>
         <button type="button" data-vai="casa" aria-pressed="false">La grande casa</button>
       </div>
+      <div class="fila" role="group" aria-label="Personaggio">
+        <span class="nome">Personaggio</span>
+        <button type="button" data-pg="lei" aria-pressed="true">Lei</button>
+        <button type="button" data-pg="veronica" aria-pressed="false">Veronica</button>
+        <button type="button" data-pg="yhvina" aria-pressed="false">Yhvina</button>
+      </div>
       <div class="fila" role="group" aria-label="Prova le animazioni">
         <span class="nome">Animazioni</span>
         <button type="button" data-anima="apparizione">Apparizione</button>
@@ -924,7 +930,9 @@ kbd {
   }
   function leiNascosta() { return APPARE.on && apLampoT() < 0; }
   function leiFerma() {
-    return !!ANIMA.a || !!TUBO.fase || (APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, rialzoDurata()));
+    const lei_ = PG === "lei";                           // il rialzo e le animazioni del pannello sono solo di Lei
+    return (lei_ && !!ANIMA.a) || !!TUBO.fase ||
+      (APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, lei_ ? rialzoDurata() : 0));
   }
   function apparizioneLampo() {
     if (!APPARE.on) return 0;
@@ -975,10 +983,13 @@ kbd {
   // cammina; il disegno la mostra verso destra, verso sinistra si specchia. Con Lei davanti resta in attesa e dopo
   // 0.8 s torna indietro. Un camminatore 'fermo' (Veronica) non cammina: la posa ferma per 'sosta' secondi, poi la
   // posa di quando resta ferma un po' (pgiri volte), da capo
+  let PG = "lei";                          // il personaggio con cui si gioca (il tasto Personaggio): lei, veronica, yhvina
+  const PGS = { posa: -1, da: 0 };          // la posa di quando resta ferma un po' (gli altri personaggi)
   const CAMM = [];
   function camminatori() {
     CAMM.length = 0;
     for (const c of Z.camminatori || []) {
+      if (c.chi && c.chi === PG) continue;               // si gioca con lei: il suo doppione non c'e'
       for (const p of c.pose || []) if (!p.cum) {          // i tempi della posa, sommati (per trovare il fotogramma)
         let s = 0; p.cum = p.seq.map(([, ms]) => (s += ms)); p.dur = s / 1000;
       }
@@ -1143,7 +1154,7 @@ kbd {
   }
   // come nel gioco: prima di lato, poi in su o in giu', e contro uno spigolo si scivola
   function cammina(dx, dy, dt) {
-    const l = Math.hypot(dx, dy), nx = dx / l, ny = dy / l, strada = velocita * dt * scalaLei(lei.y);
+    const l = Math.hypot(dx, dy), nx = dx / l, ny = dy / l, strada = velocita * dt * scalaLei(lei.y) * velPG();
     const sx = nx * strada, sy = ny * strada;
     if (libero(lei.x + sx, lei.y)) lei.x += sx;
     else if (Math.abs(ny) < 0.3) lei.y += scivola(lei.x, lei.y, sx, 0, 0, 1, strada);
@@ -1393,7 +1404,7 @@ kbd {
     const x0 = lei.x, y0 = lei.y;
     cammina(dx, dy, dt);
     // le gambe vanno con la strada fatta: contro un muro si fermano
-    lei.tempo += Math.hypot(lei.x - x0, lei.y - y0) / scalaLei(lei.y) / velocita * 1000 * ritmo;
+    lei.tempo += Math.hypot(lei.x - x0, lei.y - y0) / scalaLei(lei.y) / (velocita * velPG()) * 1000 * ritmo;
     lei.corre = lei.tempo > 0;
     if (lei.corre) passo(VISTE[lei.verso]);
   }
@@ -3074,7 +3085,55 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       g.fillRect(px, py, w, 1);
     }
   }
+  // i personaggi da provare (Bru: "puoi mettere un pulsante con il quale cambio personaggio cosi provo anche gli altri
+  // due"): Veronica e Yhvina coi loro fogli (D.pg, costruisci.py PG) al posto di Lei: la corsa nel verso; ferma, il
+  // fotogramma del verso (Yhvina di fronte fluttua); ferma da un po', le sue pose, a caso, mai la stessa due volte
+  function velPG() { return PG === "lei" ? 1 : D.pg[PG].vel; }
+  function sceltaPosaPG(prima) {
+    const n = D.pg[PG].pose.length;
+    if (n < 2) return 0;
+    if (prima < 0) return Math.floor(Math.random() * n);
+    const k = Math.floor(Math.random() * (n - 1));
+    return k >= prima ? k + 1 : k;
+  }
+  function disegnaPG(g, x, y) {
+    const P = D.pg[PG];
+    let v, k;
+    if (lei.corre) { v = P.corsa[lei.verso]; k = Math.floor(lei.tempo / v.ms) % v.n; PGS.posa = -1; }
+    else {
+      const t = lei.quieta / 1000;
+      if (P.pose.length && t >= P.sosta) {
+        if (PGS.posa < 0) { PGS.posa = sceltaPosaPG(-1); PGS.da = P.sosta; }
+        let p = P.pose[PGS.posa];
+        while (t - PGS.da >= p.dur) { PGS.da += p.dur; PGS.posa = sceltaPosaPG(PGS.posa); p = P.pose[PGS.posa]; }
+        const f = fotogrammaPosa(p, (t - PGS.da) * 1000);
+        g.drawImage(IM.pezzi[p.file], f * p.fw, 0, p.fw, p.fh, x - p.px, y - p.py, p.fw, p.fh);
+        return;
+      }
+      PGS.posa = -1;
+      v = P.ferma[lei.verso] || P.ferma.giu;
+      k = v.n > 1 ? Math.floor(lei.quieta / v.ms) % v.n : v.k;
+    }
+    const im = IM.pezzi[v.file];
+    if (!v.specchio) { g.drawImage(im, k * v.fw, 0, v.fw, v.fh, x - v.px, y - v.py, v.fw, v.fh); return; }
+    g.save(); g.translate(x, y); g.scale(-1, 1);
+    g.drawImage(im, k * v.fw, 0, v.fw, v.fh, -v.px, -v.py, v.fw, v.fh);
+    g.restore();
+  }
+  function scegliPG(chi) {
+    if (!D.pg[chi] && chi !== "lei") return;
+    PG = chi; PGS.posa = -1; lei.quieta = 0; lei.speciale = null;
+    for (const p of chi === "lei" ? [] : D.pg[chi].pose) if (!p.cum) {
+      let s = 0; p.cum = p.seq.map(([, ms]) => (s += ms)); p.dur = s / 1000;
+    }
+    for (const b of document.querySelectorAll("[data-pg]")) b.setAttribute("aria-pressed", String(b.dataset.pg === chi));
+    if (Z) camminatori();
+  }
+  for (const b of document.querySelectorAll("[data-pg]")) {
+    b.addEventListener("click", () => { scegliPG(b.dataset.pg); b.blur(); campo.focus({ preventScroll: true }); });
+  }
   function disegnaLeiTutta(g, x, y) {
+    if (PG !== "lei") { disegnaPG(g, x, y); return; }
     const rz = rialzo();
     if (rz >= 0) {
       const a = D.ferme.rialzo;
@@ -4154,7 +4213,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (!QS.has("prova")) avviaApparizione();         // all'inizio Lei appare (nelle prove solo se chiesto)
     if (QS.has("prova")) {
       // per le prove: il tempo fermo (pausa) e che va avanti a passi esatti (avanti, in millisecondi)
-      window.provaErba = { ERBA, LUCI, FIORI, lei, erbaQui, inNuvola, pausa: (b) => { inPausa = b; },
+      window.provaErba = { ERBA, LUCI, FIORI, lei, erbaQui, inNuvola, pausa: (b) => { inPausa = b; }, pg: (c) => scegliPG(c),
         menu: Object.assign({ avanti: (ms) => { for (let i = Math.round(ms * 0.06); i > 0; i--) PAUSA.avanza(1 / 60); } }, PAUSA), camera: () => [camera[0], camera[1], sc],
         guarda: (q) => { guarda = q; },
         zona: () => Object.keys(D.zone).find((k) => D.zone[k] === Z), TRANS, entra: entraZona, PRATERIA,
