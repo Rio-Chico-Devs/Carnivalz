@@ -1,0 +1,39 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_corridoi.py: non toccare a mano. Dal disegno di Bru a 0,72.",
+ "nome": "La porta del corridoio",
+ "mappa": "casa_porta.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_porta_pezzi.json",
+ "passi": "casa_porta_passi.png",
+ "prato": "casa_porta_prato.png",
+ "fiori": "casa_porta_fiori.json",
+ "limiti": [
+  0,
+  0,
+  968,
+  544
+ ],
+ "partenza": [
+  484,
+  403
+ ],
+ "verso": [
+  -1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "stanze": [
+  {
+   "nome": "La porta del corridoio",
+   "rett": [
+    0,
+    0,
+    968,
+    544
+   ]
+  }
+ ]
+}

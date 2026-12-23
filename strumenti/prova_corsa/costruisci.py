@@ -208,7 +208,24 @@ COLLEGAMENTI = {
     # la grande casa (v175, casa_interni.py): dalla scala in cima al giardino si entra nell'atrio dalla sua porta in
     # basso; uscendo da quella porta si torna ai piedi della scala
     'casa_arrivo': [{'rett': [604, 142, 676, 160], 'zona': 'casa_atrio', 'entrata': [512, 598], 'verso': [0, -1]}],
-    'casa_atrio': [{'rett': [482, 628, 542, 640], 'zona': 'casa_arrivo', 'entrata': [640, 170], 'verso': [0, 1]}],
+    'casa_atrio': [{'rett': [482, 628, 542, 640], 'zona': 'casa_arrivo', 'entrata': [640, 170], 'verso': [0, 1]},
+                   # v182: a sinistra l'atrio e' aperto sul corridoio (Bru: "se vai verso sinistra trovi il corridoio
+                   # ... poi sempre piu verso sinistra la porta e infine l'angolo che poi porta alle macerie")
+                   {'rett': [0, 248, 16, 536], 'zona': 'casa_corridoio', 'entrata': [940, [248, 536, 264, 540]],
+                    'verso': [-1, 0]}],
+    # (le strisce d'uscita larghe 16 px: Lei va a passi di 9 e si ferma dove il passo dopo e' fuori)
+    'casa_corridoio': [{'rett': [952, 264, 968, 544], 'zona': 'casa_atrio', 'entrata': [28, [264, 540, 248, 536]],
+                        'verso': [1, 0]},
+                       {'rett': [0, 264, 16, 544], 'zona': 'casa_porta', 'entrata': [940, None], 'verso': [-1, 0]}],
+    'casa_porta': [{'rett': [952, 264, 968, 544], 'zona': 'casa_corridoio', 'entrata': [28, None], 'verso': [1, 0]},
+                   {'rett': [0, 264, 16, 544], 'zona': 'casa_angolo', 'entrata': [940, [264, 540, 264, 438]],
+                    'verso': [-1, 0]}],
+    'casa_angolo': [{'rett': [952, 264, 968, 441], 'zona': 'casa_porta', 'entrata': [28, [264, 438, 264, 540]],
+                     'verso': [1, 0]},
+                    {'rett': [233, 0, 468, 16], 'zona': 'casa_macerie', 'entrata': [[233, 468, 360, 590], 516],
+                     'verso': [0, -1]}],
+    'casa_macerie': [{'rett': [356, 528, 593, 544], 'zona': 'casa_angolo', 'entrata': [[356, 593, 236, 465], 28],
+                      'verso': [0, 1]}],
 }
 
 # chi cammina da solo (Bru, disegni 30 e 31: "possiamo provare questi frame di camminata su e giu' per yhvina?"):

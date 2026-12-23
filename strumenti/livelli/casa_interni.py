@@ -425,7 +425,8 @@ CORNICE = 14                      # la cornice in cima alla parete
 # pianerottolo e sulla rampa fra le ringhiere. Righe e colonne del pezzo: 'dietro' dove il pianerottolo tocca il muro
 # di fondo, 'davanti' il suo bordo, 'faccia' il fondo del suo spessore; 'alto' quanto sta sopra il pavimento (px sullo
 # schermo). Sotto il bordo, ai lati della rampa, il pianerottolo poggia su una parete a pannelli (la boiserie).
-SCALONE = {'pezzo': 'scalone_porta', 'x': 22, 'dietro': 92, 'davanti': 160, 'faccia': 173, 'alto': 100,
+# v182 (Bru: "togli le scale per adesso"): 'usa' False, lo scalone non c'e'; il resto resta pronto
+SCALONE = {'usa': False, 'pezzo': 'scalone_porta', 'x': 22, 'dietro': 92, 'davanti': 160, 'faccia': 173, 'alto': 100,
            'pianerottolo': (10, 100, 288, 158),
            'rampa': [(104, 152), (194, 152), (218, 378), (82, 378)],
            # i due pilastrini in cima alla rampa (riquadri nel pezzo): pezzi a parte col piede alla loro base, cosi'
@@ -436,10 +437,14 @@ SCALONE = {'pezzo': 'scalone_porta', 'x': 22, 'dietro': 92, 'davanti': 160, 'fac
 # avanziamo"): il camino sporge dal muro di 22 px, il ritratto 4 px sopra la sua cappa
 CAMINO = ('camino', 512, 22)
 RITRATTO = 'ritratto_famiglia'
-# sulla parete (nella mappa): nome, x del centro, y della cima (notte.py ci cerca le finestre)
-SUL_MURO = [('finestra_viola', 62, 30), ('finestra_viola', 690, 44), ('finestra_oro', 916, 44)]
+# A sinistra l'atrio e' aperto sul corridoio (v182, Bru: "se vai verso sinistra trovi il corridoio"): niente muro
+# di lato fino a questa riga, il pavimento e la parete di fondo continuano fino al bordo
+SINISTRA_APERTA = 540
+# sulla parete (nella mappa): nome, x del centro, y della cima (notte.py ci cerca le finestre); simmetriche sul camino
+SUL_MURO = [('finestra_oro', 108, 44), ('finestra_viola', 334, 44), ('finestra_viola', 690, 44),
+            ('finestra_oro', 916, 44)]
 # in piedi (pezzi): nome, x del piede, y del piede, (largo, fondo) dell'ostacolo ai piedi, specchiato
-IN_PIEDI = [('pendolo', 374, 246, (36, 8), False),
+IN_PIEDI = [('pendolo', 222, 246, (36, 8), False),
             ('vaso', 418, 292, (28, 10), False), ('vaso_2', 606, 292, (28, 10), False),
             ('armatura', 803, 304, (44, 14), False), ('armatura_rotta', 960, 318, (40, 14), False),
             ('baule', 74, 566, (50, 10), False), ('libri', 336, 470, (30, 10), False),
@@ -522,6 +527,13 @@ def atrio(el, prove=None):
             t = np.rot90(t, rng.integers(4))
             x, y = lato + i * P + 1, muro + j * P + 1
             M[y:y + L, x:x + L] = t[:max(0, min(L, H - y)), :max(0, min(L, W - x))]
+    # a sinistra, dove l'atrio e' aperto sul corridoio, una colonna di lastre in piu' (tagliata al bordo)
+    for j in range((H - muro) // P + 1):
+        q = polvere if rng.random() < 0.3 else pulite
+        t = np.rot90(q[rng.integers(len(q))], rng.integers(4))
+        y = muro + j * P + 1
+        x = lato - P + 1
+        M[y:y + L, 0:x + L] = t[:max(0, min(L, H - y)), -x:]
     # la passatoia dalla galleria dei ritratti alla porta: il suo tratto di mezzo (le estremita' sono sfrangiate), una
     # copia dritta e una capovolta (niente cuciture)
     p = _carica(el, 'passatoia')
@@ -577,17 +589,20 @@ def atrio(el, prove=None):
     sc = el[S_['pezzo']]
     sx0, sy0 = S_['x'], muro - S_['alto'] - S_['dietro']
     terra = muro + S_['davanti'] - S_['dietro']             # il pavimento sotto il bordo del pianerottolo
-    for x in range(sx0, sx0 + sc['w'], bois.shape[1]):
+    for x in (range(sx0, sx0 + sc['w'], bois.shape[1]) if S_['usa'] else []):
         y = terra
         while y > sy0 + S_['faccia']:
             y0 = max(sy0 + S_['faccia'], y - hb)
             M[y0:y, x:min(x + bois.shape[1], sx0 + sc['w'])] = bois[hb - (y - y0):, :min(bois.shape[1], sx0 + sc['w'] - x)]
             y -= hb
-    _metti(M, _carica(el, S_['pezzo']), sx0, sy0)
+    if S_['usa']:
+        _metti(M, _carica(el, S_['pezzo']), sx0, sy0)
     # i muri ai lati e quello davanti, visti dall'alto: il legno scuro col filo chiaro verso la stanza
     for x0, x1, filo in ((0, lato, lato - 2), (W - lato, W, W - lato)):
-        M[:, x0:x1] = scuro
-        M[:, filo:filo + 2] = medio
+        y0 = SINISTRA_APERTA if x0 == 0 else 0
+        M[y0:, x0:x1] = scuro
+        M[y0:, filo:filo + 2] = medio
+    M[SINISTRA_APERTA:SINISTRA_APERTA + 2, :lato] = medio      # il filo dove il muro di sinistra riprende
     p0, p1 = A['porta']
     M[H - lato:, :p0] = scuro; M[H - lato:, p1:] = scuro
     M[H - lato:H - lato + 2, :p0] = medio; M[H - lato:H - lato + 2, p1:] = medio
@@ -598,7 +613,7 @@ def atrio(el, prove=None):
     tutto = _carica(el, S_['pezzo'])
     os.makedirs(os.path.join(ART, CART, 'parti'), exist_ok=True)
     pilastrini = []
-    for lato_p, (x0, y0, x1, y1) in S_['pilastrini'].items():
+    for lato_p, (x0, y0, x1, y1) in (S_['pilastrini'].items() if S_['usa'] else []):
         f = CART + 'parti/%s_pilastrino_%s.png' % (S_['pezzo'], lato_p)
         Image.fromarray(tutto[y0:y1, x0:x1]).save(os.path.join(ART, f))
         pezzi.append([f, sx0 + (x0 + x1) // 2, sy0 + y1 - 1, (x1 - x0) // 2, y1 - y0 - 1])
@@ -617,19 +632,21 @@ def atrio(el, prove=None):
     # piedi delle cose
     ok = np.zeros((H, W), bool)
     ok[muro + 8:H - lato - 2, lato + 4:W - lato - 4] = True
+    ok[muro + 8:SINISTRA_APERTA - 4, :lato + 4] = True        # verso il corridoio
     ok[H - lato - 4:, p0 + 6:p1 - 6] = True
     # lo scalone: niente pavimento sotto il pianerottolo ne' accanto alla rampa (Lei non ci sta dietro), poi il
     # pianerottolo e la rampa
-    piena = np.zeros((H, W), bool)
-    piena[sy0:sy0 + sc['h'], sx0:sx0 + sc['w']] = _carica(el, S_['pezzo'])[..., 3] > 0
-    ok[:terra + 6, :sx0 + sc['w'] + 6] = False
-    vicino = ndimage.binary_dilation(piena, structure=np.ones((3, 3)), iterations=22)
-    ok[vicino & (np.arange(H)[:, None] < sy0 + sc['h'] + 4)] = False
-    x0p, y0p, x1p, y1p = S_['pianerottolo']
-    ok[sy0 + y0p:sy0 + y1p, sx0 + x0p:sx0 + x1p] = True
-    rampa = np.zeros((H, W), np.uint8)
-    cv2.fillPoly(rampa, [np.array([(sx0 + x, sy0 + y) for x, y in S_['rampa']], np.int32)], 1)
-    ok |= rampa.astype(bool) & (np.arange(H)[:, None] < H - lato - 2)
+    if S_['usa']:
+        piena = np.zeros((H, W), bool)
+        piena[sy0:sy0 + sc['h'], sx0:sx0 + sc['w']] = _carica(el, S_['pezzo'])[..., 3] > 0
+        ok[:terra + 6, :sx0 + sc['w'] + 6] = False
+        vicino = ndimage.binary_dilation(piena, structure=np.ones((3, 3)), iterations=22)
+        ok[vicino & (np.arange(H)[:, None] < sy0 + sc['h'] + 4)] = False
+        x0p, y0p, x1p, y1p = S_['pianerottolo']
+        ok[sy0 + y0p:sy0 + y1p, sx0 + x0p:sx0 + x1p] = True
+        rampa = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(rampa, [np.array([(sx0 + x, sy0 + y) for x, y in S_['rampa']], np.int32)], 1)
+        ok |= rampa.astype(bool) & (np.arange(H)[:, None] < H - lato - 2)
     for x0, y0, x1, y1 in pilastrini:
         ok[y0:y1, x0:x1] = False
     for x0, y0, x1, y1 in ostacoli:
@@ -650,8 +667,8 @@ def atrio(el, prove=None):
             'ingrandimento': 2, 'pezzi': A['nome'] + '_pezzi.json', 'passi': A['nome'] + '_passi.png',
             'prato': A['nome'] + '_prato.png', 'fiori': A['nome'] + '_fiori.json', 'limiti': [0, 0, W, H],
             'partenza': [512, 590], 'verso': [0, -1], 'nuvole': False, 'grotta': True,
-            'stanze': [{'nome': 'Lo scalone', 'rett': [sx0, sy0, sx0 + sc['w'], sy0 + sc['h'] + 8]},
-                       {'nome': 'Il camino', 'rett': [CAMINO[1] - 90, muro, CAMINO[1] + 90, muro + 70]},
+            'stanze': ([{'nome': 'Lo scalone', 'rett': [sx0, sy0, sx0 + sc['w'], sy0 + sc['h'] + 8]}] if S_['usa'] else []) +
+                      [{'nome': 'Il camino', 'rett': [CAMINO[1] - 90, muro, CAMINO[1] + 90, muro + 70]},
                        {'nome': "L'atrio della grande casa", 'rett': [0, 0, W, H]}]}
     with open(os.path.join(ART, A['nome'] + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)

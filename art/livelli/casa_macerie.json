@@ -1,0 +1,39 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_corridoi.py: non toccare a mano. Dal disegno di Bru a 0,72.",
+ "nome": "Le macerie",
+ "mappa": "casa_macerie.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_macerie_pezzi.json",
+ "passi": "casa_macerie_passi.png",
+ "prato": "casa_macerie_prato.png",
+ "fiori": "casa_macerie_fiori.json",
+ "limiti": [
+  0,
+  0,
+  968,
+  544
+ ],
+ "partenza": [
+  475,
+  461
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "stanze": [
+  {
+   "nome": "Le macerie",
+   "rett": [
+    0,
+    0,
+    968,
+    544
+   ]
+  }
+ ]
+}

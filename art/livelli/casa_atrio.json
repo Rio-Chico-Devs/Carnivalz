@@ -27,15 +27,6 @@
  "grotta": true,
  "stanze": [
   {
-   "nome": "Lo scalone",
-   "rett": [
-    22,
-    48,
-    320,
-    427
-   ]
-  },
-  {
    "nome": "Il camino",
    "rett": [
     422,

@@ -1,0 +1,39 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_corridoi.py: non toccare a mano. Dal disegno di Bru a 0,72.",
+ "nome": "Il corridoio della grande casa",
+ "mappa": "casa_corridoio.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_corridoio_pezzi.json",
+ "passi": "casa_corridoio_passi.png",
+ "prato": "casa_corridoio_prato.png",
+ "fiori": "casa_corridoio_fiori.json",
+ "limiti": [
+  0,
+  0,
+  968,
+  544
+ ],
+ "partenza": [
+  484,
+  403
+ ],
+ "verso": [
+  -1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "stanze": [
+  {
+   "nome": "Il corridoio della grande casa",
+   "rett": [
+    0,
+    0,
+    968,
+    544
+   ]
+  }
+ ]
+}

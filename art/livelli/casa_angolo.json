@@ -1,0 +1,39 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_corridoi.py: non toccare a mano. Dal disegno di Bru a 0,72.",
+ "nome": "L'angolo del corridoio",
+ "mappa": "casa_angolo.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_angolo_pezzi.json",
+ "passi": "casa_angolo_passi.png",
+ "prato": "casa_angolo_prato.png",
+ "fiori": "casa_angolo_fiori.json",
+ "limiti": [
+  0,
+  0,
+  968,
+  544
+ ],
+ "partenza": [
+  648,
+  360
+ ],
+ "verso": [
+  -1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "stanze": [
+  {
+   "nome": "L'angolo del corridoio",
+   "rett": [
+    0,
+    0,
+    968,
+    544
+   ]
+  }
+ ]
+}
