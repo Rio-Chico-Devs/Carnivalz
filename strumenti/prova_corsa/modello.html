@@ -2063,9 +2063,13 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const c = document.createElement("canvas");
       c.width = T; c.height = T;
       const x = c.getContext("2d"), im = x.createImageData(T, T), d = im.data;
+      const s0 = soglie[0], s2 = soglie[soglie.length - 1], amax = N.veli[N.veli.length - 1];
       for (let k = 0; k < T * T; k++) {
         let a = 0;
-        for (let i = 0; i < soglie.length; i++) if (val[k] >= soglie[i]) a = N.veli[i];
+        if (N.morbida) {                // la notte della grande casa: il velo sfuma, senza confini (Bru: li odia)
+          const u = Math.min(1, Math.max(0, (val[k] - s0) / (s2 - s0)));
+          a = amax * u * u * (3 - 2 * u);
+        } else for (let i = 0; i < soglie.length; i++) if (val[k] >= soglie[i]) a = N.veli[i];
         if (!a) continue;
         d[4 * k] = N.colore[0]; d[4 * k + 1] = N.colore[1]; d[4 * k + 2] = N.colore[2]; d[4 * k + 3] = Math.round(255 * a);
       }

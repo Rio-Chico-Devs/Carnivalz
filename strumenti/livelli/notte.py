@@ -4,12 +4,16 @@ Come se fosse notte con luce di luna piena").
 Uso: /usr/bin/python3 -I strumenti/livelli/notte.py [anteprima_dir]   (dalla mappa e dai pezzi del giardino, 2 s)
 
 Scrive art/livelli/casa_arrivo_notte.png: in alto, grande come la mappa, la luce della notte, che la pagina moltiplica
-sopra tutto (mappa, pezzi, Lei): il blu della luna piena, piu' chiaro in mezzo e sempre piu' scuro verso i bordi a
-cinque gradini (v169, Bru: "serve che ci sia piu' atmosfera misteriosa ai confini delle scene piu' buio mentre piu'
-chiaro verso il centro e dove ci sono le luci"); i vetri accesi del lampione e delle due lanterne di pietra
-bianchi (restano accesi), attorno la luce calda a gradini (per terra un'ellisse schiacciata, attorno al vetro un alone
-tondo). Sotto, una accanto all'altra, la stessa luce calda in piu' (il tremolio) del lampione e di ognuna delle due
-lanterne: la pagina la somma con 'lighter' a gradini, ognuna col suo tempo. I numeri in casa_arrivo_notte.json
+sopra tutto (mappa, pezzi, Lei): il blu della luna piena, piu' chiaro dove il prato e' aperto e sempre piu' scuro
+verso i bordi della scena (v169, Bru: "serve che ci sia piu' atmosfera misteriosa ai confini delle scene piu' buio
+mentre piu' chiaro verso il centro e dove ci sono le luci"). v170 (Bru: "hai questo grosso problema di far vedere i
+confini del cambio di tonalita', lo odio tienilo a mente, le forme ovali che crei sono terribili e non si adattano alla
+scena"): niente gradini e niente ovali, la luce sfuma senza confini e segue la scena: quanto e' aperto il prato
+calpestabile attorno (la maschera dei passi sfocata larga: piu' buio verso la terrazza, la cancellata, i lati e
+attorno a gazebo, mausoleo e alberi). I vetri accesi del lampione e delle due lanterne di pietra bianchi (restano
+accesi), attorno la luce calda che sfuma (per terra schiacciata, attorno al vetro tonda). Sotto, una accanto
+all'altra, la stessa luce calda in piu' (il tremolio) del lampione e di ognuna delle due lanterne: la pagina la somma
+con 'lighter', ognuna col suo tempo. I numeri in casa_arrivo_notte.json
 (costruisci.py li mette nella pagina; modello.html: `notte`).
 """
 import json
@@ -26,18 +30,19 @@ ZONA = 'casa_arrivo'
 NOTTE = np.array([0.43, 0.51, 0.74])           # la luce della luna: quanto resta di ogni canale (e il blu)
 ALZO = (9, 12, 22)                             # poi il buio alzato un poco (screen): le ombre blu, non nere
 CALDA = np.array([1.0, 0.86, 0.58])            # la luce dei lumi
-# la luce della scena: piu' chiara in mezzo al prato, a gradini sempre piu' scura verso i bordi (la distanza dal mezzo
-# e' una superellisse, p 2.5: i gradini seguono i bordi della scena; 1 a meta' dei lati)
-LUCE = {'centro': (640, 390), 'p': 2.5, 'soglie': (0.42, 0.62, 0.78, 0.92), 'forza': (1.16, 1.0, 0.82, 0.64, 0.48)}
-# i lumi accesi: il pezzo, (raggi per terra, pesi), (raggi dell'alone, pesi), quanto trema
+# la luce della scena: quanto e' aperto il prato attorno (la maschera dei passi sfocata, sigma px; fuori dalla mappa
+# niente prato), da 'f0' (buio, 'lo') a 'f1' (chiaro, 'hi') con una curva liscia: nessun confine
+LUCE = {'sigma': 85, 'f0': 0.12, 'f1': 0.82, 'lo': 0.42, 'hi': 1.18}
+# i lumi accesi: il pezzo, (raggio per terra, forza), (raggio dell'alone, forza), quanto trema; la luce sfuma come una
+# campana (a un raggio e' al 37%, a due quasi spenta)
 LUMI = {
-    'pezzi/casa/lampione_acceso.png': ((34, 64, 100), (0.85, 0.58, 0.3), (10, 22, 36), (0.9, 0.58, 0.28), 0.16),
-    'pezzi/casa/lanterna_pietra.png': ((20, 38, 60), (0.78, 0.5, 0.24), (8, 16, 26), (0.8, 0.5, 0.22), 0.22),
-    'pezzi/casa/lanterna_pietra_2.png': ((20, 38, 60), (0.78, 0.5, 0.24), (8, 16, 26), (0.8, 0.5, 0.22), 0.22),
+    'pezzi/casa/lampione_acceso.png': (80, 0.88, 22, 0.9, 0.16),
+    'pezzi/casa/lanterna_pietra.png': (50, 0.8, 14, 0.82, 0.22),
+    'pezzi/casa/lanterna_pietra_2.png': (50, 0.8, 14, 0.82, 0.22),
 }
 SCHIACCIA = 0.5                                # per terra le luci sono ellissi schiacciate (vista 3/4)
 NEBBIA = {'lato': 256, 'semi': [7171, 9393], 'ottave': [[3, 14, 0.55], [6, 28, 0.3], [12, 56, 0.15]],
-          'quanto': [0.5, 0.3, 0.14], 'veli': [0.06, 0.1, 0.15], 'colore': [176, 194, 218],
+          'quanto': [0.5, 0.3, 0.14], 'veli': [0.06, 0.1, 0.15], 'colore': [176, 194, 218], 'morbida': True,
           'vento': [[5.0, 0.3], [-3.5, 0.2]], 'da': (70, 96)}   # da: sopra la prima riga niente, fino alla seconda meta'
 
 
@@ -47,12 +52,17 @@ def vetro_di(p):
     return (p[..., 3] > 0) & (r >= 170) & (g >= 160) & ((r + g) / 2 - b >= 25)
 
 
-def gradini(dd, raggi, pesi):
-    """quanto e' accesa ogni distanza (in raggi interi): il peso del primo raggio che la contiene"""
-    w = np.zeros(dd.shape)
-    for r, p in sorted(zip(raggi, pesi), reverse=True):
-        w[dd <= r] = p
-    return w
+def campana(dd, raggio, forza):
+    """la luce di un lume alla distanza dd: sfuma senza confini"""
+    return forza * np.exp(-(dd / raggio) ** 2)
+
+
+def aperto(passi, sigma):
+    """quanto e' aperto il prato attorno a ogni punto (0-1): la maschera dei passi sfocata, fuori dalla mappa niente"""
+    from scipy.ndimage import gaussian_filter
+    m = int(3 * sigma)
+    p = np.pad(passi.astype(float), m)
+    return gaussian_filter(p, sigma)[m:-m, m:-m]
 
 
 def main():
@@ -61,12 +71,11 @@ def main():
     H, W = mappa.shape[:2]
     pezzi = json.load(open(os.path.join(ART, ZONA + '_pezzi.json')))['pezzi']
     yy, xx = np.mgrid[0:H, 0:W]
-    # la luce della scena a gradini: chiara in mezzo, scura ai bordi
-    cx, cy, P = LUCE['centro'][0], LUCE['centro'][1], LUCE['p']
-    e = ((np.abs(xx - cx) / (W / 2)) ** P + (np.abs(yy - cy) / (H / 2)) ** P) ** (1 / P)
-    livello = np.full((H, W), LUCE['forza'][-1])
-    for s_, f_ in sorted(zip(LUCE['soglie'], LUCE['forza']), reverse=True):
-        livello[e < s_] = f_
+    # la luce della scena: chiara dove il prato e' aperto, buia verso i bordi, senza confini
+    passi = np.asarray(Image.open(os.path.join(ART, ZONA + '_passi.png')).convert('RGBA'))[..., 3] > 127
+    F = aperto(passi, LUCE['sigma'])
+    t = np.clip((F - LUCE['f0']) / (LUCE['f1'] - LUCE['f0']), 0, 1)
+    livello = LUCE['lo'] + (LUCE['hi'] - LUCE['lo']) * t * t * (3 - 2 * t)
     base = NOTTE[None, None, :] * livello[..., None]
     peso = np.zeros((H, W))
     tremi = []                                     # la luce in piu' di ogni lume, per il tremolio
@@ -74,7 +83,7 @@ def main():
     lumi = []
     for p in pezzi:
         if p[0] not in LUMI: continue
-        terra_r, terra_p, alone_r, alone_p, trema = LUMI[p[0]]
+        terra_r, terra_f, alone_r, alone_f, trema = LUMI[p[0]]
         im = np.asarray(Image.open(os.path.join(ART, p[0])).convert('RGBA'))
         x0, y0 = p[1] - p[3], p[2] - p[4]
         v = vetro_di(im)
@@ -83,9 +92,10 @@ def main():
         vetri[np.clip(vy + y0, 0, H - 1), np.clip(vx + x0, 0, W - 1)] = True
         dt = np.hypot(xx - p[1], (yy - p[2]) / SCHIACCIA)          # per terra, dal piede
         da = np.hypot(xx - gx, yy - gy)                              # l'alone, dal vetro
-        w = np.maximum(gradini(dt, terra_r, terra_p), gradini(da, alone_r, alone_p))
+        w = np.maximum(campana(dt, terra_r, terra_f), campana(da, alone_r, alone_f))
+        w[w < 0.004] = 0                       # oltre, la luce del lume non cambia neanche un livello
         peso = np.maximum(peso, w)
-        R = max(terra_r[-1], alone_r[-1]) + 2
+        R = 2.4 * max(terra_r, alone_r)
         bx0, by0 = int(max(0, min(p[1] - R, gx - R))), int(max(0, min(p[2] - R * SCHIACCIA, gy - R)))
         bx1, by1 = int(min(W, max(p[1] + R, gx + R) + 1)), int(min(H, max(p[2] + R * SCHIACCIA, gy + R) + 1))
         tremi.append((p[0], trema, (bx0, by0, bx1, by1), w))
@@ -97,7 +107,7 @@ def main():
     # i tremolii: la luce calda in piu' (fino a 'trema' della distanza dal pieno), solo nel riquadro del lume
     pezzi_t, ws = [], 0
     for nome, trema, (bx0, by0, bx1, by1), w in tremi:
-        piu = (CALDA[None, None, :] - luce[by0:by1, bx0:bx1]) * (trema * (w[by0:by1, bx0:bx1] > 0))[..., None]
+        piu = (CALDA[None, None, :] - luce[by0:by1, bx0:bx1]) * (trema * w[by0:by1, bx0:bx1] / w.max())[..., None]
         piu[vetri[by0:by1, bx0:bx1]] = 0
         pezzi_t.append((nome, (bx0, by0), np.round(np.clip(piu, 0, 1) * 255).astype(np.uint8)))
         ws += bx1 - bx0
@@ -113,10 +123,15 @@ def main():
     Image.fromarray(tela).save(os.path.join(ART, ZONA + '_notte.png'), optimize=True)
     dati = {'_nota': 'Scritto da strumenti/livelli/notte.py: non toccare a mano.', 'file': ZONA + '_notte.png',
             'w': W, 'h': H, 'alzo': list(ALZO), 'lumi': voci, 'nebbia': NEBBIA,
-            'fuori': [int(v) for v in np.round(NOTTE * LUCE['forza'][-1] * 255)]}   # fuori dalla mappa
+            'fuori': [int(v) for v in np.round(NOTTE * LUCE['lo'] * 255)]}   # fuori dalla mappa
     with open(os.path.join(ART, ZONA + '_notte.json'), 'w') as f:
         json.dump(dati, f)
     print('notte', tela.shape, 'lumi', [(v['pezzo'].split('/')[-1], v['vetro']) for v in voci])
+    # nessun confine: fuori dai vetri, fra due pixel vicini la luce cambia al massimo di pochi livelli
+    L = alto.astype(int)
+    salti = np.maximum(np.abs(np.diff(L, axis=0)).max(2)[:, :] * ~(vetri[1:] | vetri[:-1]), 0).max(), \
+        (np.abs(np.diff(L, axis=1)).max(2) * ~(vetri[:, 1:] | vetri[:, :-1])).max()
+    print('salto massimo fra pixel vicini (righe, colonne):', salti)
     if prove:
         anteprima(alto.astype(float) / 255, prove)
 
