@@ -42,8 +42,9 @@ LUMI = {
 }
 SCHIACCIA = 0.5                                # per terra le luci sono ellissi schiacciate (vista 3/4)
 NEBBIA = {'lato': 256, 'semi': [7171, 9393], 'ottave': [[3, 14, 0.55], [6, 28, 0.3], [12, 56, 0.15]],
-          'quanto': [0.5, 0.3, 0.14], 'veli': [0.06, 0.1, 0.15], 'colore': [176, 194, 218], 'morbida': True,
-          'vento': [[5.0, 0.3], [-3.5, 0.2]], 'da': (70, 96)}   # da: sopra la prima riga niente, fino alla seconda meta'
+          'quanto': [0.5, 0.3, 0.14], 'veli': [0.07, 0.12, 0.19], 'colore': [176, 194, 218], 'morbida': True,
+          # v171 (Bru: "rendi leggermente piu' evidente l'animazione della nebbiolina"): piu' svelta e un poco piu' fitta
+          'vento': [[9.0, 0.6], [-6.5, 0.4]], 'da': (70, 96)}   # da: sopra la prima riga niente, fino alla seconda meta'
 
 
 def vetro_di(p):
