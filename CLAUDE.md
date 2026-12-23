@@ -45,14 +45,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v174).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v176).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
-  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 12.5 MB (the cap is 16 MiB): since v144 the
+  `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 12.9 MB (the cap is 16 MiB): since v144 the
   maps are embedded as lossless WebP (`uri_mappa` in costruisci.py, checked pixel-exact, cached in `OUT/mappe_webp/`).
 - Zones, in order:
   - comparsa: the landing;
@@ -91,8 +91,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     elementi e cominciamo a creare il livello della grande casa, prima la zona di atterraggio che ovviamente poi si
     deforma come per le pianure"): a third setting, its own Ambientazione button (`VAI.casa`, `appare`: Lei arrives
     at the zone's `partenza` and appears as at the start of the plains, flashes, twist, get-up). Zones: casa_arrivo
-    (the abandoned garden: the house's terrace with balustrades and the stairs up at the top, closed for now; the
-    gate in the bottom fence leads nowhere yet).
+    (the abandoned garden: the house's terrace with balustrades; walking up to the stairs at the top leads into
+    casa_atrio since v175; the gate in the bottom fence leads nowhere yet); casa_atrio (the entrance hall, v175, Bru's
+    interior sheets: its bottom door leads back to the foot of the garden stairs; the grand staircase at the back is
+    closed for now).
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
   - `entra(zona, x, y, dir)`, `zona()`, `lei`;
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
@@ -114,9 +116,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (DIR: frames at zoom 1 with the camera on each door).
 - `node teletrasporto.js PAGE [DIR]` turns the teleport room on and off from its cylinder: expect 7 `ok` and
   `errori []`.
-- The page must stay under about 536 embedded images (it has 534 since v168): above that the artifact tool warns
-  that people outside the organization can't open it. Pack new strips into an atlas (`atlante` in costruisci.py)
-  instead; the next zone must pack its maps or save images elsewhere first.
+- The artifact tool counts the distinct embedded images: above about 510 it warns that people outside the
+  organization can't open the page (v175 hit it at 513). Since v176 costruisci.py writes each duplicate data URI once
+  (the data are a JavaScript object: copies become `U[i]`) and packs every `pezzi/base/`, `pezzi/casa/` and Yhvina
+  piece into the pieces atlas (`atlantePezzi`, cut into canvases at load): 243 distinct images. Pack new strips into an
+  atlas too (`atlante_scaffali`).
 - Playwright and Chromium are preinstalled (`require('playwright')`). Never reinstall them.
 - Use `/usr/bin/python3`, which has numpy and Pillow.
 
@@ -443,6 +447,27 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   turns on (0.72 s); again: everything off, the whole timeline reversed; it stays as left. Test hooks `provaErba.tele()`,
   `provaErba.usa()`. The teleport strips reach the page as one shelf-packed atlas (`atlante_scaffali`), the doors' as
   another.
+- The big house inside (v175, Bru's sheets 53 (marble under the carpets), 54 (the four floors) and 55 (walls,
+  structures, furniture, props), not in the repo: "ecco i pavimenti, i tappeti e altri elementi per creare l'interno
+  della casa"): `/usr/bin/python3 -I strumenti/livelli/casa_interni.py MARMO PAVIMENTI ELEMENTI [preview_dir]` (50 s;
+  `--atrio [preview_dir]` redoes only the hall from the written pieces). The sheets are not at game scale: each element
+  (`ELEMENTI`: box, scale to Lei's measures, 1 m = 45 px, type) is cut off the sheet's blue-black (`FONDO`, from the
+  box border inward), area-scaled premultiplied, and all are traced together with base.ricalca (one palette; the parts
+  packed by height on a 1344x756 canvas, the background filled with their own nearest colours), then `rifinisci` peels
+  the bluish fringe: `pezzi/casa/interni/` and `elementi.json`. Walls as seamless parts: the damask cell (it repeats
+  every 26 px, half-drop), the two rails, the wainscot (3 panels), peel patches (`strappo_*`); floors as strips of
+  cells: `lastre` (the marble, 14 clean and 21 dusty), `caselle` (the checkerboard), `parquet` (16 X squares, some
+  broken), `lastricato`; `assi`, the runners and the rug corner as tiles. Not used yet: the bed, bookshelves, table,
+  armoire, chandeliers, doors, arches, floor holes, the teal wallpaper and the other floors (for the next rooms).
+  The hall `casa_atrio` (1024x640, composed: there is no drawing of the room): back wall (cornice, rail, damask with
+  peels, rail, wainscot, sometimes the peeled one), marble slabs at random, the runner from the staircase to the
+  bottom door (its middle part, straight and flipped), the wall pieces baked into the map (windows, paintings,
+  mirror), standing pieces (`IN_PIEDI`: staircase (closed), pillars, clock, fireplace, armours, vases, chest, books,
+  key pedestal, birdcage) with an obstacle at their feet; the side and front walls seen from above as dark wood
+  bands. Night: `notte.py --zona casa_atrio` (`ATRIO`: darker than the garden, the wall a little lighter so the
+  paintings read, the moon through the two windows falling on the floor in slanted shafts shaped by the windows and
+  blurred, the panes clear; no lamps and no mist: the page skips the mist when `nebbia` is null). Rerun notte.py
+  after casa_interni.py.
 - The big house (v161): `/usr/bin/python3 -I strumenti/livelli/casa.py SHEET [preview_dir]` (1.5 min;
   `--cache SHEET CACHE.npz`, then `--da-cache CACHE.npz [preview_dir]`, 25 s). The sheet is already at game scale
   (a statue on its plinth 130 px, a lamp post 150): base.ricalca at 1:1, then each element (`ELEMENTI`: seed points,
@@ -640,7 +665,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   hole piece, the meteor, the infirmary statue, shelves and console, cave tiles and 7 cave wall colours); v143 the ward (degenza) after the infirmary with
   Bru's split objects as reusable pieces; v144 the new corridors, the hall with the glass tube and the lower hall
   with the laser door (drawings 27-29), maps embedded as WebP; v145 Yhvina walks up and down the infirmary (sheets 30
-  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; v154 the 7 base doors that lead somewhere open as Lei comes (golden in two leaves on Bru's line, steel to the left); v155 Bru's second retouch of Yhvina's idle (collar, choker and gloves in all 24 frames); v156 their ear retouch in 17 of the 24 frames; v158 the teleport room starts off and the top-left computer turns it on (v157 was the same with too many embedded images); v159 (Bru changed their mind: "no anzi non va bene") the holographic star map rises from the back-left cylinder and turns everything on, pad, column and all six consoles; v160 (Bru didn't like the portal animation copied from their drawing) the portal redone in cyan energy (rings, waves, a beam with round top, rising rings and streaks); v161 the big house: the garden sheet's 57 elements as pieces and the landing garden where Lei appears with the twist; v162 Yhvina's side walk (Bru's 12 frames) going to and fro in the infirmary with her idle at the ends, and the garden without the purple tree, roots, topiaries and brambles, its pieces without the dark fringe and in the garden's light; v163 the side walk enlarged by 8/7 to her idle's size (Bru: "ingrandiscila tu"); v164 Yhvina's pose when she stays still a while (Bru's 16 frames) at both ends of her patrol; v165 an orange aura on that pose, like Lei's JoJo aura; v166 the teleport pad as a soft continuous flow of light (no flashes, streaks or rings); v167 the hall tube as a lift (doors open, Lei steps in, they close, fade, out of the other tube); v168 the teleport pad without its light column, the big house garden at night under a full moon; v169 the garden darker at the edges, brighter in the middle and round the lamps (stepped rings: hated); v170 the same light smooth and shaped by the open lawn, soft mist ("perfetto"); v171 the garden mist drifting faster and a little denser; v172 a smooth light cone with rising particles over the teleport pad; v173 a third willow instead of the garden's mausoleum, the cone's bottom on the disc's rim instead of a horizontal edge; v174 the teleport pad walkable from behind with its claws in front of or behind Lei, the hologram redrawn, the consoles never lit; no feedback yet. Waiting for Yhvina's two still-idle animations (hands to her face, holding an orange object): their GIFs reach us only as the first frame in JPG, asked for PNG strips or an editor upload. Veronica's movement frames: Bru draws them. Some refilled water in the
+  and 31); v146 her back hair in the front tones; v147 (Bru: "non rende come la protagonista") her walk rebuilt from the still, 12 frames and standing frames; v148 the corridor sections (drawings 32-35, connections approved); v149 the protagonist's room (drawing 36); v150 the room at Lei's scale (0.72, bed and bench 0.6 more); v151 Bru's editor edits (room: bench and keypad gone, bed shadow; pozze: the dark patch at the right edge painted grass, wading and water masks cleared there; Yhvina's 3 colours, walk too) and the room's top-left floor corner like the other; v152 Yhvina's idle (Bru's 24 frames) in the infirmary instead of the walk, and in the editor; v153 Bru's retouch of the 24 idle frames, and the editor's selection copies across frames and scales; v154 the 7 base doors that lead somewhere open as Lei comes (golden in two leaves on Bru's line, steel to the left); v155 Bru's second retouch of Yhvina's idle (collar, choker and gloves in all 24 frames); v156 their ear retouch in 17 of the 24 frames; v158 the teleport room starts off and the top-left computer turns it on (v157 was the same with too many embedded images); v159 (Bru changed their mind: "no anzi non va bene") the holographic star map rises from the back-left cylinder and turns everything on, pad, column and all six consoles; v160 (Bru didn't like the portal animation copied from their drawing) the portal redone in cyan energy (rings, waves, a beam with round top, rising rings and streaks); v161 the big house: the garden sheet's 57 elements as pieces and the landing garden where Lei appears with the twist; v162 Yhvina's side walk (Bru's 12 frames) going to and fro in the infirmary with her idle at the ends, and the garden without the purple tree, roots, topiaries and brambles, its pieces without the dark fringe and in the garden's light; v163 the side walk enlarged by 8/7 to her idle's size (Bru: "ingrandiscila tu"); v164 Yhvina's pose when she stays still a while (Bru's 16 frames) at both ends of her patrol; v165 an orange aura on that pose, like Lei's JoJo aura; v166 the teleport pad as a soft continuous flow of light (no flashes, streaks or rings); v167 the hall tube as a lift (doors open, Lei steps in, they close, fade, out of the other tube); v168 the teleport pad without its light column, the big house garden at night under a full moon; v169 the garden darker at the edges, brighter in the middle and round the lamps (stepped rings: hated); v170 the same light smooth and shaped by the open lawn, soft mist ("perfetto"); v171 the garden mist drifting faster and a little denser; v172 a smooth light cone with rising particles over the teleport pad; v173 a third willow instead of the garden's mausoleum, the cone's bottom on the disc's rim instead of a horizontal edge; v174 the teleport pad walkable from behind with its claws in front of or behind Lei, the hologram redrawn, the consoles never lit; v175 the interior sheets as pieces and floors at Lei's scale and the entrance hall, entered from the garden stairs; v176 the same with the base pieces in the atlas (v175 had too many images for people outside the organization); no feedback yet. Waiting for Yhvina's two still-idle animations (hands to her face, holding an orange object): their GIFs reach us only as the first frame in JPG, asked for PNG strips or an editor upload. Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

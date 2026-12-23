@@ -1,0 +1,595 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_interni.py: non toccare a mano.",
+ "elementi": {
+  "scalone": {
+   "file": "pezzi/casa/interni/scalone.png",
+   "w": 211,
+   "h": 186,
+   "piede": [
+    105,
+    185
+   ],
+   "tipo": "in_piedi"
+  },
+  "scala_lato": {
+   "file": "pezzi/casa/interni/scala_lato.png",
+   "w": 99,
+   "h": 91,
+   "piede": [
+    49,
+    90
+   ],
+   "tipo": "in_piedi"
+  },
+  "scala_lato_2": {
+   "file": "pezzi/casa/interni/scala_lato_2.png",
+   "w": 102,
+   "h": 89,
+   "piede": [
+    51,
+    88
+   ],
+   "tipo": "in_piedi"
+  },
+  "camino": {
+   "file": "pezzi/casa/interni/camino.png",
+   "w": 139,
+   "h": 135,
+   "piede": [
+    69,
+    134
+   ],
+   "tipo": "in_piedi"
+  },
+  "pendolo": {
+   "file": "pezzi/casa/interni/pendolo.png",
+   "w": 33,
+   "h": 97,
+   "piede": [
+    16,
+    96
+   ],
+   "tipo": "in_piedi"
+  },
+  "colonna": {
+   "file": "pezzi/casa/interni/colonna.png",
+   "w": 36,
+   "h": 155,
+   "piede": [
+    18,
+    154
+   ],
+   "tipo": "in_piedi"
+  },
+  "colonna_2": {
+   "file": "pezzi/casa/interni/colonna_2.png",
+   "w": 37,
+   "h": 154,
+   "piede": [
+    18,
+    153
+   ],
+   "tipo": "in_piedi"
+  },
+  "arco": {
+   "file": "pezzi/casa/interni/arco.png",
+   "w": 121,
+   "h": 156,
+   "piede": [
+    60,
+    155
+   ],
+   "tipo": "in_piedi"
+  },
+  "buco_legno": {
+   "file": "pezzi/casa/interni/buco_legno.png",
+   "w": 93,
+   "h": 44,
+   "piede": [
+    46,
+    43
+   ],
+   "tipo": "in_piedi"
+  },
+  "buco_pietra": {
+   "file": "pezzi/casa/interni/buco_pietra.png",
+   "w": 93,
+   "h": 44,
+   "piede": [
+    46,
+    43
+   ],
+   "tipo": "in_piedi"
+  },
+  "letto": {
+   "file": "pezzi/casa/interni/letto.png",
+   "w": 74,
+   "h": 104,
+   "piede": [
+    37,
+    103
+   ],
+   "tipo": "in_piedi"
+  },
+  "libreria": {
+   "file": "pezzi/casa/interni/libreria.png",
+   "w": 56,
+   "h": 88,
+   "piede": [
+    28,
+    87
+   ],
+   "tipo": "in_piedi"
+  },
+  "libreria_2": {
+   "file": "pezzi/casa/interni/libreria_2.png",
+   "w": 56,
+   "h": 88,
+   "piede": [
+    28,
+    87
+   ],
+   "tipo": "in_piedi"
+  },
+  "tavola": {
+   "file": "pezzi/casa/interni/tavola.png",
+   "w": 117,
+   "h": 86,
+   "piede": [
+    58,
+    85
+   ],
+   "tipo": "in_piedi"
+  },
+  "libreria_vecchia": {
+   "file": "pezzi/casa/interni/libreria_vecchia.png",
+   "w": 63,
+   "h": 97,
+   "piede": [
+    31,
+    96
+   ],
+   "tipo": "in_piedi"
+  },
+  "armadio": {
+   "file": "pezzi/casa/interni/armadio.png",
+   "w": 69,
+   "h": 81,
+   "piede": [
+    34,
+    80
+   ],
+   "tipo": "in_piedi"
+  },
+  "baule": {
+   "file": "pezzi/casa/interni/baule.png",
+   "w": 49,
+   "h": 37,
+   "piede": [
+    24,
+    36
+   ],
+   "tipo": "in_piedi"
+  },
+  "armatura_rotta": {
+   "file": "pezzi/casa/interni/armatura_rotta.png",
+   "w": 66,
+   "h": 69,
+   "piede": [
+    33,
+    68
+   ],
+   "tipo": "in_piedi"
+  },
+  "armatura": {
+   "file": "pezzi/casa/interni/armatura.png",
+   "w": 77,
+   "h": 81,
+   "piede": [
+    38,
+    80
+   ],
+   "tipo": "in_piedi"
+  },
+  "vaso": {
+   "file": "pezzi/casa/interni/vaso.png",
+   "w": 34,
+   "h": 45,
+   "piede": [
+    17,
+    44
+   ],
+   "tipo": "in_piedi"
+  },
+  "vaso_2": {
+   "file": "pezzi/casa/interni/vaso_2.png",
+   "w": 26,
+   "h": 46,
+   "piede": [
+    13,
+    45
+   ],
+   "tipo": "in_piedi"
+  },
+  "candelabro": {
+   "file": "pezzi/casa/interni/candelabro.png",
+   "w": 24,
+   "h": 38,
+   "piede": [
+    12,
+    37
+   ],
+   "tipo": "in_piedi"
+  },
+  "gabbia": {
+   "file": "pezzi/casa/interni/gabbia.png",
+   "w": 25,
+   "h": 42,
+   "piede": [
+    12,
+    41
+   ],
+   "tipo": "in_piedi"
+  },
+  "libri": {
+   "file": "pezzi/casa/interni/libri.png",
+   "w": 28,
+   "h": 28,
+   "piede": [
+    14,
+    27
+   ],
+   "tipo": "in_piedi"
+  },
+  "piedistallo_chiave": {
+   "file": "pezzi/casa/interni/piedistallo_chiave.png",
+   "w": 37,
+   "h": 57,
+   "piede": [
+    18,
+    56
+   ],
+   "tipo": "in_piedi"
+  },
+  "lampadario": {
+   "file": "pezzi/casa/interni/lampadario.png",
+   "w": 47,
+   "h": 61,
+   "piede": [
+    23,
+    60
+   ],
+   "tipo": "in_piedi"
+  },
+  "lampadario_2": {
+   "file": "pezzi/casa/interni/lampadario_2.png",
+   "w": 38,
+   "h": 52,
+   "piede": [
+    19,
+    51
+   ],
+   "tipo": "in_piedi"
+  },
+  "quadro_vecchia": {
+   "file": "pezzi/casa/interni/quadro_vecchia.png",
+   "w": 40,
+   "h": 49,
+   "piede": [
+    20,
+    48
+   ],
+   "tipo": "parete"
+  },
+  "quadro_famiglia": {
+   "file": "pezzi/casa/interni/quadro_famiglia.png",
+   "w": 65,
+   "h": 49,
+   "piede": [
+    32,
+    48
+   ],
+   "tipo": "parete"
+  },
+  "quadro_uomo": {
+   "file": "pezzi/casa/interni/quadro_uomo.png",
+   "w": 40,
+   "h": 48,
+   "piede": [
+    20,
+    47
+   ],
+   "tipo": "parete"
+  },
+  "quadro_ragazza": {
+   "file": "pezzi/casa/interni/quadro_ragazza.png",
+   "w": 40,
+   "h": 49,
+   "piede": [
+    20,
+    48
+   ],
+   "tipo": "parete"
+  },
+  "specchio": {
+   "file": "pezzi/casa/interni/specchio.png",
+   "w": 41,
+   "h": 66,
+   "piede": [
+    20,
+    65
+   ],
+   "tipo": "parete"
+  },
+  "finestra_viola": {
+   "file": "pezzi/casa/interni/finestra_viola.png",
+   "w": 70,
+   "h": 100,
+   "piede": [
+    35,
+    99
+   ],
+   "tipo": "parete"
+  },
+  "finestra_oro": {
+   "file": "pezzi/casa/interni/finestra_oro.png",
+   "w": 78,
+   "h": 101,
+   "piede": [
+    39,
+    100
+   ],
+   "tipo": "parete"
+  },
+  "finestra_arco": {
+   "file": "pezzi/casa/interni/finestra_arco.png",
+   "w": 53,
+   "h": 86,
+   "piede": [
+    26,
+    85
+   ],
+   "tipo": "parete"
+  },
+  "porta_arco": {
+   "file": "pezzi/casa/interni/porta_arco.png",
+   "w": 60,
+   "h": 98,
+   "piede": [
+    30,
+    97
+   ],
+   "tipo": "parete"
+  },
+  "arco_pietra": {
+   "file": "pezzi/casa/interni/arco_pietra.png",
+   "w": 81,
+   "h": 114,
+   "piede": [
+    40,
+    113
+   ],
+   "tipo": "parete"
+  },
+  "arco_pietra_2": {
+   "file": "pezzi/casa/interni/arco_pietra_2.png",
+   "w": 85,
+   "h": 114,
+   "piede": [
+    42,
+    113
+   ],
+   "tipo": "parete"
+  },
+  "porta_doppia": {
+   "file": "pezzi/casa/interni/porta_doppia.png",
+   "w": 75,
+   "h": 92,
+   "piede": [
+    37,
+    91
+   ],
+   "tipo": "parete"
+  },
+  "porta_ragnatele": {
+   "file": "pezzi/casa/interni/porta_ragnatele.png",
+   "w": 78,
+   "h": 98,
+   "piede": [
+    39,
+    97
+   ],
+   "tipo": "parete"
+  },
+  "carta_viola": {
+   "file": "pezzi/casa/interni/carta_viola.png",
+   "w": 75,
+   "h": 53,
+   "piede": [
+    37,
+    52
+   ],
+   "tipo": "parete"
+  },
+  "carta_verde": {
+   "file": "pezzi/casa/interni/carta_verde.png",
+   "w": 75,
+   "h": 53,
+   "piede": [
+    37,
+    52
+   ],
+   "tipo": "parete"
+  },
+  "carta_cella": {
+   "file": "pezzi/casa/interni/carta_cella.png",
+   "w": 16,
+   "h": 16,
+   "piede": [
+    8,
+    15
+   ],
+   "tipo": "parete"
+  },
+  "carta_cella_verde": {
+   "file": "pezzi/casa/interni/carta_cella_verde.png",
+   "w": 16,
+   "h": 16,
+   "piede": [
+    8,
+    15
+   ],
+   "tipo": "parete"
+  },
+  "listello_alto": {
+   "file": "pezzi/casa/interni/listello_alto.png",
+   "w": 25,
+   "h": 7,
+   "piede": [
+    12,
+    6
+   ],
+   "tipo": "parete"
+  },
+  "listello": {
+   "file": "pezzi/casa/interni/listello.png",
+   "w": 25,
+   "h": 7,
+   "piede": [
+    12,
+    6
+   ],
+   "tipo": "parete"
+  },
+  "boiserie_viola": {
+   "file": "pezzi/casa/interni/boiserie_viola.png",
+   "w": 80,
+   "h": 65,
+   "piede": [
+    40,
+    64
+   ],
+   "tipo": "parete"
+  },
+  "boiserie": {
+   "file": "pezzi/casa/interni/boiserie.png",
+   "w": 79,
+   "h": 65,
+   "piede": [
+    39,
+    64
+   ],
+   "tipo": "parete"
+  },
+  "assi": {
+   "file": "pezzi/casa/interni/assi.png",
+   "w": 155,
+   "h": 131,
+   "piede": [
+    77,
+    130
+   ],
+   "tipo": "pavimento"
+  },
+  "passatoia": {
+   "file": "pezzi/casa/interni/passatoia.png",
+   "w": 74,
+   "h": 200,
+   "piede": [
+    37,
+    199
+   ],
+   "tipo": "tappeto"
+  },
+  "passatoia_2": {
+   "file": "pezzi/casa/interni/passatoia_2.png",
+   "w": 61,
+   "h": 200,
+   "piede": [
+    30,
+    199
+   ],
+   "tipo": "tappeto"
+  },
+  "passatoia_orizzontale": {
+   "file": "pezzi/casa/interni/passatoia_orizzontale.png",
+   "w": 306,
+   "h": 60,
+   "piede": [
+    153,
+    59
+   ],
+   "tipo": "tappeto"
+  },
+  "tappeto_angolo": {
+   "file": "pezzi/casa/interni/tappeto_angolo.png",
+   "w": 306,
+   "h": 123,
+   "piede": [
+    153,
+    122
+   ],
+   "tipo": "tappeto"
+  },
+  "strappo_0": {
+   "file": "pezzi/casa/interni/strappo_0.png",
+   "w": 12,
+   "h": 13,
+   "piede": [
+    6,
+    12
+   ],
+   "tipo": "parete"
+  },
+  "strappo_1": {
+   "file": "pezzi/casa/interni/strappo_1.png",
+   "w": 41,
+   "h": 46,
+   "piede": [
+    20,
+    45
+   ],
+   "tipo": "parete"
+  },
+  "strappo_2": {
+   "file": "pezzi/casa/interni/strappo_2.png",
+   "w": 15,
+   "h": 23,
+   "piede": [
+    7,
+    22
+   ],
+   "tipo": "parete"
+  },
+  "caselle": {
+   "file": "pezzi/casa/interni/caselle.png",
+   "lato": 30,
+   "bianche": 42,
+   "nere": 42,
+   "passo": 32,
+   "tipo": "pavimento"
+  },
+  "lastre": {
+   "file": "pezzi/casa/interni/lastre.png",
+   "lato": 38,
+   "n": 35,
+   "pulite": 14,
+   "passo": 40,
+   "tipo": "pavimento"
+  },
+  "parquet": {
+   "file": "pezzi/casa/interni/parquet.png",
+   "lato": 36,
+   "n": 16,
+   "passo": 36,
+   "tipo": "pavimento"
+  },
+  "lastricato": {
+   "file": "pezzi/casa/interni/lastricato.png",
+   "lato": 38,
+   "n": 21,
+   "passo": 40,
+   "tipo": "pavimento"
+  }
+ }
+}

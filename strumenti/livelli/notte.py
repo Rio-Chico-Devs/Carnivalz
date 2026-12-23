@@ -1,7 +1,7 @@
 """La grande casa di notte, fuori (Bru: "puoi mettere un effetto tetro nella parte esterna alla casa nella grande casa?
 Come se fosse notte con luce di luna piena").
 
-Uso: /usr/bin/python3 -I strumenti/livelli/notte.py [anteprima_dir]   (dalla mappa e dai pezzi del giardino, 2 s)
+Uso: /usr/bin/python3 -I strumenti/livelli/notte.py [--zona casa_atrio] [anteprima_dir]   (dalla mappa e dai pezzi, 2 s)
 
 Scrive art/livelli/casa_arrivo_notte.png: in alto, grande come la mappa, la luce della notte, che la pagina moltiplica
 sopra tutto (mappa, pezzi, Lei): il blu della luna piena, piu' chiaro dove il prato e' aperto e sempre piu' scuro
@@ -66,8 +66,85 @@ def aperto(passi, sigma):
     return gaussian_filter(p, sigma)[m:-m, m:-m]
 
 
+# l'atrio della grande casa (v175, casa_interni.py): dentro, piu' buio; la luna entra dalle due finestre sulla parete
+# di fondo: i vetri restano chiari e per terra davanti a ognuna cade una macchia di luce fredda, inclinata (la luna e'
+# a sinistra), che sfuma senza bordi (sfocata, presa dalla forma della finestra, non un'ellisse); niente lumi, niente
+# nebbia
+ATRIO = {'luce': {'sigma': 70, 'f0': 0.12, 'f1': 0.85, 'lo': 0.26, 'hi': 0.56}, 'parete': 0.40,
+         'finestre': ['pezzi/casa/interni/finestra_viola.png', 'pezzi/casa/interni/finestra_oro.png'],
+         'luna': [0.80, 0.88, 1.0], 'lungo': 300, 'pende': 0.36, 'forza': 0.9, 'sfuma': 12}
+
+
+def vetri_finestra(p):
+    """i vetri di una finestra: i grigio-azzurri chiari dentro il telaio"""
+    r, g, b = (p[..., i].astype(int) for i in range(3))
+    return (p[..., 3] > 0) & (b >= r) & (b > 90) & (g > 80)
+
+
+def notte_atrio(zona, prove):
+    from scipy.ndimage import gaussian_filter
+    sys.path.insert(0, QUI)
+    import casa_interni as ci
+    C = ATRIO
+    mappa = np.asarray(Image.open(os.path.join(ART, zona + '.png')).convert('RGB'))
+    H, W = mappa.shape[:2]
+    passi = np.asarray(Image.open(os.path.join(ART, zona + '_passi.png')).convert('RGBA'))[..., 3] > 127
+    F = aperto(passi, C['luce']['sigma'])
+    t = np.clip((F - C['luce']['f0']) / (C['luce']['f1'] - C['luce']['f0']), 0, 1)
+    livello = C['luce']['lo'] + (C['luce']['hi'] - C['luce']['lo']) * t * t * (3 - 2 * t)
+    muro = ci.ATRIO['muro']
+    # la parete di fondo un poco piu' chiara del buio dei bordi (i quadri si leggono), raccordata col pavimento
+    su = np.clip((muro + 40 - np.arange(H)) / 80.0, 0, 1)[:, None]
+    su = su * su * (3 - 2 * su)
+    livello = np.maximum(livello, C['parete'] * su)
+    base = NOTTE[None, None, :] * livello[..., None]
+    luna = np.zeros((H, W))
+    vetri = np.zeros((H, W), bool)
+    yy, xx = np.mgrid[0:H, 0:W]
+    for nome, x, y in ci.SUL_MURO:
+        f = 'pezzi/casa/interni/%s.png' % nome
+        if f not in C['finestre']:
+            continue
+        im = np.asarray(Image.open(os.path.join(ART, f)).convert('RGBA'))
+        x0 = x - im.shape[1] // 2
+        v = vetri_finestra(im)
+        vy, vx = np.nonzero(v)
+        vetri[vy + y, vx + x0] = True
+        gx0, gx1 = x0 + vx.min(), x0 + vx.max()
+        # per terra: la finestra proiettata (inclinata a destra con la profondita'), piu' debole lontano dal muro
+        d = yy - muro
+        dentro = (d >= 0) & (d < C['lungo']) & (xx >= gx0 + C['pende'] * d) & (xx <= gx1 + C['pende'] * d)
+        m = np.where(dentro, (1 - np.clip(d / C['lungo'], 0, 1)) ** 1.5, 0.0)
+        luna = np.maximum(luna, gaussian_filter(m, C['sfuma']))
+        alone = np.zeros((H, W)); alone[vy + y, vx + x0] = 1
+        luna = np.maximum(luna, 0.7 * gaussian_filter(alone, 16) / max(1e-6, gaussian_filter(alone, 16).max()))
+    luna = np.clip(luna * C['forza'] / max(1e-6, luna.max()) * 1.0, 0, 1)
+    LUNA = np.array(C['luna'])
+    luce = base + (LUNA[None, None, :] - base) * luna[..., None]
+    luce[vetri] = 1.0
+    alto = np.round(np.clip(luce, 0, 1) * 255).astype(np.uint8)
+    Image.fromarray(alto).save(os.path.join(ART, zona + '_notte.png'), optimize=True)
+    dati = {'_nota': 'Scritto da strumenti/livelli/notte.py: non toccare a mano.', 'file': zona + '_notte.png',
+            'w': W, 'h': H, 'alzo': list(ALZO), 'lumi': [], 'nebbia': None,
+            'fuori': [int(v) for v in np.round(NOTTE * C['luce']['lo'] * 255)]}
+    with open(os.path.join(ART, zona + '_notte.json'), 'w') as f:
+        json.dump(dati, f)
+    L = alto.astype(int)
+    salti = (np.abs(np.diff(L, axis=0)).max(2) * ~(vetri[1:] | vetri[:-1])).max(), \
+        (np.abs(np.diff(L, axis=1)).max(2) * ~(vetri[:, 1:] | vetri[:, :-1])).max()
+    print('notte', zona, alto.shape, 'salto massimo fra pixel vicini (righe, colonne):', salti)
+    if prove:
+        anteprima(alto.astype(float) / 255, prove, zona)
+
+
 def main():
-    prove = sys.argv[1] if len(sys.argv) > 1 else None
+    args = sys.argv[1:]
+    zona = ZONA
+    if args[:1] == ['--zona']:
+        zona, args = args[1], args[2:]
+    prove = args[0] if args else None
+    if zona != ZONA:
+        return notte_atrio(zona, prove)
     mappa = np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB'))
     H, W = mappa.shape[:2]
     pezzi = json.load(open(os.path.join(ART, ZONA + '_pezzi.json')))['pezzi']
@@ -137,11 +214,11 @@ def main():
         anteprima(alto.astype(float) / 255, prove)
 
 
-def anteprima(luce, out):
+def anteprima(luce, out, zona=ZONA):
     """la scena (mappa e pezzi, come scena.py) col giorno a sinistra e la notte a destra"""
     os.makedirs(out, exist_ok=True)
-    m = Image.open(os.path.join(ART, ZONA + '.png')).convert('RGBA')
-    pezzi = json.load(open(os.path.join(ART, ZONA + '_pezzi.json')))['pezzi']
+    m = Image.open(os.path.join(ART, zona + '.png')).convert('RGBA')
+    pezzi = json.load(open(os.path.join(ART, zona + '_pezzi.json')))['pezzi']
     for p in sorted(pezzi, key=lambda q: q[2]):
         im = Image.open(os.path.join(ART, p[0])).convert('RGBA')
         m.alpha_composite(im, (p[1] - p[3], p[2] - p[4]))

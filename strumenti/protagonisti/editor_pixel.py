@@ -63,7 +63,8 @@ LEI_FOGLI = [
 ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 'pozze', 'pianura', 'salita', 'cima',
         'palude_ingresso', 'palude_rane', 'palude_tartaruga', 'valle', 'arena', 'base_corridoio', 'base_proiezione',
         'base_combattimento', 'base_infermeria', 'base_degenza', 'base_corridoi', 'base_hall', 'base_sotto',
-        'base_ala_destra', 'base_svolta', 'base_porta_rossa', 'base_ala_sinistra', 'base_stanza', 'casa_arrivo']
+        'base_ala_destra', 'base_svolta', 'base_porta_rossa', 'base_ala_sinistra', 'base_stanza', 'casa_arrivo',
+        'casa_atrio']
 TESSERA = 64                                           # le scene si salvano a tessere
 EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: restano fuori
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',
@@ -201,6 +202,10 @@ def catalogo():
     # gli elementi della grande casa (casa.py, dal foglio di Bru) che il giardino dell'arrivo non usa ancora
     casa = sorted(set('pezzi/casa/' + n for n in os.listdir(os.path.join(LIV, 'pezzi', 'casa')) if n.endswith('.png'))
                   - fermi - set(animati))
+    # e quelli dell'interno (casa_interni.py, dai fogli 53-55): i pezzi, le tessere delle pareti, le lastre e le caselle
+    # (le copie specchiate no: si rifanno dai pezzi)
+    casa += sorted(set('pezzi/casa/interni/' + n for n in os.listdir(os.path.join(LIV, 'pezzi', 'casa', 'interni'))
+                       if n.endswith('.png') and not n.endswith('_specchio.png')) - fermi - set(animati))
     for f in casa:
         usi[f] = ['la grande casa: da usare nelle prossime zone']
     liberi += casa

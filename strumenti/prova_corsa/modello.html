@@ -3310,19 +3310,21 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     // prima la nebbiolina (i veli della palude, piu' freddi; niente sulla terrazza, a meta' sul suo bordo): poi la luce
     // della notte la scurisce come tutto il resto, quindi ai bordi si perde nel buio e sotto i lumi si scalda (v169)
     const B = N.nebbia, m = NOTTE_C.ng;
-    if (!NOTTE_C.veli) NOTTE_C.veli = veli(B);
-    m.imageSmoothingEnabled = false;
-    m.globalCompositeOperation = "source-over"; m.globalAlpha = 1;
-    m.clearRect(0, 0, gw, gh);
-    nebbiolina(m, cx, cy, B, NOTTE_C.veli);
-    m.globalCompositeOperation = "destination-out";
-    m.fillStyle = "#000";
-    m.fillRect(0, 0, gw, LY0 + B.da[0] - cy);
-    m.globalAlpha = 0.5;
-    m.fillRect(0, LY0 + B.da[0] - cy, gw, B.da[1] - B.da[0]);
-    m.globalAlpha = 1;
-    m.globalCompositeOperation = "source-over";
-    g.drawImage(NOTTE_C.n, 0, 0);
+    if (B) {                                // dentro la casa (l'atrio) niente nebbia
+      if (!B._veli) B._veli = veli(B);
+      m.imageSmoothingEnabled = false;
+      m.globalCompositeOperation = "source-over"; m.globalAlpha = 1;
+      m.clearRect(0, 0, gw, gh);
+      nebbiolina(m, cx, cy, B, B._veli);
+      m.globalCompositeOperation = "destination-out";
+      m.fillStyle = "#000";
+      m.fillRect(0, 0, gw, LY0 + B.da[0] - cy);
+      m.globalAlpha = 0.5;
+      m.fillRect(0, LY0 + B.da[0] - cy, gw, B.da[1] - B.da[0]);
+      m.globalAlpha = 1;
+      m.globalCompositeOperation = "source-over";
+      g.drawImage(NOTTE_C.n, 0, 0);
+    }
     // la luce della notte, moltiplicata sopra tutto: chiara in mezzo, buia ai bordi, calda attorno ai lumi
     const q = NOTTE_C.g, t = OROLOGIO;
     q.imageSmoothingEnabled = false;

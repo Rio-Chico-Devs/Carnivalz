@@ -1,0 +1,48 @@
+{
+ "_nota": "L'atrio della grande casa, fatto da strumenti/livelli/casa_interni.py coi pezzi dei fogli di Bru: dalla scala del giardino si entra dalla porta in basso.",
+ "nome": "L'atrio della grande casa",
+ "mappa": "casa_atrio.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_atrio_pezzi.json",
+ "passi": "casa_atrio_passi.png",
+ "prato": "casa_atrio_prato.png",
+ "fiori": "casa_atrio_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  590
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "stanze": [
+  {
+   "nome": "Lo scalone",
+   "rett": [
+    380,
+    100,
+    644,
+    350
+   ]
+  },
+  {
+   "nome": "L'atrio della grande casa",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

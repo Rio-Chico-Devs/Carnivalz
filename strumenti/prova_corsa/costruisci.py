@@ -8,6 +8,8 @@ uso: costruisci.py modello.html uscita.html cartella_acqua [zona ...]     (zone:
      guida, pasto)
 """
 import base64
+import re
+import collections
 import hashlib
 import html
 import io
@@ -203,6 +205,10 @@ COLLEGAMENTI = {
                             'verso': [0, 1]}],
     # la caverna segreta (strumenti/livelli/caverna.py): dalla bocca in fondo si torna sotto la grotta dell'albero
     'caverna': [{'rett': [480, 1108, 544, 1120], 'zona': 'albero', 'entrata': [760, 312], 'verso': [0, 1]}],
+    # la grande casa (v175, casa_interni.py): dalla scala in cima al giardino si entra nell'atrio dalla sua porta in
+    # basso; uscendo da quella porta si torna ai piedi della scala
+    'casa_arrivo': [{'rett': [604, 142, 676, 160], 'zona': 'casa_atrio', 'entrata': [512, 598], 'verso': [0, -1]}],
+    'casa_atrio': [{'rett': [482, 628, 542, 640], 'zona': 'casa_arrivo', 'entrata': [640, 170], 'verso': [0, 1]}],
 }
 
 # chi cammina da solo (Bru, disegni 30 e 31: "possiamo provare questi frame di camminata su e giu' per yhvina?"):
@@ -381,7 +387,10 @@ for n in ZONE:
     dati['immagini'].update(imm)
 # i pezzi della grande casa (casa.py) e i fogli di Yhvina che va e viene (l'attesa, la camminata, la posa): tutti in
 # un atlante, cosi' le immagini nella pagina restano poche; la pagina li ritaglia in tele separate all'avvio
-_casa = sorted(f for f in dati['immagini'] if f.startswith('pezzi/casa/') or f.startswith('pezzi/personaggi/yhvina_'))
+# v175: anche i pezzi della base (i mobili delle hall tagliati a fasce di 8 righe sono quasi duecento immagini): la
+# pagina conta le immagini diverse, e sopra le circa 510 chi e' fuori dall'organizzazione non la apre
+_casa = sorted(f for f in dati['immagini'] if f.startswith(('pezzi/casa/', 'pezzi/base/'))
+               or f.startswith('pezzi/personaggi/yhvina_'))
 dati['atlantePezzi'] = None
 if _casa:
     _atl, _pos = atlante_scaffali([os.path.join(LIV, f) for f in _casa])
@@ -481,6 +490,16 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pausa_titolo
 print('appoggi', dati['appoggi'])
 testo = json.dumps(dati, ensure_ascii=False, separators=(',', ':'))
 assert '</' not in testo
+# le immagini uguali (le maschere vuote del prato delle stanze, i pezzi usati in piu' zone) una volta sola: i dati sono
+# un oggetto di JavaScript, e le copie diventano U[i]. La pagina deve restare sotto le circa 536 immagini.
+_uri = re.findall(r'"(data:image/[a-z]+;base64,[A-Za-z0-9+/=]+)"', testo)
+_conta = collections.Counter(_uri)
+_doppie = [u for u, n in _conta.items() if n > 1]
+for _i, _u in enumerate(_doppie):
+    testo = testo.replace('"' + _u + '"', 'U[%d]' % _i)
+if _doppie:
+    testo = '(function(){const U=[' + ','.join('"' + u + '"' for u in _doppie) + '];return ' + testo + ';})()'
+print('immagini nei dati', len(_uri), 'diverse', len(_conta), 'scritte una volta sola', len(_doppie))
 with open(MODELLO, encoding='utf-8') as f:
     pagina = f.read()
 assert pagina.count('/*DATI*/null') == 1
