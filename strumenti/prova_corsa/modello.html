@@ -662,8 +662,10 @@ kbd {
   // (teletrasporto.py). La mappa e' la sala spenta; da spenta la lente del cilindro in fondo a sinistra pulsa. Davanti
   // al cilindro Invio o Spazio (sul telefono il tasto Usa): esce la mappa olografica (il fascio, il piano che si apre,
   // il Carnivalz e i pianeti), poi si accende tutto: il disco dal centro in fuori (niente fascio che sale: Bru, "elimina
-  // il fascio luminoso che va verso su"), i sei computer uno dopo l'altro. Di nuovo davanti al cilindro: si spegne tutto.
-  // La sala resta come la si lascia.
+  // il fascio luminoso che va verso su"). I computer restano come nel disegno (v174, Bru: "non far accendere i computer
+  // lasciali come erano"). Di nuovo davanti al cilindro: si spegne tutto. La sala resta come la si lascia. Sul disco si
+  // sale da dietro (v174, base.py): i quattro artigli sono pezzi (artigliTele), cosi' Lei sul disco passa dietro i due
+  // davanti, e sulla pedana non si specchia nel pavimento.
   const TELE = { stato: "spento", t: 0 };
   function davantiCilindro() {
     const T = IM && IM.tele;
@@ -691,6 +693,40 @@ kbd {
     if (TELE.t >= durataTele()) { TELE.stato = TELE.stato === "accende" ? "acceso" : "spento"; TELE.t = 0; }
   }
   const giroTele = (o, n, ms) => Math.floor(OROLOGIO * 1000 / ms) % n;
+  function fotoDisco() {                  // il fotogramma del disco di adesso: [x, y nell'atlante] o null (spento)
+    const T = IM.tele, te = tempoTele(), tO = T.tempi.ologramma, d = T.disco;
+    if (te <= tO) return null;
+    if (TELE.stato === "acceso") return [d.xa_giro + giroTele(d, d.n_giro, d.ms_giro) * d.w, d.ya_giro];
+    return [d.xa_acc + Math.min(d.n_acc - 1, Math.floor((te - tO) * 1000 / d.ms_acc)) * d.w, d.ya_acc];
+  }
+  function sullaPedana() {                // Lei sul disco o sull'orlo dietro: niente riflesso nel pavimento
+    const K = IM && IM.tele && IM.tele.cono;
+    if (!K) return false;
+    return Math.hypot((lei.x - K.cx) / (K.rx + 12), (lei.y - K.cy) / (K.ry + 30)) < 1;
+  }
+  function artigliTele(g, cx, cy, lista) {     // gli artigli a strisce verticali, ognuna col suo piede: Lei passa
+    const T = IM.tele, d = T.disco, f = fotoDisco();   // davanti o dietro a ogni pezzo della loro sagoma
+    for (const a of T.artigli || []) {
+      let src = T.atl, sx = a.xa, sy = a.ya;
+      if (f) {                                 // acceso: il disco acceso sopra, solo sui pixel dell'artiglio
+        if (!a.c) { a.c = document.createElement("canvas"); a.c.width = a.w; a.c.height = a.h; a.cg = a.c.getContext("2d"); }
+        const q = a.cg;
+        q.clearRect(0, 0, a.w, a.h);
+        q.globalCompositeOperation = "source-over";
+        q.drawImage(T.atl, a.xa, a.ya, a.w, a.h, 0, 0, a.w, a.h);
+        q.globalCompositeOperation = "source-atop";
+        q.drawImage(T.atl, f[0], f[1], d.w, d.h, d.x - a.x, d.y - a.y, d.w, d.h);
+        q.globalCompositeOperation = "source-over";
+        src = a.c; sx = 0; sy = 0;
+      }
+      const X = LX0 + a.x - cx, Y = LY0 + a.y - cy, sw = a.striscia;
+      a.piedi.forEach((pd, k) => {
+        if (!pd) return;
+        const w = Math.min(sw, a.w - k * sw);
+        lista.push([pd, 0, -1, () => g.drawImage(src, sx + k * sw, sy, w, a.h, X + k * sw, Y, w, a.h)]);
+      });
+    }
+  }
   function disegnaTele(g, cx, cy) {       // sulla mappa: la lente, i computer, il disco
     const T = IM.tele, te = tempoTele(), tO = T.tempi.ologramma;
     const pezzo = (o, xa, ya, k, w, h) => g.drawImage(T.atl, xa + k * w, ya, w, h, LX0 + o.x - cx, LY0 + o.y - cy, w, h);
@@ -704,11 +740,8 @@ kbd {
       const k = (te < da + 0.08 && TELE.stato !== "acceso") ? c.n : giroTele(c, c.n, c.ms);
       pezzo(c, c.xa, c.ya, k, c.w, c.h);
     });
-    const d = T.disco;
-    if (te > tO) {
-      if (TELE.stato === "acceso") pezzo(d, d.xa_giro, d.ya_giro, giroTele(d, d.n_giro, d.ms_giro), d.w, d.h);
-      else pezzo(d, d.xa_acc, d.ya_acc, Math.min(d.n_acc - 1, Math.floor((te - tO) * 1000 / d.ms_acc)), d.w, d.h);
-    }
+    const d = T.disco, f = fotoDisco();
+    if (f) pezzo(d, f[0], f[1], 0, d.w, d.h);
   }
   function ologrammaTele(g, cx, cy, lista) {   // la mappa olografica: in piedi sul cilindro (Lei davanti la copre)
     const T = IM.tele, te = tempoTele(), o = T.ologramma;
@@ -3061,7 +3094,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const F = figuraCamm(w);
       chi.push([F[9], F[8], (q, a, b) => disegnaFigura(q, F, a, b), 0]);
     }
-    if (!leiNascosta() && !nelVanoTubo()) chi.push([ly, lx, (q, x, y) => disegnaLeiTutta(q, x, y), 1]);   // nel tubo no
+    if (!leiNascosta() && !nelVanoTubo() && !sullaPedana())          // nel tubo e sulla pedana del teletrasporto no
+      chi.push([ly, lx, (q, x, y) => disegnaLeiTutta(q, x, y), 1]);
     chi.sort((a, b) => a[0] - b[0]);
     for (const [wy, wx, figura, suolo] of chi) riflesso(g, cx, cy, wx, wy, figura, suolo);
   }
@@ -3392,6 +3426,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (S) lista.push([LY0 + S.y, 0, -1, () => disegnaPesce(g, S, cx, cy)]);
     fiori(g, lista, cx, cy);
     if (IM.tele) ologrammaTele(g, cx, cy, lista);                 // la mappa olografica sul cilindro
+    if (IM.tele) artigliTele(g, cx, cy, lista);                   // gli artigli della pedana (Lei sul disco)
     if (!leiNascosta()) lista.push([ly, 1, 0, () => dentroTubo() ? leiNelTubo(g, cx, cy, lx - cx, ly - cy)
       : disegnaLei(g, lx - cx, ly - cy)]);
     if (ERBA.on) {

@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pozze as pz  # noqa: E402
+import teletrasporto as tt  # noqa: E402
 
 RADICE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ART = os.path.join(RADICE, 'art', 'livelli')
@@ -61,7 +62,11 @@ OSTACOLI = {
     'base_proiezione': [[262, 150, 318, 218], [472, 90, 533, 228], [808, 90, 868, 228],
                         [115, 228, 218, 335], [98, 345, 182, 448], [93, 448, 152, 545], [85, 558, 157, 668],
                         [1124, 228, 1228, 335], [1162, 345, 1248, 448], [1193, 448, 1252, 545], [1188, 558, 1260, 668],
-                        ('ellisse', 672, 447, 238, 113), [512, 266, 600, 345], [744, 266, 832, 345]],
+                        ('ellisse', 672, 447, 238, 113), [512, 266, 600, 345], [744, 266, 832, 345],
+                        tt.ARTIGLI['davanti_sx'], tt.ARTIGLI['davanti_dx'],      # i piedistalli dei due artigli davanti
+                        [(436, 455), (436, 415), (448, 378), (470, 350), (500, 341), (511, 347), (511, 455)],
+                        [(907, 455), (907, 415), (895, 378), (873, 350), (843, 341), (832, 347), (832, 455)]],
+                                                              # e i due ai lati: la punta in alto non si calpesta
     'base_combattimento': [[392, 135, 448, 218], [898, 135, 953, 218], [612, 155, 653, 210], [692, 155, 733, 210],
                            [(380, 255), (965, 255), (992, 585), (352, 585)],   # l'arena: la ringhiera e' chiusa
                            [488, 555, 548, 584], [798, 555, 855, 584]],
@@ -72,6 +77,10 @@ OSTACOLI = {
                         [365, 200, 490, 480],                 # la statua sul piedistallo
                         [870, 380, 994, 490]],                # la scrivania con la sedia (arredi_base.py)
 }
+# riaperti sopra gli ostacoli: sul disco del teletrasporto si sale solo da dietro (v174, Bru: "dovresti poter salire
+# sul portale ma solo da dietro"): il disco (l'ellisse un poco dentro l'oro, cosi' i piedi restano sul disco) e il
+# passaggio sull'orlo di dietro, fra i due artigli di dietro
+APERTI = {'base_proiezione': [('ellisse', 671.5, 416.5, 124, 67), [612, 296, 732, 372]]}
 SEMI = {'base_corridoio': [(672, 380), (672, 735)], 'base_combattimento': [(672, 640)],
         'base_proiezione': [(672, 640)], 'base_infermeria': [(672, 640)]}
 # l'arco in cima al corridoio: un pezzo col piede alla sua base, cosi' Lei che entra nel passaggio ci va sotto (si
@@ -306,6 +315,7 @@ def passi(nome):
     d = ImageDraw.Draw(m)
     figure(d, PAVIMENTO[nome], 255)
     figure(d, OSTACOLI.get(nome, []), 0)
+    figure(d, APERTI.get(nome, []), 255)
     ok = np.asarray(m) > 0
     lib = np.ones_like(ok)                       # dove stanno i piedi interi (gli angoli dell'impronta)
     for dx, dy in pz.ANGOLI:

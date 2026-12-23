@@ -45,6 +45,46 @@ DISCO_SPENTO = [(87, 92, 93), (100, 107, 109), (112, 119, 127), (121, 127, 127)]
 ANELLI_INCISI = [0.30, 0.50, 0.70, 0.90]    # dove, da accesa, ci sono gli anelli di luce (raggio del disco = 1)
 ORO_SPENTO = [(140, 116, 72), (168, 150, 107), (185, 158, 98), (203, 176, 111), (219, 184, 108)]
 ARTIGLI_DAVANTI = [((560, 465), (500, 420, 605, 562)), ((786, 465), (740, 420, 850, 562))]   # seme, riquadro
+# i quattro artigli come pezzi (v174, Bru: "dovresti poter salire sul portale ma solo da dietro"): il contorno tracciato
+# a mano sul loro filo scuro (dalla parte dell'anello, dove il filo non c'e', taglia la sagoma); il pezzo e' quello che
+# c'e' dentro, chiaro (luce >= 62), coi buchi chiusi e il filo scuro di un pixel attorno. Col piede in fondo a ciascuno:
+# Lei sul disco passa dietro i due davanti e davanti ai due dietro; Lei sul pavimento dietro la pedana passa dietro quelli
+# di dietro. I due davanti sono anche ostacoli (base.py): i loro piedistalli stanno sul pavimento
+ARTIGLI = {
+    'davanti_sx': [(533, 447), (539, 435), (547, 435), (559, 452), (559, 477), (556, 486), (555, 502), (563, 511),
+                   (572, 514), (570, 519), (556, 533), (544, 545), (533, 557), (529, 557), (496, 524), (496, 519),
+                   (509, 512), (512, 498), (516, 481), (521, 467)],
+    'davanti_dx': [(780, 459), (796, 436), (804, 436), (811, 447), (821, 461), (826, 473), (828, 485), (831, 498),
+                   (835, 521), (847, 529), (847, 532), (812, 557), (808, 557), (785, 522), (792, 508), (789, 502),
+                   (790, 490), (788, 478)],
+    'dietro_sx': [(509, 358), (509, 330), (522, 316), (528, 288), (545, 268), (587, 266), (587, 322), (580, 330),
+                  (580, 360), (520, 360)],
+    'dietro_dx': [(759, 266), (802, 266), (822, 298), (837, 320), (837, 350), (824, 360), (768, 360), (766, 322),
+                  (759, 300)],
+    'lato_sx': [(436, 453), (436, 418), (440, 400), (450, 378), (462, 360), (478, 347), (500, 342), (509, 344),
+                (511, 360), (504, 365), (491, 373), (484, 386), (482, 400), (488, 412), (500, 420), (502, 440),
+                (500, 453)],
+    'lato_dx': [(907, 453), (907, 418), (903, 400), (893, 378), (881, 360), (865, 347), (843, 342), (834, 344),
+                (832, 360), (839, 365), (852, 373), (859, 386), (861, 400), (855, 412), (843, 420), (841, 440),
+                (843, 453)],
+}
+STRISCIA = 4        # ogni artiglio a strisce verticali, ognuna col suo piede (il suo pixel piu' basso): il piedistallo
+                    # e' di sbieco, e un piede solo per tutto metteva Lei dietro anche davanti alla sua faccia di lato
+
+
+def artiglio(M, poli):
+    """la maschera di un artiglio sulla mappa M: dentro la sagoma, il chiaro coi buchi chiusi e il filo scuro attorno"""
+    from PIL import ImageDraw
+    H, W = M.shape[:2]
+    lu = luce(M.astype(float))
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).polygon(poli, fill=255)
+    p = np.asarray(m) > 0
+    core = p & (lu >= 62)
+    lab, k = nd.label(core)
+    dim = nd.sum(np.ones_like(lab), lab, index=np.arange(1, k + 1))
+    core = nd.binary_fill_holes(np.isin(lab, 1 + np.nonzero(dim >= 40)[0]))
+    return (core | (nd.binary_dilation(core, iterations=1) & (lu < 62))) & p
 
 
 def luce(m):
@@ -261,8 +301,8 @@ SCH_N, SCH_MS = 8, 110
 # l'ologramma: la mappa stellare del gioco (Proiezione.gd, i quattro inchiostri di data/stile.json) che esce dal
 # cilindro sulla parete in fondo a sinistra
 CILINDRO = [246, 218, 338, 262]                 # davanti al cilindro (i piedi di Lei): li' Invio accende tutto
-OLO = (246, 82, 336, 184)                       # il riquadro dell'ologramma
-LENTE_C, PIANO_C = (290, 171), (291, 121)       # la lente in cima al cilindro, il centro della mappa
+OLO = (222, 46, 360, 184)                       # il riquadro dell'ologramma (v174: piu' grande)
+LENTE_C, PIANO_C = (290, 171), (291, 110)       # la lente in cima al cilindro, il centro della mappa
 OLO_AP_N, OLO_AP_MS, OLO_N, OLO_MS = 12, 50, 24, 80
 INCH, INCH_S, CARTA, CARTA_L, SEGN, SEGN_S = (74, 122, 168), (48, 82, 120), (239, 216, 178), (252, 244, 224), \
     (242, 154, 46), (196, 104, 32)
@@ -271,109 +311,138 @@ LENTE_N, LENTE_MS = 4, 260
 
 
 def ologramma(k, fase):
-    """un fotogramma dell'ologramma (RGBA, nel riquadro OLO): fase 'apre' (k da 0 a OLO_AP_N - 1) o 'giro'"""
+    """un fotogramma dell'ologramma (RGBA, nel riquadro OLO): fase 'apre' (k da 0 a OLO_AP_N - 1) o 'giro'.
+    v174 (Bru: "migliora la mappa olografica"): la luce (il fascio dalla lente, il piano, l'alone) sfuma senza confini;
+    sopra, a pixel netti, la mappa stellare del gioco: la griglia piegata nel pozzo del Carnivalz (piu' tenue dietro),
+    due orbite tratteggiate, il Carnivalz arancio a quattro toni con l'anello, tre lune che girano, stelline che
+    brillano; una banda di scansione morbida che scende e un guizzo di una riga per giro"""
     x0, y0, x1, y1 = OLO
     W, H = x1 - x0, y1 - y0
-    f = np.zeros((H, W, 4), np.uint8)
     lx, ly = LENTE_C[0] - x0, LENTE_C[1] - y0
     px, py = PIANO_C[0] - x0, PIANO_C[1] - y0
-    RX, RY = 34.0, 10.0
-    def metti(x, y, c, a=255):
+    RX, RY = 50.0, 14.0
+    sm = lambda a, b, v: np.clip((v - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((v - a) / (b - a), 0, 1))
+    rgb = np.zeros((H, W, 3)); al = np.zeros((H, W))
+    def velo(colore, a):                      # la luce morbida: si somma in trasparenza (la piu' forte vince)
+        nonlocal rgb, al
+        a = np.clip(a, 0, 1)
+        nuovo = al + a * (1 - al)
+        w = np.where(nuovo > 0, a / np.maximum(nuovo, 1e-6), 0)[..., None]
+        rgb = rgb * (1 - w) + np.array(colore, float)[None, None, :] * w
+        al = nuovo
+    def metti(x, y, c, a=1.0):                # un pixel netto
         x, y = int(round(x)), int(round(y))
         if 0 <= x < W and 0 <= y < H:
-            if a == 255 or f[y, x, 3] == 0:
-                f[y, x, :3] = c; f[y, x, 3] = a
-    # i tempi dell'apertura: la lente, il fascio che sale, la mappa che si apre, i pianeti
+            rgb[y, x] = c; al[y, x] = max(al[y, x], a)
+    # i tempi
     if fase == 'apre':
-        alto = ly - (ly - py) * min(1.0, max(0.0, (k - 0) / 3.0))
-        scala = min(1.0, max(0.0, (k - 3) / 5.0))
-        pianeti = 0.0 if k < 9 else (0.5 if k == 9 else 1.0)
-        piccoli = k >= 10
+        sale = sm(0, 4, k)                    # il fascio sale dalla lente
+        scala = sm(3, 9, k)                   # il piano si apre
+        pianeta = sm(7, 10, k)
+        lune = 1.0 if k >= 10 else 0.0
         g = 0
     else:
-        alto, scala, pianeti, piccoli, g = py, 1.0, 1.0, True, k
-    # il fascio: dalla lente in su, piu' largo in alto, a due gradini di trasparenza
-    for y in range(int(round(alto)), ly + 1):
-        t = (ly - y) / max(1.0, ly - py)
-        mezzo = 7 + (RX * max(scala, 0.15) - 7) * t
-        for x in range(int(lx - mezzo), int(lx + mezzo) + 1):
-            d = abs(x - lx) / max(1.0, mezzo)
-            metti(x, y, (120, 170, 214), 92 if d < 0.55 else 46)
-    if fase == 'apre' and k <= 1:                   # il lampo della lente
-        for y in range(ly - 4, ly + 5):
-            for x in range(lx - 11, lx + 12):
-                if ((x - lx) / 11.0) ** 2 + ((y - ly) / 4.0) ** 2 <= 1:
-                    metti(x, y, CARTA_L if k == 0 else CARTA)
+        sale, scala, pianeta, lune, g = 1.0, 1.0, 1.0, 1.0, k
+    T = g / OLO_N
+    respiro = 0.92 + 0.08 * np.sin(2 * np.pi * T)                       # tutto respira piano
+    yy, xx = np.mgrid[0:H, 0:W]
+    # il fascio: dalla lente al piano, si allarga salendo, piu' chiaro vicino alla lente; sfuma senza bordi
+    alto = ly - (ly - py) * sale
+    t = np.clip((ly - yy) / max(1.0, ly - py), 0, 1)
+    mezzo = 4 + (RX * 0.9 * max(scala, 0.12) - 4) * t ** 0.85
+    dentro = sm(alto - 9, alto + 5, yy) * (1 - sm(ly - 3, ly + 2, yy))   # in cima e in fondo sfuma, senza tagli
+    a_f = 0.5 * (1 - sm(0.25, 1.0, np.abs(xx - lx) / mezzo)) * (0.45 + 0.55 * (1 - t)) * dentro * respiro
+    velo((64, 168, 230), a_f)
+    # la lente accesa: un alone morbido
+    d_l = np.hypot((xx - lx) / 13.0, (yy - ly) / 5.0)
+    velo((190, 236, 250), (0.55 if fase == 'apre' and k <= 1 else 0.35) * (1 - sm(0.2, 1.0, d_l)))
     if scala <= 0:
-        return f
+        f = np.zeros((H, W, 4), np.uint8); f[..., :3] = np.round(rgb); f[..., 3] = np.round(al * 255); return f
     rx, ry = RX * scala, RY * scala
-    D = (6 + round(np.sin(2 * np.pi * g / OLO_N))) * scala      # il pozzo del Carnivalz, respira di un pixel
+    # il piano: una lastra di luce dentro l'ellisse, piu' chiara verso il bordo davanti, che sfuma fuori
+    e = np.hypot((xx - px) / rx, (yy - py) / ry)
+    velo((44, 112, 186), 0.42 * (1 - sm(0.82, 1.08, e)) * (0.75 + 0.25 * np.clip((yy - py) / ry, -1, 1)) * respiro)
+    velo((96, 196, 244), 0.28 * (1 - sm(0.0, 1.35, np.abs(e - 1.0) * 6)) * respiro)        # l'alone del bordo
+    D = (8 + round(np.sin(2 * np.pi * T))) * scala                      # il pozzo del Carnivalz, respira di un pixel
     def piano(u, v):
-        h = D * np.exp(-(u * u + v * v) / 0.18)
+        h = D * np.exp(-(u * u + v * v) / 0.16)
         return px + u * rx, py + v * ry + h
-    # la griglia: righe e colonne sul piano, piegate nel pozzo, dentro il cerchio
-    passi = np.linspace(-1, 1, 241)
-    for q in (-0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75):       # le linee verso di noi
-        for t in passi:
-            if q * q + t * t <= 1:
-                metti(*piano(q, t), INCH)
-    for q in (-0.66, -0.33, 0.0, 0.33, 0.66):                 # e quelle di traverso (poche: il piano e' basso)
-        for t in passi:
-            if q * q + t * t <= 1:
-                metti(*piano(t, q), INCH)
-    for a in np.linspace(0, 2 * np.pi, 360, endpoint=False):     # il bordo del piano, piu' scuro
+    LINEA = (126, 206, 248)
+    for q in (-0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75):               # la griglia: le linee verso di noi
+        for tt in np.linspace(-1, 1, 361):
+            if q * q + tt * tt <= 0.98:
+                x, y = piano(q, tt)
+                metti(x, y, LINEA, 0.7 + 0.3 * (tt + 1) / 2)            # piu' tenue dietro
+    for q in (-0.66, -0.33, 0.0, 0.33, 0.66):                           # e quelle di traverso
+        for tt in np.linspace(-1, 1, 481):
+            if q * q + tt * tt <= 0.98:
+                x, y = piano(tt, q)
+                metti(x, y, LINEA, 0.7 + 0.3 * (q + 1) / 2)
+    for a in np.linspace(0, 2 * np.pi, 720, endpoint=False):            # il bordo del piano, netto
         x, y = piano(np.cos(a), np.sin(a))
-        metti(x, y, INCH_S)
-    # i pianeti piccoli che girano (le risorse), dietro o davanti al Carnivalz secondo dove sono sul piano
-    orbite = [(0.48, 2, 0.0, 2.0), (0.72, 1, 2.1, 1.0), (0.9, 1, 4.2, -1.0)]
-    def piccolo(r, raggio, fase0, giri):
-        a = fase0 + giri * 2 * np.pi * g / OLO_N
-        u, v = r * np.cos(a), r * np.sin(a)
-        x, y = piano(u, v)
-        y -= 2
-        for yy in range(-raggio, raggio + 1):
-            for xx in range(-raggio, raggio + 1):
-                if xx * xx + yy * yy <= raggio * raggio + 0.5:
-                    c = CARTA_L if (xx + yy) < 0 else (CARTA if (xx + yy) == 0 else INCH_S)
-                    metti(x + xx, y + yy, c)
-        return v
+        metti(x, y, (176, 230, 252), 0.95 if np.sin(a) > 0 else 0.75)
+    for r in (0.55, 0.85):                                              # le orbite tratteggiate
+        for i, a in enumerate(np.linspace(0, 2 * np.pi, 400, endpoint=False)):
+            if (i // 6) % 2: continue
+            x, y = piano(r * np.cos(a), r * np.sin(a))
+            metti(x, y, CARTA, 0.7 if np.sin(a) > 0 else 0.45)
+    # le stelline sopra il piano (nel fascio): si accendono e si spengono a turno
+    rng = np.random.default_rng(31)
+    for i in range(16):
+        sx, sy = rng.uniform(-0.95, 0.95) * RX, rng.uniform(-30, 4)
+        ph = rng.uniform(0, 1)
+        b = 0.5 + 0.5 * np.sin(2 * np.pi * (T * (1 + i % 3) + ph))
+        if b > 0.45 and scala >= 1:
+            metti(px + sx, py + sy, CARTA_L if b > 0.85 else (170, 220, 245), 0.4 + 0.6 * b)
+    # le lune (dietro il Carnivalz se sono dietro sul piano)
+    orbite = [(0.55, 1, 0.0, 2.0), (0.85, 1, 2.1, 1.0), (0.85, 0, 4.2, -1.0)]
+    def luna(r, grande, fase0, giri):
+        a = fase0 + giri * 2 * np.pi * T
+        x, y = piano(r * np.cos(a), r * np.sin(a))
+        y -= 3
+        pts = [(0, 0), (1, 0), (0, 1), (1, 1)] if grande else [(0, 0), (1, 0), (0, 1)]
+        for dx, dy in pts:
+            metti(x + dx, y + dy, CARTA_L if (dx, dy) == (0, 0) else CARTA, lune)
+        return np.sin(a)
     davanti = []
-    if piccoli:
-        for o in orbite:
-            a = o[2] + o[3] * 2 * np.pi * g / OLO_N
-            if np.sin(a) < 0: piccolo(*o)
-            else: davanti.append(o)
-    # il Carnivalz: una sfera arancio (il segnale) a tre toni, la luce in alto a sinistra, l'anello attorno
-    if pianeti > 0:
-        cx, cy = px, py - 15
-        R = 6 * pianeti
+    for o in orbite:
+        a = o[2] + o[3] * 2 * np.pi * T
+        if lune and np.sin(a) < 0: luna(*o)
+        elif lune: davanti.append(o)
+    # il Carnivalz: la sfera arancio a quattro toni (luce in alto a sinistra), l'orlo scuro in basso a destra; l'anello
+    if pianeta > 0:
+        cx, cy, R = px, py - 15, 7.0 * pianeta
         def anello(dietro):
-            for a in np.linspace(0, 2 * np.pi, 120, endpoint=False):
+            for a in np.linspace(0, 2 * np.pi, 240, endpoint=False):
                 if (np.sin(a) < 0) != dietro: continue
-                metti(cx + 11 * pianeti * np.cos(a), cy + 1 + 3 * pianeti * np.sin(a), CARTA)
+                metti(cx + 13.5 * pianeta * np.cos(a), cy + 1 + 3.5 * pianeta * np.sin(a), CARTA, 0.95)
         anello(True)
-        for yy in range(-7, 8):
-            for xx in range(-7, 8):
-                d2 = xx * xx + yy * yy
-                if d2 <= R * R:
-                    luce_ = -(xx + yy) / (R * 1.41)
-                    c = CARTA_L if luce_ > 0.45 else (SEGN if luce_ > -0.35 else SEGN_S)
-                    if d2 > (R - 1) ** 2 and luce_ <= 0.45: c = SEGN_S
-                    metti(cx + xx, cy + yy, c)
-        if fase == 'giro' and g % 6 == 0:          # il luccichio
+        for dy in range(-8, 9):
+            for dx in range(-8, 9):
+                d2 = dx * dx + dy * dy
+                if d2 > R * R: continue
+                nz = np.sqrt(max(0.0, 1 - d2 / (R * R)))
+                lu = (-dx * 0.55 - dy * 0.6) / R + nz * 0.6               # la luce da in alto a sinistra
+                c = CARTA_L if lu > 0.95 else ((250, 196, 120) if lu > 0.62 else (SEGN if lu > 0.2 else SEGN_S))
+                if d2 > (R - 1) ** 2 and dx + dy > 0: c = SEGN_S
+                metti(cx + dx, cy + dy, c)
+        velo((250, 170, 80), 0.16 * pianeta * (1 - sm(0.0, 1.0, np.hypot(xx - cx, yy - cy) / (R + 7))))   # l'alone
+        if fase == 'giro' and g % 8 == 0:                                # il luccichio
             metti(cx - 3, cy - 4, (255, 255, 255))
         anello(False)
     for o in davanti:
-        piccolo(*o)
+        luna(*o)
+    f = np.zeros((H, W, 4), np.uint8)
     if fase == 'giro':
-        # la riga di scansione che scende (meta' giro), e un guizzo
+        # la banda di scansione: morbida, scende in mezzo giro, schiarisce quello che trova
+        yb = py - 34 + (g / (OLO_N / 2)) * 60
         if g < OLO_N // 2:
-            ys = int(py - 24 + (g / (OLO_N / 2)) * 38)
-            if 0 <= ys < H:
-                riga = f[ys, :, 3] == 255
-                f[ys, riga, :3] = CARTA_L
-        if g == 17:
-            f[:py - 6] = np.roll(f[:py - 6], 1, axis=1)
+            sc = 0.35 * np.exp(-((yy - yb) / 3.0) ** 2) * (al > 0.05)
+            rgb = rgb + (255 - rgb) * sc[..., None]
+        if g == 17:                                                      # il guizzo: tre righe spostate di un pixel
+            r0 = int(py - 6)
+            rgb[r0:r0 + 3] = np.roll(rgb[r0:r0 + 3], 1, axis=1); al[r0:r0 + 3] = np.roll(al[r0:r0 + 3], 1, axis=1)
+    f[..., :3] = np.round(np.clip(rgb, 0, 255)); f[..., 3] = np.round(np.clip(al, 0, 1) * 255)
     return f
 
 
@@ -541,20 +610,31 @@ def main():
     (dx, dy), d_acc, d_giro = disco_fotogrammi(L, O, mas)
     Image.fromarray(striscia(d_acc)).save(os.path.join(CART, 'disco_accensione.png'))
     Image.fromarray(striscia(d_giro)).save(os.path.join(CART, 'disco_giro.png'))
+    # v174 (Bru: "non far accendere i computer lasciali come erano"): i sei computer restano come nel disegno
     consoli = []
-    for i, box in enumerate(CONSOLI):
-        (sx, sy), sch, npx = schermo_fotogrammi(L, box)
-        Image.fromarray(striscia(sch)).save(os.path.join(CART, 'schermo_%d.png' % (i + 1)))
-        consoli.append({'x': sx, 'y': sy, 'w': sch[0].shape[1], 'h': sch[0].shape[0], 'n': SCH_N, 'ms': SCH_MS,
-                        'file': 'pezzi/base/proiezione/schermo_%d.png' % (i + 1)})
-        print('computer', i + 1, 'schermi px', npx)
+    artigli = []
+    for nome, poli in ARTIGLI.items():
+        pz_ = artiglio(attuale, poli)
+        ys, xs = np.nonzero(pz_)
+        ax0, ay0, ax1, ay1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+        t = np.dstack([attuale[ay0:ay1, ax0:ax1], np.where(pz_[ay0:ay1, ax0:ax1], 255, 0).astype(np.uint8)])
+        f = 'pezzi/base/proiezione/artiglio_%s.png' % nome
+        Image.fromarray(t).save(os.path.join(ART, f))
+        piedi = []
+        for k in range(0, ax1 - ax0, STRISCIA):
+            col = pz_[ay0:ay1, ax0 + k:min(ax1, ax0 + k + STRISCIA)].any(1)
+            piedi.append(int(ay0 + np.nonzero(col)[0].max() + 1) if col.any() else 0)
+        artigli.append({'nome': nome, 'x': ax0, 'y': ay0, 'w': ax1 - ax0, 'h': ay1 - ay0, 'striscia': STRISCIA,
+                        'piedi': piedi, 'file': f})
+        print('artiglio', nome, (ax0, ay0, ax1, ay1), 'pixel', int(pz_.sum()))
     ap = [ologramma(k, 'apre') for k in range(OLO_AP_N)]
     giro = [ologramma(k, 'giro') for k in range(OLO_N)]
     Image.fromarray(striscia(ap)).save(os.path.join(CART, 'ologramma_apre.png'))
     Image.fromarray(striscia(giro)).save(os.path.join(CART, 'ologramma_giro.png'))
     (lx_, ly_), lente = lente_fotogrammi(L)
     Image.fromarray(striscia(lente)).save(os.path.join(CART, 'lente.png'))
-    for vecchio in ('schermo_giro.png', 'colonna_accensione.png', 'colonna_giro.png'):
+    for vecchio in ['schermo_giro.png', 'colonna_accensione.png', 'colonna_giro.png'] + \
+            ['schermo_%d.png' % i for i in range(1, 7)] + ['fronte.png']:
         if os.path.exists(os.path.join(CART, vecchio)): os.remove(os.path.join(CART, vecchio))
     hd, wd = d_acc[0].shape[:2]
     ox, oy, ox1, oy1 = OLO
@@ -572,7 +652,8 @@ def main():
                       'file': 'pezzi/base/proiezione/lente.png'},
             # davanti al cilindro (i piedi di Lei): li' Invio/Spazio accende e spegne
             'cilindro': CILINDRO,
-            'cono': dict(CONO, cx=CENTRO[0], cy=CENTRO[1], rx=float(rx), ry=float(ry))}
+            'cono': dict(CONO, cx=CENTRO[0], cy=CENTRO[1], rx=float(rx), ry=float(ry)),
+            'artigli': artigli}
     with open(os.path.join(ART, 'teletrasporto.json'), 'w') as f:
         json.dump(dati, f)
     print('disco', (dx, dy, wd, hd), 'ologramma', OLO)

@@ -260,7 +260,8 @@ for v in PORTE.values():
                 q[k].update({'w': im_.width // q['n'], 'h': im_.height, 'ya': PORTE_Y[f_]})
 _TP = [(TELE['disco'], 'accensione', '_acc'), (TELE['disco'], 'giro', '_giro'),
        (TELE['ologramma'], 'apre', '_ap'), (TELE['ologramma'], 'giro', '_giro'),
-       (TELE['lente'], 'file', '')] + [(c, 'file', '') for c in TELE['consoli']]
+       (TELE['lente'], 'file', '')] + [(c, 'file', '') for c in TELE['consoli']] + \
+      [(a, 'file', '') for a in TELE.get('artigli', [])]
 TELE_ATL, _tp = atlante_scaffali([os.path.join(LIV, d[k]) for d, k, _ in _TP])
 for (d, k, suf), (x_, y_) in zip(_TP, _tp):
     d['xa' + suf], d['ya' + suf] = x_, y_
