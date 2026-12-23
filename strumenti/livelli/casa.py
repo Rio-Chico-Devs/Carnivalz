@@ -314,7 +314,8 @@ def pezzi_arrivo(el):
           ('lanterna_pietra_2', 962, 196)]
     # Bru (v162): "alcuni elementi stonano usa solo il salice piangente, togli quelle radici anche gli arbusti animali e
     # i rovi, terremo le altre piante usate e le rose"
-    p += [('mausoleo', 128, 250), ('felce', 46, 300)]
+    # Bru (v173): "togli quell'entrata a pezzi nel giardino e mettici un altro salice": niente mausoleo, un terzo salice
+    p += [('salice', 126, 268), ('felce', 46, 300)]
     p += [('gazebo', 1150, 290), ('rose', 1010, 300), ('pianta_larga', 1250, 330)]
     p += [('salice', 150, 506), ('statua_caduta', 290, 590), ('rose', 104, 606), ('pianta_larga_2', 400, 620)]
     p += [('salice', 1138, 520), ('panchina_rotta', 960, 600), ('roseto', 1196, 620),
