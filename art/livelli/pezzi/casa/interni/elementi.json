@@ -590,6 +590,136 @@
    "n": 21,
    "passo": 40,
    "tipo": "pavimento"
+  },
+  "ritratto_vecchia": {
+   "file": "pezzi/casa/interni/ritratto_vecchia.png",
+   "w": 59,
+   "h": 99,
+   "piede": [
+    29,
+    98
+   ],
+   "tipo": "parete"
+  },
+  "ritratto_famiglia": {
+   "file": "pezzi/casa/interni/ritratto_famiglia.png",
+   "w": 59,
+   "h": 99,
+   "piede": [
+    29,
+    98
+   ],
+   "tipo": "parete"
+  },
+  "ritratto_signore": {
+   "file": "pezzi/casa/interni/ritratto_signore.png",
+   "w": 57,
+   "h": 104,
+   "piede": [
+    28,
+    103
+   ],
+   "tipo": "parete"
+  },
+  "ritratto_fanciulla": {
+   "file": "pezzi/casa/interni/ritratto_fanciulla.png",
+   "w": 59,
+   "h": 99,
+   "piede": [
+    29,
+    98
+   ],
+   "tipo": "parete"
+  },
+  "scala_tappeto": {
+   "file": "pezzi/casa/interni/scala_tappeto.png",
+   "w": 160,
+   "h": 142,
+   "piede": [
+    80,
+    141
+   ],
+   "tipo": "in_piedi"
+  },
+  "scala_tappeto_corta": {
+   "file": "pezzi/casa/interni/scala_tappeto_corta.png",
+   "w": 104,
+   "h": 117,
+   "piede": [
+    52,
+    116
+   ],
+   "tipo": "in_piedi"
+  },
+  "scala_legno": {
+   "file": "pezzi/casa/interni/scala_legno.png",
+   "w": 152,
+   "h": 109,
+   "piede": [
+    76,
+    108
+   ],
+   "tipo": "in_piedi"
+  },
+  "scala_pietra": {
+   "file": "pezzi/casa/interni/scala_pietra.png",
+   "w": 81,
+   "h": 141,
+   "piede": [
+    40,
+    140
+   ],
+   "tipo": "in_piedi"
+  },
+  "ringhiera_lunga": {
+   "file": "pezzi/casa/interni/ringhiera_lunga.png",
+   "w": 150,
+   "h": 49,
+   "piede": [
+    75,
+    48
+   ],
+   "tipo": "in_piedi"
+  },
+  "ringhiera": {
+   "file": "pezzi/casa/interni/ringhiera.png",
+   "w": 112,
+   "h": 50,
+   "piede": [
+    56,
+    49
+   ],
+   "tipo": "in_piedi"
+  },
+  "ringhiera_angolo": {
+   "file": "pezzi/casa/interni/ringhiera_angolo.png",
+   "w": 99,
+   "h": 64,
+   "piede": [
+    49,
+    63
+   ],
+   "tipo": "in_piedi"
+  },
+  "ringhiera_v": {
+   "file": "pezzi/casa/interni/ringhiera_v.png",
+   "w": 84,
+   "h": 62,
+   "piede": [
+    42,
+    61
+   ],
+   "tipo": "in_piedi"
+  },
+  "ringhiera_corta": {
+   "file": "pezzi/casa/interni/ringhiera_corta.png",
+   "w": 66,
+   "h": 49,
+   "piede": [
+    33,
+    48
+   ],
+   "tipo": "in_piedi"
   }
  }
 }

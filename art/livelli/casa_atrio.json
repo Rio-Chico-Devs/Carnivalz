@@ -27,12 +27,21 @@
  "grotta": true,
  "stanze": [
   {
-   "nome": "Lo scalone",
+   "nome": "La scala",
    "rett": [
-    380,
-    100,
-    644,
-    350
+    22,
+    146,
+    190,
+    300
+   ]
+  },
+  {
+   "nome": "I ritratti di famiglia",
+   "rett": [
+    340,
+    240,
+    684,
+    310
    ]
   },
   {
