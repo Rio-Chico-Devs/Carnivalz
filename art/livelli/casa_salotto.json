@@ -1,0 +1,54 @@
+{
+ "_nota": "Il salotto della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "Il salotto",
+ "mappa": "casa_salotto.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_salotto_pezzi.json",
+ "passi": "casa_salotto_passi.png",
+ "prato": "casa_salotto_prato.png",
+ "fiori": "casa_salotto_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  100,
+  400
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 240,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_arco.png",
+    106,
+    52
+   ],
+   [
+    "pezzi/casa/interni/finestra_arco.png",
+    866,
+    52
+   ]
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "Il salotto",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

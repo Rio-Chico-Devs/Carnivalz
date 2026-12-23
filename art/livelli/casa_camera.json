@@ -1,0 +1,54 @@
+{
+ "_nota": "La camera da letto della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "La camera da letto",
+ "mappa": "casa_camera.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_camera_pezzi.json",
+ "passi": "casa_camera_passi.png",
+ "prato": "casa_camera_prato.png",
+ "fiori": "casa_camera_fiori.json",
+ "limiti": [
+  0,
+  0,
+  896,
+  576
+ ],
+ "partenza": [
+  448,
+  520
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 220,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    105,
+    40
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    721,
+    40
+   ]
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "La camera da letto",
+   "rett": [
+    0,
+    0,
+    896,
+    576
+   ]
+  }
+ ]
+}

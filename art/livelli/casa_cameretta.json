@@ -1,0 +1,49 @@
+{
+ "_nota": "La cameretta della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "La cameretta",
+ "mappa": "casa_cameretta.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_cameretta_pezzi.json",
+ "passi": "casa_cameretta_passi.png",
+ "prato": "casa_cameretta_prato.png",
+ "fiori": "casa_cameretta_fiori.json",
+ "limiti": [
+  0,
+  0,
+  768,
+  544
+ ],
+ "partenza": [
+  384,
+  480
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 220,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_arco.png",
+    94,
+    50
+   ]
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "La cameretta",
+   "rett": [
+    0,
+    0,
+    768,
+    544
+   ]
+  }
+ ]
+}

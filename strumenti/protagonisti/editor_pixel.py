@@ -64,7 +64,9 @@ ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 
         'palude_ingresso', 'palude_rane', 'palude_tartaruga', 'valle', 'arena', 'base_corridoio', 'base_proiezione',
         'base_combattimento', 'base_infermeria', 'base_degenza', 'base_corridoi', 'base_hall', 'base_sotto',
         'base_ala_destra', 'base_svolta', 'base_porta_rossa', 'base_ala_sinistra', 'base_stanza', 'casa_arrivo',
-        'casa_atrio', 'casa_corridoio', 'casa_porta', 'casa_angolo', 'casa_macerie']
+        'casa_atrio', 'casa_corridoio', 'casa_porta', 'casa_angolo', 'casa_macerie', 'casa_biblioteca',
+        'casa_salotto', 'casa_sala_pranzo', 'casa_cucina', 'casa_piano_sopra', 'casa_camera', 'casa_cameretta',
+        'casa_bagno']
 TESSERA = 64                                           # le scene si salvano a tessere
 EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: restano fuori
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',

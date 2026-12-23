@@ -1,0 +1,237 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_stanze.py: non toccare a mano. I segnaposto: gli elementi da procurare.",
+ "segnaposto": [
+  {
+   "numero": 1,
+   "nome": "divano coperto da un telo bianco impolverato",
+   "stanza": "salotto",
+   "larghezza": 130,
+   "altezza": 62,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 2,
+   "nome": "poltrona coperta da un telo",
+   "stanza": "salotto",
+   "larghezza": 56,
+   "altezza": 62,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 3,
+   "nome": "pianoforte a coda coperto da un telo (si vede una gamba)",
+   "stanza": "salotto",
+   "larghezza": 150,
+   "altezza": 96,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 4,
+   "nome": "tavolino basso da salotto",
+   "stanza": "salotto",
+   "larghezza": 72,
+   "altezza": 36,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 5,
+   "nome": "credenza bassa con ante e cassetti",
+   "stanza": "sala da pranzo",
+   "larghezza": 132,
+   "altezza": 76,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 6,
+   "nome": "vetrina alta con piatti e bicchieri",
+   "stanza": "sala da pranzo",
+   "larghezza": 72,
+   "altezza": 112,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 7,
+   "nome": "cucina a legna di ghisa con la cappa (contro il muro)",
+   "stanza": "cucina",
+   "larghezza": 132,
+   "altezza": 118,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 8,
+   "nome": "dispensa con barattoli, sacchi e bottiglie",
+   "stanza": "cucina",
+   "larghezza": 92,
+   "altezza": 106,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 9,
+   "nome": "lavello di pietra con la pompa a mano",
+   "stanza": "cucina",
+   "larghezza": 82,
+   "altezza": 62,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 10,
+   "nome": "tavolo da lavoro di legno grezzo",
+   "stanza": "cucina",
+   "larghezza": 122,
+   "altezza": 60,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 11,
+   "nome": "botti e casse impilate",
+   "stanza": "cucina",
+   "larghezza": 62,
+   "altezza": 52,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 12,
+   "nome": "pentole e mestoli appesi al muro",
+   "stanza": "cucina",
+   "larghezza": 100,
+   "altezza": 40,
+   "dove": "muro"
+  },
+  {
+   "numero": 13,
+   "nome": "scrivania con libri, carte e calamaio",
+   "stanza": "biblioteca",
+   "larghezza": 122,
+   "altezza": 70,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 14,
+   "nome": "poltrona di velluto da lettura",
+   "stanza": "biblioteca",
+   "larghezza": 56,
+   "altezza": 62,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 15,
+   "nome": "mappamondo sul suo piede",
+   "stanza": "biblioteca",
+   "larghezza": 40,
+   "altezza": 56,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 16,
+   "nome": "scala a pioli da biblioteca, appoggiata alla libreria",
+   "stanza": "biblioteca",
+   "larghezza": 40,
+   "altezza": 112,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 17,
+   "nome": "l'arrivo della scala dal piano di sotto, vista dall'alto (gli scalini che scendono)",
+   "stanza": "corridoio di sopra",
+   "larghezza": 112,
+   "altezza": 150,
+   "dove": "terra"
+  },
+  {
+   "numero": 18,
+   "nome": "tavolo a muro (consolle) con un vaso",
+   "stanza": "corridoio di sopra",
+   "larghezza": 82,
+   "altezza": 46,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 19,
+   "nome": "comodino",
+   "stanza": "camera",
+   "larghezza": 32,
+   "altezza": 40,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 20,
+   "nome": "toeletta con lo specchio",
+   "stanza": "camera",
+   "larghezza": 82,
+   "altezza": 96,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 21,
+   "nome": "paravento di stoffa",
+   "stanza": "camera",
+   "larghezza": 92,
+   "altezza": 110,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 22,
+   "nome": "lettino di bambina",
+   "stanza": "cameretta",
+   "larghezza": 72,
+   "altezza": 90,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 23,
+   "nome": "cavallo a dondolo",
+   "stanza": "cameretta",
+   "larghezza": 62,
+   "altezza": 56,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 24,
+   "nome": "casa delle bambole",
+   "stanza": "cameretta",
+   "larghezza": 72,
+   "altezza": 82,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 25,
+   "nome": "giocattoli sparsi per terra",
+   "stanza": "cameretta",
+   "larghezza": 48,
+   "altezza": 26,
+   "dove": "terra"
+  },
+  {
+   "numero": 26,
+   "nome": "vasca da bagno coi piedi",
+   "stanza": "bagno",
+   "larghezza": 122,
+   "altezza": 66,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 27,
+   "nome": "lavabo con la brocca",
+   "stanza": "bagno",
+   "larghezza": 52,
+   "altezza": 76,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 28,
+   "nome": "gabinetto antico con la cassetta",
+   "stanza": "bagno",
+   "larghezza": 42,
+   "altezza": 56,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 29,
+   "nome": "portasciugamani",
+   "stanza": "bagno",
+   "larghezza": 42,
+   "altezza": 76,
+   "dove": "in_piedi"
+  }
+ ]
+}

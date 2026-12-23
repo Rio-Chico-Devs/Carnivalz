@@ -1,0 +1,49 @@
+{
+ "_nota": "La cucina della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "La cucina",
+ "mappa": "casa_cucina.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_cucina_pezzi.json",
+ "passi": "casa_cucina_passi.png",
+ "prato": "casa_cucina_prato.png",
+ "fiori": "casa_cucina_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  590
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 240,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    265,
+    44
+   ]
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "La cucina",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

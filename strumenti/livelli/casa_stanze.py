@@ -1,0 +1,507 @@
+# Il resto della grande casa (dicembre 2026). Bru: "Puoi creare il tutto e mettere dei placeholder nei punti dove ti
+# serve qualcosa? Poi mi fai una lista degli elementi e te li procuro".
+#
+#   /usr/bin/python3 -I strumenti/livelli/casa_stanze.py [cartella_anteprime]      (dai pezzi gia' scritti, 20 s)
+#
+# Le stanze sono composte come l'atrio (casa_interni.py), coi pezzi dei fogli di Bru alla scala di Lei: il pavimento a
+# caselle, la parete di fondo (cornice, listello, damascato, boiserie, qualche strappo), i muri ai lati e davanti visti
+# dall'alto come fasce di legno scuro, coi varchi dove si passa; sulla parete finestre, quadri, specchi e porte (nella
+# mappa); in piedi i mobili (pezzi, ordinati per il piede, con un ostacolo ai piedi). Dove manca un elemento c'e' un
+# segnaposto numerato (SEGNAPOSTO: il numero della lista per Bru, la misura che avra' il pezzo): un blocco piatto con
+# l'orlo tratteggiato e il nome, in piedi (pezzo, ostacolo come il mobile vero), sulla parete o per terra (nella mappa).
+# Scrive le mappe, i passi, i pezzi e i json delle stanze, le uscite (casa_collegamenti.json, lette da costruisci.py)
+# e la lista dei segnaposto (casa_segnaposto.json). Poi notte.py --zona per ognuna (la luna dalle finestre).
+#
+# La pianta (piano terra): l'atrio (casa_interni.py) a destra e' aperto sul salotto, il salotto sulla sala da pranzo; la
+# porta in fondo alla sala da pranzo porta in cucina; dalla cucina la scala di pietra sale al piano di sopra. A
+# sinistra dell'atrio i corridoi di Bru (casa_corridoi.py): la porta intagliata di casa_porta porta in biblioteca.
+# Piano di sopra: il corridoio (a sinistra arriva la scala), con tre porte sulla parete di fondo: la camera, la
+# cameretta, il bagno.
+import json
+import os
+import sys
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+import casa_interni as ci         # noqa: E402
+
+ART = ci.ART
+CART = ci.CART
+SEGNA = 'pezzi/casa/segnaposto/'
+NOTA = 'Scritto da strumenti/livelli/casa_stanze.py: non toccare a mano.'
+
+# I segnaposto: numero -> (nome breve sul blocco, descrizione per la lista, larghezza e altezza del pezzo sullo schermo
+# (px, la scala di Lei: 1 m = 45 px, Lei alta 73), dove sta: 'in_piedi', 'muro' o 'terra')
+SEGNAPOSTO = {
+    1: ('DIVANO', 'divano coperto da un telo bianco impolverato', 130, 62, 'in_piedi'),
+    2: ('POLTRONA', 'poltrona coperta da un telo', 56, 62, 'in_piedi'),
+    3: ('PIANOFORTE', 'pianoforte a coda coperto da un telo (si vede una gamba)', 150, 96, 'in_piedi'),
+    4: ('TAVOLINO', 'tavolino basso da salotto', 72, 36, 'in_piedi'),
+    5: ('CREDENZA', 'credenza bassa con ante e cassetti', 132, 76, 'in_piedi'),
+    6: ('VETRINA', 'vetrina alta con piatti e bicchieri', 72, 112, 'in_piedi'),
+    7: ('CUCINA', 'cucina a legna di ghisa con la cappa (contro il muro)', 132, 118, 'in_piedi'),
+    8: ('DISPENSA', 'dispensa con barattoli, sacchi e bottiglie', 92, 106, 'in_piedi'),
+    9: ('LAVELLO', 'lavello di pietra con la pompa a mano', 82, 62, 'in_piedi'),
+    10: ('TAVOLO', 'tavolo da lavoro di legno grezzo', 122, 60, 'in_piedi'),
+    11: ('BOTTI', 'botti e casse impilate', 62, 52, 'in_piedi'),
+    12: ('PENTOLE', 'pentole e mestoli appesi al muro', 100, 40, 'muro'),
+    13: ('SCRIVANIA', 'scrivania con libri, carte e calamaio', 122, 70, 'in_piedi'),
+    14: ('POLTRONA', 'poltrona di velluto da lettura', 56, 62, 'in_piedi'),
+    15: ('MAPPAMONDO', 'mappamondo sul suo piede', 40, 56, 'in_piedi'),
+    16: ('SCALA', 'scala a pioli da biblioteca, appoggiata alla libreria', 40, 112, 'in_piedi'),
+    17: ('SCALA', "l'arrivo della scala dal piano di sotto, vista dall'alto (gli scalini che scendono)", 112, 150,
+         'terra'),
+    18: ('CONSOLLE', 'tavolo a muro (consolle) con un vaso', 82, 46, 'in_piedi'),
+    19: ('COMODINO', 'comodino', 32, 40, 'in_piedi'),
+    20: ('TOELETTA', 'toeletta con lo specchio', 82, 96, 'in_piedi'),
+    21: ('PARAVENTO', 'paravento di stoffa', 92, 110, 'in_piedi'),
+    22: ('LETTINO', 'lettino di bambina', 72, 90, 'in_piedi'),
+    23: ('CAVALLO', 'cavallo a dondolo', 62, 56, 'in_piedi'),
+    24: ('BAMBOLE', 'casa delle bambole', 72, 82, 'in_piedi'),
+    25: ('GIOCHI', 'giocattoli sparsi per terra', 48, 26, 'terra'),
+    26: ('VASCA', 'vasca da bagno coi piedi', 122, 66, 'in_piedi'),
+    27: ('LAVABO', 'lavabo con la brocca', 52, 76, 'in_piedi'),
+    28: ('GABINETTO', 'gabinetto antico con la cassetta', 42, 56, 'in_piedi'),
+    29: ('ASCIUGAMANI', 'portasciugamani', 42, 76, 'in_piedi'),
+}
+STANZE_SP = {1: 'salotto', 2: 'salotto', 3: 'salotto', 4: 'salotto', 5: 'sala da pranzo', 6: 'sala da pranzo',
+             7: 'cucina', 8: 'cucina', 9: 'cucina', 10: 'cucina', 11: 'cucina', 12: 'cucina', 13: 'biblioteca',
+             14: 'biblioteca', 15: 'biblioteca', 16: 'biblioteca', 17: 'corridoio di sopra', 18: 'corridoio di sopra',
+             19: 'camera', 20: 'camera', 21: 'camera', 22: 'cameretta', 23: 'cameretta', 24: 'cameretta',
+             25: 'cameretta', 26: 'bagno', 27: 'bagno', 28: 'bagno', 29: 'bagno'}
+
+# I colori dei segnaposto: chiari abbastanza da leggersi anche sotto la notte
+SP_DAVANTI, SP_SOPRA, SP_ORLO, SP_SCRITTA = (104, 96, 126), (134, 126, 156), (218, 212, 232), (255, 255, 255)
+SP_TERRA = (88, 82, 108)
+
+# Le stanze. Misure in px della mappa; 'muro' la riga dove la parete di fondo tocca il pavimento; 'lato' lo spessore
+# dei muri visti dall'alto. 'varchi': dove si passa ('sinistra'/'destra': righe aperte nel muro; 'sotto': colonne
+# aperte nel muro davanti). 'porte': sulla parete di fondo (nome, centro, chiave per le uscite). 'sul_muro': nome,
+# centro, cima. 'in_piedi': nome, piede x, piede y, (largo, fondo) dell'ostacolo. 'appesi': lampadari: nome, x, y del
+# fondo sullo schermo, y del piede (per l'ordine). 'segnaposto': numero, piede x, piede y (in piedi), o il riquadro
+# in alto a sinistra (muro e terra). 'buchi': i buchi nel pavimento (nella mappa, non si calpestano).
+STANZE = {
+    'casa_salotto': {
+        'titolo': 'Il salotto', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 31,
+        'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 6,
+        'varchi': {'sinistra': (240, 540), 'destra': (240, 540)},
+        'sul_muro': [('finestra_arco', 132, 52), ('specchio', 300, 74), ('quadro_famiglia', 724, 80),
+                     ('finestra_arco', 892, 52)],
+        'camino': ('camino', 512, 22, 'ritratto_signore'),
+        'in_piedi': [('vaso_2', 66, 292, (24, 10)), ('vaso', 958, 292, (30, 10))],
+        'segnaposto': [(3, 860, 400), (2, 372, 452), (2, 652, 452), (4, 512, 420), (1, 512, 520)],
+        'partenza': (100, 400), 'verso': (1, 0),
+    },
+    'casa_sala_pranzo': {
+        'titolo': 'La sala da pranzo', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 41,
+        'pavimento': 'lastre', 'carta': 'carta_cella', 'strappi': 8,
+        'varchi': {'sinistra': (240, 540)},
+        'porte': [('porta_arco', 904, 'cucina')],
+        'sul_muro': [('finestra_oro', 150, 44), ('quadro_uomo', 300, 82), ('quadro_vecchia', 360, 82),
+                     ('quadro_ragazza', 420, 82), ('finestra_oro', 560, 44)],
+        'in_piedi': [('tavola', 448, 474, (108, 40)), ('tavola', 566, 474, (108, 40)),
+                     ('vaso', 980, 330, (30, 10))],
+        'appesi': [('lampadario', 448, 360, 475), ('lampadario', 566, 360, 475)],
+        'segnaposto': [(5, 732, 270), (6, 70, 268)],
+        'partenza': (100, 400), 'verso': (1, 0),
+    },
+    'casa_cucina': {
+        'titolo': 'La cucina', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 51,
+        'pavimento': 'lastricato', 'carta': 'carta_cella_verde', 'strappi': 10,
+        'varchi': {'sotto': (480, 544)},
+        'sul_muro': [('finestra_viola', 300, 44)],
+        'scala': {'pezzo': 'scala_pietra', 'x': 880, 'sotto': 12,
+                  'gradini': [(14, 140), (66, 140), (58, 42), (22, 42)], 'uscita': (24, 40, 56, 58), 'chiave': 'su'},
+        'in_piedi': [('baule', 72, 590, (46, 10)), ('vaso', 980, 330, (30, 10))],
+        'segnaposto': [(7, 520, 268), (8, 120, 266), (9, 704, 266), (10, 470, 440), (11, 900, 560), (12, 470, 92)],
+        'partenza': (512, 590), 'verso': (0, -1),
+    },
+    'casa_biblioteca': {
+        'titolo': 'La biblioteca', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 101,
+        'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 5,
+        'varchi': {'sotto': (480, 544)},
+        'sul_muro': [('finestra_viola', 512, 44)],
+        'passatoia': 'passatoia_2',
+        'in_piedi': [('libreria', 56, 250, (54, 12)), ('libreria_2', 114, 250, (54, 12)),
+                     ('libreria_vecchia', 176, 252, (60, 12)), ('libreria', 238, 250, (54, 12)),
+                     ('libreria_2', 296, 250, (54, 12)), ('libreria_2', 728, 250, (54, 12)),
+                     ('libreria', 786, 250, (54, 12)), ('libreria_vecchia', 848, 252, (60, 12)),
+                     ('libreria_2', 910, 250, (54, 12)), ('libreria', 968, 250, (54, 12)),
+                     ('libri', 300, 540, (26, 8)), ('libri', 760, 520, (26, 8)), ('libri', 680, 300, (26, 8))],
+        'appesi': [('lampadario_2', 512, 330, 421)],
+        'segnaposto': [(13, 512, 420), (14, 400, 440), (15, 640, 436), (16, 352, 262)],
+        'partenza': (512, 590), 'verso': (0, -1),
+    },
+    'casa_piano_sopra': {
+        'titolo': 'Il corridoio di sopra', 'W': 1280, 'H': 544, 'muro': 220, 'lato': 22, 'seme': 61,
+        'pavimento': 'parquet', 'rotte': 0.25, 'carta': 'carta_cella', 'strappi': 12,
+        'varchi': {'sinistra': (220, 396)},
+        'porte': [('porta_doppia', 400, 'camera'), ('porta_arco', 720, 'cameretta'),
+                  ('porta_ragnatele', 1040, 'bagno')],
+        'sul_muro': [('finestra_viola', 220, 40), ('ritratto_vecchia', 560, 36), ('specchio', 880, 70),
+                     ('finestra_viola', 1200, 40)],
+        'buchi': [('buco_legno', 620, 400), ('buco_legno', 980, 452), ('buco_pietra', 280, 470)],
+        'in_piedi': [('vaso', 1236, 300, (30, 10)), ('armatura_rotta', 160, 470, (40, 14))],
+        'segnaposto': [(17, 0, 236), (18, 860, 250)],
+        'partenza': (150, 300), 'verso': (1, 0),
+    },
+    'casa_camera': {
+        'titolo': 'La camera da letto', 'W': 896, 'H': 576, 'muro': 220, 'lato': 22, 'seme': 71,
+        'pavimento': 'parquet', 'carta': 'carta_cella', 'strappi': 7,
+        'varchi': {'sotto': (416, 480)},
+        'sul_muro': [('finestra_viola', 140, 40), ('ritratto_signore', 448, 24), ('specchio', 640, 80),
+                     ('finestra_viola', 756, 40)],
+        'in_piedi': [('letto', 448, 300, (74, 82)), ('armadio', 96, 262, (64, 20)), ('baule', 448, 344, (46, 10))],
+        'segnaposto': [(19, 390, 250), (19, 506, 250), (20, 652, 266), (21, 780, 430)],
+        'partenza': (448, 520), 'verso': (0, -1),
+    },
+    'casa_cameretta': {
+        'titolo': 'La cameretta', 'W': 768, 'H': 544, 'muro': 220, 'lato': 22, 'seme': 81,
+        'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 5,
+        'varchi': {'sotto': (352, 416)},
+        'sul_muro': [('finestra_arco', 120, 50), ('ritratto_fanciulla', 384, 36)],
+        'in_piedi': [('gabbia', 560, 252, (24, 8)), ('libri', 600, 430, (26, 8)), ('baule', 90, 470, (46, 10))],
+        'segnaposto': [(22, 228, 300), (23, 520, 360), (24, 670, 262), (25, 360, 420)],
+        'partenza': (384, 480), 'verso': (0, -1),
+    },
+    'casa_bagno': {
+        'titolo': 'Il bagno', 'W': 768, 'H': 544, 'muro': 220, 'lato': 22, 'seme': 91,
+        'pavimento': 'caselle', 'carta': 'carta_cella_verde', 'strappi': 9,
+        'varchi': {'sotto': (352, 416)},
+        'sul_muro': [('finestra_arco', 130, 50), ('specchio', 520, 76)],
+        'in_piedi': [('vaso_2', 700, 470, (24, 10))],
+        'segnaposto': [(26, 300, 300), (27, 520, 262), (28, 640, 262), (29, 86, 262)],
+        'partenza': (384, 480), 'verso': (0, -1),
+    },
+}
+
+# Le uscite fra le stanze: (zona, varco o porta) <-> (zona, varco o porta). Le porte per chiave ('cucina', 'camera'),
+# la scala della cucina 'su'; casa_porta e' un disegno di Bru (casa_corridoi.py): la sua porta intagliata e' a mano
+LEGAMI = [(('casa_atrio', 'destra'), ('casa_salotto', 'sinistra')),
+          (('casa_salotto', 'destra'), ('casa_sala_pranzo', 'sinistra')),
+          (('casa_sala_pranzo', 'cucina'), ('casa_cucina', 'sotto')),
+          (('casa_cucina', 'su'), ('casa_piano_sopra', 'sinistra')),
+          (('casa_piano_sopra', 'camera'), ('casa_camera', 'sotto')),
+          (('casa_piano_sopra', 'cameretta'), ('casa_cameretta', 'sotto')),
+          (('casa_piano_sopra', 'bagno'), ('casa_bagno', 'sotto')),
+          (('casa_porta', 'porta'), ('casa_biblioteca', 'sotto'))]
+# la porta intagliata di casa_porta (nel disegno a 0,72: il rientro davanti alla porta, righe 250-266) e il varco a
+# destra dell'atrio (casa_interni.DESTRA_APERTA)
+FISSI = {('casa_porta', 'porta'): {'rett': [430, 249, 540, 262], 'entrata': [484, 292], 'verso': [0, 1]},
+         ('casa_atrio', 'destra'): {'rett': [1008, 248, 1024, 536], 'entrata': [996, None], 'verso': [-1, 0]}}
+
+
+def font():
+    try:
+        return ImageFont.load_default_imagefont()
+    except AttributeError:
+        return ImageFont.load_default()
+
+
+def blocco(num, w, h, dove):
+    """il segnaposto: un blocco piatto (in piedi: la faccia davanti e quella di sopra piu' chiara), l'orlo
+    tratteggiato chiaro, il numero e il nome"""
+    nome = SEGNAPOSTO[num][0]
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    if dove == 'terra':
+        d.rectangle((0, 0, w - 1, h - 1), fill=SP_TERRA + (255,))
+    else:
+        d.rectangle((0, 0, w - 1, h - 1), fill=SP_DAVANTI + (255,))
+        if dove == 'in_piedi':
+            t = max(6, min(16, h // 4))
+            d.rectangle((0, 0, w - 1, t - 1), fill=SP_SOPRA + (255,))
+    for x in range(w):
+        if (x // 2) % 2 == 0:
+            d.point((x, 0), fill=SP_ORLO + (255,)); d.point((x, h - 1), fill=SP_ORLO + (255,))
+    for y in range(h):
+        if (y // 2) % 2 == 0:
+            d.point((0, y), fill=SP_ORLO + (255,)); d.point((w - 1, y), fill=SP_ORLO + (255,))
+    f = font()
+    righe = [str(num)]
+    if d.textlength(nome, font=f) <= w - 6:
+        righe.append(nome)
+    alto = 11 * len(righe)
+    while len(righe) > 1 and alto > h - 4:
+        righe.pop(); alto = 11 * len(righe)
+    y = max(2, (h - alto) // 2)
+    for r in righe:
+        tw = d.textlength(r, font=f)
+        d.text(((w - tw) // 2, y), r, font=f, fill=SP_SCRITTA + (255,))
+        y += 11
+    return np.asarray(im)
+
+
+def pavimento(M, tipo, el, rng, y0, rotte_f=0.08):
+    """il pavimento sotto la parete di fondo, fino al bordo (i muri dei lati ci vanno sopra)"""
+    H, W = M.shape[:2]
+    lum = np.array([0.3, 0.59, 0.11])
+    if tipo == 'assi':
+        t = ci._carica(el, 'assi')
+        ci._tessera(M, t, 0, y0, W, H)
+        return
+    s = np.asarray(Image.open(os.path.join(ART, el[tipo]['file'])).convert('RGB'))
+    c = el[tipo]; L = c['lato']; P = c['passo']
+    tutte = [s[:, k * L:(k + 1) * L] for k in range(s.shape[1] // L)]
+    pix = s.reshape(-1, 3)
+    M[y0:] = pix[np.argsort(pix @ lum)[len(pix) // 40]]           # la fuga: fra i toni piu' scuri
+    for j in range((H - y0) // P + 1):
+        for i in range(W // P + 1):
+            if tipo == 'caselle':
+                q = tutte[:c['bianche']] if (i + j) % 2 == 0 else tutte[c['bianche']:]
+                t = q[rng.integers(len(q))]
+            elif tipo == 'lastre':
+                q = tutte[c['pulite']:] if rng.random() < 0.3 else tutte[:c['pulite']]
+                t = np.rot90(q[rng.integers(len(q))], rng.integers(4))
+            elif tipo == 'parquet':                # le caselle sane quasi sempre, ogni tanto una rotta
+                lum_ = np.array([(q @ lum < 45).mean() for q in tutte])
+                sane, rotte = [q for q, d in zip(tutte, lum_) if d < 0.06], [q for q, d in zip(tutte, lum_) if d >= 0.06]
+                q = rotte if rng.random() < rotte_f else sane
+                t = np.rot90(q[rng.integers(len(q))], rng.integers(4))
+            else:
+                t = np.rot90(tutte[rng.integers(len(tutte))], rng.integers(4))
+            x, y = i * P + (P - L) // 2, y0 + j * P + (P - L) // 2
+            M[y:y + L, x:x + L] = t[:max(0, min(L, H - y)), :max(0, min(L, W - x))]
+
+
+def parete(M, S, el, rng):
+    """la parete di fondo come nell'atrio: cornice, listello, damascato, listello, boiserie, strappi"""
+    W, muro, lato = S['W'], S['muro'], S['lato']
+    cella = ci._carica(el, S['carta'])[..., :3]
+    la, lb = ci._carica(el, 'listello_alto')[..., :3], ci._carica(el, 'listello')[..., :3]
+    bois, bois_v = ci._carica(el, 'boiserie')[..., :3], ci._carica(el, 'boiserie_viola')[..., :3]
+    hb = bois.shape[0]
+    y_la, y_lb = ci.CORNICE, muro - hb - lb.shape[0]
+    for x in range(0, W, la.shape[1]):
+        M[y_la:y_la + la.shape[0], x:x + la.shape[1]] = la[:, :W - x]
+        M[y_lb:y_lb + lb.shape[0], x:x + lb.shape[1]] = lb[:, :W - x]
+    y0c = y_la + la.shape[0]
+    ch, cw = cella.shape[:2]
+    for y in range(y0c, y_lb, ch):
+        for x in range(0, W, cw):
+            M[y:min(y_lb, y + ch), x:x + cw] = cella[:min(ch, y_lb - y), :W - x]
+    for x in range(0, W, bois.shape[1]):
+        t = bois_v if rng.random() < 0.3 else bois
+        M[muro - hb:muro, x:x + t.shape[1]] = t[:, :W - x]
+    strappi = sorted(k for k in el if k.startswith('strappo_'))
+    for k in range(S['strappi']):
+        t = ci._carica(el, strappi[rng.integers(len(strappi))])
+        if rng.random() < 0.5: t = t[:, ::-1]
+        x = int(rng.integers(lato, W - lato - t.shape[1]))
+        y = int(rng.integers(y0c, max(y0c + 1, y_lb - t.shape[0] + 1)))
+        ci._metti(M, t, x, y)
+    legno = bois.reshape(-1, 3)
+    ll = legno @ np.array([0.3, 0.59, 0.11])
+    toni = [legno[np.argsort(ll)[int(len(ll) * f)]] for f in (0.04, 0.3, 0.7)]
+    scuro, medio, chiaro = toni
+    M[:ci.CORNICE] = medio
+    M[ci.CORNICE - 3:ci.CORNICE - 1] = chiaro
+    M[ci.CORNICE - 1] = scuro
+    M[:4] = scuro
+    return toni
+
+
+def muri(M, S, toni):
+    """i muri ai lati e quello davanti visti dall'alto (legno scuro, il filo chiaro verso la stanza), coi varchi"""
+    H, W, lato = M.shape[0], M.shape[1], S['lato']
+    scuro, medio = toni[0], toni[1]
+    v = S.get('varchi', {})
+    for chiave, x0, x1, filo in (('sinistra', 0, lato, lato - 2), ('destra', W - lato, W, W - lato)):
+        y0 = v[chiave][1] if chiave in v else 0
+        M[y0:, x0:x1] = scuro
+        M[y0:, filo:filo + 2] = medio
+        if chiave in v:
+            M[y0:y0 + 2, x0:x1] = medio
+    p0, p1 = v.get('sotto', (W, W))
+    M[H - lato:, :p0] = scuro; M[H - lato:, p1:] = scuro
+    M[H - lato:H - lato + 2, :p0] = medio; M[H - lato:H - lato + 2, p1:] = medio
+    M[H - lato:, lato - 2:lato] = medio; M[H - lato:, W - lato:W - lato + 2] = medio
+    if 'sotto' in v:
+        M[H - lato:, p0:p0 + 2] = medio; M[H - lato:, p1 - 2:p1] = medio
+
+
+def stanza(nome, S, el, prove=None):
+    W, H, muro, lato = S['W'], S['H'], S['muro'], S['lato']
+    rng = np.random.default_rng(S['seme'])
+    M = np.zeros((H, W, 3), np.uint8)
+    pavimento(M, S['pavimento'], el, rng, muro, S.get('rotte', 0.08))
+    if S.get('passatoia'):                       # la passatoia dalla porta in basso alla parete
+        p = ci._carica(el, S['passatoia'])
+        mezzo = p[16:-16]
+        y, k = muro, 0
+        while y < H:
+            q = mezzo if k % 2 == 0 else mezzo[::-1]
+            ci._metti(M, q, W // 2 - q.shape[1] // 2, y)
+            y += q.shape[0]; k += 1
+    toni = parete(M, S, el, rng)
+    finestre, pezzi, ostacoli, uscite = [], [], [], {}
+    ok = np.zeros((H, W), bool)
+    ok[muro + 8:H - lato - 2, lato + 4:W - lato - 4] = True
+    v = S.get('varchi', {})
+    if 'sinistra' in v:
+        ok[muro + 8:v['sinistra'][1] - 4, :lato + 4] = True
+        uscite['sinistra'] = {'rett': [0, muro + 8, 16, v['sinistra'][1] - 4], 'entrata': [28, None],
+                              'verso': [1, 0]}
+    if 'destra' in v:
+        ok[muro + 8:v['destra'][1] - 4, W - lato - 4:] = True
+        uscite['destra'] = {'rett': [W - 16, muro + 8, W, v['destra'][1] - 4], 'entrata': [W - 28, None],
+                            'verso': [-1, 0]}
+    if 'sotto' in v:
+        p0, p1 = v['sotto']
+        ok[H - lato - 4:, p0 + 6:p1 - 6] = True
+        uscite['sotto'] = {'rett': [p0 + 6, H - 12, p1 - 6, H], 'entrata': [(p0 + p1) // 2, H - 44],
+                           'verso': [0, -1]}
+    for nome_p, x, y in S.get('sul_muro', []):
+        t = ci._carica(el, nome_p)
+        ci._metti(M, t, x - t.shape[1] // 2, y)
+        if nome_p.startswith('finestra'):
+            finestre.append([el[nome_p]['file'], x - t.shape[1] // 2, y])
+    for nome_p, x, chiave in S.get('porte', []):  # sulla parete di fondo, il piede sulla riga del pavimento
+        t = ci._carica(el, nome_p)
+        ci._metti(M, t, x - t.shape[1] // 2, muro - t.shape[0])
+        ok[muro:muro + 8, x - 20:x + 20] = True
+        uscite[chiave] = {'rett': [x - 18, muro, x + 18, muro + 10], 'entrata': [x, muro + 34], 'verso': [0, 1]}
+    if S.get('camino'):                          # il camino al centro, il ritratto sopra la cappa
+        cn, cx, sporge, rit = S['camino']
+        cam = el[cn]
+        cy = muro + sporge
+        q = ci._carica(el, rit)
+        ci._metti(M, q, cx - q.shape[1] // 2, cy - cam['h'] + 1 - 4 - q.shape[0])
+        pezzi.append([cam['file'], cx, cy, cam['w'] // 2, cam['h'] - 1])
+        ostacoli.append((cx - 70, cy - 10, cx + 70, cy + 3))
+    if S.get('scala'):                           # la scala di pietra nella parete: si sale sui gradini
+        sc = S['scala']
+        t = ci._carica(el, sc['pezzo']).copy()
+        h, w = t.shape[:2]
+        # dove il pezzo e' vuoto fra i suoi muri, in cima, il buio della tromba delle scale
+        vuoto = t[..., 3] == 0
+        lab, n = ndimage.label(vuoto)
+        bordo = set(np.unique(np.concatenate([lab[:, 0], lab[:, -1], lab[-1]]))) - {0}
+        dentro = vuoto & ~np.isin(lab, list(bordo))
+        cima = vuoto & (np.arange(h)[:, None] < h // 3) & (np.arange(w)[None, :] > w // 5) & \
+            (np.arange(w)[None, :] < w - w // 5)
+        buio = t[..., :3][t[..., 3] > 0].reshape(-1, 3)
+        buio = buio[np.argsort(buio @ np.array([0.3, 0.59, 0.11]))[0]]
+        t[dentro | cima, :3] = buio; t[dentro | cima, 3] = 255
+        x0, y0 = sc['x'] - w // 2, muro + sc['sotto'] - h
+        ci._metti(M, t, x0, y0)
+        g = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(g, [np.array([(x0 + a, y0 + b) for a, b in sc['gradini']], np.int32)], 1)
+        ok |= g.astype(bool)
+        a0, b0, a1, b1 = sc['uscita']
+        uscite[sc['chiave']] = {'rett': [x0 + a0, y0 + b0, x0 + a1, y0 + b1],
+                                'entrata': [sc['x'], muro + sc['sotto'] + 26], 'verso': [0, 1]}
+    for nome_p, x, y in S.get('buchi', []):     # per terra: nella mappa, il buio del buco non si calpesta
+        t = ci._carica(el, nome_p)
+        x0, y0 = x - t.shape[1] // 2, y - t.shape[0] // 2
+        ci._metti(M, t, x0, y0)
+        q = t[..., :3].astype(int).sum(2) < 150
+        q &= t[..., 3] > 0
+        q = ndimage.binary_dilation(q, iterations=5)
+        yy, xx = np.nonzero(q)
+        ok[np.clip(yy + y0, 0, H - 1), np.clip(xx + x0, 0, W - 1)] = False
+    os.makedirs(os.path.join(ART, SEGNA), exist_ok=True)
+    elenco = []
+    for num, x, y in S.get('segnaposto', []):
+        corto, descr, w, h, dove = SEGNAPOSTO[num]
+        b = blocco(num, w, h, dove)
+        elenco.append(num)
+        if dove == 'in_piedi':
+            f = SEGNA + 'segnaposto_%02d.png' % num
+            Image.fromarray(b).save(os.path.join(ART, f))
+            pezzi.append([f, x, y, w // 2, h - 1])
+            ostacoli.append((x - w // 2 + 2, y - min(30, max(8, h // 3)), x + w // 2 - 2, y + 3))
+        else:                                    # sul muro e per terra: nella mappa (x, y in alto a sinistra)
+            ci._metti(M, b, x, y)
+    for nome_p, x, y, osta in S.get('in_piedi', []):
+        e = el[nome_p]
+        pezzi.append([e['file'], x, y, e['w'] // 2, e['h'] - 1])
+        if osta:
+            w_, d_ = osta
+            ostacoli.append((x - w_ // 2, y - d_, x + w_ // 2, y + 3))
+    for nome_p, x, yb, ypiede in S.get('appesi', []):   # i lampadari: appesi, l'ordine dal punto per terra
+        e = el[nome_p]
+        pezzi.append([e['file'], x, ypiede, e['w'] // 2, ypiede - (yb - e['h'] + 1)])
+    muri(M, S, toni)
+    for x0, y0, x1, y1 in ostacoli:
+        ok[max(0, y0):y1, max(0, x0):x1] = False
+    # solo il pavimento raggiungibile dal punto di partenza (niente tasche chiuse fra i mobili)
+    lab, n = ndimage.label(ok)
+    px, py = S['partenza']
+    if lab[py, px]:
+        ok = lab == lab[py, px]
+    M = ci.riduci_colori(M)
+    Image.fromarray(M).save(os.path.join(ART, nome + '.png'))
+    im = np.zeros((H, W, 4), np.uint8); im[ok] = 255
+    Image.fromarray(im).save(os.path.join(ART, nome + '_passi.png'))
+    Image.fromarray(np.zeros((H, W, 4), np.uint8)).save(os.path.join(ART, nome + '_prato.png'))
+    with open(os.path.join(ART, nome + '_fiori.json'), 'w') as f:
+        json.dump({'_nota': NOTA, 'fiori': []}, f)
+    with open(os.path.join(ART, nome + '_pezzi.json'), 'w') as f:
+        json.dump({'_nota': NOTA, 'pezzi': pezzi}, f)
+    meta = {'_nota': S['titolo'] + ' della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli '
+                                   'di Bru e i segnaposto degli elementi che mancano.',
+            'nome': S['titolo'], 'mappa': nome + '.png', 'scala': 1, 'pixel': 1, 'ingrandimento': 2,
+            'pezzi': nome + '_pezzi.json', 'passi': nome + '_passi.png', 'prato': nome + '_prato.png',
+            'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'partenza': list(S['partenza']),
+            'verso': list(S['verso']), 'nuvole': False, 'grotta': True,
+            'interno': {'muro': muro, 'finestre': finestre},
+            'stanze': [{'nome': S['titolo'], 'rett': [0, 0, W, H]}]}
+    with open(os.path.join(ART, nome + '.json'), 'w') as f:
+        json.dump(meta, f, indent=1, ensure_ascii=False)
+    if prove:
+        os.makedirs(prove, exist_ok=True)
+        s = Image.fromarray(M).convert('RGBA')
+        for pz_ in sorted(pezzi, key=lambda q: q[2]):
+            t = Image.open(os.path.join(ART, pz_[0])).convert('RGBA')
+            s.alpha_composite(t, (pz_[1] - pz_[3], pz_[2] - pz_[4]))
+        lei = Image.open(os.path.join(QUI, '..', 'protagonisti', 'lei_chibi', 'davanti_ferma.png')).convert('RGBA')
+        lei = lei.crop((0, 0, 40, 74))
+        s.alpha_composite(lei, (px - 20, py - 72))
+        s.convert('RGB').save(os.path.join(prove, nome + '.png'))
+        vv = np.asarray(s.convert('RGB')).copy()
+        vv[~ok] = (vv[~ok] * 0.55 + np.array([200, 0, 0]) * 0.45).astype(np.uint8)
+        for u in uscite.values():
+            x0, y0, x1, y1 = u['rett']
+            vv[y0:y1, x0:x1] = (vv[y0:y1, x0:x1] * 0.4 + np.array([0, 220, 255]) * 0.6).astype(np.uint8)
+        Image.fromarray(vv).save(os.path.join(prove, nome + '_passi.png'))
+    print(nome, (W, H), 'pezzi', len(pezzi), 'segnaposto', elenco, 'passi', int(ok.sum()))
+    return uscite
+
+
+def main():
+    prove = sys.argv[1] if len(sys.argv) > 1 else None
+    el = json.load(open(os.path.join(ART, CART, 'elementi.json')))['elementi']
+    uscite = dict(FISSI)
+    for nome, S in STANZE.items():
+        for chiave, u in stanza(nome, S, el, prove).items():
+            uscite[(nome, chiave)] = u
+    coll = {}
+    for a, b in LEGAMI:
+        for da, a_ in ((a, b), (b, a)):
+            u = uscite[da]
+            v = uscite[a_]
+            entrata = list(v['entrata'])
+            if entrata[1] is None and da[1] not in ('sinistra', 'destra'):   # da una scala o una porta a un varco:
+                r = v['rett']                                                  # a meta' del varco
+                entrata[1] = (r[1] + r[3]) // 2
+            coll.setdefault(da[0], []).append({'rett': u['rett'], 'zona': a_[0], 'entrata': entrata,
+                                               'verso': v['verso']})
+    with open(os.path.join(ART, 'casa_collegamenti.json'), 'w') as f:
+        json.dump({'_nota': NOTA + " Le uscite delle stanze della grande casa, aggiunte a quelle di costruisci.py.",
+                   'uscite': coll}, f, indent=1, ensure_ascii=False)
+    lista = [{'numero': n, 'nome': SEGNAPOSTO[n][1], 'stanza': STANZE_SP[n], 'larghezza': SEGNAPOSTO[n][2],
+              'altezza': SEGNAPOSTO[n][3], 'dove': SEGNAPOSTO[n][4]} for n in sorted(SEGNAPOSTO)]
+    with open(os.path.join(ART, 'casa_segnaposto.json'), 'w') as f:
+        json.dump({'_nota': NOTA + ' I segnaposto: gli elementi da procurare.', 'segnaposto': lista}, f, indent=1,
+                  ensure_ascii=False)
+    print('uscite', sum(len(v) for v in coll.values()))
+
+
+if __name__ == '__main__':
+    main()

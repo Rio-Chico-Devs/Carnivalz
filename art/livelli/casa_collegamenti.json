@@ -1,0 +1,297 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_stanze.py: non toccare a mano. Le uscite delle stanze della grande casa, aggiunte a quelle di costruisci.py.",
+ "uscite": {
+  "casa_atrio": [
+   {
+    "rett": [
+     1008,
+     248,
+     1024,
+     536
+    ],
+    "zona": "casa_salotto",
+    "entrata": [
+     28,
+     null
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "casa_salotto": [
+   {
+    "rett": [
+     0,
+     248,
+     16,
+     536
+    ],
+    "zona": "casa_atrio",
+    "entrata": [
+     996,
+     null
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1008,
+     248,
+     1024,
+     536
+    ],
+    "zona": "casa_sala_pranzo",
+    "entrata": [
+     28,
+     null
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "casa_sala_pranzo": [
+   {
+    "rett": [
+     0,
+     248,
+     16,
+     536
+    ],
+    "zona": "casa_salotto",
+    "entrata": [
+     996,
+     null
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     886,
+     240,
+     922,
+     250
+    ],
+    "zona": "casa_cucina",
+    "entrata": [
+     512,
+     596
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "casa_cucina": [
+   {
+    "rett": [
+     486,
+     628,
+     538,
+     640
+    ],
+    "zona": "casa_sala_pranzo",
+    "entrata": [
+     904,
+     274
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     864,
+     151,
+     896,
+     169
+    ],
+    "zona": "casa_piano_sopra",
+    "entrata": [
+     28,
+     310
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "casa_piano_sopra": [
+   {
+    "rett": [
+     0,
+     228,
+     16,
+     392
+    ],
+    "zona": "casa_cucina",
+    "entrata": [
+     880,
+     278
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     382,
+     220,
+     418,
+     230
+    ],
+    "zona": "casa_camera",
+    "entrata": [
+     448,
+     532
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     702,
+     220,
+     738,
+     230
+    ],
+    "zona": "casa_cameretta",
+    "entrata": [
+     384,
+     500
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     1022,
+     220,
+     1058,
+     230
+    ],
+    "zona": "casa_bagno",
+    "entrata": [
+     384,
+     500
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "casa_camera": [
+   {
+    "rett": [
+     422,
+     564,
+     474,
+     576
+    ],
+    "zona": "casa_piano_sopra",
+    "entrata": [
+     400,
+     254
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "casa_cameretta": [
+   {
+    "rett": [
+     358,
+     532,
+     410,
+     544
+    ],
+    "zona": "casa_piano_sopra",
+    "entrata": [
+     720,
+     254
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "casa_bagno": [
+   {
+    "rett": [
+     358,
+     532,
+     410,
+     544
+    ],
+    "zona": "casa_piano_sopra",
+    "entrata": [
+     1040,
+     254
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "casa_porta": [
+   {
+    "rett": [
+     430,
+     249,
+     540,
+     262
+    ],
+    "zona": "casa_biblioteca",
+    "entrata": [
+     512,
+     596
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "casa_biblioteca": [
+   {
+    "rett": [
+     486,
+     628,
+     538,
+     640
+    ],
+    "zona": "casa_porta",
+    "entrata": [
+     484,
+     292
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "_nota": "La sala da pranzo della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "La sala da pranzo",
+ "mappa": "casa_sala_pranzo.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_sala_pranzo_pezzi.json",
+ "passi": "casa_sala_pranzo_passi.png",
+ "prato": "casa_sala_pranzo_prato.png",
+ "fiori": "casa_sala_pranzo_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  100,
+  400
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 240,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_oro.png",
+    111,
+    44
+   ],
+   [
+    "pezzi/casa/interni/finestra_oro.png",
+    521,
+    44
+   ]
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "La sala da pranzo",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

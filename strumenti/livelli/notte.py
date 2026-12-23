@@ -71,7 +71,8 @@ def aperto(passi, sigma):
 # a sinistra), che sfuma senza bordi (sfocata, presa dalla forma della finestra, non un'ellisse); niente lumi, niente
 # nebbia
 ATRIO = {'luce': {'sigma': 70, 'f0': 0.12, 'f1': 0.85, 'lo': 0.26, 'hi': 0.56}, 'parete': 0.40,
-         'finestre': ['pezzi/casa/interni/finestra_viola.png', 'pezzi/casa/interni/finestra_oro.png'],
+         'finestre': ['pezzi/casa/interni/finestra_viola.png', 'pezzi/casa/interni/finestra_oro.png',
+                      'pezzi/casa/interni/finestra_arco.png'],
          'luna': [0.80, 0.88, 1.0], 'lungo': 300, 'pende': 0.36, 'forza': 0.9, 'sfuma': 12}
 
 
@@ -92,7 +93,14 @@ def notte_atrio(zona, prove):
     F = aperto(passi, C['luce']['sigma'])
     t = np.clip((F - C['luce']['f0']) / (C['luce']['f1'] - C['luce']['f0']), 0, 1)
     livello = C['luce']['lo'] + (C['luce']['hi'] - C['luce']['lo']) * t * t * (3 - 2 * t)
-    muro = ci.ATRIO['muro']
+    # la riga del pavimento e le finestre: dal json della stanza (casa_interni.py, casa_stanze.py)
+    with open(os.path.join(ART, zona + '.json'), encoding='utf-8') as f:
+        interno = json.load(f).get('interno')
+    if interno:
+        muro, finestre = interno['muro'], interno['finestre']
+    else:
+        muro = ci.ATRIO['muro']
+        finestre = [['pezzi/casa/interni/%s.png' % n, None, y, x] for n, x, y in ci.SUL_MURO]
     # la parete di fondo un poco piu' chiara del buio dei bordi (i quadri si leggono), raccordata col pavimento
     su = np.clip((muro + 40 - np.arange(H)) / 80.0, 0, 1)[:, None]
     su = su * su * (3 - 2 * su)
@@ -101,12 +109,13 @@ def notte_atrio(zona, prove):
     luna = np.zeros((H, W))
     vetri = np.zeros((H, W), bool)
     yy, xx = np.mgrid[0:H, 0:W]
-    for nome, x, y in ci.SUL_MURO:
-        f = 'pezzi/casa/interni/%s.png' % nome
+    for fin in finestre:
+        f, x0, y = fin[0], fin[1], fin[2]
         if f not in C['finestre']:
             continue
         im = np.asarray(Image.open(os.path.join(ART, f)).convert('RGBA'))
-        x0 = x - im.shape[1] // 2
+        if x0 is None:
+            x0 = fin[3] - im.shape[1] // 2
         v = vetri_finestra(im)
         vy, vx = np.nonzero(v)
         vetri[vy + y, vx + x0] = True

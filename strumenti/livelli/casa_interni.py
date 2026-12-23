@@ -440,6 +440,9 @@ RITRATTO = 'ritratto_famiglia'
 # A sinistra l'atrio e' aperto sul corridoio (v182, Bru: "se vai verso sinistra trovi il corridoio"): niente muro
 # di lato fino a questa riga, il pavimento e la parete di fondo continuano fino al bordo
 SINISTRA_APERTA = 540
+# e a destra sul salotto (casa_stanze.py: "Puoi creare il tutto e mettere dei placeholder nei punti dove ti serve
+# qualcosa?"), allo stesso modo
+DESTRA_APERTA = 540
 # sulla parete (nella mappa): nome, x del centro, y della cima (notte.py ci cerca le finestre); simmetriche sul camino
 SUL_MURO = [('finestra_oro', 108, 44), ('finestra_viola', 334, 44), ('finestra_viola', 690, 44),
             ('finestra_oro', 916, 44)]
@@ -599,10 +602,11 @@ def atrio(el, prove=None):
         _metti(M, _carica(el, S_['pezzo']), sx0, sy0)
     # i muri ai lati e quello davanti, visti dall'alto: il legno scuro col filo chiaro verso la stanza
     for x0, x1, filo in ((0, lato, lato - 2), (W - lato, W, W - lato)):
-        y0 = SINISTRA_APERTA if x0 == 0 else 0
+        y0 = SINISTRA_APERTA if x0 == 0 else DESTRA_APERTA
         M[y0:, x0:x1] = scuro
         M[y0:, filo:filo + 2] = medio
     M[SINISTRA_APERTA:SINISTRA_APERTA + 2, :lato] = medio      # il filo dove il muro di sinistra riprende
+    M[DESTRA_APERTA:DESTRA_APERTA + 2, W - lato:] = medio
     p0, p1 = A['porta']
     M[H - lato:, :p0] = scuro; M[H - lato:, p1:] = scuro
     M[H - lato:H - lato + 2, :p0] = medio; M[H - lato:H - lato + 2, p1:] = medio
@@ -633,6 +637,7 @@ def atrio(el, prove=None):
     ok = np.zeros((H, W), bool)
     ok[muro + 8:H - lato - 2, lato + 4:W - lato - 4] = True
     ok[muro + 8:SINISTRA_APERTA - 4, :lato + 4] = True        # verso il corridoio
+    ok[muro + 8:DESTRA_APERTA - 4, W - lato - 4:] = True      # verso il salotto
     ok[H - lato - 4:, p0 + 6:p1 - 6] = True
     # lo scalone: niente pavimento sotto il pianerottolo ne' accanto alla rampa (Lei non ci sta dietro), poi il
     # pianerottolo e la rampa
@@ -667,6 +672,8 @@ def atrio(el, prove=None):
             'ingrandimento': 2, 'pezzi': A['nome'] + '_pezzi.json', 'passi': A['nome'] + '_passi.png',
             'prato': A['nome'] + '_prato.png', 'fiori': A['nome'] + '_fiori.json', 'limiti': [0, 0, W, H],
             'partenza': [512, 590], 'verso': [0, -1], 'nuvole': False, 'grotta': True,
+            'interno': {'muro': muro, 'finestre': [[el[n]['file'], x - el[n]['w'] // 2, y] for n, x, y in SUL_MURO
+                                                   if n.startswith('finestra')]},
             'stanze': ([{'nome': 'Lo scalone', 'rett': [sx0, sy0, sx0 + sc['w'], sy0 + sc['h'] + 8]}] if S_['usa'] else []) +
                       [{'nome': 'Il camino', 'rett': [CAMINO[1] - 90, muro, CAMINO[1] + 90, muro + 70]},
                        {'nome': "L'atrio della grande casa", 'rett': [0, 0, W, H]}]}

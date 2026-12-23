@@ -1,0 +1,54 @@
+{
+ "_nota": "Il corridoio di sopra della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "Il corridoio di sopra",
+ "mappa": "casa_piano_sopra.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_piano_sopra_pezzi.json",
+ "passi": "casa_piano_sopra_passi.png",
+ "prato": "casa_piano_sopra_prato.png",
+ "fiori": "casa_piano_sopra_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  544
+ ],
+ "partenza": [
+  150,
+  300
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 220,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    185,
+    40
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    1165,
+    40
+   ]
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "Il corridoio di sopra",
+   "rett": [
+    0,
+    0,
+    1280,
+    544
+   ]
+  }
+ ]
+}

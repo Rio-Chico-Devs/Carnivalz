@@ -25,6 +25,31 @@
  ],
  "nuvole": false,
  "grotta": true,
+ "interno": {
+  "muro": 240,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_oro.png",
+    69,
+    44
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    299,
+    44
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    655,
+    44
+   ],
+   [
+    "pezzi/casa/interni/finestra_oro.png",
+    877,
+    44
+   ]
+  ]
+ },
  "stanze": [
   {
    "nome": "Il camino",
