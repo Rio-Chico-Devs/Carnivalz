@@ -307,13 +307,14 @@ CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA], 'base_combattimento': [GIR
 # I personaggi da provare (Bru: "puoi mettere un pulsante con il quale cambio personaggio cosi provo anche gli altri
 # due"): oltre a Lei, Veronica e Yhvina coi loro fogli. Per verso la corsa e la posa ferma (n > 1: un'attesa animata;
 # k il fotogramma coi piedi piu' vicini), le pose di quando resta ferma un po' (dopo 'sosta' secondi), 'vel' rispetto
-# alla velocita' di Lei: il passo dei loro disegni (Veronica corre a circa 62 px/s, misurato sul piede a terra nei
-# fotogrammi di lato; Yhvina cammina a 40 come nel suo giro), per 1,15 (il ritmo delle gambe), diviso i 185 di Lei. Nella sala dove sta, il suo doppione ('chi') non si vede.
+# alla velocita' di Lei: 1 (Bru: "Veloci come Lei"). Il passo dei loro disegni sarebbe 0.38 per Veronica (circa 62
+# px/s, misurato sul piede a terra nei fotogrammi di lato, per 1,15 il ritmo delle gambe) e 0.25 per Yhvina (40 come
+# nel suo giro): alla velocita' di Lei i fotogrammi restano coi loro tempi e i piedi scivolano. Nella sala dove sta, il suo doppione ('chi') non si vede.
 def _pg(file, n, ms, fw, fh, px, py, k=0, specchio=False):
     return {'file': 'pezzi/personaggi/' + file, 'n': n, 'ms': ms, 'fw': fw, 'fh': fh, 'px': px, 'py': py, 'k': k,
             'specchio': specchio}
 PG = {
-    'veronica': {'nome': 'Veronica', 'vel': 0.38, 'sosta': 5.0, 'pose': GUARDIA_VERONICA['pose'],
+    'veronica': {'nome': 'Veronica', 'vel': 1.0, 'sosta': 5.0, 'pose': GUARDIA_VERONICA['pose'],
                  'corsa': {'giu': _pg('veronica_giu.png', 12, 50, 48, 80, 23, 78),
                            'su': _pg('veronica_su.png', 12, 50, 48, 80, 23, 78),
                            'destra': _pg('veronica_destra.png', 12, 50, 48, 80, 22, 78),
@@ -322,7 +323,7 @@ PG = {
                            'su': _pg('veronica_su.png', 1, 0, 48, 80, 23, 78, k=3),
                            'destra': _pg('veronica_destra.png', 1, 0, 48, 80, 22, 78),
                            'sinistra': _pg('veronica_sinistra.png', 1, 0, 48, 80, 25, 78)}},
-    'yhvina': {'nome': 'Yhvina', 'vel': 0.25, 'sosta': 4.0, 'pose': POSE_YHVINA,
+    'yhvina': {'nome': 'Yhvina', 'vel': 1.0, 'sosta': 4.0, 'pose': POSE_YHVINA,
                'corsa': {'giu': _pg('yhvina_giu.png', 12, 90, 40, 74, 20, 72),
                          'su': _pg('yhvina_su.png', 12, 90, 40, 74, 20, 72),
                          'destra': _pg('yhvina_lato.png', 12, 70, 49, 79, 17, 77),
