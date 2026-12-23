@@ -219,7 +219,9 @@ def catalogo():
                              'pezzi/personaggi/yhvina_posa.png': (34, 80, "l'infermeria: la posa quando resta ferma "
                                                                   "un po' (ai capi del giro, dopo l'attesa)"),
                              'pezzi/personaggi/yhvina_lato.png': (49, 70, "l'infermeria: cammina di lato (verso "
-                                                                  "sinistra specchiata)")}.items():
+                                                                  "sinistra specchiata)"),
+                             'pezzi/personaggi/veronica_guardia.png': (48, 80, "la sala combattimento: la guardia "
+                                                                       "quando resta ferma un po'")}.items():
         if os.path.exists(os.path.join(LIV, f)) and f not in animati:
             animati[f] = {'file': f, 'n': Image.open(os.path.join(LIV, f)).size[0] // fw, 'ms': ms}
             usi[f] = [uso]

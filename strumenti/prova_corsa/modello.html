@@ -973,12 +973,14 @@ kbd {
   // Yhvina di lato (Bru: "implementiamo la camminata verso sinistra di yhvina"): un camminatore 'lato' va e viene in
   // orizzontale fra x0 e x1; ai capi resta in attesa (il foglio dell'attesa, di fronte) per 'sosta' secondi, poi
   // cammina; il disegno la mostra verso destra, verso sinistra si specchia. Con Lei davanti resta in attesa e dopo
-  // 0.8 s torna indietro
+  // 0.8 s torna indietro. Un camminatore 'fermo' (Veronica) non cammina: la posa ferma per 'sosta' secondi, poi la
+  // posa di quando resta ferma un po' (pgiri volte), da capo
   const CAMM = [];
   function camminatori() {
     CAMM.length = 0;
     for (const c of Z.camminatori || []) {
       if (c.tipo === "lato") CAMM.push({ c, x: c.x1, y: c.y, dir: -1, t: 0, sosta: sostaLato(c), st: 0, ferma: 0 });
+      else if (c.tipo === "fermo") CAMM.push({ c, x: c.x, y: c.y, dir: 1, t: 0, st: 0 });
       else CAMM.push({ c, x: c.x, y: Math.round((c.y0 + c.y1) / 2), dir: 1, t: 0 });
     }
   }
@@ -1016,6 +1018,7 @@ kbd {
   function avanzaCamminatori(dt) {
     for (const w of CAMM) {
       if (w.c.tipo === "lato") { avanzaLato(w, dt); continue; }
+      if (w.c.tipo === "fermo") { w.st = (w.st + dt) % sostaLato(w.c); continue; }   // ferma, poi la posa, da capo
       const c = w.c, passo = c.vel * dt;
       const blocca = (y) => !leiNascosta() && ANGOLI.some(([ax, ay]) => piediDi(w, y, lei.x + ax, lei.y + ay));
       const ny = w.y + w.dir * passo;
@@ -1032,6 +1035,11 @@ kbd {
     // foglio (di fronte se scende, di spalle se sale), il fotogramma; ferma: la posa ferma. Di lato: in attesa il
     // foglio dell'attesa, camminando quello di lato (specchiato verso sinistra)
     const c = w.c, X = Math.round(w.x), Y = Math.round(w.y);
+    if (c.tipo === "fermo") {                            // Veronica: ferma, e da un po' ferma la sua posa
+      if (w.st < c.sosta) return [IM.pezzi[c.ferma], 0, 0, c.fw, c.fh, c.px, c.py, false, X, Y];
+      const k = Math.floor((w.st - c.sosta) * 1000 / c.pms) % c.pn;
+      return [IM.pezzi[c.posa], k * c.pfw, 0, c.pfw, c.pfh, c.ppx, c.ppy, false, X, Y];
+    }
     if (c.tipo === "lato") {
       if (w.sosta > 0 || w.ferma > 0) {
         const fermo = sostaLato(c) - w.sosta;             // da quanto e' ferma al capo

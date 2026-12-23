@@ -92,7 +92,9 @@ ARCO = {'base_corridoio': ([588, 50, 756, 201], (672, 150))}
 # il suo foglio tale e quale, 24 fotogrammi 48x91 a 50 ms, fluttua: il suolo e' la riga 80 (il fotogramma 1, il piu'
 # basso); dove stava in v138. Dalla v162 (Bru: "implementiamo la camminata verso sinistra di yhvina") Yhvina non e'
 # piu' un pezzo fermo: va e viene nell'infermeria, in attesa ai due capi (CAMMINATORI in costruisci.py, la pagina)
-PERSONAGGI = {'base_combattimento': [('pezzi/personaggi/veronica.png', 1085, 475)]}
+# Dalla v177 Veronica non e' piu' un pezzo fermo: in guardia quando resta ferma un po' (GUARDIA_VERONICA in
+# costruisci.py, un camminatore 'fermo': la pagina la disegna, i suoi piedi fermano Lei, si specchia nel pavimento)
+PERSONAGGI = {}
 PIEDI = {}                                                         # il piede nel disegno (se non e' 20, 72)
 ANIMATI = {}
 for _z, _ps in PERSONAGGI.items():

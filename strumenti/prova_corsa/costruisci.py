@@ -237,7 +237,15 @@ PATTUGLIA_YHVINA = {'tipo': 'lato', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, '
                     # protagonista ma arancione?"): la tela 44x86, la posa a x 5, y 10
                     'posa': 'pezzi/personaggi/yhvina_posa_aura.png', 'pn': 16, 'pms': 80, 'pfw': 44, 'pfh': 86,
                     'ppx': 21, 'ppy': 82, 'pgiri': 2}
-CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA]}
+# Veronica nella sala combattimento (Bru, la loro striscia 56: "ecco le altre animazioni da implementare per i
+# personaggi quando restano troppo tempo fermi"; strumenti/protagonisti/veronica_guardia.py): un camminatore 'fermo',
+# che non cammina: la posa ferma per 'sosta' secondi, poi la guardia (16 fotogrammi 48x76, 80 ms, rivolta a sinistra
+# verso l'arena) pgiri volte, poi di nuovo ferma. Il piede: il mezzo delle suole, la riga piu' bassa
+GUARDIA_VERONICA = {'tipo': 'fermo', 'x': 1085, 'y': 475, 'sosta': 5.0,
+                    'ferma': 'pezzi/personaggi/veronica.png', 'fw': 40, 'fh': 74, 'px': 20, 'py': 72,
+                    'posa': 'pezzi/personaggi/veronica_guardia.png', 'pn': 16, 'pms': 80, 'pfw': 48, 'pfh': 76,
+                    'ppx': 22, 'ppy': 74, 'pgiri': 3}
+CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA], 'base_combattimento': [GUARDIA_VERONICA]}
 
 # le porte della base che si aprono quando Lei si avvicina (strumenti/livelli/porte.py: i fotogrammi da chiusa ad
 # aperta, dove stanno, il riquadro dove Lei le apre; la porta della stanza e' un pezzo, coi fotogrammi al posto suo)
@@ -337,7 +345,7 @@ def zona(nome):
         'notte': notte_di(nome),
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
-                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'posa') if k in c})}
+                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'posa', 'ferma') if k in c})}
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
     if nome == 'ruscello':
