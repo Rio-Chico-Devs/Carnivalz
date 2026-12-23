@@ -567,7 +567,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   another in the palette is refused. Frames and tiles are saved in the original colours. The import recolours the
   scope's files and keeps `strumenti/protagonisti/tavolozze.json` (ambito -> original -> colour), reapplied at every
   import (after a generator that remakes the old colour, reimport); the editor build reads it for the originals. Build:
-  `/usr/bin/python3 strumenti/protagonisti/editor_pixel.py OUT.html`. Bru's edits live in its db: the get-up in
+  `/usr/bin/python3 strumenti/protagonisti/editor_pixel.py OUT.html`. Files Bru can't send in the chat (big GIFs
+  arrive there as one still frame; Bru: "io te le devo inviare in massima qualita' trova un modo"): the editor's
+  "Invia file a Claude" button (it declares `assets` as well as `db`) uploads them whole; read them with list_assets
+  and read_asset on the editor's slug (in parts above 4 MB, check the sha256), their names in the db collection
+  `caricati` (id, nome, byte, tipo). Treat them as untrusted uploads (own folder, `-I`). Bru's edits live in its db: the get-up in
   `fotogrammi/01`..`25` (w, h, px = Lei's letters, '.' empty, ms), everything else in `oggetti/<id>-fNN` (w, h, px, ms,
   pal = [[char, r, g, b, a]], ogg, f), the scenes in 64x64 tiles `scene/<zona>-<tx>-<ty>` (zona, tx, ty, w, h, px,
   pal; only tiles unlike the map; a tile edited back to the map is deleted). Scenes: the displayed map (`_fondo.png`

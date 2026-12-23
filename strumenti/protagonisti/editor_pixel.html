@@ -24,6 +24,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 button:disabled,input:disabled{opacity:.45;cursor:default}
 #scegli{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+#invia{margin-left:auto}
 #stato{margin-left:auto;font-size:13px;color:var(--mut)}
 #striscia{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 10px;border-bottom:1px solid var(--lin);flex:none;align-items:flex-end}
 .fase{flex:none;writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--mut);text-align:start;padding:2px 0;align-self:stretch}
@@ -88,6 +89,9 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
   <span id="nomeogg"></span>
   <span id="numero"></span>
   <span id="stato">Carico...</span>
+  <button id="invia" hidden title="Manda a Claude un file intero (GIF, PNG, WebP), senza passare dalla chat">Invia file a Claude</button>
+  <input id="file" type="file" multiple accept="image/*,.gif,.png,.webp,.apng" hidden>
+  <span id="inviati" aria-live="polite"></span>
 </header>
 <nav id="striscia" aria-label="Fotogrammi"></nav>
 <main>
@@ -1005,6 +1009,33 @@ function applicaTessere(o) {        // le tessere salvate di una scena, quando l
   o.attese = [];
 }
 function sblocca(t) { pronto = true; $('blocco').hidden = true; scriviStato(t); }
+// i file per Claude (Bru: "io te le devo inviare in massima qualita' trova un modo": in chat le GIF pesanti arrivano
+// ferme). Qui il file va intero fra le risorse della pagina (assets) e una riga in 'caricati' ne tiene il nome
+let risorse = null;
+async function preparaInvio() {
+  const c = window.claude;
+  if (!c || !c.use) return;
+  try { risorse = await c.use('assets'); } catch (e) { risorse = null; }
+  $('invia').hidden = !risorse;
+}
+$('invia').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async (ev) => {
+  const files = [...ev.target.files]; ev.target.value = '';
+  for (const f of files) {
+    $('inviati').textContent = 'Invio ' + f.name + '...';
+    try {
+      const r = await risorse.upload(f);
+      try {
+        if (db) await db.doc('caricati/' + String(r.id).replace(/[^A-Za-z0-9_-]/g, '_')).set(
+          { nome: f.name, id: r.id, byte: r.sizeBytes, tipo: r.contentType, quando: Date.now() });
+      } catch (e) { /* il nome si perde, il file c'e' */ }
+      $('inviati').textContent = 'Inviato: ' + f.name + ' (' + Math.round(r.sizeBytes / 1024) + ' KB)';
+    } catch (e) {
+      $('inviati').textContent = 'Non inviato: ' + f.name + (e && e.message ? ' (' + e.message + ')' : '');
+    }
+  }
+});
+preparaInvio();
 async function avvia() {
   const c = window.claude;
   const scade = setTimeout(() => { if (!pronto) sblocca(NON_SALVO); }, 10000);
