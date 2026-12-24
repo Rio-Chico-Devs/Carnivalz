@@ -393,7 +393,7 @@ def gallerie(S, rng):
         return 0 <= x < W and 0 <= y < H and tutto[y, x]
     fuori = ~tutto
     facce = np.zeros((H, W), bool)
-    fasce = {'muro': [], 'ciglio': []}                   # dove stanno la parete e il ciglio: li' cola il bitume
+    fasce = {'muro': [], 'ciglio': [], 'lato': []}       # dove stanno pareti, lati e ciglio: li' cola il bitume
     fs = LS.shape[1] - A['lato_sx']                     # quanto del lato sta sul pavimento
     for (a, b, y) in B['giu']:                           # sotto: il ciglio delle sale, il cordolo basso dei corridoi
         if sul_ponte((a + b) // 2, y - 1):
@@ -412,6 +412,7 @@ def gallerie(S, rng):
             continue
         if sala[(a + b) // 2, x]:
             incolla(M, striscia_v(LS, b - a + 6, rng), x - A['lato_sx'], a)
+            fasce['lato'].append((x - A['lato_sx'], a, x - A['lato_sx'] + LS.shape[1], b + 6))
         else:
             incolla(M, striscia_v(VS, b - a, rng), x - VS.shape[1], a, fuori)
     for (a, b, x) in B['dx']:
@@ -419,6 +420,7 @@ def gallerie(S, rng):
             continue
         if sala[(a + b) // 2, x - 1]:
             incolla(M, striscia_v(LD, b - a + 6, rng), x - A['lato_dx'], a)
+            fasce['lato'].append((x - A['lato_dx'], a, x - A['lato_dx'] + LD.shape[1], b + 6))
         else:
             incolla(M, striscia_v(VD, b - a, rng), x, a, fuori)
     for (a, b, y) in B['su']:                            # sopra: la parete delle sale, il cordolo alto dei corridoi
@@ -472,37 +474,50 @@ def bitume_di(M, fasce, S):
     nero = np.all(M == NERO, -1)
     scuro = M.astype(int).sum(-1) < 40
     colate, gocce, pozze = [], [], []
+    # quello che cola sui muri (Bru: "Bisogna animare anche quello che cola sui muri"): le righe sottili del nero sulla
+    # parete di fondo e sui lati delle sale, ricucite in verticale dove passano dietro la pietra; per ogni riga il
+    # primo pixel del nero e quanto e' largo (-1 dove la colata e' nascosta)
+    zona = np.zeros((H, W), bool)
+    parete = np.zeros((H, W), bool)
     for a2, b2, y in fasce['muro']:
-        y0, y1 = max(0, y - AGGANCI['muro'] + 12), min(H, y + 4)
-        a, b = max(0, a2), min(W, b2)
-        sott = np.zeros((y1 - y0, b - a), bool)
-        for r in range(y1 - y0):
-            for p, q in corse(nero[y0 + r, a:b]):
-                if q - p <= 6:
-                    sott[r, p:q] = True
-        # la colata passa a tratti dietro l'orlo scuro della pietra: si ricuce in verticale, poi i pezzi si seguono
-        cuc = ndimage.binary_closing(sott, structure=np.ones((7, 1), bool)) | sott
-        lab, n = ndimage.label(cuc, structure=np.ones((3, 3)))
-        for k, sl in enumerate(ndimage.find_objects(lab)):
-            m = lab[sl] == k + 1
-            h = m.shape[0]
-            if h < 14 or m.shape[1] * 2.5 > h:
-                continue
-            xs, ult = [], None
-            for r in range(h):
-                xx = np.nonzero(m[r])[0]
-                ult = int(round(xx.mean())) + sl[1].start + a if len(xx) else ult
-                xs.append(ult)
-            cima = sl[0].start + y0
-            fondo, xb, pozza = cima + h - 1, xs[-1], 0
+        y0, y1 = max(0, y - AGGANCI['muro'] + 9), min(H, y + 4)
+        zona[y0:y1, max(0, a2):min(W, b2)] = True
+        parete[y0:y1, max(0, a2):min(W, b2)] = True
+    for x0, y0, x1, y1 in fasce['lato']:
+        zona[max(0, y0):min(H, y1), max(0, x0):min(W, x1)] = True
+    sott = np.zeros((H, W), bool)
+    for y in np.nonzero(zona.any(1))[0]:
+        for p, q in corse(nero[y]):
+            if q - p <= 8 and zona[y, p:q].all():
+                sott[y, p:q] = True
+    cuc = ndimage.binary_closing(sott, structure=np.ones((9, 1), bool)) | sott
+    lab, n = ndimage.label(cuc, structure=np.ones((3, 3)))
+    for k, sl in enumerate(ndimage.find_objects(lab)):
+        m = (lab[sl] == k + 1) & sott[sl]
+        h = m.shape[0]
+        if h < 10 or m.shape[1] > 16:
+            continue
+        R, ult = [], None
+        for r in range(h):
+            xx = np.nonzero(m[r])[0]
+            if len(xx):
+                R += [int(xx[0]) + sl[1].start, int(xx[-1] - xx[0] + 1)]
+                ult = int(xx[0] + xx[-1]) // 2 + sl[1].start
+            else:
+                R += [-1, 0]
+        cima = sl[0].start
+        fondo = cima + h - 1
+        sulla_parete = bool(parete[fondo, sl[1].start:sl[1].stop].any())
+        pozza = 0
+        if sulla_parete:
             for yy in range(fondo + 1, min(H, fondo + 5)):
                 for p, q in corse(nero[yy]):
-                    if p <= xb < q and q - p >= 4:
+                    if p <= ult < q and q - p >= 4:
                         pozza = [yy, p, q - 1]
                         break
                 if pozza:
                     break
-            colate.append([int(cima), xs, pozza])
+        colate.append([int(cima), R, pozza, int(sulla_parete)])
     hc = pz('ciglio').shape[0]
     for a2, b2, y in fasce['ciglio']:
         yb = y - AGGANCI['ciglio'] + hc - 1          # l'ultima riga del ciglio, nel buio

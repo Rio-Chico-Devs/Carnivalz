@@ -3578,25 +3578,39 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const B = Z.bitume, t = OROLOGIO, ox = LX0 - cx, oy = LY0 - cy;
     const vx0 = cx - LX0 - 12, vx1 = cx - LX0 + gw + 12, vy0 = cy - LY0 - 12, vy1 = cy - LY0 + gh + 12;
     const pt = (x, y, k) => { g.fillStyle = TONI_BITUME[k]; g.fillRect(ox + x, oy + y, 1, 1); };
-    for (const [y0, xs, pz] of B.colate || []) {
-      const L = xs.length, x = xs[0];
-      if (x < vx0 || x > vx1 || y0 > vy1 || y0 + L < vy0) continue;
-      const h = casoB(x, y0), v = 9 + 6 * h;                  // pixel al secondo: il bitume e' denso
-      const T = L / v + 1.2 + 4.5 * casoB(y0, x);              // una goccia ogni T secondi
-      const p = ((t + 17 * h) % T) * v;
+    for (const [y0, R, pz, parete] of B.colate || []) {
+      // R: per ogni riga il primo pixel della colata e quanto e' larga (-1: li' passa dietro la pietra)
+      const L = R.length >> 1;
+      let xa = -1;
+      for (let i = 0; i < L && xa < 0; i++) xa = R[2 * i];
+      if (xa < vx0 || xa > vx1 || y0 > vy1 || y0 + L < vy0) continue;
+      const h = casoB(xa, y0), h2 = casoB(y0, xa);
+      // il lucido che scorre giu': un pixel chiaro in alto a sinistra con la scia, a intervalli, lento come il bitume
+      const v = 6 + 5 * h, passo = 11 + 8 * h2, n = Math.ceil(L / passo) + 1, giro = n * passo;
+      for (let k = 0; k < n; k++) {
+        const i = Math.floor((t * v + k * passo + 31 * h) % giro);
+        if (i >= L) continue;
+        for (let j = 3; j >= 0; j--) {                         // la scia, poi la testa
+          const r = i - j, xl = r >= 0 ? R[2 * r] : -1;
+          if (xl < 0) continue;
+          pt(xl, y0 + r, j === 0 ? 5 : j === 1 ? 4 : j === 2 ? 3 : 2);
+          if (j <= 1 && R[2 * r + 1] > 1) pt(xl + 1, y0 + r, j === 0 ? 3 : 2);
+        }
+      }
+      if (!parete) continue;
+      // sulla parete di fondo, ogni tanto, una goccia densa scende lungo la colata e fa luccicare la pozzetta
+      const T = L / (9 + 6 * h) + 3 + 6 * h2, p = ((t + 17 * h) % T) * (9 + 6 * h);
+      const X = j => { for (let r = Math.max(0, Math.min(L - 1, j)); r >= 0; r--) if (R[2 * r] >= 0) return R[2 * r] + (R[2 * r + 1] - 1 >> 1); return xa; };
       if (p < L) {
-        // la goccia: nera, tre pixel di larghezza, il lucido in alto a sinistra (la luce da in alto a sinistra), e
-        // dietro la scia bagnata che si spegne
-        const i = Math.floor(p), y = y0 + i, xi = xs[i], X = j => xs[Math.max(0, Math.min(L - 1, j))];
-        for (let j = 4; j >= 2; j--) if (i - j >= 0) pt(X(i - j), y - j, 5 - j);
+        const i = Math.floor(p), y = y0 + i, xi = X(i);
         if (i >= 1) pt(X(i - 1), y - 1, 0);
         pt(xi - 1, y, 4); pt(xi, y, 5); pt(xi + 1, y, 0);
         if (i + 1 < L) { const xj = X(i + 1); pt(xj - 1, y + 1, 0); pt(xj, y + 1, 0); pt(xj + 1, y + 1, 2); }
         if (i + 2 < L) pt(X(i + 2), y + 2, 0);                 // la punta
       } else if (pz) {
-        const k = (p - L) / v;                                  // i secondi da quando e' arrivata in fondo
+        const k = (p - L) / (9 + 6 * h);                       // i secondi da quando e' arrivata in fondo
         if (k < 0.6) {
-          const [py, a, b] = pz, xi = Math.max(a, Math.min(b, xs[L - 1]));
+          const [py, a, b] = pz, xi = Math.max(a, Math.min(b, X(L - 1)));
           const d = Math.floor(k / 0.15), tono = 5 - d;
           if (d === 0) pt(xi, py, tono);
           else { if (xi - d >= a) pt(xi - d, py, tono); if (xi + d <= b) pt(xi + d, py, tono); }
