@@ -366,13 +366,17 @@ def scrivi_pezzi(pezzi):
     return elenco
 
 
+# gli altri elementi messi da casa_oggetti.py (immagini 82-86): anche loro restano
+ALTRI = ['sedia_dondolo', 'dormeuse', 'tavolino_lume', 'pianta_secca', 'mappamondo']
+
+
 def scrivi_elenco(elenco):
     """elementi.json; i pezzi dei NUOVI e degli SCALONI gia' scritti restano (il giro coi primi tre fogli non li
     rifa')"""
     p = os.path.join(ART, CART, 'elementi.json')
     if os.path.exists(p):
         vecchi = json.load(open(p))['elementi']
-        for nome in list(NUOVI) + list(SCALONI):
+        for nome in list(NUOVI) + list(SCALONI) + ALTRI:
             if nome not in elenco and nome in vecchi and os.path.exists(os.path.join(ART, vecchi[nome]['file'])):
                 elenco[nome] = vecchi[nome]
     with open(p, 'w') as f:

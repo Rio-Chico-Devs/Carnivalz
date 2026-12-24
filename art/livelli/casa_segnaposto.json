@@ -106,22 +106,6 @@
    "dove": "in_piedi"
   },
   {
-   "numero": 14,
-   "nome": "poltrona di velluto da lettura",
-   "stanza": "biblioteca",
-   "larghezza": 56,
-   "altezza": 62,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 15,
-   "nome": "mappamondo sul suo piede",
-   "stanza": "biblioteca",
-   "larghezza": 40,
-   "altezza": 56,
-   "dove": "in_piedi"
-  },
-  {
    "numero": 16,
    "nome": "scala a pioli da biblioteca, appoggiata alla libreria",
    "stanza": "biblioteca",
@@ -143,14 +127,6 @@
    "stanza": "corridoio di sopra",
    "larghezza": 82,
    "altezza": 46,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 19,
-   "nome": "comodino",
-   "stanza": "camera",
-   "larghezza": 32,
-   "altezza": 40,
    "dove": "in_piedi"
   },
   {

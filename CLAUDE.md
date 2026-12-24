@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v198).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v199).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -598,6 +598,15 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   passages; `casa_collegamenti.json` holds the exits, appended to COLLEGAMENTI by costruisci.py (also the hall's right
   side, `casa_interni.DESTRA_APERTA`, and casa_porta's carved door, `FISSI`). When Bru sends an element, put its piece
   where the placeholder stands (same foot) and drop the placeholder. Night layers are embedded as WebP since v186.
+  v199 (Bru's images 82-86, single objects on a transparent background, fake pixels of about 8 px, not in the repo:
+  "ecco altri elementi per la grande casa"): `/usr/bin/python3 -I strumenti/livelli/casa_oggetti.py SEDIA DORMEUSE
+  TAVOLINO PIANTA MAPPAMONDO [preview_dir]` (cut by alpha, at Lei's scale by height in `OGGETTI`, traced together,
+  `jondoh_pezzi.senza_nero`): `sedia_dondolo` 46x48, `dormeuse` 81x45, `tavolino_lume` 32x52 (the glass is
+  see-through), `pianta_secca` 38x58, `mappamondo` 42x56 in `pezzi/casa/interni/` (`casa_interni.ALTRI` keeps them in
+  elementi.json). In casa_stanze.py: the chaise and the globe replace the library's placeholders 14 and 15, two lamp
+  tables the bedroom's nightstands 19, the rocking chair stands in front of the living-room fireplace on the left, dead
+  plants upstairs by the bathroom door and in the bedroom's corner. The list for Bru (`casa_segnaposto.json`) now holds
+  only the placeholders still in the rooms, and the PNGs of those that arrived are removed.
 - The rest of the base (v187, Bru: "puoi fare anche le parti restanti della base"): `/usr/bin/python3 -I
   strumenti/livelli/base_stanze.py [preview_dir]` (10 s, from the maps and pieces). The kit is cut from base_ala_destra
   (`MURO` rows 167-334 of the back wall: the plain `COLONNA`, the `PILASTRO` with its foot, the `PANNELLO` ends and
@@ -908,7 +917,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   black tar moves (drips, falling drops, bubbles); v195 the tar running down the back and side walls shines as it
   flows; v196 slower and dimmer, the pools at the drips' feet react softly; v197 Bru's Yhvina strips taken for walks
   (wrong); v198 they are her idles in the four directions, the old floating idle a levitation pose (front and back),
-  and the editor's "Elimina dal gioco". Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  and the editor's "Elimina dal gioco"; v199 five new big-house pieces (rocking chair, chaise longue, lamp tables, dead
+  plants, globe) in the rooms, placeholders 14, 15 and 19 gone. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

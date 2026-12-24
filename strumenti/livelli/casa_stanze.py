@@ -93,7 +93,8 @@ STANZE = {
         'sul_muro': [('finestra_arco', 132, 52), ('specchio', 300, 74), ('quadro_famiglia', 724, 80),
                      ('finestra_arco', 892, 52)],
         'camino': ('camino', 512, 22, 'ritratto_signore'),
-        'in_piedi': [('vaso_2', 66, 292, (24, 10)), ('vaso', 958, 292, (30, 10))],
+        'in_piedi': [('vaso_2', 66, 292, (24, 10)), ('vaso', 958, 292, (30, 10)),
+                     ('sedia_dondolo', 404, 318, (38, 12))],
         'segnaposto': [(3, 860, 400), (2, 372, 452), (2, 652, 452), (4, 512, 420), (1, 512, 520)],
         'partenza': (100, 400), 'verso': (1, 0),
     },
@@ -132,9 +133,10 @@ STANZE = {
                      ('libreria_2', 296, 250, (54, 12)), ('libreria_2', 728, 250, (54, 12)),
                      ('libreria', 786, 250, (54, 12)), ('libreria_vecchia', 848, 252, (60, 12)),
                      ('libreria_2', 910, 250, (54, 12)), ('libreria', 968, 250, (54, 12)),
-                     ('libri', 300, 540, (26, 8)), ('libri', 760, 520, (26, 8)), ('libri', 680, 300, (26, 8))],
+                     ('libri', 300, 540, (26, 8)), ('libri', 760, 520, (26, 8)), ('libri', 680, 300, (26, 8)),
+                     ('dormeuse', 392, 440, (74, 14)), ('mappamondo', 640, 436, (34, 12))],
         'appesi': [('lampadario_2', 512, 330, 421)],
-        'segnaposto': [(13, 512, 420), (14, 400, 440), (15, 640, 436), (16, 352, 262)],
+        'segnaposto': [(13, 512, 420), (16, 352, 262)],
         'partenza': (512, 590), 'verso': (0, -1),
     },
     'casa_piano_sopra': {
@@ -146,7 +148,8 @@ STANZE = {
         'sul_muro': [('finestra_viola', 220, 40), ('ritratto_vecchia', 560, 36), ('specchio', 880, 70),
                      ('finestra_viola', 1200, 40)],
         'buchi': [('buco_legno', 620, 400), ('buco_legno', 980, 452), ('buco_pietra', 280, 470)],
-        'in_piedi': [('vaso', 1236, 300, (30, 10)), ('armatura_rotta', 160, 470, (40, 14))],
+        'in_piedi': [('vaso', 1236, 300, (30, 10)), ('armatura_rotta', 160, 470, (40, 14)),
+                     ('pianta_secca', 1140, 296, (26, 10))],
         'segnaposto': [(17, 0, 236), (18, 860, 250)],
         'partenza': (150, 300), 'verso': (1, 0),
     },
@@ -156,8 +159,10 @@ STANZE = {
         'varchi': {'sotto': (416, 480)},
         'sul_muro': [('finestra_viola', 140, 40), ('ritratto_signore', 448, 24), ('specchio', 640, 80),
                      ('finestra_viola', 756, 40)],
-        'in_piedi': [('letto', 448, 300, (74, 82)), ('armadio', 96, 262, (64, 20)), ('baule', 448, 344, (46, 10))],
-        'segnaposto': [(19, 390, 250), (19, 506, 250), (20, 652, 266), (21, 780, 430)],
+        'in_piedi': [('letto', 448, 300, (74, 82)), ('armadio', 96, 262, (64, 20)), ('baule', 448, 344, (46, 10)),
+                     ('tavolino_lume', 390, 250, (22, 8)), ('tavolino_lume', 506, 250, (22, 8)),
+                     ('pianta_secca', 836, 292, (26, 10))],
+        'segnaposto': [(20, 652, 266), (21, 780, 430)],
         'partenza': (448, 520), 'verso': (0, -1),
     },
     'casa_cameretta': {
@@ -495,8 +500,13 @@ def main():
     with open(os.path.join(ART, 'casa_collegamenti.json'), 'w') as f:
         json.dump({'_nota': NOTA + " Le uscite delle stanze della grande casa, aggiunte a quelle di costruisci.py.",
                    'uscite': coll}, f, indent=1, ensure_ascii=False)
+    # solo quelli che restano nelle stanze: quelli gia' arrivati (al loro posto ora c'e' il pezzo) escono dalla lista
+    usati = sorted({n for S in STANZE.values() for n, _, _ in S.get('segnaposto', [])})
+    for n in SEGNAPOSTO:
+        if n not in usati and os.path.exists(os.path.join(ART, SEGNA + 'segnaposto_%02d.png' % n)):
+            os.remove(os.path.join(ART, SEGNA + 'segnaposto_%02d.png' % n))
     lista = [{'numero': n, 'nome': SEGNAPOSTO[n][1], 'stanza': STANZE_SP[n], 'larghezza': SEGNAPOSTO[n][2],
-              'altezza': SEGNAPOSTO[n][3], 'dove': SEGNAPOSTO[n][4]} for n in sorted(SEGNAPOSTO)]
+              'altezza': SEGNAPOSTO[n][3], 'dove': SEGNAPOSTO[n][4]} for n in usati]
     with open(os.path.join(ART, 'casa_segnaposto.json'), 'w') as f:
         json.dump({'_nota': NOTA + ' I segnaposto: gli elementi da procurare.', 'segnaposto': lista}, f, indent=1,
                   ensure_ascii=False)

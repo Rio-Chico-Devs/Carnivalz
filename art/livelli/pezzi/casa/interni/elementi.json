@@ -740,6 +740,56 @@
     302
    ],
    "tipo": "in_piedi"
+  },
+  "sedia_dondolo": {
+   "file": "pezzi/casa/interni/sedia_dondolo.png",
+   "w": 46,
+   "h": 48,
+   "piede": [
+    23,
+    47
+   ],
+   "tipo": "in_piedi"
+  },
+  "dormeuse": {
+   "file": "pezzi/casa/interni/dormeuse.png",
+   "w": 81,
+   "h": 45,
+   "piede": [
+    40,
+    44
+   ],
+   "tipo": "in_piedi"
+  },
+  "tavolino_lume": {
+   "file": "pezzi/casa/interni/tavolino_lume.png",
+   "w": 32,
+   "h": 52,
+   "piede": [
+    16,
+    51
+   ],
+   "tipo": "in_piedi"
+  },
+  "pianta_secca": {
+   "file": "pezzi/casa/interni/pianta_secca.png",
+   "w": 38,
+   "h": 58,
+   "piede": [
+    19,
+    57
+   ],
+   "tipo": "in_piedi"
+  },
+  "mappamondo": {
+   "file": "pezzi/casa/interni/mappamondo.png",
+   "w": 42,
+   "h": 56,
+   "piede": [
+    21,
+    55
+   ],
+   "tipo": "in_piedi"
   }
  }
 }
