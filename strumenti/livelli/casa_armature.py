@@ -8,9 +8,10 @@ L'armatura (la maschera a becco, gli occhi verdi) in sei pose: con lo spadone pu
 rivolta a sinistra, a destra e di fronte. Le immagini sono pixel art ingrandita 8 volte (1024 = 128 x 8): ogni blocco
 8x8 torna un pixel (la mediana del suo interno), cosi' resta il loro disegno pixel per pixel, gia' alla scala di Lei
 (la testa larga come la sua, l'armatura alta 63-65 px). Il fondo via (dal bordo, i blocchi del suo colore), i colori
-del jpg raccolti in toni (DELTA), i pixel soli tolti, il contorno nero fatto il tono piu' scuro del colore che tocca
-(jondoh_pezzi.senza_nero), poi l'oro fatto ferro nero: ogni tono d'oro, per luminosita', uno dei FERRO (luce
-dall'alto a sinistra come nel disegno); gli occhi, la gemma, la lama dello spadone e quella dell'ascia restano.
+del jpg raccolti in toni (DELTA), i pixel soli tolti,
+e l'oro fatto ferro nero: il contorno il tono piu' scuro del ferro, ogni gruppo di toni d'oro (SOGLIE) un suo
+tono dei FERRO (luce dall'alto a sinistra come nel disegno); gli occhi, la gemma, la lama dello spadone e quella
+dell'ascia restano.
 Le statue (la stella di ferro e bronzo, gli anelli bianco e bronzo, sui piedistalli di pietra): pixel finti di circa
 5 px, quindi staccate dal fondo, portate all'altezza ALTE_STATUE (1 m = 45 px) e ricalcate insieme
 (casa_interni.ricalca_tutto), senza il nero. Tutto in pezzi/casa/interni/ e nel suo elementi.json (casa_interni.ALTRI);
@@ -38,9 +39,12 @@ STATUE = ['statua_stella', 'statua_anelli']
 ALTE_STATUE = 64                  # col piedistallo, ~1,4 m
 BLOCCO = 8
 DELTA = 7.0                       # due colori del jpg piu' vicini di cosi' (Lab) sono lo stesso tono
-# il ferro nero, dal piu' scuro al riflesso: freddo, un poco di blu; un passo piu' chiaro del nero vero, se no sotto
-# la notte della casa resta solo la sagoma con gli occhi
-FERRO = [(26, 28, 35), (42, 45, 55), (62, 67, 81), (88, 95, 113), (122, 131, 153), (168, 178, 200)]
+# il ferro nero a gradini netti, freddo, un poco di blu: 0 il contorno (il nero del disegno), poi i gruppi di toni
+# dell'oro per luminosita' (SOGLIE): l'ombra piu' fonda, l'ombra, il corpo delle piastre, la luce, il riflesso. Ogni
+# gruppo del disegno resta un suo tono, cosi' le piastre si staccano fra loro come nell'oro (v204 le metteva per
+# quantili e il contorno, l'ombra e il corpo finivano quasi uguali: le mani sull'elsa erano una macchia)
+FERRO = [(18, 19, 24), (34, 37, 46), (54, 59, 72), (80, 87, 104), (124, 133, 155), (168, 178, 200)]
+SOGLIE = [40, 115, 160, 190]     # fra i gruppi dei toni d'oro: 21 | 73-109 | 125-143 | 183 | 196
 
 
 def nativo(p):
@@ -133,28 +137,28 @@ def oro(c):
     return 25 / 360 <= h <= 70 / 360 and s > 0.6 and v > 0.08     # l'oro e' saturo: la lama dell'ascia (s 0,35) resta
 
 
+def nero(c):
+    c = np.asarray(c, float)
+    return np.dot(c, (0.299, 0.587, 0.114)) < 34 and c.max() - c.min() < 22
+
+
 def ferro_nero(t):
-    """ogni tono d'oro (anche quelli scuri fatti dal contorno) diventa un tono del ferro, per luminosita'"""
+    """il contorno nero il tono piu' scuro del ferro (niente linee nere: e' il nero del ferro), ogni tono d'oro il
+    tono del ferro del suo gruppo; gli occhi, la gemma e le lame restano"""
     a = t[..., 3] > 0
-    cols = np.unique(t[a][:, :3], axis=0)
-    d_oro = [c for c in cols if oro(c)]
-    if not d_oro:
-        return t
-    lum = np.array([np.dot(c, (0.299, 0.587, 0.114)) for c in d_oro])
-    # le soglie fra i toni: i quantili delle luminosita' dei toni d'oro di tutte le armature (fissi, vedi LIVELLI)
     out = t.copy()
-    for c, l in zip(d_oro, lum):
-        k = int(np.searchsorted(LIVELLI, l))
-        sel = a & np.all(t[..., :3] == c, axis=-1)
-        out[sel, :3] = FERRO[k]
+    for c in np.unique(t[a][:, :3], axis=0):
+        if nero(c):
+            k = 0
+        elif oro(c):
+            k = 1 + int(np.searchsorted(SOGLIE, np.dot(c, (0.299, 0.587, 0.114))))
+        else:
+            continue
+        out[a & np.all(t[..., :3] == c, axis=-1), :3] = FERRO[k]
     return out
 
 
-LIVELLI = None
-
-
 def armature(percorsi, prove):
-    global LIVELLI
     parti = {}
     for nome, p in zip(ARMATURE, percorsi):
         parti[nome] = senza_fondo(nativo(p))
@@ -164,12 +168,8 @@ def armature(percorsi, prove):
         rgb = soli(rgb, m)
         t = np.dstack([rgb, np.where(m, 255, 0).astype(np.uint8)])
         t[~m] = 0
-        fatti[nome] = jp.senza_nero(t)
-    # le soglie del ferro: le luminosita' dei pixel d'oro di tutte e sei, divise in parti uguali per numero di pixel
-    lum = np.concatenate([(t[..., :3][t[..., 3] > 0] @ np.array([0.299, 0.587, 0.114]))[
-        [oro(c) for c in t[..., :3][t[..., 3] > 0]]] for t in fatti.values()])
-    LIVELLI = np.quantile(lum, np.linspace(0, 1, len(FERRO) + 1)[1:-1])
-    return {nome: ferro_nero(t) for nome, t in fatti.items()}
+        fatti[nome] = ferro_nero(t)
+    return fatti
 
 
 def statue(p):

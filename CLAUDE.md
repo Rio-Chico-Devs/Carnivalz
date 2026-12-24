@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v204).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v205).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -637,9 +637,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   SPADA_FRONTE ASCIA_SX ASCIA_DX ASCIA_FRONTE STATUE [preview_dir]` (1 min). The armour (beak mask, teal eyes) in six
   poses is pixel art upscaled 8x: every 8x8 block back to one pixel (the grid's phase per image, the inner median), so
   it stays their drawing pixel for pixel at Lei's scale (head as wide as hers, 63-65 px tall); background off (from
-  the border and the pockets shut between shaft and body), JPG tones merged (`DELTA`), lone pixels removed,
-  `senza_nero`, then the gold (saturated, s > 0.6) to the `FERRO` ramp by luminance, one step lighter than true black
-  (darker, under the house's night only the silhouette and the eyes read); the eyes, the gem and both blades stay.
+  the border and the pockets shut between shaft and body), JPG tones merged (`DELTA`), lone pixels removed, then the
+  black outline to the darkest iron and each group of gold tones (saturated, s > 0.6; groups split at `SOGLIE`) to
+  its own step of the `FERRO` ramp (shadow, plate body, light, glint), one step lighter than true black; the eyes, the
+  gem and both blades stay. v205 (Bru: "Hai ricalcato male le statue all'entrate due con spade"): v204 mapped the gold
+  by quantiles and ran `senza_nero`, so outline, shadow and plate came out almost the same tone and the hands on the
+  hilt were a dark blot; now every tone group of the drawing keeps its own step, and the hall's garden door has two
+  front sword armours (the axe front view is unused).
   The two statues (the star, the rings, on stone pedestals) at 64 px, traced together. `armatura_ferro_*` and
   `statua_*` in `pezzi/casa/interni/` (`casa_interni.ALTRI`). Placed: the sword armours either side of the dining
   room's kitchen door and the axe ones either side of the upper corridor's bedroom door, each turned toward it, the
@@ -959,7 +963,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   plants, globe) in the rooms, placeholders 14, 15 and 19 gone; v200 Bru's corrected yawn and reading for Yhvina; v201 their corrected side
   idles and side walks for Yhvina; v202 their editor deletions (five old Yhvina strips); v203 the hall's runner continues into the corridor and the
   four corridor scenes have the hall's night, with the moon through the corridor's three windows; v204 Bru's armour in
-  black iron (six poses) and their two statues in the house. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  black iron (six poses) and their two statues in the house; v205 the armours' plates readable again (the iron in
+  clear steps per tone group), two sword armours at the hall's garden door. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
