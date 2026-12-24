@@ -3578,6 +3578,14 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const B = Z.bitume, t = OROLOGIO, ox = LX0 - cx, oy = LY0 - cy;
     const vx0 = cx - LX0 - 12, vx1 = cx - LX0 + gw + 12, vy0 = cy - LY0 - 12, vy1 = cy - LY0 + gh + 12;
     const pt = (x, y, k) => { g.fillStyle = TONI_BITUME[k]; g.fillRect(ox + x, oy + y, 1, 1); };
+    // la pozzetta alla base reagisce piano quando le arriva il bitume (Bru: "deve reagire leggermente"): un
+    // anellino scuro che si allarga di un pixel alla volta e si spegne in poco piu' di un secondo
+    const reagisci = (pz, xc, s) => {
+      if (s < 0 || s >= 1.2) return;
+      const [py, a, b] = pz, xi = Math.max(a, Math.min(b, xc)), d = Math.floor(s / 0.3), tono = [3, 3, 2, 1][d];
+      if (d === 0) pt(xi, py, tono);
+      else { if (xi - d >= a) pt(xi - d, py, tono); if (xi + d <= b) pt(xi + d, py, tono); }
+    };
     for (const [y0, R, pz, parete] of B.colate || []) {
       // R: per ogni riga il primo pixel della colata e quanto e' larga (-1: li' passa dietro la pietra)
       const L = R.length >> 1;
@@ -3585,37 +3593,30 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       for (let i = 0; i < L && xa < 0; i++) xa = R[2 * i];
       if (xa < vx0 || xa > vx1 || y0 > vy1 || y0 + L < vy0) continue;
       const h = casoB(xa, y0), h2 = casoB(y0, xa);
-      // il lucido che scorre giu': un pixel chiaro in alto a sinistra con la scia, a intervalli, lento come il bitume
-      const v = 6 + 5 * h, passo = 11 + 8 * h2, n = Math.ceil(L / passo) + 1, giro = n * passo;
+      const X = j => { for (let r = Math.max(0, Math.min(L - 1, j)); r >= 0; r--) if (R[2 * r] >= 0) return R[2 * r] + (R[2 * r + 1] - 1 >> 1); return xa; };
+      // il lucido che scorre giu', lento come il bitume (Bru: "scorre troppo velocemente", "troppo luccichio"): un
+      // pixel chiaro in alto a sinistra con la scia, radi
+      const v = 2.5 + 2 * h, passo = 24 + 14 * h2, n = Math.ceil(L / passo) + 1, giro = n * passo;
       for (let k = 0; k < n; k++) {
-        const i = Math.floor((t * v + k * passo + 31 * h) % giro);
-        if (i >= L) continue;
+        const q = (t * v + k * passo + 31 * h) % giro, i = Math.floor(q);
+        if (i >= L) { if (pz) reagisci(pz, X(L - 1), (q - L) / v); continue; }
         for (let j = 3; j >= 0; j--) {                         // la scia, poi la testa
           const r = i - j, xl = r >= 0 ? R[2 * r] : -1;
           if (xl < 0) continue;
-          pt(xl, y0 + r, j === 0 ? 5 : j === 1 ? 4 : j === 2 ? 3 : 2);
-          if (j <= 1 && R[2 * r + 1] > 1) pt(xl + 1, y0 + r, j === 0 ? 3 : 2);
+          pt(xl, y0 + r, j === 0 ? 4 : j === 1 ? 3 : j === 2 ? 2 : 1);
+          if (j === 0 && R[2 * r + 1] > 1) pt(xl + 1, y0 + r, 2);
         }
       }
       if (!parete) continue;
-      // sulla parete di fondo, ogni tanto, una goccia densa scende lungo la colata e fa luccicare la pozzetta
-      const T = L / (9 + 6 * h) + 3 + 6 * h2, p = ((t + 17 * h) % T) * (9 + 6 * h);
-      const X = j => { for (let r = Math.max(0, Math.min(L - 1, j)); r >= 0; r--) if (R[2 * r] >= 0) return R[2 * r] + (R[2 * r + 1] - 1 >> 1); return xa; };
+      // sulla parete di fondo, ogni tanto, una goccia densa scende piano lungo la colata fino alla pozzetta
+      const vb = 4 + 2 * h, T = L / vb + 4 + 6 * h2, p = ((t + 17 * h) % T) * vb;
       if (p < L) {
         const i = Math.floor(p), y = y0 + i, xi = X(i);
         if (i >= 1) pt(X(i - 1), y - 1, 0);
-        pt(xi - 1, y, 4); pt(xi, y, 5); pt(xi + 1, y, 0);
-        if (i + 1 < L) { const xj = X(i + 1); pt(xj - 1, y + 1, 0); pt(xj, y + 1, 0); pt(xj + 1, y + 1, 2); }
+        pt(xi - 1, y, 3); pt(xi, y, 4); pt(xi + 1, y, 0);
+        if (i + 1 < L) { const xj = X(i + 1); pt(xj - 1, y + 1, 0); pt(xj, y + 1, 0); pt(xj + 1, y + 1, 1); }
         if (i + 2 < L) pt(X(i + 2), y + 2, 0);                 // la punta
-      } else if (pz) {
-        const k = (p - L) / (9 + 6 * h);                       // i secondi da quando e' arrivata in fondo
-        if (k < 0.6) {
-          const [py, a, b] = pz, xi = Math.max(a, Math.min(b, X(L - 1)));
-          const d = Math.floor(k / 0.15), tono = 5 - d;
-          if (d === 0) pt(xi, py, tono);
-          else { if (xi - d >= a) pt(xi - d, py, tono); if (xi + d <= b) pt(xi + d, py, tono); }
-        }
-      }
+      } else if (pz) reagisci(pz, X(L - 1), (p - L) / vb);
     }
     for (const [x, y, f] of B.gocce || []) {
       if (x < vx0 || x > vx1 || y > vy1 || y + f < vy0) continue;
@@ -3624,13 +3625,13 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         const q = s / gonfia;
         if (q < 0.35) { pt(x, y, 3); }
         else if (q < 0.7) { pt(x, y, 4); pt(x, y + 1, 2); }
-        else { pt(x - 1, y + 1, 4); pt(x, y, 3); pt(x, y + 1, 5); pt(x + 1, y + 1, 2); pt(x, y + 2, 2); }
+        else { pt(x - 1, y + 1, 3); pt(x, y, 3); pt(x, y + 1, 4); pt(x + 1, y + 1, 2); pt(x, y + 2, 2); }
       } else {                                                  // si stacca e cade nel buio
         const c = s - gonfia, d = Math.floor(2 + 280 * c * c);
         if (c < 0.15) pt(x, y, 3);                             // la punta che resta, ancora bagnata
         if (d < f) {
           const forte = d < f * 0.6;
-          pt(x, y + d, forte ? 5 : 4); pt(x, y + d + 1, forte ? 3 : 2);
+          pt(x, y + d, forte ? 4 : 3); pt(x, y + d + 1, 2);
           if (d > 6) { pt(x, y + d - 1, 2); pt(x, y + d - 2, 1); }     // la goccia che cade si allunga
         }
       }
@@ -3643,8 +3644,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       // il riflesso: quattro pixel che scivolano piano avanti e indietro sulla riga piu' larga
       const u = (t / 11) % 2, w = u < 1 ? u : 2 - u;
       const xr = Math.round(ra + 2 + (rb - ra - 7) * (0.5 - 0.5 * Math.cos(Math.PI * w)));
-      [2, 3, 4, 5, 4, 3, 2].forEach((k, j) => put(xr - 1 + j, ry, k));
-      [2, 3, 3, 2].forEach((k, j) => put(xr + 1 + j, ry - 1, k));
+      [2, 3, 4, 3, 2].forEach((k, j) => put(xr + j, ry, k));
+      [2, 2].forEach((k, j) => put(xr + 1 + j, ry - 1, k));
       // le bolle: due, ognuna col suo ritmo, ogni volta in un posto
       for (let k = 0; k < 2 && P.bolle.length; k++) {
         const T = 4.2 + 1.7 * k, s0 = t + 2.3 * k, n = Math.floor(s0 / T), s = s0 - n * T;
@@ -3652,11 +3653,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         if (s < 0.5) put(bx, by, 2);
         else if (s < 1.0) { put(bx - 1, by, 2); put(bx, by, 4); put(bx + 1, by, 2); }
         else if (s < 1.6) {                                     // la bolla: la cupola nera, il lucido in alto a sinistra
-          put(bx - 2, by, 2); put(bx + 2, by, 2); put(bx - 1, by - 1, 5); put(bx, by - 1, 3); put(bx + 1, by - 1, 2);
+          put(bx - 2, by, 2); put(bx + 2, by, 2); put(bx - 1, by - 1, 4); put(bx, by - 1, 3); put(bx + 1, by - 1, 2);
         }
-        else if (s < 1.75) { for (const [dx, dy] of [[-3, 0], [3, 0], [-2, -1], [2, -1], [-2, 1], [2, 1]]) put(bx + dx, by + dy, 4); }
-        else if (s < 1.95) { for (const [dx, dy] of [[-4, 0], [4, 0], [-3, -1], [3, -1], [-3, 1], [3, 1], [-1, -2], [1, 2]]) put(bx + dx, by + dy, 3); }
-        else if (s < 2.25) { for (const [dx, dy] of [[-5, 0], [5, 0], [-4, -1], [4, -1], [-4, 1], [4, 1], [-2, -2], [2, 2]]) put(bx + dx, by + dy, 2); }
+        else if (s < 1.75) { for (const [dx, dy] of [[-3, 0], [3, 0], [-2, -1], [2, -1], [-2, 1], [2, 1]]) put(bx + dx, by + dy, 3); }
+        else if (s < 1.95) { for (const [dx, dy] of [[-4, 0], [4, 0], [-3, -1], [3, -1], [-3, 1], [3, 1], [-1, -2], [1, 2]]) put(bx + dx, by + dy, 2); }
+        else if (s < 2.25) { for (const [dx, dy] of [[-5, 0], [5, 0], [-4, -1], [4, -1], [-4, 1], [4, 1], [-2, -2], [2, 2]]) put(bx + dx, by + dy, 1); }
       }
     }
   }

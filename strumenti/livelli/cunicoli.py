@@ -508,15 +508,15 @@ def bitume_di(M, fasce, S):
         cima = sl[0].start
         fondo = cima + h - 1
         sulla_parete = bool(parete[fondo, sl[1].start:sl[1].stop].any())
+        # la pozzetta: alla base della colata il nero si allarga; la sua riga piu' larga (vicino al fondo)
         pozza = 0
         if sulla_parete:
-            for yy in range(fondo + 1, min(H, fondo + 5)):
+            x0c, x1c = sl[1].start - 2, sl[1].stop + 2
+            meglio = 0
+            for yy in range(max(0, fondo - 6), min(H, fondo + 5)):
                 for p, q in corse(nero[yy]):
-                    if p <= ult < q and q - p >= 4:
-                        pozza = [yy, p, q - 1]
-                        break
-                if pozza:
-                    break
+                    if q > x0c and p < x1c and q - p >= 4 and q - p > meglio and q - p <= 24:
+                        meglio, pozza = q - p, [yy, p, q - 1]
         colate.append([int(cima), R, pozza, int(sulla_parete)])
     hc = pz('ciglio').shape[0]
     for a2, b2, y in fasce['ciglio']:

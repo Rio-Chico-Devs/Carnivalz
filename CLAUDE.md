@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v195).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v196).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -657,6 +657,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   10 rows; per row the first tar pixel and its width (-1 where it passes behind the stone). The page runs a shine
   down every one (head in the lightest tar tone at the top-left, a 3-row trail, one every 11-19 px, 6-11 px/s,
   hidden where the tar is); the back wall's also keep the bead and the pool.
+  v196 (Bru: "Scorre troppo velocemente, la pozzetta per terra deve reagire leggermente troppo luccichio un po' meno"):
+  the shine 2.5-4.5 px/s, one every 24-38 px, its head tone 4 (the lightest tone 5 is no longer used); the bead 4-6
+  px/s; the pool is the widest tar run (4-24 px) round the drip's foot, and it reacts to every shine and bead that
+  reaches it (`reagisci`: a dim ring a pixel wider every 0.3 s, gone in 1.2 s); the ledge drops, the puddle's sheen and
+  the bubbles one tone dimmer.
 - Base effects (v189). Bru: "secondo te possiamo applicare qualche effetto scenico alla base? ... Ma per la base ci
   vorrebbe altro", then of the four proposed: "Di effetti proviamo la crio nebbia ai piedi del tubo, quell'effetto sul
   pavimento la base non puo avere elementi difettosi se non in una particolare zona che faremo dopo" and "Anche
@@ -882,7 +887,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   published from files; v192 the Jondoh tunnels rebuilt with Bru's gallery sheet and furnished with their objects;
   v193 the tunnels again with Bru's second gallery sheet (75: obsidian crystal walls, ledges with drips); v194 the
   black tar moves (drips, falling drops, bubbles); v195 the tar running down the back and side walls shines as it
-  flows. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  flows; v196 slower and dimmer, the pools at the drips' feet react softly. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
