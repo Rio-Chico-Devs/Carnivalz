@@ -106,7 +106,10 @@ STANZE = {
         'sul_muro': [('finestra_oro', 150, 44), ('quadro_uomo', 300, 82), ('quadro_vecchia', 360, 82),
                      ('quadro_ragazza', 420, 82), ('finestra_oro', 560, 44)],
         'in_piedi': [('tavola', 448, 474, (108, 40)), ('tavola', 566, 474, (108, 40)),
-                     ('vaso', 980, 330, (30, 10))],
+                     ('vaso', 980, 330, (30, 10)),
+                     # l'armatura di ferro nero con lo spadone (casa_armature.py) ai lati della porta della cucina,
+                     # girate verso la porta
+                     ('armatura_ferro_spada_dx', 848, 262, (26, 10)), ('armatura_ferro_spada_sx', 960, 262, (26, 10))],
         'appesi': [('lampadario', 448, 360, 475), ('lampadario', 566, 360, 475)],
         'segnaposto': [(5, 732, 270), (6, 70, 268)],
         'partenza': (100, 400), 'verso': (1, 0),
@@ -134,7 +137,9 @@ STANZE = {
                      ('libreria', 786, 250, (54, 12)), ('libreria_vecchia', 848, 252, (60, 12)),
                      ('libreria_2', 910, 250, (54, 12)), ('libreria', 968, 250, (54, 12)),
                      ('libri', 300, 540, (26, 8)), ('libri', 760, 520, (26, 8)), ('libri', 680, 300, (26, 8)),
-                     ('dormeuse', 392, 440, (74, 14)), ('mappamondo', 640, 436, (34, 12))],
+                     ('dormeuse', 392, 440, (74, 14)), ('mappamondo', 640, 436, (34, 12)),
+                     # le due statue di Bru (casa_armature.py) ai lati della finestra
+                     ('statua_stella', 410, 262, (40, 12)), ('statua_anelli', 614, 262, (38, 12))],
         'appesi': [('lampadario_2', 512, 330, 421)],
         'segnaposto': [(13, 512, 420), (16, 352, 262)],
         'partenza': (512, 590), 'verso': (0, -1),
@@ -149,7 +154,9 @@ STANZE = {
                      ('finestra_viola', 1200, 40)],
         'buchi': [('buco_legno', 620, 400), ('buco_legno', 980, 452), ('buco_pietra', 280, 470)],
         'in_piedi': [('vaso', 1236, 300, (30, 10)), ('armatura_rotta', 160, 470, (40, 14)),
-                     ('pianta_secca', 1140, 296, (26, 10))],
+                     ('pianta_secca', 1140, 296, (26, 10)),
+                     # l'armatura di ferro nero con l'ascia e lo scudo ai lati della porta della camera
+                     ('armatura_ferro_ascia_dx', 330, 244, (28, 10)), ('armatura_ferro_ascia_sx', 468, 244, (28, 10))],
         'segnaposto': [(17, 0, 236), (18, 860, 250)],
         'partenza': (150, 300), 'verso': (1, 0),
     },

@@ -790,6 +790,86 @@
     55
    ],
    "tipo": "in_piedi"
+  },
+  "armatura_ferro_spada_sx": {
+   "file": "pezzi/casa/interni/armatura_ferro_spada_sx.png",
+   "w": 40,
+   "h": 63,
+   "piede": [
+    20,
+    62
+   ],
+   "tipo": "in_piedi"
+  },
+  "armatura_ferro_spada_dx": {
+   "file": "pezzi/casa/interni/armatura_ferro_spada_dx.png",
+   "w": 40,
+   "h": 63,
+   "piede": [
+    20,
+    62
+   ],
+   "tipo": "in_piedi"
+  },
+  "armatura_ferro_spada": {
+   "file": "pezzi/casa/interni/armatura_ferro_spada.png",
+   "w": 32,
+   "h": 65,
+   "piede": [
+    16,
+    64
+   ],
+   "tipo": "in_piedi"
+  },
+  "armatura_ferro_ascia_sx": {
+   "file": "pezzi/casa/interni/armatura_ferro_ascia_sx.png",
+   "w": 49,
+   "h": 63,
+   "piede": [
+    24,
+    62
+   ],
+   "tipo": "in_piedi"
+  },
+  "armatura_ferro_ascia_dx": {
+   "file": "pezzi/casa/interni/armatura_ferro_ascia_dx.png",
+   "w": 53,
+   "h": 63,
+   "piede": [
+    26,
+    62
+   ],
+   "tipo": "in_piedi"
+  },
+  "armatura_ferro_ascia": {
+   "file": "pezzi/casa/interni/armatura_ferro_ascia.png",
+   "w": 57,
+   "h": 63,
+   "piede": [
+    28,
+    62
+   ],
+   "tipo": "in_piedi"
+  },
+  "statua_stella": {
+   "file": "pezzi/casa/interni/statua_stella.png",
+   "w": 52,
+   "h": 64,
+   "piede": [
+    26,
+    63
+   ],
+   "tipo": "in_piedi"
+  },
+  "statua_anelli": {
+   "file": "pezzi/casa/interni/statua_anelli.png",
+   "w": 47,
+   "h": 64,
+   "piede": [
+    23,
+    63
+   ],
+   "tipo": "in_piedi"
   }
  }
 }

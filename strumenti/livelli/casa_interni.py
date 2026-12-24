@@ -367,7 +367,10 @@ def scrivi_pezzi(pezzi):
 
 
 # gli altri elementi messi da casa_oggetti.py (immagini 82-86): anche loro restano
-ALTRI = ['sedia_dondolo', 'dormeuse', 'tavolino_lume', 'pianta_secca', 'mappamondo']
+ALTRI = ['sedia_dondolo', 'dormeuse', 'tavolino_lume', 'pianta_secca', 'mappamondo',
+         # casa_armature.py (Bru, immagini 97-103): l'armatura di ferro nero in sei pose e le due statue
+         'armatura_ferro_spada_sx', 'armatura_ferro_spada_dx', 'armatura_ferro_spada', 'armatura_ferro_ascia_sx',
+         'armatura_ferro_ascia_dx', 'armatura_ferro_ascia', 'statua_stella', 'statua_anelli']
 
 
 def scrivi_elenco(elenco):
@@ -460,7 +463,10 @@ IN_PIEDI = [('pendolo', 222, 246, (36, 8), False),
             ('vaso', 418, 292, (28, 10), False), ('vaso_2', 606, 292, (28, 10), False),
             ('armatura', 803, 304, (44, 14), False), ('armatura_rotta', 960, 318, (40, 14), False),
             ('baule', 74, 566, (50, 10), False), ('libri', 336, 470, (30, 10), False),
-            ('piedistallo_chiave', 768, 460, (40, 14), False), ('gabbia', 952, 560, (32, 10), False)]
+            ('piedistallo_chiave', 768, 460, (40, 14), False), ('gabbia', 952, 560, (32, 10), False),
+            # all'ingresso dal giardino, ai lati della porta in basso, l'armatura di ferro nero di fronte (Bru,
+            # casa_armature.py): con lo spadone a sinistra, con l'ascia e lo scudo a destra
+            ('armatura_ferro_spada', 452, 606, (24, 10), False), ('armatura_ferro_ascia', 584, 606, (30, 10), False)]
 
 
 def _carica(el, nome):
