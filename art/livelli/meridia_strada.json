@@ -1,0 +1,38 @@
+{
+ "_nota": "La strada principale, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "La strada principale",
+ "mappa": "meridia_strada.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_strada_pezzi.json",
+ "passi": "meridia_strada_passi.png",
+ "prato": "meridia_strada_prato.png",
+ "fiori": "meridia_strada_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  640
+ ],
+ "partenza": [
+  640,
+  600
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "La strada principale",
+   "rett": [
+    0,
+    0,
+    1280,
+    640
+   ]
+  }
+ ]
+}

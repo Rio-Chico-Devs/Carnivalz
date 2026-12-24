@@ -1,0 +1,38 @@
+{
+ "_nota": "I primi complessi, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "I primi complessi",
+ "mappa": "meridia_complessi.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_complessi_pezzi.json",
+ "passi": "meridia_complessi_passi.png",
+ "prato": "meridia_complessi_prato.png",
+ "fiori": "meridia_complessi_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  704
+ ],
+ "partenza": [
+  512,
+  660
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "I primi complessi",
+   "rett": [
+    0,
+    0,
+    1024,
+    704
+   ]
+  }
+ ]
+}

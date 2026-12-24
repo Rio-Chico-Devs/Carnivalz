@@ -1,0 +1,38 @@
+{
+ "_nota": "Il parco, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Il parco",
+ "mappa": "meridia_parco.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_parco_pezzi.json",
+ "passi": "meridia_parco_passi.png",
+ "prato": "meridia_parco_prato.png",
+ "fiori": "meridia_parco_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  704
+ ],
+ "partenza": [
+  40,
+  410
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Il parco",
+   "rett": [
+    0,
+    0,
+    1024,
+    704
+   ]
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+ "_nota": "Scritto da strumenti/livelli/cunicoli.py: non toccare a mano. I segnaposto: gli elementi da procurare.",
+ "segnaposto": [
+  {
+   "numero": 48,
+   "nome": "il varco: un taglio di luce fredda nella parete nera, alle spalle",
+   "stanza": "Il varco",
+   "larghezza": 64,
+   "altezza": 96,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 49,
+   "nome": "nicchia scavata a mano nella roccia",
+   "stanza": "Il corridoio di ossidiana",
+   "larghezza": 56,
+   "altezza": 60,
+   "dove": "muro"
+  },
+  {
+   "numero": 50,
+   "nome": "graffi sulla parete di ossidiana",
+   "stanza": "Il corridoio di ossidiana",
+   "larghezza": 96,
+   "altezza": 40,
+   "dove": "muro"
+  },
+  {
+   "numero": 51,
+   "nome": "il fondo della fossa oscura (un buco piu' buio, per terra)",
+   "stanza": "La fossa oscura",
+   "larghezza": 200,
+   "altezza": 112,
+   "dove": "terra"
+  },
+  {
+   "numero": 52,
+   "nome": "zaino di qualcuno piu' sfortunato",
+   "stanza": "La fossa oscura",
+   "larghezza": 28,
+   "altezza": 24,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 53,
+   "nome": "qualcosa che luccica incastrato fra due sporgenze di ossidiana",
+   "stanza": "La fossa oscura",
+   "larghezza": 40,
+   "altezza": 40,
+   "dove": "muro"
+  },
+  {
+   "numero": 54,
+   "nome": "sacco cucito in modo primitivo",
+   "stanza": "La sala del raccolto",
+   "larghezza": 40,
+   "altezza": 44,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 55,
+   "nome": "cadaveri disposti in fila (per terra)",
+   "stanza": "La sala del raccolto",
+   "larghezza": 120,
+   "altezza": 56,
+   "dove": "terra"
+  },
+  {
+   "numero": 56,
+   "nome": "macerie con una fiala intatta",
+   "stanza": "La sala del raccolto",
+   "larghezza": 72,
+   "altezza": 40,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 57,
+   "nome": "pareti coperte di graffi fino all'altezza di un braccio",
+   "stanza": "La sala del lamento",
+   "larghezza": 200,
+   "altezza": 48,
+   "dove": "muro"
+  },
+  {
+   "numero": 58,
+   "nome": "pergamene incomprensibili per terra",
+   "stanza": "La sala del lamento",
+   "larghezza": 56,
+   "altezza": 28,
+   "dove": "terra"
+  },
+  {
+   "numero": 59,
+   "nome": "travi di legno che reggono la volta del cunicolo",
+   "stanza": "Il bivio dei cunicoli",
+   "larghezza": 48,
+   "altezza": 72,
+   "dove": "muro"
+  },
+  {
+   "numero": 60,
+   "nome": "torcia accesa infilata nella roccia",
+   "stanza": "La piazza sotterranea",
+   "larghezza": 16,
+   "altezza": 56,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 61,
+   "nome": "Yara, la sopravvissuta (in piedi, la schiena contro la roccia)",
+   "stanza": "La piazza sotterranea",
+   "larghezza": 40,
+   "altezza": 74,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 62,
+   "nome": "l'oggetto brillante per terra (la bomba artigianale)",
+   "stanza": "La piazza sotterranea",
+   "larghezza": 20,
+   "altezza": 14,
+   "dove": "terra"
+  },
+  {
+   "numero": 63,
+   "nome": "cargo arrugginito, mezzo sepolto nella sabbia nera",
+   "stanza": "Il cargo abbandonato",
+   "larghezza": 320,
+   "altezza": 150,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 64,
+   "nome": "casse sfondate",
+   "stanza": "Il cargo abbandonato",
+   "larghezza": 64,
+   "altezza": 48,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 65,
+   "nome": "provviste dimenticate",
+   "stanza": "Il cargo abbandonato",
+   "larghezza": 48,
+   "altezza": 36,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 66,
+   "nome": "il grande ponte marcio di assi e corde, teso sul baratro",
+   "stanza": "Il grande ponte marcio",
+   "larghezza": 416,
+   "altezza": 64,
+   "dove": "terra"
+  },
+  {
+   "numero": 67,
+   "nome": "l'abominio che cammina nella cripta senza arrivare da nessuna parte",
+   "stanza": "La cripta",
+   "larghezza": 64,
+   "altezza": 96,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 68,
+   "nome": "altare scavato nella pietra nera, cera colata sopra cera",
+   "stanza": "L'altare dei sacrifici",
+   "larghezza": 160,
+   "altezza": 88,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 69,
+   "nome": "candele consumate fino alla base",
+   "stanza": "L'altare dei sacrifici",
+   "larghezza": 24,
+   "altezza": 28,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 70,
+   "nome": "scalinata che scende verso una luce rossastra (per terra)",
+   "stanza": "L'altare dei sacrifici",
+   "larghezza": 64,
+   "altezza": 112,
+   "dove": "terra"
+  },
+  {
+   "numero": 71,
+   "nome": "il trono marcio",
+   "stanza": "Il trono marcio",
+   "larghezza": 160,
+   "altezza": 170,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 72,
+   "nome": "Jongo Dongo, il capo maledetto",
+   "stanza": "Il trono marcio",
+   "larghezza": 80,
+   "altezza": 110,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 73,
+   "nome": "braciere di luce rossastra",
+   "stanza": "Il trono marcio",
+   "larghezza": 40,
+   "altezza": 48,
+   "dove": "in_piedi"
+  }
+ ]
+}

@@ -283,6 +283,8 @@ kbd {
         <button type="button" data-vai="radenna" aria-pressed="true">Pianure di Radenna</button>
         <button type="button" data-vai="base" aria-pressed="false">Edge III headquarters</button>
         <button type="button" data-vai="casa" aria-pressed="false">La grande casa</button>
+        <button type="button" data-vai="cunicoli" aria-pressed="false">Cunicoli di Jondoh</button>
+        <button type="button" data-vai="meridia" aria-pressed="false">Meridia</button>
       </div>
       <div class="fila" role="group" aria-label="Personaggio">
         <span class="nome">Personaggio</span>
@@ -1299,9 +1301,13 @@ kbd {
   // Radenna riporta Lei dove l'aveva lasciata (o alla partenza)
   // la grande casa (Bru: "cominciamo a creare il livello della grande casa, prima la zona di atterraggio che
   // ovviamente poi si deforma come per le pianure"): si arriva nel giardino e Lei appare come nelle pianure
-  const AMBIENTE = (n) => (n || "").startsWith("base_") ? "base" : (n || "").startsWith("casa_") ? "casa" : "radenna";
+  // i Cunicoli di Jondoh e Meridia (Bru: "Programmiamo gia anche i cunicoli di jondo e la grande citta"): si arriva al
+  // varco di ciascuna (cunicoli.py, meridia.py)
+  const AMBIENTE = (n) => { n = n || ""; for (const p of ["base", "casa", "cunicoli", "meridia"]) if (n.startsWith(p + "_")) return p; return "radenna"; };
   const VAI = { base: { zona: "base_corridoi", entrata: [672, 224], verso: [0, -1] }, radenna: null,
-    casa: { zona: "casa_arrivo", entrata: null, verso: [0, 1], appare: true } };
+    casa: { zona: "casa_arrivo", entrata: null, verso: [0, 1], appare: true },
+    cunicoli: { zona: "cunicoli_varco", entrata: null, verso: [0, -1], appare: true },
+    meridia: { zona: "meridia_varco", entrata: null, verso: [0, -1], appare: true } };
   const zonaOra = () => Object.keys(D.zone).find((k) => D.zone[k] === Z);
   function segnaAmbiente() {
     const a = AMBIENTE(zonaOra());
@@ -2332,7 +2338,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       for (let xx = 0; xx < w; xx++) {
         const dx = (xx - rx) / r, dd = Math.sqrt(dx * dx + dy * dy);
         let q = 0;
-        for (const [fino, luce] of anelli) if (dd < fino) { q = luce; break; }
+        if (B.morbida) {               // le zone nuove (i cunicoli, il garage): la luce sfuma, senza anelli (Bru li odia)
+          const u = dd / anelli[anelli.length - 1][0], t = Math.min(1, Math.max(0, (u - 0.2) / 0.8));
+          q = 1.8 * anelli[0][1] * Math.pow(1 - t * t * (3 - 2 * t), 0.75);
+        } else for (const [fino, luce] of anelli) if (dd < fino) { q = luce; break; }
         if (q <= 0) continue;
         const k = 4 * (y * w + xx);
         d[k] = Math.round(q * tr); d[k + 1] = Math.round(q * tg); d[k + 2] = Math.round(q * tb); d[k + 3] = 255;
@@ -2422,9 +2431,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     // la luce del giorno dalla bocca
     const Gd = B.giorno;
     let G = null;
-    if (Gd) {
-      if (!GROTTA.giorno) GROTTA.giorno = giornoFatto(Gd, B);
-      G = GROTTA.giorno;
+    if (Gd) {                                          // fatta una volta per zona (la caverna, il varco di Jondoh)
+      if (!Gd._fatto) Gd._fatto = giornoFatto(Gd, B);
+      G = Gd._fatto;
       if (vede(G.X0 - cx, G.Y0 - cy, G.w, G.h)) c.drawImage(G.luce, G.X0 - cx, G.Y0 - cy); else G = null;
     }
     // Lei: la sua luce per terra, sotto i piedi (Bru: "la luce del personaggio deve essere sotto i piedi")

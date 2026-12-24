@@ -1,0 +1,349 @@
+{
+ "_nota": "Scritto da strumenti/livelli/meridia.py: non toccare a mano. I segnaposto: gli elementi da procurare.",
+ "segnaposto": [
+  {
+   "numero": 74,
+   "nome": "il panorama di Meridia dalla collina: la citta' enorme sotto la nube densa",
+   "stanza": "La collina sopra Meridia",
+   "larghezza": 440,
+   "altezza": 200,
+   "dove": "muro"
+  },
+  {
+   "numero": 75,
+   "nome": "il varco: lo squarcio sulla cima della collina",
+   "stanza": "La collina sopra Meridia",
+   "larghezza": 64,
+   "altezza": 96,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 76,
+   "nome": "albero secco",
+   "stanza": "La collina sopra Meridia",
+   "larghezza": 80,
+   "altezza": 130,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 77,
+   "nome": "villetta abbandonata",
+   "stanza": "Le strade di periferia",
+   "larghezza": 240,
+   "altezza": 180,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 78,
+   "nome": "auto abbandonata",
+   "stanza": "Le strade di periferia",
+   "larghezza": 120,
+   "altezza": 64,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 79,
+   "nome": "lampione spento",
+   "stanza": "Le strade di periferia",
+   "larghezza": 16,
+   "altezza": 112,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 80,
+   "nome": "staccionata rotta",
+   "stanza": "Le strade di periferia",
+   "larghezza": 160,
+   "altezza": 40,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 81,
+   "nome": "cartello stradale",
+   "stanza": "Le strade di periferia",
+   "larghezza": 32,
+   "altezza": 88,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 82,
+   "nome": "il cartello col nome della citta': Meridia",
+   "stanza": "L'ingresso della citta'",
+   "larghezza": 176,
+   "altezza": 100,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 83,
+   "nome": "uno dei primi palazzi della citta'",
+   "stanza": "L'ingresso della citta'",
+   "larghezza": 260,
+   "altezza": 240,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 84,
+   "nome": "complesso di palazzi alti",
+   "stanza": "I primi complessi",
+   "larghezza": 300,
+   "altezza": 260,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 85,
+   "nome": "la struttura abbandonata: il parcheggio a piu' piani (la facciata)",
+   "stanza": "La struttura abbandonata",
+   "larghezza": 560,
+   "altezza": 220,
+   "dove": "muro"
+  },
+  {
+   "numero": 86,
+   "nome": "rampa che scende (per terra)",
+   "stanza": "La struttura abbandonata",
+   "larghezza": 160,
+   "altezza": 120,
+   "dove": "terra"
+  },
+  {
+   "numero": 87,
+   "nome": "luce al neon che nessuno ha mai spento",
+   "stanza": "La struttura abbandonata",
+   "larghezza": 64,
+   "altezza": 14,
+   "dove": "muro"
+  },
+  {
+   "numero": 88,
+   "nome": "pilastro di cemento del garage",
+   "stanza": "Il garage, piano -1",
+   "larghezza": 40,
+   "altezza": 112,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 89,
+   "nome": "rampa che sale (per terra)",
+   "stanza": "Il garage, piano -1",
+   "larghezza": 160,
+   "altezza": 120,
+   "dove": "terra"
+  },
+  {
+   "numero": 90,
+   "nome": "rottami sparsi",
+   "stanza": "Il garage, piano -2",
+   "larghezza": 96,
+   "altezza": 48,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 91,
+   "nome": "fori scavati a mano nella parete",
+   "stanza": "Il garage, piano -3",
+   "larghezza": 120,
+   "altezza": 60,
+   "dove": "muro"
+  },
+  {
+   "numero": 92,
+   "nome": "cumulo di macerie che scende ancora (chiude la rampa)",
+   "stanza": "Il garage, piano -4",
+   "larghezza": 240,
+   "altezza": 150,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 93,
+   "nome": "panchina del parco",
+   "stanza": "Il parco",
+   "larghezza": 96,
+   "altezza": 40,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 94,
+   "nome": "il lago quasi prosciugato (per terra; al centro qualcosa luccica)",
+   "stanza": "Il parco",
+   "larghezza": 360,
+   "altezza": 180,
+   "dove": "terra"
+  },
+  {
+   "numero": 95,
+   "nome": "il supermercato: la vetrina rotta e la porta (la facciata)",
+   "stanza": "La strada principale",
+   "larghezza": 360,
+   "altezza": 220,
+   "dove": "muro"
+  },
+  {
+   "numero": 96,
+   "nome": "l'officina: la saracinesca aperta (la facciata)",
+   "stanza": "La strada principale",
+   "larghezza": 300,
+   "altezza": 220,
+   "dove": "muro"
+  },
+  {
+   "numero": 97,
+   "nome": "palazzo con le vetrine rotte (la facciata)",
+   "stanza": "La struttura abbandonata",
+   "larghezza": 300,
+   "altezza": 220,
+   "dove": "muro"
+  },
+  {
+   "numero": 98,
+   "nome": "scaffali al muro",
+   "stanza": "Il supermercato saccheggiato",
+   "larghezza": 240,
+   "altezza": 110,
+   "dove": "muro"
+  },
+  {
+   "numero": 99,
+   "nome": "scaffale rovesciato",
+   "stanza": "Il supermercato saccheggiato",
+   "larghezza": 200,
+   "altezza": 60,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 100,
+   "nome": "carrello fermo a meta' corsia",
+   "stanza": "Il supermercato saccheggiato",
+   "larghezza": 40,
+   "altezza": 44,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 101,
+   "nome": "casse del supermercato",
+   "stanza": "Il supermercato saccheggiato",
+   "larghezza": 120,
+   "altezza": 60,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 102,
+   "nome": "una cassa ancora chiusa",
+   "stanza": "Il supermercato saccheggiato",
+   "larghezza": 56,
+   "altezza": 44,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 103,
+   "nome": "attrezzi appesi al muro",
+   "stanza": "L'officina abbandonata",
+   "larghezza": 260,
+   "altezza": 90,
+   "dove": "muro"
+  },
+  {
+   "numero": 104,
+   "nome": "il furgone ancora sollevato sul ponte",
+   "stanza": "L'officina abbandonata",
+   "larghezza": 240,
+   "altezza": 170,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 105,
+   "nome": "banco degli attrezzi con la spranga di ferro",
+   "stanza": "L'officina abbandonata",
+   "larghezza": 140,
+   "altezza": 64,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 106,
+   "nome": "armadietto degli attrezzi",
+   "stanza": "L'officina abbandonata",
+   "larghezza": 60,
+   "altezza": 104,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 107,
+   "nome": "pila di pneumatici",
+   "stanza": "L'officina abbandonata",
+   "larghezza": 56,
+   "altezza": 40,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 108,
+   "nome": "l'edicola con la saracinesca a meta'",
+   "stanza": "L'edicola",
+   "larghezza": 200,
+   "altezza": 170,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 109,
+   "nome": "pile di giornali mai ritirati",
+   "stanza": "L'edicola",
+   "larghezza": 48,
+   "altezza": 36,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 110,
+   "nome": "pagina di giornale per terra",
+   "stanza": "L'edicola",
+   "larghezza": 24,
+   "altezza": 18,
+   "dove": "terra"
+  },
+  {
+   "numero": 111,
+   "nome": "il fianco di un palazzo, lungo il vicolo",
+   "stanza": "Il vicolo sul retro",
+   "larghezza": 320,
+   "altezza": 640,
+   "dove": "muro"
+  },
+  {
+   "numero": 112,
+   "nome": "cassonetti rovesciati",
+   "stanza": "Il vicolo sul retro",
+   "larghezza": 96,
+   "altezza": 56,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 113,
+   "nome": "la scala antincendio verso il nulla",
+   "stanza": "Il vicolo sul retro",
+   "larghezza": 120,
+   "altezza": 300,
+   "dove": "muro"
+  },
+  {
+   "numero": 114,
+   "nome": "il mazzafrusto improvvisato (per terra)",
+   "stanza": "Il vicolo sul retro",
+   "larghezza": 40,
+   "altezza": 16,
+   "dove": "terra"
+  },
+  {
+   "numero": 115,
+   "nome": "lo sparachiodi arrugginito fra i cassonetti (per terra)",
+   "stanza": "Il vicolo sul retro",
+   "larghezza": 32,
+   "altezza": 16,
+   "dove": "terra"
+  },
+  {
+   "numero": 116,
+   "nome": "palazzi che si stringono (la facciata)",
+   "stanza": "L'edicola",
+   "larghezza": 300,
+   "altezza": 220,
+   "dove": "muro"
+  }
+ ]
+}

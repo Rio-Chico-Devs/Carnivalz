@@ -1,0 +1,547 @@
+{
+ "_nota": "Scritto da strumenti/livelli/meridia.py: non toccare a mano. Le uscite di Meridia, aggiunte a quelle di costruisci.py.",
+ "uscite": {
+  "meridia_varco": [
+   {
+    "rett": [
+     460,
+     0,
+     564,
+     12
+    ],
+    "zona": "meridia_periferia",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "meridia_periferia": [
+   {
+    "rett": [
+     408,
+     628,
+     616,
+     640
+    ],
+    "zona": "meridia_varco",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     408,
+     0,
+     616,
+     12
+    ],
+    "zona": "meridia_ingresso",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "meridia_ingresso": [
+   {
+    "rett": [
+     408,
+     628,
+     616,
+     640
+    ],
+    "zona": "meridia_periferia",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     408,
+     0,
+     616,
+     12
+    ],
+    "zona": "meridia_complessi",
+    "entrata": [
+     512,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "meridia_complessi": [
+   {
+    "rett": [
+     408,
+     692,
+     616,
+     704
+    ],
+    "zona": "meridia_ingresso",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     324,
+     12,
+     476
+    ],
+    "zona": "meridia_struttura",
+    "entrata": [
+     994,
+     480
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1012,
+     324,
+     1024,
+     476
+    ],
+    "zona": "meridia_parco",
+    "entrata": [
+     30,
+     405
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     408,
+     0,
+     616,
+     12
+    ],
+    "zona": "meridia_strada",
+    "entrata": [
+     640,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "meridia_struttura": [
+   {
+    "rett": [
+     1012,
+     418,
+     1024,
+     542
+    ],
+    "zona": "meridia_complessi",
+    "entrata": [
+     30,
+     400
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     448,
+     222,
+     576,
+     250
+    ],
+    "zona": "meridia_garage_1",
+    "entrata": [
+     140,
+     236
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "meridia_parco": [
+   {
+    "rett": [
+     0,
+     368,
+     12,
+     442
+    ],
+    "zona": "meridia_complessi",
+    "entrata": [
+     994,
+     400
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "meridia_strada": [
+   {
+    "rett": [
+     584,
+     628,
+     696,
+     640
+    ],
+    "zona": "meridia_complessi",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     200,
+     216,
+     240,
+     228
+    ],
+    "zona": "meridia_supermercato",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     620,
+     216,
+     660,
+     228
+    ],
+    "zona": "meridia_officina",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     1268,
+     238,
+     1280,
+     622
+    ],
+    "zona": "meridia_edicola",
+    "entrata": [
+     30,
+     373
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "meridia_garage_1": [
+   {
+    "rett": [
+     76,
+     150,
+     204,
+     176
+    ],
+    "zona": "meridia_struttura",
+    "entrata": [
+     512,
+     310
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     820,
+     150,
+     948,
+     176
+    ],
+    "zona": "meridia_garage_2",
+    "entrata": [
+     884,
+     236
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "meridia_garage_2": [
+   {
+    "rett": [
+     820,
+     150,
+     948,
+     176
+    ],
+    "zona": "meridia_garage_1",
+    "entrata": [
+     884,
+     236
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     76,
+     150,
+     204,
+     176
+    ],
+    "zona": "meridia_garage_3",
+    "entrata": [
+     140,
+     236
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "meridia_garage_3": [
+   {
+    "rett": [
+     76,
+     150,
+     204,
+     176
+    ],
+    "zona": "meridia_garage_2",
+    "entrata": [
+     140,
+     236
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     820,
+     150,
+     948,
+     176
+    ],
+    "zona": "meridia_garage_4",
+    "entrata": [
+     884,
+     236
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "meridia_garage_4": [
+   {
+    "rett": [
+     820,
+     150,
+     948,
+     176
+    ],
+    "zona": "meridia_garage_3",
+    "entrata": [
+     884,
+     236
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "meridia_supermercato": [
+   {
+    "rett": [
+     464,
+     628,
+     560,
+     640
+    ],
+    "zona": "meridia_strada",
+    "entrata": [
+     220,
+     256
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "meridia_officina": [
+   {
+    "rett": [
+     464,
+     628,
+     560,
+     640
+    ],
+    "zona": "meridia_strada",
+    "entrata": [
+     640,
+     256
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "meridia_edicola": [
+   {
+    "rett": [
+     0,
+     244,
+     12,
+     502
+    ],
+    "zona": "meridia_strada",
+    "entrata": [
+     1250,
+     430
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     328,
+     0,
+     392,
+     12
+    ],
+    "zona": "meridia_vicolo",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "meridia_vicolo": [
+   {
+    "rett": [
+     388,
+     628,
+     636,
+     640
+    ],
+    "zona": "meridia_edicola",
+    "entrata": [
+     360,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     388,
+     0,
+     636,
+     12
+    ],
+    "zona": "meridia_quartieri",
+    "entrata": [
+     510,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "meridia_quartieri": [
+   {
+    "rett": [
+     444,
+     628,
+     576,
+     640
+    ],
+    "zona": "meridia_vicolo",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ]
+ }
+}

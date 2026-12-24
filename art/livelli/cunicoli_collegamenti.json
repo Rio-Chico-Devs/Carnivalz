@@ -1,0 +1,509 @@
+{
+ "_nota": "Scritto da strumenti/livelli/cunicoli.py: non toccare a mano. Le uscite dei Cunicoli di Jondoh, aggiunte a quelle di costruisci.py.",
+ "uscite": {
+  "cunicoli_varco": [
+   {
+    "rett": [
+     398,
+     0,
+     434,
+     12
+    ],
+    "zona": "cunicoli_corridoio",
+    "entrata": [
+     512,
+     632
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "cunicoli_corridoio": [
+   {
+    "rett": [
+     494,
+     660,
+     530,
+     672
+    ],
+    "zona": "cunicoli_varco",
+    "entrata": [
+     416,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     300,
+     12,
+     502
+    ],
+    "zona": "cunicoli_fossa",
+    "entrata": [
+     866,
+     100
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1012,
+     300,
+     1024,
+     502
+    ],
+    "zona": "cunicoli_raccolto",
+    "entrata": [
+     30,
+     100
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "cunicoli_fossa": [
+   {
+    "rett": [
+     884,
+     76,
+     896,
+     118
+    ],
+    "zona": "cunicoli_corridoio",
+    "entrata": [
+     30,
+     404
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "cunicoli_raccolto": [
+   {
+    "rett": [
+     0,
+     76,
+     12,
+     118
+    ],
+    "zona": "cunicoli_corridoio",
+    "entrata": [
+     994,
+     404
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     590,
+     0,
+     626,
+     12
+    ],
+    "zona": "cunicoli_lamento",
+    "entrata": [
+     608,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "cunicoli_lamento": [
+   {
+    "rett": [
+     590,
+     692,
+     626,
+     704
+    ],
+    "zona": "cunicoli_raccolto",
+    "entrata": [
+     608,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     590,
+     0,
+     626,
+     12
+    ],
+    "zona": "cunicoli_bivio",
+    "entrata": [
+     994,
+     676
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     0,
+     76,
+     12,
+     118
+    ],
+    "zona": "cunicoli_ponte",
+    "entrata": [
+     1250,
+     372
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "cunicoli_bivio": [
+   {
+    "rett": [
+     1012,
+     652,
+     1024,
+     694
+    ],
+    "zona": "cunicoli_lamento",
+    "entrata": [
+     608,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     398,
+     756,
+     434,
+     768
+    ],
+    "zona": "cunicoli_ponte",
+    "entrata": [
+     1056,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     398,
+     0,
+     434,
+     12
+    ],
+    "zona": "cunicoli_sinistra",
+    "entrata": [
+     688,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     590,
+     0,
+     626,
+     12
+    ],
+    "zona": "cunicoli_destra",
+    "entrata": [
+     416,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "cunicoli_ponte": [
+   {
+    "rett": [
+     1268,
+     236,
+     1280,
+     502
+    ],
+    "zona": "cunicoli_lamento",
+    "entrata": [
+     30,
+     100
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1038,
+     0,
+     1074,
+     12
+    ],
+    "zona": "cunicoli_bivio",
+    "entrata": [
+     416,
+     728
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     236,
+     12,
+     502
+    ],
+    "zona": "cunicoli_cripta",
+    "entrata": [
+     994,
+     372
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "cunicoli_sinistra": [
+   {
+    "rett": [
+     670,
+     628,
+     706,
+     640
+    ],
+    "zona": "cunicoli_bivio",
+    "entrata": [
+     416,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     76,
+     12,
+     118
+    ],
+    "zona": "cunicoli_piazza",
+    "entrata": [
+     994,
+     100
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "cunicoli_destra": [
+   {
+    "rett": [
+     398,
+     628,
+     434,
+     640
+    ],
+    "zona": "cunicoli_bivio",
+    "entrata": [
+     608,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     590,
+     0,
+     626,
+     12
+    ],
+    "zona": "cunicoli_cargo",
+    "entrata": [
+     480,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "cunicoli_piazza": [
+   {
+    "rett": [
+     1012,
+     76,
+     1024,
+     118
+    ],
+    "zona": "cunicoli_sinistra",
+    "entrata": [
+     30,
+     100
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "cunicoli_cargo": [
+   {
+    "rett": [
+     462,
+     628,
+     498,
+     640
+    ],
+    "zona": "cunicoli_destra",
+    "entrata": [
+     608,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "cunicoli_cripta": [
+   {
+    "rett": [
+     1012,
+     300,
+     1024,
+     438
+    ],
+    "zona": "cunicoli_ponte",
+    "entrata": [
+     30,
+     372
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     398,
+     628,
+     434,
+     640
+    ],
+    "zona": "cunicoli_altare",
+    "entrata": [
+     480,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "cunicoli_altare": [
+   {
+    "rett": [
+     462,
+     0,
+     498,
+     12
+    ],
+    "zona": "cunicoli_cripta",
+    "entrata": [
+     416,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     462,
+     692,
+     498,
+     704
+    ],
+    "zona": "cunicoli_trono",
+    "entrata": [
+     480,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "cunicoli_trono": [
+   {
+    "rett": [
+     462,
+     0,
+     498,
+     12
+    ],
+    "zona": "cunicoli_altare",
+    "entrata": [
+     480,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ]
+ }
+}

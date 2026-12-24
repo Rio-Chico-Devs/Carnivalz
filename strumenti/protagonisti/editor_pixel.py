@@ -67,7 +67,13 @@ ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 
         'casa_atrio', 'casa_corridoio', 'casa_porta', 'casa_angolo', 'casa_macerie', 'casa_biblioteca',
         'casa_salotto', 'casa_sala_pranzo', 'casa_cucina', 'casa_piano_sopra', 'casa_camera', 'casa_cameretta',
         'casa_bagno', 'base_armeria', 'base_laboratorio', 'base_comando', 'base_alloggi', 'base_mensa',
-        'base_magazzino']
+        'base_magazzino',
+        'cunicoli_varco', 'cunicoli_corridoio', 'cunicoli_fossa', 'cunicoli_raccolto', 'cunicoli_lamento',
+        'cunicoli_ponte', 'cunicoli_bivio', 'cunicoli_sinistra', 'cunicoli_destra', 'cunicoli_piazza',
+        'cunicoli_cargo', 'cunicoli_cripta', 'cunicoli_altare', 'cunicoli_trono', 'meridia_varco',
+        'meridia_periferia', 'meridia_ingresso', 'meridia_complessi', 'meridia_struttura', 'meridia_garage_1',
+        'meridia_garage_2', 'meridia_garage_3', 'meridia_garage_4', 'meridia_parco', 'meridia_strada',
+        'meridia_supermercato', 'meridia_officina', 'meridia_edicola', 'meridia_vicolo', 'meridia_quartieri']
 TESSERA = 64                                           # le scene si salvano a tessere
 EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: restano fuori
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',

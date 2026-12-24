@@ -1,0 +1,38 @@
+{
+ "_nota": "I quartieri profondi, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "I quartieri profondi",
+ "mappa": "meridia_quartieri.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_quartieri_pezzi.json",
+ "passi": "meridia_quartieri_passi.png",
+ "prato": "meridia_quartieri_prato.png",
+ "fiori": "meridia_quartieri_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  510,
+  600
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "I quartieri profondi",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

@@ -233,7 +233,8 @@ COLLEGAMENTI = {
 # destra il salotto) e di casa_porta (la porta intagliata: la biblioteca), scritte da casa_stanze.py
 # e allo stesso modo le stanze nuove della base (strumenti/livelli/base_stanze.py, Bru: "puoi fare anche le parti
 # restanti della base"): dietro le porte d'acciaio dei corridoi e in fondo al corridoio a sinistra
-for _nome in ('casa_collegamenti.json', 'base_collegamenti.json'):
+for _nome in ('casa_collegamenti.json', 'base_collegamenti.json', 'cunicoli_collegamenti.json',
+              'meridia_collegamenti.json'):
     with open(os.path.join(LIV, _nome), encoding='utf-8') as _f:
         for _z, _u in json.load(_f)['uscite'].items():
             COLLEGAMENTI.setdefault(_z, []).extend(_u)
@@ -517,7 +518,8 @@ for _p in PG.values():
 # un atlante, cosi' le immagini nella pagina restano poche; la pagina li ritaglia in tele separate all'avvio
 # v175: anche i pezzi della base (i mobili delle hall tagliati a fasce di 8 righe sono quasi duecento immagini): la
 # pagina conta le immagini diverse, e sopra le circa 510 chi e' fuori dall'organizzazione non la apre
-_casa = sorted(f for f in dati['immagini'] if f.startswith(('pezzi/casa/', 'pezzi/base/'))
+_casa = sorted(f for f in dati['immagini'] if f.startswith(('pezzi/casa/', 'pezzi/base/', 'pezzi/cunicoli/',
+                                                               'pezzi/meridia/'))
                or f.startswith('pezzi/personaggi/yhvina_'))
 dati['atlantePezzi'] = None
 if _casa:
@@ -618,20 +620,51 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pausa_titolo
 print('appoggi', dati['appoggi'])
 testo = json.dumps(dati, ensure_ascii=False, separators=(',', ':'))
 assert '</' not in testo
-# le immagini uguali (le maschere vuote del prato delle stanze, i pezzi usati in piu' zone) una volta sola: i dati sono
-# un oggetto di JavaScript, e le copie diventano U[i]. La pagina deve restare sotto le circa 536 immagini.
-_uri = re.findall(r'"(data:image/[a-z]+;base64,[A-Za-z0-9+/=]+)"', testo)
-_conta = collections.Counter(_uri)
-_doppie = [u for u, n in _conta.items() if n > 1]
-for _i, _u in enumerate(_doppie):
-    testo = testo.replace('"' + _u + '"', 'U[%d]' % _i)
-if _doppie:
-    testo = '(function(){const U=[' + ','.join('"' + u + '"' for u in _doppie) + '];return ' + testo + ';})()'
-print('immagini nei dati', len(_uri), 'diverse', len(_conta), 'scritte una volta sola', len(_doppie))
+# le immagini in file accanto alla pagina (v191, dicembre 2026: coi Cunicoli di Jondoh e Meridia la pagina non stava piu'
+# nei 16 MiB). I file propri dell'artefatto si caricano per percorso relativo: ogni immagine diversa (e il font) e'
+# scritta una volta sola in self.CARNIVALZ_U, in file u_<hash>.js di al piu' circa 12 MB e 150 immagini l'uno (oltre
+# qualche centinaio di immagini in un file chi e' fuori dall'organizzazione non lo apre), caricati prima dello script
+# della pagina; i dati le chiamano U[i]. La pagina resta il codice e i dati senza immagini
+_RE_URI = r'"(data:(?:image|font)/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+)"'
+_uri = re.findall(_RE_URI, testo)
+_tutte = list(collections.Counter(_uri))           # le diverse, in ordine di comparsa
+_indice = {u: i for i, u in enumerate(_tutte)}
+testo = re.sub(_RE_URI, lambda m: 'U[%d]' % _indice[m.group(1)], testo)
+testo = '(function(U){return ' + testo + ';})(self.CARNIVALZ_U)'
+print('immagini nei dati', len(_uri), 'diverse', len(_tutte))
+_CARTELLA = os.path.dirname(os.path.abspath(USCITA))
+for _f in os.listdir(_CARTELLA):
+    if _f.startswith('u_') and _f.endswith('.js'):
+        os.remove(os.path.join(_CARTELLA, _f))
+FILE_IMMAGINI = []
+_gruppo, _peso = [], 0
+
+
+def _scrivi_gruppo(gruppo):
+    corpo = '(self.CARNIVALZ_U=self.CARNIVALZ_U||[]).push(' + ','.join('"' + u + '"' for u in gruppo) + ');\n'
+    nome = 'u_' + hashlib.sha1(corpo.encode('ascii')).hexdigest()[:12] + '.js'
+    with open(os.path.join(_CARTELLA, nome), 'w', encoding='ascii') as f:
+        f.write(corpo)
+    FILE_IMMAGINI.append((nome, len(corpo), len(gruppo)))
+
+
+for _u in _tutte:
+    if _gruppo and (_peso + len(_u) > 12_000_000 or len(_gruppo) >= 150):
+        _scrivi_gruppo(_gruppo)
+        _gruppo, _peso = [], 0
+    _gruppo.append(_u)
+    _peso += len(_u)
+if _gruppo:
+    _scrivi_gruppo(_gruppo)
+with open(os.path.join(_CARTELLA, 'file_pagina.json'), 'w', encoding='utf-8') as f:
+    json.dump({'pagina': os.path.basename(USCITA), 'immagini': [n for n, _, _ in FILE_IMMAGINI]}, f)
 with open(MODELLO, encoding='utf-8') as f:
     pagina = f.read()
 assert pagina.count('/*DATI*/null') == 1
 pagina = pagina.replace('/*DATI*/null', testo)
+# i file delle immagini, prima dello script della pagina (in ordine: U e' gia' pieno quando lo script parte)
+_i = pagina.rfind('<script', 0, pagina.index(testo))
+pagina = pagina[:_i] + ''.join('<script src="%s"></script>\n' % n for n, _, _ in FILE_IMMAGINI) + pagina[_i:]
 
 
 def cambia(pagina, vecchio, nuovo):
@@ -656,4 +689,5 @@ with open(USCITA, 'w', encoding='utf-8') as f:
     f.write(pagina)
 print('zone', ', '.join('%s (%d pezzi, uscite %d)' % (n, len(z['pezzi']), len(z['uscite']))
                          for n, z in dati['zone'].items()),
-      '- immagini', len(dati['immagini']), '- pagina %.0f KB' % (len(pagina) / 1024))
+      '- immagini', len(dati['immagini']), '- pagina %.0f KB' % (len(pagina) / 1024),
+      '- file delle immagini', ', '.join('%s %.0f KB (%d)' % (n, b / 1024, k) for n, b, k in FILE_IMMAGINI))

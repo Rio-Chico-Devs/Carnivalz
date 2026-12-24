@@ -1,0 +1,38 @@
+{
+ "_nota": "Le strade di periferia, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Le strade di periferia",
+ "mappa": "meridia_periferia.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_periferia_pezzi.json",
+ "passi": "meridia_periferia_passi.png",
+ "prato": "meridia_periferia_prato.png",
+ "fiori": "meridia_periferia_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  590
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Le strade di periferia",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

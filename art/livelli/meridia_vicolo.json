@@ -1,0 +1,38 @@
+{
+ "_nota": "Il vicolo sul retro, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Il vicolo sul retro",
+ "mappa": "meridia_vicolo.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_vicolo_pezzi.json",
+ "passi": "meridia_vicolo_passi.png",
+ "prato": "meridia_vicolo_prato.png",
+ "fiori": "meridia_vicolo_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  600
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Il vicolo sul retro",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

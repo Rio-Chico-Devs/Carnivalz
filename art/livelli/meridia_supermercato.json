@@ -1,0 +1,39 @@
+{
+ "_nota": "Il supermercato saccheggiato, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Il supermercato saccheggiato",
+ "mappa": "meridia_supermercato.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_supermercato_pezzi.json",
+ "passi": "meridia_supermercato_passi.png",
+ "prato": "meridia_supermercato_prato.png",
+ "fiori": "meridia_supermercato_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  600
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Il supermercato saccheggiato",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "grotta": true
+}

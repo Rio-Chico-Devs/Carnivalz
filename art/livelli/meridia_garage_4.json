@@ -1,0 +1,140 @@
+{
+ "_nota": "Il garage, piano -4, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Il garage, piano -4",
+ "mappa": "meridia_garage_4.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_garage_4_pezzi.json",
+ "passi": "meridia_garage_4_passi.png",
+ "prato": "meridia_garage_4_prato.png",
+ "fiori": "meridia_garage_4_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  884,
+  300
+ ],
+ "verso": [
+  0,
+  1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Il garage, piano -4",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "luce": "meridia_garage_4_luce.png",
+ "grotta": true,
+ "buio": {
+  "ambiente": [
+   92,
+   96,
+   116
+  ],
+  "schiaccia": 0.75,
+  "tinta": 0.5,
+  "anelli": [
+   [
+    0.53,
+    0.4
+   ],
+   [
+    0.74,
+    0.2
+   ]
+  ],
+  "tremolio": {
+   "forza": 0.2,
+   "freq": [
+    1.3,
+    2.9,
+    5.3
+   ]
+  },
+  "cristallo": [
+   0.15,
+   0.45
+  ],
+  "lei": {
+   "r": 80,
+   "schiaccia": 0.6,
+   "anelli": [
+    [
+     0.47,
+     0.4
+    ],
+    [
+     0.7,
+     0.2
+    ]
+   ],
+   "corpo": 0.5,
+   "colore": [
+    255,
+    236,
+    206
+   ]
+  },
+  "nebbia": {
+   "lato": 256,
+   "semi": [
+    777,
+    4242
+   ],
+   "quanto": [
+    0.5,
+    0.32,
+    0.18,
+    0.08
+   ],
+   "veli": [
+    0.025,
+    0.05,
+    0.075,
+    0.1
+   ],
+   "colore": [
+    176,
+    192,
+    218
+   ],
+   "vento": [
+    [
+     5.0,
+     1.0
+    ],
+    [
+     -3.0,
+     0.6
+    ]
+   ],
+   "nelbuio": 0.4
+  },
+  "morbida": true,
+  "luci": [
+   {
+    "x": 692,
+    "y": 110,
+    "r": 170,
+    "colore": [
+     196,
+     214,
+     236
+    ],
+    "fase": 0.0
+   }
+  ]
+ }
+}

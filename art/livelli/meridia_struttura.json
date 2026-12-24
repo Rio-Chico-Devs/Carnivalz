@@ -1,0 +1,38 @@
+{
+ "_nota": "La struttura abbandonata, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "La struttura abbandonata",
+ "mappa": "meridia_struttura.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_struttura_pezzi.json",
+ "passi": "meridia_struttura_passi.png",
+ "prato": "meridia_struttura_prato.png",
+ "fiori": "meridia_struttura_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  970,
+  480
+ ],
+ "verso": [
+  -1,
+  0
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "La struttura abbandonata",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

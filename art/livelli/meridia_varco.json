@@ -1,0 +1,52 @@
+{
+ "_nota": "La collina sopra Meridia, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "La collina sopra Meridia",
+ "mappa": "meridia_varco.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "meridia_varco_pezzi.json",
+ "passi": "meridia_varco_passi.png",
+ "prato": "meridia_varco_prato.png",
+ "fiori": "meridia_varco_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  540,
+  560
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "La collina sopra Meridia",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "panorama": [
+  [
+   0,
+   200
+  ],
+  [
+   452,
+   0
+  ],
+  [
+   572,
+   200
+  ]
+ ]
+}
