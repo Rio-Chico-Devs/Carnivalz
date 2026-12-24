@@ -243,12 +243,7 @@ for _nome in ('casa_collegamenti.json', 'base_collegamenti.json', 'cunicoli_coll
 # avanti e indietro sulla colonna x fra y0 e y1 (il piede), i fogli di 12 fotogrammi 40x74 col piede sulla riga 72 e
 # le pose ferme (strumenti/protagonisti/yhvina_cammino.py), vel in px/s, ms per fotogramma; i piedi sono un ostacolo
 # per Lei
-# Per ora nessuno (Bru: "lascia stare la camminata nella stanza infermeria, metteremo lei idle pose per testarla": nell'
-# infermeria c'e' Yhvina in attesa, un pezzo a fotogrammi di base.py). La camminata di Yhvina, per rimetterla:
-CAMMINATA_YHVINA = {'giu': 'pezzi/personaggi/yhvina_giu.png', 'su': 'pezzi/personaggi/yhvina_su.png',
-                    'giu_ferma': 'pezzi/personaggi/yhvina_giu_ferma.png',
-                    'su_ferma': 'pezzi/personaggi/yhvina_su_ferma.png',
-                    'n': 12, 'x': 745, 'y0': 300, 'y1': 600, 'vel': 33, 'ms': 90}
+# Per ora nessuno (Bru: "lascia stare la camminata nella stanza infermeria, metteremo lei idle pose per testarla").
 # Yhvina va e viene nell'infermeria (Bru, dicembre 2026: "implementiamo la camminata verso sinistra di yhvina", il loro
 # GIF di 12 fotogrammi, yhvina_lato.py): ai due capi resta in attesa (fluttua, il loro foglio dell'attesa), poi cammina
 # di lato fino all'altro capo; il disegno la mostra rivolta a destra, verso sinistra la pagina la specchia. Il piede:
@@ -278,11 +273,16 @@ POSE_YHVINA = [
     _posa('pezzi/personaggi/yhvina_attesa_2.png', 48, 91, 24, 80,
           [[k, _YA2['tempi'][k]] for k in range(_YA2['n'])]
           + [[k, _YA2['tempi'][k]] for k in range(_INIZIO_LETTURA - 1, -1, -1)]),
+    # la levitazione (la sua vecchia attesa che fluttua, 24 fotogrammi 50 ms): dal v198 una posa di quando resta ferma
+    # un po' (Bru: "te ne ho data una nuova ma continua a esserci la vecchia": ferma ora ha le loro idle)
+    _posa('pezzi/personaggi/yhvina_attesa_fotogrammi.png', 48, 91, 24, 80, [[k, 50] for k in range(24)] * 3),
 ]
+# ferma di spalle da un po': la levitazione di spalle (Bru, la striscia 78, 24 fotogrammi)
+POSE_YHVINA_SU = [_posa('pezzi/personaggi/yhvina_levita_dietro.png', 48, 91, 24, 80, [[k, 50] for k in range(24)] * 3)]
 PATTUGLIA_YHVINA = {'tipo': 'lato', 'chi': 'yhvina', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
-                    'lato': 'pezzi/personaggi/yhvina_destra.png', 'n': 32, 'ms': 90, 'fw': 48, 'fh': 91, 'px': 21,
-                    'py': 78, 'attesa': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'an': 24, 'ams': 50,
-                    'afw': 48, 'afh': 91, 'apx': 24, 'apy': 80,
+                    'lato': 'pezzi/personaggi/yhvina_lato.png', 'n': 12, 'ms': 70, 'fw': 49, 'fh': 79, 'px': 17,
+                    'py': 77, 'attesa': 'pezzi/personaggi/yhvina_ferma_davanti.png', 'an': 32, 'ams': 90,
+                    'afw': 48, 'afh': 91, 'apx': 24, 'apy': 78,
                     # la posa quando resta ferma un po' (Bru: "implementiamo la posa di yhvina quando rimane ferma per
                     # un po come abbiamo fatto per la protagonista", il loro GIF 46, yhvina_lato.py --posa): a ogni capo
                     # del giro, dopo l'attesa, due giri della posa (16 fotogrammi, 80 ms), poi riparte. Con l'aura
@@ -335,18 +335,17 @@ PG = {
                            'destra': _pg('veronica_destra.png', 1, 0, 48, 80, 22, 78),
                            'sinistra': _pg('veronica_sinistra.png', 1, 0, 48, 80, 25, 78)}},
     'yhvina': {'nome': 'Yhvina', 'vel': 1.0, 'sosta': 4.0, 'pose': POSE_YHVINA,
-               # le sue camminate di Bru (strisce 76, 77, 80, a 90 ms come le loro GIF; strisce_yhvina.py): 32
-               # fotogrammi 48x91 per verso, di lato rivolta a destra (verso sinistra specchiata); ferma di fronte
-               # l'attesa che fluttua, di spalle la loro attesa di spalle (striscia 78, 24 fotogrammi), di lato il
-               # fotogramma coi piedi piu' vicini
-               'corsa': {'giu': _pg('yhvina_davanti.png', 32, 90, 48, 91, 24, 78),
-                         'su': _pg('yhvina_dietro.png', 32, 90, 48, 91, 24, 78),
-                         'destra': _pg('yhvina_destra.png', 32, 90, 48, 91, 21, 78),
-                         'sinistra': _pg('yhvina_destra.png', 32, 90, 48, 91, 21, 78, specchio=True)},
-               'ferma': {'giu': _pg('yhvina_attesa_fotogrammi.png', 24, 50, 48, 91, 24, 80),
-                         'su': _pg('yhvina_attesa_dietro.png', 24, 50, 48, 91, 24, 80),
-                         'destra': _pg('yhvina_destra.png', 1, 0, 48, 91, 21, 78, k=2),
-                         'sinistra': _pg('yhvina_destra.png', 1, 0, 48, 91, 21, 78, k=2, specchio=True)}},
+               'pose_su': POSE_YHVINA_SU,
+               'corsa': {'giu': _pg('yhvina_giu.png', 12, 90, 40, 74, 20, 72),
+                         'su': _pg('yhvina_su.png', 12, 90, 40, 74, 20, 72),
+                         'destra': _pg('yhvina_lato.png', 12, 70, 49, 79, 17, 77),
+                         'sinistra': _pg('yhvina_lato.png', 12, 70, 49, 79, 17, 77, specchio=True)},
+               # ferma: le sue idle di Bru (strisce 77, 76, 80 e la GIF 82, 32 fotogrammi 48x91 a 90 ms; strisce_yhvina.py
+               # e animazione_gif.py), una per verso: si muovono tutte
+               'ferma': {'giu': _pg('yhvina_ferma_davanti.png', 32, 90, 48, 91, 24, 78),
+                         'su': _pg('yhvina_ferma_dietro.png', 32, 90, 48, 91, 24, 78),
+                         'destra': _pg('yhvina_ferma_destra.png', 32, 90, 48, 91, 21, 78),
+                         'sinistra': _pg('yhvina_ferma_sinistra.png', 32, 90, 48, 91, 26, 78)}},
 }
 
 # le porte della base che si aprono quando Lei si avvicina (strumenti/livelli/porte.py: i fotogrammi da chiusa ad
@@ -516,7 +515,8 @@ for n in ZONE:
 # i fogli dei personaggi da provare: in ogni zona (quelli di Yhvina finiscono nell'atlante qui sotto)
 dati['pg'] = PG
 for _p in PG.values():
-    for _f in [v['file'] for g in ('corsa', 'ferma') for v in _p[g].values()] + [q['file'] for q in _p['pose']]:
+    for _f in ([v['file'] for g in ('corsa', 'ferma') for v in _p[g].values()]
+               + [q['file'] for q in _p['pose'] + _p.get('pose_su', [])]):
         if _f not in dati['immagini']:
             dati['immagini'][_f] = uri(os.path.join(LIV, _f))
 # i pezzi della grande casa (casa.py) e i fogli di Yhvina che va e viene (l'attesa, la camminata, la posa): tutti in

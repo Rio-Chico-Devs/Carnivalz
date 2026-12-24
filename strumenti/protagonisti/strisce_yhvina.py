@@ -1,13 +1,14 @@
-"""Le camminate di Yhvina nelle quattro direzioni e la sua attesa di spalle (Bru, le loro strisce 76-78 e 80, con le
-GIF 79 e 81 a 90 ms: "implementiamo"). Sono gia' alla scala del gioco, fotogrammi 48x91 come la sua attesa di fronte, e
-coi colori della sua attesa: si tengono cosi' come sono. Le strisce non sono nel repo.
+"""Le idle di Yhvina (ferma) di fronte, di spalle e verso destra e la sua levitazione di spalle (Bru, le loro strisce
+76-78 e 80, con le GIF 79 e 81 a 90 ms: "implementiamo", poi "queste sono idle destra e sinistra"; la idle verso
+sinistra e' la loro GIF 82, riportata a 1:1 da animazione_gif.py). Sono gia' alla scala del gioco, fotogrammi 48x91 come
+la sua levitazione di fronte, e coi suoi colori: si tengono cosi' come sono. Le strisce non sono nel repo.
 
-    /usr/bin/python3 -I strumenti/protagonisti/strisce_yhvina.py DAVANTI DIETRO ATTESA_DIETRO LATO
+    /usr/bin/python3 -I strumenti/protagonisti/strisce_yhvina.py DAVANTI DIETRO LEVITA_DIETRO DESTRA
 
-DAVANTI e DIETRO: 32 fotogrammi (di fronte, di spalle); ATTESA_DIETRO: 24 fotogrammi (fluttua di spalle, come
-l'attesa di fronte); LATO: 32 fotogrammi, rivolta a destra (verso sinistra la pagina la specchia). Scrive in
-art/livelli/pezzi/personaggi/ yhvina_davanti.png, yhvina_dietro.png, yhvina_attesa_dietro.png, yhvina_destra.png e
-stampa per ognuna i piedi (il mezzo delle suole, la riga piu' bassa) e il fotogramma coi piedi piu' vicini."""
+DAVANTI e DIETRO: 32 fotogrammi (di fronte, di spalle); LEVITA_DIETRO: 24 fotogrammi (fluttua di spalle, come la
+levitazione di fronte); DESTRA: 32 fotogrammi rivolta a destra. Scrive in art/livelli/pezzi/personaggi/
+yhvina_ferma_davanti.png, yhvina_ferma_dietro.png, yhvina_levita_dietro.png, yhvina_ferma_destra.png e stampa per
+ognuna i piedi (il mezzo delle suole, la riga piu' bassa)."""
 import os
 import sys
 
@@ -17,7 +18,8 @@ from PIL import Image
 QUI = os.path.dirname(os.path.abspath(__file__))
 DEST = os.path.join(QUI, '..', '..', 'art', 'livelli', 'pezzi', 'personaggi')
 FW, FH = 48, 91
-STRISCE = [('yhvina_davanti', 32), ('yhvina_dietro', 32), ('yhvina_attesa_dietro', 24), ('yhvina_destra', 32)]
+STRISCE = [('yhvina_ferma_davanti', 32), ('yhvina_ferma_dietro', 32), ('yhvina_levita_dietro', 24),
+           ('yhvina_ferma_destra', 32)]
 
 
 def main(percorsi):

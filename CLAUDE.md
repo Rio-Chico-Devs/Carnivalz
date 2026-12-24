@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v197).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v198).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -384,14 +384,25 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   same strata and alphas) in full orange (`AURA`) onto the pose, on a 44x86 canvas (5 px at the sides, 10 above, 2
   below): `yhvina_posa_aura.png`, which the page plays (foot 21,82). The editor lists the pose without the aura
   (`_aura.png` files skipped): after importing edits to it, rerun `--aura`.
-- Yhvina's walks by Bru (v197, their strips 76 back, 77 front, 78 back idle, 80 side, GIFs 79 and 81 at 90 ms, not in
-  the repo: "implementiamo"): `/usr/bin/python3 -I strumenti/protagonisti/strisce_yhvina.py DAVANTI DIETRO ATTESA_DIETRO
-  LATO` keeps them as they are (already 1:1, frames 48x91 like her idle, her idle's colours):
-  `pezzi/personaggi/yhvina_davanti.png`, `yhvina_dietro.png` (32 frames, feet 24,78), `yhvina_attesa_dietro.png` (24
-  frames, she floats, ground row 80), `yhvina_destra.png` (32 frames facing right, feet 21,78; mirrored going left).
-  The playable Yhvina (`PG`) walks with them; standing: front her floating idle, back the back idle, side frame 3 of the
-  side walk. Her infirmary patrol walks with `yhvina_destra` (`PATTUGLIA_YHVINA`). The old strips (`yhvina_giu/su`,
-  `yhvina_lato`) stay in the folder, unused, labelled old in the editor.
+- Yhvina's idles by Bru (v197-v198, their strips 76 back, 77 front, 78 the levitation from behind, 80 right, GIFs 79
+  and 81 at 90 ms and 82 the left idle at 6x, not in the repo: "implementiamo", then "queste sono idle destra e sinistra
+  perche' invece nel gioco non si muovono?"; v197 took them for walks, wrongly): `/usr/bin/python3 -I
+  strumenti/protagonisti/strisce_yhvina.py DAVANTI DIETRO LEVITA_DIETRO DESTRA` keeps them as they are (1:1, frames
+  48x91, her colours): `pezzi/personaggi/yhvina_ferma_davanti.png`, `_ferma_dietro`, `_ferma_destra` (32 frames, feet
+  24,78 and 21,78), `yhvina_levita_dietro.png` (24 frames, she floats, ground row 80); the left idle
+  `yhvina_ferma_sinistra` (32 frames, feet 26,78) by `animazione_gif.py GIF82 yhvina_ferma_sinistra`. The playable
+  Yhvina (`PG`) stands with them in every direction (they move); she walks with the old strips (`yhvina_giu/su`,
+  `yhvina_lato`); her old floating idle (`yhvina_attesa_fotogrammi`, "la vecchia") is now a pose (the levitation, after
+  `sosta`, in `POSE_YHVINA`), and standing with her back to us she levitates from behind (`POSE_YHVINA_SU`, the PG's
+  `pose_su`, `posePG()` in `modello.html`). Her infirmary patrol idles with `yhvina_ferma_davanti` at its ends.
+- Deleting from the editor (v198, Bru: "metti la possibilita' di scegliere di eliminare elementi da pixel editor, cosi li
+  togliamo dal gioco"): the "Elimina dal gioco" button (not for Lei and the scenes) asks to confirm and saves
+  `eliminati/<id>` {ogg, titolo, eliminato}; the object leaves the catalogue and shows at its bottom, where a click puts
+  it back. `editor_pixel.py --importa` (also on that collection's export) deletes the file (and its `_specchio` copy and
+  json), the zone pieces and animati using it, records it in `strumenti/protagonisti/eliminati.json` and re-applies
+  that list at every import; a file still named in costruisci.py or modello.html is left and reported: take it out of
+  the code by hand. `PROVA=1` only prints what it would do. The unused old-walk table `CAMMINATA_YHVINA` is gone, so
+  the old standing frames can be deleted.
 - Yhvina idle (v152, Bru's sprite 37-39: "ecco lo sprite esatto e perfetto per la idle pose di yhvina implementalo cosi'
   lo posso editare, lascia stare la camminata nella stanza infermeria, metteremo lei idle pose per testarla"): their
   strip as is, the game asset: `pezzi/personaggi/yhvina_attesa_fotogrammi.png` (24 frames 48x91, 50 ms, 27 colours; she
@@ -895,8 +906,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   published from files; v192 the Jondoh tunnels rebuilt with Bru's gallery sheet and furnished with their objects;
   v193 the tunnels again with Bru's second gallery sheet (75: obsidian crystal walls, ledges with drips); v194 the
   black tar moves (drips, falling drops, bubbles); v195 the tar running down the back and side walls shines as it
-  flows; v196 slower and dimmer, the pools at the drips' feet react softly; v197 Yhvina walks with Bru's own strips in
-  the four directions (front, back, side) and floats from behind when she stands with her back to us. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  flows; v196 slower and dimmer, the pools at the drips' feet react softly; v197 Bru's Yhvina strips taken for walks
+  (wrong); v198 they are her idles in the four directions, the old floating idle a levitation pose (front and back),
+  and the editor's "Elimina dal gioco". Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

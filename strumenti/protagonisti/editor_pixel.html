@@ -71,6 +71,12 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
 .cat-testa button{margin-left:auto}
 #catlista{overflow:auto;padding:0 16px 16px;min-height:0;flex:1 1 auto}
 #catlista h3{font-size:14px;margin:16px 0 8px;color:var(--mut);font-weight:700}
+#confelim{position:fixed;inset:0;z-index:11;background:color-mix(in srgb,var(--bg) 55%,transparent);display:grid;place-items:center;padding:16px}
+#confelim[hidden]{display:none}
+#confelim .scatola{width:min(520px,100%)}
+#confelim p{margin:0;padding:14px 16px;line-height:1.45}
+#confelim .riga{display:flex;gap:8px;justify-content:flex-end;padding:0 16px 16px}
+.ogg.via{opacity:.6;border-style:dashed}
 .griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
 .ogg{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;text-align:center}
 .ogg .pic{height:76px;display:grid;place-items:center}
@@ -86,6 +92,7 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
 <header>
   <h1>Pixel: Lei e gli oggetti</h1>
   <button id="scegli" aria-haspopup="dialog" title="Scegli cosa ritoccare (O)">Cambia oggetto</button>
+  <button id="elimina" aria-haspopup="dialog" disabled title="Togli questo oggetto dal gioco">Elimina dal gioco</button>
   <span id="nomeogg"></span>
   <span id="numero"></span>
   <span id="stato">Carico...</span>
@@ -147,6 +154,13 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr) 324px;flex:1 1 0;min-
   <div class="scatola">
     <div class="cat-testa"><h2 id="cattit">Cosa vuoi ritoccare?</h2><button id="chiudi">Chiudi</button></div>
     <div id="catlista"></div>
+  </div>
+</div>
+<div id="confelim" hidden role="dialog" aria-modal="true" aria-labelledby="elimtit">
+  <div class="scatola">
+    <div class="cat-testa"><h2 id="elimtit">Eliminare dal gioco?</h2></div>
+    <p id="elimtesto"></p>
+    <div class="riga"><button id="elimno">Annulla</button><button id="elimsi">Elimina</button></div>
   </div>
 </div>
 <script>
@@ -365,6 +379,7 @@ function apri(o, resta) {
   ap.classList.toggle('mappa', !!o.scena);
   $('sfondo').textContent = 'Sfondo: ' + SFONDI[sfondo][0];
   $('nomeogg').textContent = o.titolo;
+  aggiornaElimina();
   $('uso').textContent = o.lei ? 'Un foglio di Lei.' : o.scena ? "La mappa della zona. Le cose in piedi (alberi, sassi, personaggi) e le piante sull'acqua sono oggetti a parte. Nelle scene non c'e' la gomma e l'area spostata lascia sotto i pixel di prima."
     : 'Dove sta: ' + o.uso + '.';
   $('rigadurata').hidden = o.n === 1;
@@ -702,6 +717,7 @@ $('sfondo').addEventListener('click', (e) => { sfondo = (sfondo + 1) % SFONDI.le
 $('foglio').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); zooma(e.deltaY < 0 ? 1 : -1); }, { passive: false });
 addEventListener('keydown', (e) => {
   if (!$('catalogo').hidden) { if (e.key === 'Escape') { e.preventDefault(); chiudiCatalogo(); } return; }
+  if (!$('confelim').hidden) return;
   if (e.target.closest && e.target.closest('input,textarea')) return;
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? rifai() : annulla(); return; }
@@ -852,10 +868,12 @@ function gira(t) {
 function apriCatalogo() {
   let h = '';
   for (const gr of D.gruppi) {
-    const os = OGG.filter((o) => o.gruppo === gr);
+    const os = OGG.filter((o) => o.gruppo === gr && !ELIM.has(o.id));
     if (!os.length) continue;
     h += `<h3>${esc(gr)}</h3><div class="griglia">` + os.map((o) => `<button class="ogg" data-id="${esc(o.id)}"${o === O ? ' aria-current="true"' : ''}><span class="pic"><canvas width="${o.fw}" height="${o.fh}"></canvas></span><b>${esc(o.titolo)}</b><small>${o.scena ? o.fw + '×' + o.fh : o.n > 1 ? o.n + ' fotogrammi' : '1 fotogramma'}${(o.st && o.st.toccati.size) || (o.attese && o.attese.length) ? ' · ritoccato' : ''}</small></button>`).join('') + '</div>';
   }
+  const via = OGG.filter((o) => ELIM.has(o.id));
+  if (via.length) h += `<h3>Eliminati: li tolgo dal gioco al prossimo aggiornamento (clicca per rimetterli)</h3><div class="griglia">` + via.map((o) => `<button class="ogg via" data-id="${esc(o.id)}" data-via="1"><span class="pic"><canvas width="${o.fw}" height="${o.fh}"></canvas></span><b>${esc(o.titolo)}</b><small>Rimetti</small></button>`).join('') + '</div>';
   $('catlista').innerHTML = h;
   for (const b of $('catlista').querySelectorAll('.ogg')) {
     const o = PER_ID.get(b.dataset.id), c = b.querySelector('canvas'), k = scala(o.fw, o.fh, 128, 72);
@@ -863,7 +881,7 @@ function apriCatalogo() {
     c.style.background = o.gruppo === 'Caverna' ? SFONDI[1][1] : SFONDI[0][1];
     if (o.scena) { c.width = Math.max(1, Math.round(o.fw * k)); c.height = Math.max(1, Math.round(o.fh * k)); miniScena(o, c); }
     else c.getContext('2d').drawImage(immagine(o, o.st ? o.st.fr[0].d : daTesto(o, o.fot[0])), 0, 0);
-    b.addEventListener('click', () => { chiudiCatalogo(); if (o !== O) apri(o); });
+    b.addEventListener('click', () => { if (b.dataset.via) { rimetti(o); return; } chiudiCatalogo(); if (o !== O) apri(o); });
   }
   $('catalogo').hidden = false;
   ($('catlista').querySelector('[aria-current]') || $('chiudi')).focus();
@@ -875,6 +893,46 @@ function miniScena(o, c) {
   if (o.im.complete && o.im.naturalWidth) fai(o.im); else o.im.addEventListener('load', () => fai(o.im), { once: true });
 }
 function chiudiCatalogo() { $('catalogo').hidden = true; $('scegli').focus(); }
+
+// ------------------------------------------------------------ eliminare dal gioco (Bru: "metti la possibilita' di
+// scegliere di eliminare elementi da pixel editor, cosi li togliamo dal gioco"): la scelta si salva in eliminati/<id>;
+// l'oggetto sparisce dal catalogo e Claude lo toglie dal gioco al prossimo aggiornamento (editor_pixel.py --importa).
+// Fino ad allora si rimette dal catalogo, in fondo. Lei e le scene non si eliminano da qui
+const ELIM = new Set();
+const docElim = (id) => 'eliminati/' + String(id).replace(/[^A-Za-z0-9_-]/g, '_');
+const eliminabile = (o) => !!o && !o.lei && !o.scena && o.coll !== 'fotogrammi';
+function aggiornaElimina() {
+  const b = $('elimina'), ok = eliminabile(O);
+  b.disabled = !ok || !salvaOk;
+  b.title = !ok ? 'Lei e le scene non si eliminano da qui' : !salvaOk ? NON_SALVO : 'Togli questo oggetto dal gioco';
+}
+function chiudiElimina() { $('confelim').hidden = true; $('elimina').focus(); }
+$('elimina').addEventListener('click', () => {
+  if (!eliminabile(O) || !salvaOk) return;
+  $('elimtesto').textContent = '"' + O.titolo + '" sparisce da qui e lo tolgo dal gioco al prossimo aggiornamento. '
+    + (O.uso ? 'Ora sta: ' + O.uso + '. ' : '') + 'Fino ad allora lo rimetti dal catalogo, in fondo.';
+  $('confelim').hidden = false; $('elimno').focus();
+});
+$('elimno').addEventListener('click', chiudiElimina);
+$('confelim').addEventListener('click', (e) => { if (e.target === e.currentTarget) chiudiElimina(); });
+$('confelim').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); chiudiElimina(); } });
+$('elimsi').addEventListener('click', async () => {
+  const o = O;
+  $('confelim').hidden = true;
+  scriviStato('Elimino...');
+  try {
+    await db.doc(docElim(o.id)).set({ ogg: o.id, titolo: o.titolo, eliminato: true, quando: Date.now() });
+    ELIM.add(o.id);
+    scriviStato('Eliminato: lo tolgo dal gioco al prossimo aggiornamento');
+    const altro = OGG.find((x) => !ELIM.has(x.id) && x.gruppo === o.gruppo) || OGG.find((x) => !ELIM.has(x.id));
+    if (altro) apri(altro);
+  } catch (e) { scriviStato('Non eliminato'); aggiornaElimina(); }
+});
+async function rimetti(o) {
+  scriviStato('Rimetto...');
+  try { await db.doc(docElim(o.id)).delete(); ELIM.delete(o.id); scriviStato('Rimesso'); apriCatalogo(); }
+  catch (e) { scriviStato('Non rimesso'); }
+}
 $('scegli').addEventListener('click', apriCatalogo);
 $('chiudi').addEventListener('click', chiudiCatalogo);
 $('catalogo').addEventListener('click', (e) => { if (e.target === e.currentTarget) chiudiCatalogo(); });
@@ -1045,8 +1103,9 @@ async function avvia() {
     if (!d) { clearTimeout(scade); if (!pronto) sblocca(NON_SALVO); return; }
     if (pronto) return;
     const ri = OGG.find((o) => o.coll === 'fotogrammi');
-    const [leg, coll, sc, tv] = await Promise.all([Promise.all(ri.fot.map((_, i) => d.doc('fotogrammi/' + nn(i)).get())),
-      d.collection('oggetti').get(), d.collection('scene').get(), d.collection('tavolozze').get()]);
+    const [leg, coll, sc, tv, el] = await Promise.all([Promise.all(ri.fot.map((_, i) => d.doc('fotogrammi/' + nn(i)).get())),
+      d.collection('oggetti').get(), d.collection('scene').get(), d.collection('tavolozze').get(),
+      d.collection('eliminati').get()]);
     if (pronto) return;                       // troppo tardi: c'e' gia' chi disegna senza
     leg.forEach((x, i) => { if (x.exists) applica(ri, i, x.data()); });
     for (const x of coll.docs) {
@@ -1065,8 +1124,13 @@ async function avvia() {
       if (v && typeof v.ambito === 'string' && rgb(v.originale) && rgb(v.colore)) CAMBI.set(v.ambito + '|' + hex(v.originale), v.colore);
     }
     OGG.forEach(applicaCambi); vTutto = true;   // la tela si rifa' tutta coi colori cambiati
+    for (const x of el.docs) {
+      const v = x.data();
+      if (v && v.eliminato && typeof v.ogg === 'string' && PER_ID.has(v.ogg)) ELIM.add(v.ogg);
+    }
     clearTimeout(scade); db = d; salvaOk = true;
-    apri(O, true); sblocca('Salvato');
+    if (ELIM.has(O.id)) apri(OGG.find((x) => !ELIM.has(x.id)) || O); else apri(O, true);
+    sblocca('Salvato');
   } catch (e) { clearTimeout(scade); if (!pronto) sblocca(NON_SALVO); }
 }
 

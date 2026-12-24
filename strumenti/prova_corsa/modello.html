@@ -3103,8 +3103,12 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   // due"): Veronica e Yhvina coi loro fogli (D.pg, costruisci.py PG) al posto di Lei: la corsa nel verso; ferma, il
   // fotogramma del verso (Yhvina di fronte fluttua); ferma da un po', le sue pose, a caso, mai la stessa due volte
   function velPG() { return PG === "lei" ? 1 : D.pg[PG].vel; }
+  function posePG() {          // ferma di spalle, le pose di spalle se ci sono (Yhvina: la levitazione di spalle)
+    const P = D.pg[PG];
+    return lei.verso === "su" && P.pose_su && P.pose_su.length ? P.pose_su : P.pose;
+  }
   function sceltaPosaPG(prima) {
-    const n = D.pg[PG].pose.length;
+    const n = posePG().length;
     if (n < 2) return 0;
     if (prima < 0) return Math.floor(Math.random() * n);
     const k = Math.floor(Math.random() * (n - 1));
@@ -3116,10 +3120,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (lei.corre) { v = P.corsa[lei.verso]; k = Math.floor(lei.tempo / v.ms) % v.n; PGS.posa = -1; }
     else {
       const t = lei.quieta / 1000;
-      if (P.pose.length && t >= P.sosta) {
-        if (PGS.posa < 0) { PGS.posa = sceltaPosaPG(-1); PGS.da = P.sosta; }
-        let p = P.pose[PGS.posa];
-        while (t - PGS.da >= p.dur) { PGS.da += p.dur; PGS.posa = sceltaPosaPG(PGS.posa); p = P.pose[PGS.posa]; }
+      const L = posePG();
+      if (L.length && t >= P.sosta) {
+        if (PGS.posa < 0 || PGS.lista !== L) { PGS.posa = sceltaPosaPG(-1); PGS.da = P.sosta; PGS.lista = L; }
+        let p = L[PGS.posa];
+        while (t - PGS.da >= p.dur) { PGS.da += p.dur; PGS.posa = sceltaPosaPG(PGS.posa); p = L[PGS.posa]; }
         const f = fotogrammaPosa(p, (t - PGS.da) * 1000);
         g.drawImage(IM.pezzi[p.file], f * p.fw, 0, p.fw, p.fh, x - p.px, y - p.py, p.fw, p.fh);
         return;
@@ -3137,7 +3142,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   function scegliPG(chi) {
     if (!D.pg[chi] && chi !== "lei") return;
     PG = chi; PGS.posa = -1; lei.quieta = 0; lei.speciale = null;
-    for (const p of chi === "lei" ? [] : D.pg[chi].pose) if (!p.cum) {
+    for (const p of chi === "lei" ? [] : D.pg[chi].pose.concat(D.pg[chi].pose_su || [])) if (!p.cum) {
       let s = 0; p.cum = p.seq.map(([, ms]) => (s += ms)); p.dur = s / 1000;
     }
     for (const b of document.querySelectorAll("[data-pg]")) b.setAttribute("aria-pressed", String(b.dataset.pg === chi));

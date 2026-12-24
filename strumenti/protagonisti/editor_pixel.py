@@ -13,7 +13,11 @@ La pagina salva ogni fotogramma ritoccato nel db dell'artifact:
 uso: editor_pixel.py OUT.html                   la pagina
      editor_pixel.py --importa DOCS.jsonl ...   i documenti salvati (db_list con as_file, una riga JSON per documento,
                                                 una collezione per file) nei png: i fotogrammi nei fogli, le durate di
-                                                Lei in corsa.json, pose/<id> nelle pose chiave del rialzo
+                                                Lei in corsa.json, pose/<id> nelle pose chiave del rialzo; eliminati/<id>
+                                                (Bru: "metti la possibilita' di scegliere di eliminare elementi da pixel
+                                                editor, cosi li togliamo dal gioco"): via il file e i pezzi e gli animati
+                                                delle zone che lo usano, scritto in eliminati.json (PROVA=1: dice solo
+                                                cosa farebbe)
 Dopo un'importazione del rialzo non rilanciare rialzo_davanti.py (rifarebbe il foglio dalle pose chiave), ne'
 salto_davanti.py dopo quella del salto; sassi_volanti.py e lago_albero.py rifanno i loro fogli."""
 import colorsys
@@ -79,11 +83,12 @@ EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: resta
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',
           'Oggetti', 'La grande casa', 'Scene']
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
-        'yhvina_giu': 'Yhvina cammina in giu\' (la vecchia, 12 fotogrammi)', 'yhvina_su': 'Yhvina cammina in su (la vecchia, 12 fotogrammi)',
-        'yhvina_giu_ferma': 'Yhvina ferma di fronte (nella camminata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (nella camminata)',
-        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)', 'yhvina_lato': 'Yhvina cammina di lato (la vecchia, ingrandita)',
-        'yhvina_davanti': 'Yhvina cammina di fronte', 'yhvina_dietro': 'Yhvina cammina di spalle',
-        'yhvina_attesa_dietro': 'Yhvina in attesa di spalle (fluttua)', 'yhvina_destra': 'Yhvina cammina di lato (verso destra)', 'yhvina_posa': 'Yhvina in posa (quando resta ferma; l\'aura la aggiunge il gioco)',
+        'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
+        'yhvina_giu_ferma': 'Yhvina ferma di fronte (la vecchia, non usata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (la vecchia, non usata)',
+        'yhvina_attesa_fotogrammi': 'Yhvina fluttua di fronte (la levitazione)', 'yhvina_lato': 'Yhvina cammina di lato (verso destra)',
+        'yhvina_ferma_davanti': 'Yhvina ferma di fronte (idle)', 'yhvina_ferma_dietro': 'Yhvina ferma di spalle (idle)',
+        'yhvina_ferma_destra': 'Yhvina ferma verso destra (idle)', 'yhvina_ferma_sinistra': 'Yhvina ferma verso sinistra (idle)',
+        'yhvina_levita_dietro': 'Yhvina fluttua di spalle (la levitazione)', 'yhvina_posa': 'Yhvina in posa (quando resta ferma; l\'aura la aggiunge il gioco)',
         'capsula_crio': 'Capsula criogenica', 'capsula_medica': 'Capsula medica (anche quelle a specchio)',
         'capsula_vuota': 'Capsula medica senza monitor', 'carrello_teli': 'Carrello coi teli',
         'carrello_teli_degenza': 'Carrello coi teli (degenza)', 'carrello_flaconi': 'Carrello coi flaconi',
@@ -225,18 +230,20 @@ def catalogo():
     # 40x74, le pose ferme della camminata e la posa ferma da cui sono fatti
     # Yhvina che va e viene nell'infermeria (PATTUGLIA_YHVINA in costruisci.py): l'attesa (24 fotogrammi 48x91) e la
     # camminata di lato (12 fotogrammi 43x69, il disegno rivolto a destra: verso sinistra la pagina la specchia)
-    for f, (fw, ms, uso) in {'pezzi/personaggi/yhvina_attesa_fotogrammi.png': (48, 50, "l'infermeria: ai due capi del "
-                                                                              "suo giro, in attesa"),
+    for f, (fw, ms, uso) in {'pezzi/personaggi/yhvina_attesa_fotogrammi.png': (48, 50, "la levitazione: una posa di "
+                                                                              "quando resta ferma un po'"),
                              'pezzi/personaggi/yhvina_posa.png': (34, 80, "l'infermeria: la posa quando resta ferma "
                                                                   "un po' (ai capi del giro, dopo l'attesa)"),
-                             'pezzi/personaggi/yhvina_lato.png': (49, 70, "la vecchia camminata di lato (non piu' "
-                                                                  "usata)"),
-                             'pezzi/personaggi/yhvina_destra.png': (48, 90, "l'infermeria e Yhvina giocata: cammina "
-                                                                    "di lato (verso sinistra specchiata)"),
-                             'pezzi/personaggi/yhvina_davanti.png': (48, 90, "Yhvina giocata: cammina di fronte"),
-                             'pezzi/personaggi/yhvina_dietro.png': (48, 90, "Yhvina giocata: cammina di spalle"),
-                             'pezzi/personaggi/yhvina_attesa_dietro.png': (48, 50, "Yhvina giocata: ferma di "
-                                                                           "spalle, fluttua"),
+                             'pezzi/personaggi/yhvina_lato.png': (49, 70, "l'infermeria e Yhvina giocata: cammina "
+                                                                  "di lato (verso sinistra specchiata)"),
+                             'pezzi/personaggi/yhvina_ferma_davanti.png': (48, 90, "Yhvina ferma di fronte (anche "
+                                                                           "ai capi del giro nell'infermeria)"),
+                             'pezzi/personaggi/yhvina_ferma_dietro.png': (48, 90, "Yhvina giocata: ferma di spalle"),
+                             'pezzi/personaggi/yhvina_ferma_destra.png': (48, 90, "Yhvina giocata: ferma verso destra"),
+                             'pezzi/personaggi/yhvina_ferma_sinistra.png': (48, 90, "Yhvina giocata: ferma verso "
+                                                                            "sinistra"),
+                             'pezzi/personaggi/yhvina_levita_dietro.png': (48, 50, "Yhvina giocata: ferma di spalle "
+                                                                           "da un po', fluttua"),
                              'pezzi/personaggi/veronica_giu.png': (48, 50, "la sala combattimento: Veronica corre verso il basso (12 fotogrammi)"),
                              'pezzi/personaggi/veronica_su.png': (48, 50, "la sala combattimento: Veronica corre verso l'alto (12 fotogrammi)"),
                              'pezzi/personaggi/veronica_destra.png': (48, 50, "la sala combattimento: Veronica corre verso destra (12 fotogrammi)"),
@@ -368,7 +375,7 @@ def importa(files):
     mappe, toccate = {}, {}
     lei_pal = {l: tuple(rgb) + (255,) for l, rgb, _, _ in PAL}
     corsa = json.load(open(CORSA))
-    fogli, cambiati, durate, colori_doc = {}, {}, False, []
+    fogli, cambiati, durate, colori_doc, eliminare = {}, {}, False, [], []
     for src in files:
         for riga in open(src):
             if not riga.strip(): continue
@@ -376,6 +383,8 @@ def importa(files):
             i, v = d['id'].split('/')[-1], d['data']
             if 'originale' in v:                            # tavolozze/<ambito>-<originale>: un colore cambiato
                 colori_doc.append(v); continue
+            if v.get('eliminato'):                          # eliminati/<id>: Bru lo toglie dal gioco
+                eliminare.append(v.get('ogg')); continue
             w, h = int(v['w']), int(v['h'])
             if 'zona' in v:                                 # una tessera di una scena
                 o = scene[v['zona']]
@@ -421,6 +430,75 @@ def importa(files):
     for t, ks in cambiati.items(): print(t, 'fotogrammi', sorted(ks))
     ricolora(cat, colori_doc)
     specchi_base()
+    elimina(cat, eliminare)
+
+
+ELIMINATI = os.path.join(QUI, 'eliminati.json')
+CODICE = [os.path.join(REPO, 'strumenti', 'prova_corsa', 'costruisci.py'),
+          os.path.join(REPO, 'strumenti', 'prova_corsa', 'modello.html')]
+
+
+def elimina(cat, ids):
+    """gli oggetti che Bru ha eliminato nell'editor (eliminati/<id>): via il file (e la sua copia _specchio, e il json
+    accanto se c'e'), e dalle zone i pezzi e gli animati che lo usano; se il codice lo usa ancora (costruisci.py,
+    modello.html: un personaggio, una posa) lo lascia e lo dice, va tolto a mano. eliminati.json tiene tutti quelli
+    tolti, e a ogni importazione li toglie di nuovo dalle zone (un generatore rilanciato li rimetterebbe)"""
+    prova = bool(os.environ.get('PROVA'))
+    reg = json.load(open(ELIMINATI)) if os.path.exists(ELIMINATI) else {
+        '_nota': 'Scritto da strumenti/protagonisti/editor_pixel.py --importa: gli oggetti che Bru ha eliminato '
+                 "nell'editor (eliminati/<id>), tolti dal gioco.", 'eliminati': []}
+    codice = ''.join(open(f).read() for f in CODICE)
+    nuovi = []
+    for oid in dict.fromkeys(i for i in ids if isinstance(i, str)):
+        o = cat.get(oid)
+        if o is None:
+            if not any(e['ogg'] == oid for e in reg['eliminati']):
+                print('eliminato: non lo trovo nel catalogo', oid)
+            continue
+        f = o['file']
+        w, h = Image.open(f).size
+        if o['lei'] or o['coll'] in ('scene', 'fotogrammi') or o['x0'] or o['y0'] or (o['fw'] * o['n'], o['fh']) != (w, h):
+            print('eliminato: non si toglie da qui (Lei, una scena o un pezzo di un foglio con altro)', oid)
+            continue
+        rel = os.path.relpath(f, LIV).replace(os.sep, '/')
+        base = os.path.basename(rel)[:-4]
+        if re.search(r"[\'\"/]" + re.escape(base) + r"(\.png|\.json)?[\'\"]", codice):
+            print('eliminato: lo usa ancora il codice, lo lascio (va tolto a mano):', oid, rel)
+            continue
+        files = [rel] + [r for r in (rel[:-4] + '_specchio.png', rel[:-4] + '.json') if os.path.exists(os.path.join(LIV, r))]
+        nuovi.append({'ogg': oid, 'titolo': o['titolo'], 'file': files})
+    tutti = [x for e in reg['eliminati'] + nuovi for x in e['file']]
+    if not tutti:
+        return
+    # dalle zone: i pezzi e gli animati coi file tolti
+    for jf in sorted(os.listdir(LIV)):
+        if not jf.endswith('.json'):
+            continue
+        p = os.path.join(LIV, jf)
+        try:
+            m = json.load(open(p))
+        except ValueError:
+            continue
+        cambiato = False
+        if jf.endswith('_pezzi.json') and isinstance(m.get('pezzi'), list):
+            resto = [q for q in m['pezzi'] if q[0] not in tutti]
+            if len(resto) != len(m['pezzi']):
+                print('eliminato:', jf, 'pezzi tolti', len(m['pezzi']) - len(resto)); m['pezzi'] = resto; cambiato = True
+        an = m.get('animati')
+        if isinstance(an, dict) and any(k in tutti for k in an):
+            print('eliminato:', jf, 'animati tolti', [k for k in an if k in tutti])
+            m['animati'] = {k: v for k, v in an.items() if k not in tutti}; cambiato = True
+        if cambiato and not prova:
+            json.dump(m, open(p, 'w'), indent=1, ensure_ascii=False)
+    for r in tutti:
+        q = os.path.join(LIV, r)
+        if os.path.exists(q):
+            print('eliminato: via', r)
+            if not prova:
+                os.remove(q)
+    if nuovi and not prova:
+        reg['eliminati'] += [dict(e, quando=__import__('time').strftime('%Y-%m-%d')) for e in nuovi]
+        json.dump(reg, open(ELIMINATI, 'w'), indent=1, ensure_ascii=False)
 
 
 def specchi_base():
