@@ -444,6 +444,11 @@ RITRATTO = 'ritratto_famiglia'
 # A sinistra l'atrio e' aperto sul corridoio (v182, Bru: "se vai verso sinistra trovi il corridoio"): niente muro
 # di lato fino a questa riga, il pavimento e la parete di fondo continuano fino al bordo
 SINISTRA_APERTA = 540
+# v203 (Bru: "nella grande casa dalla sala principale devi collegare il tappeto con la stanza a sinistra che ha il
+# tappeto"): dalla passatoia di mezzo al bordo di sinistra un tratto della stessa passatoia, girata, sotto quella di
+# mezzo; al bordo continua quella del corridoio (casa_corridoio: righe 322-403 al suo bordo destro, il centro 362
+# portato nell'atrio dall'uscita, 264-540 -> 248-536). Il centro delle sue righe:
+RACCORDO = 350
 # e a destra sul salotto (casa_stanze.py: "Puoi creare il tutto e mettere dei placeholder nei punti dove ti serve
 # qualcosa?"), allo stesso modo
 DESTRA_APERTA = 540
@@ -545,6 +550,12 @@ def atrio(el, prove=None):
     # copia dritta e una capovolta (niente cuciture)
     p = _carica(el, 'passatoia')
     mezzo = p[16:-16]
+    oriz = np.rot90(mezzo)                                      # il tratto verso il corridoio, dal mezzo al bordo
+    x, k = W // 2, 0
+    while x > 0:
+        q = oriz if k % 2 == 0 else oriz[:, ::-1]
+        _metti(M, q, x - q.shape[1], RACCORDO - q.shape[0] // 2)
+        x -= q.shape[1]; k += 1
     y = muro
     k = 0
     while y < H:

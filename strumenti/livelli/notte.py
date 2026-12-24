@@ -90,12 +90,15 @@ def notte_atrio(zona, prove):
     mappa = np.asarray(Image.open(os.path.join(ART, zona + '.png')).convert('RGB'))
     H, W = mappa.shape[:2]
     passi = np.asarray(Image.open(os.path.join(ART, zona + '_passi.png')).convert('RGBA'))[..., 3] > 127
-    F = aperto(passi, C['luce']['sigma'])
-    t = np.clip((F - C['luce']['f0']) / (C['luce']['f1'] - C['luce']['f0']), 0, 1)
-    livello = C['luce']['lo'] + (C['luce']['hi'] - C['luce']['lo']) * t * t * (3 - 2 * t)
-    # la riga del pavimento e le finestre: dal json della stanza (casa_interni.py, casa_stanze.py)
+    # la riga del pavimento e le finestre: dal json della stanza (casa_interni.py, casa_stanze.py, casa_corridoi.py)
     with open(os.path.join(ART, zona + '.json'), encoding='utf-8') as f:
         interno = json.load(f).get('interno')
+    # 'chiaro': lo strato tante volte piu' chiaro (i corridoi: le loro piastrelle sono piu' scure del marmo dell'atrio)
+    chiaro = interno.get('chiaro', 1.0) if interno else 1.0
+    lo, hi = C['luce']['lo'] * chiaro, C['luce']['hi'] * chiaro
+    F = aperto(passi, C['luce']['sigma'])
+    t = np.clip((F - C['luce']['f0']) / (C['luce']['f1'] - C['luce']['f0']), 0, 1)
+    livello = lo + (hi - lo) * t * t * (3 - 2 * t)
     if interno:
         muro, finestre = interno['muro'], interno['finestre']
     else:
@@ -104,19 +107,24 @@ def notte_atrio(zona, prove):
     # la parete di fondo un poco piu' chiara del buio dei bordi (i quadri si leggono), raccordata col pavimento
     su = np.clip((muro + 40 - np.arange(H)) / 80.0, 0, 1)[:, None]
     su = su * su * (3 - 2 * su)
-    livello = np.maximum(livello, C['parete'] * su)
+    livello = np.maximum(livello, C['parete'] * chiaro * su)
     base = NOTTE[None, None, :] * livello[..., None]
     luna = np.zeros((H, W))
     vetri = np.zeros((H, W), bool)
     yy, xx = np.mgrid[0:H, 0:W]
     for fin in finestre:
-        f, x0, y = fin[0], fin[1], fin[2]
-        if f not in C['finestre']:
-            continue
-        im = np.asarray(Image.open(os.path.join(ART, f)).convert('RGBA'))
-        if x0 is None:
-            x0 = fin[3] - im.shape[1] // 2
-        v = vetri_finestra(im)
+        if fin[0] == 'mappa':                      # una finestra disegnata nella mappa (i corridoi): il suo riquadro
+            bx0, by0, bx1, by1 = fin[1:5]        # e i suoi vetri dalla maschera che casa_corridoi.py ha scritto
+            tutti = np.asarray(Image.open(os.path.join(ART, interno['vetri'])).convert('RGBA'))[..., 3] > 127
+            v, x0, y = tutti[by0:by1, bx0:bx1], bx0, by0
+        else:
+            f, x0, y = fin[0], fin[1], fin[2]
+            if f not in C['finestre']:
+                continue
+            im = np.asarray(Image.open(os.path.join(ART, f)).convert('RGBA'))
+            if x0 is None:
+                x0 = fin[3] - im.shape[1] // 2
+            v = vetri_finestra(im)
         vy, vx = np.nonzero(v)
         vetri[vy + y, vx + x0] = True
         gx0, gx1 = x0 + vx.min(), x0 + vx.max()
@@ -127,7 +135,8 @@ def notte_atrio(zona, prove):
         luna = np.maximum(luna, gaussian_filter(m, C['sfuma']))
         alone = np.zeros((H, W)); alone[vy + y, vx + x0] = 1
         luna = np.maximum(luna, 0.7 * gaussian_filter(alone, 16) / max(1e-6, gaussian_filter(alone, 16).max()))
-    luna = np.clip(luna * C['forza'] / max(1e-6, luna.max()) * 1.0, 0, 1)
+    forza = interno.get('forza', C['forza']) if interno else C['forza']
+    luna = np.clip(luna * forza / max(1e-6, luna.max()) * 1.0, 0, 1)
     LUNA = np.array(C['luna'])
     luce = base + (LUNA[None, None, :] - base) * luna[..., None]
     luce[vetri] = 1.0
@@ -135,7 +144,7 @@ def notte_atrio(zona, prove):
     Image.fromarray(alto).save(os.path.join(ART, zona + '_notte.png'), optimize=True)
     dati = {'_nota': 'Scritto da strumenti/livelli/notte.py: non toccare a mano.', 'file': zona + '_notte.png',
             'w': W, 'h': H, 'alzo': list(ALZO), 'lumi': [], 'nebbia': None,
-            'fuori': [int(v) for v in np.round(NOTTE * C['luce']['lo'] * 255)]}
+            'fuori': [int(v) for v in np.round(NOTTE * lo * 255)]}
     with open(os.path.join(ART, zona + '_notte.json'), 'w') as f:
         json.dump(dati, f)
     L = alto.astype(int)

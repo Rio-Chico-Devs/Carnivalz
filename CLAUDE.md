@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v202).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v203).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -588,8 +588,18 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `/usr/bin/python3 -I strumenti/livelli/casa_corridoi.py CORRIDOIO PORTA ANGOLO MACERIE [preview_dir]` (2 min). The
   drawings are at 1.39x Lei's scale (the clock 137 px against our 97, the wainscot 100 against 72, the tiles 57 against
   41): each at 0.72 (968x544, BOX, as the protagonist's room), the four stacked and traced together (base.ricalca with
-  bs.W/bs.H set to the stack, one palette, 124 colours), each its map. They are already night (blue marble, lit
-  windows): no night layer. Walking from polygons on the drawing (`SCENE`), furniture against the walls so Lei is
+  bs.W/bs.H set to the stack, one palette, 124 colours), each its map. The drawings are already night (blue marble,
+  lit windows); since v203 (Bru: "fai anche lo stesso effetto luce e colori della stanza principale con la luce dalle
+  finestre") they get the hall's night: `casa_corridoi.py --come-atrio` (also at the end of a full run) divides every
+  map colour by `notte.NOTTE * SCURO` (0.85; a colour that would pass 255 keeps its hue, scaled down: 1.7% of the
+  pixels, the objects' highlights), keeps the window panes as drawn (`<zona>_vetri.png`) and marks the json
+  `'colori': 'senza_luna'` (never divided twice); then `notte.py --zona` for each of the four lays the hall's layer
+  on them (`interno`: `muro`, windows as `['mappa', x0, y0, x1, y1]` boxes, `chiaro` 1.35 so the floor median matches
+  the hall's, `forza` 1.0 so the moonlight on the darker tiles is close to the hall's). Only casa_corridoio has
+  windows. v203 also (Bru: "dalla sala principale devi collegare il tappeto con la stanza a sinistra che ha il
+  tappeto"): in the hall a stretch of the same runner, turned, runs under the middle runner to the left edge
+  (`RACCORDO` 350 in casa_interni.py: the corridor runner's centre, row 362 at its right edge, through the exit's
+  y mapping), where the corridor's runner goes on. Walking from polygons on the drawing (`SCENE`), furniture against the walls so Lei is
   always in front (no pieces); the clock and the candle table on the side walls are blocked boxes (`via`). Exits in
   costruisci.py: 16 px wide strips (Lei walks in 9 px steps and stops where the next one is out), the arrival spots
   outside them, the y ranges mapped (the corner's corridor is shallower). The porta's door and the rubble lead
@@ -934,7 +944,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (wrong); v198 they are her idles in the four directions, the old floating idle a levitation pose (front and back),
   and the editor's "Elimina dal gioco"; v199 five new big-house pieces (rocking chair, chaise longue, lamp tables, dead
   plants, globe) in the rooms, placeholders 14, 15 and 19 gone; v200 Bru's corrected yawn and reading for Yhvina; v201 their corrected side
-  idles and side walks for Yhvina; v202 their editor deletions (five old Yhvina strips). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  idles and side walks for Yhvina; v202 their editor deletions (five old Yhvina strips); v203 the hall's runner continues into the corridor and the
+  four corridor scenes have the hall's night, with the moon through the corridor's three windows. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

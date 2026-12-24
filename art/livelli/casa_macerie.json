@@ -35,5 +35,12 @@
     544
    ]
   }
- ]
+ ],
+ "colori": "senza_luna",
+ "interno": {
+  "muro": 0,
+  "finestre": [],
+  "chiaro": 1.35,
+  "forza": 1.0
+ }
 }

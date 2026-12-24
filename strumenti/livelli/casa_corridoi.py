@@ -11,6 +11,18 @@
 # del disegno (scalate); i mobili stanno contro il muro, Lei sempre davanti, quindi niente pezzi.
 # Da destra a sinistra: l'atrio (aperto a sinistra), casa_corridoio, casa_porta (la porta in fondo chiusa, per ora),
 # casa_angolo (il corridoio gira in su), casa_macerie (il soffitto crollato chiude il corridoio).
+#
+# v203 (Bru: "fai anche lo stesso effetto luce e colori della stanza principale con la luce dalle finestre"): la stessa
+# notte dell'atrio. I disegni sono gia' di notte: ogni colore della mappa e' diviso per notte.NOTTE * SCURO (il blu
+# della luna; un colore che passerebbe 255 resta della sua tinta, scalato), poi notte.py --zona mette sopra lo strato
+# dell'atrio (buio ai bordi, piu' chiaro dove il pavimento e' aperto, la luna per terra dalle finestre, i vetri come
+# disegnati). Le piastrelle sono piu' scure del marmo dell'atrio: lo strato e' CHIARO volte il suo e la luna per terra
+# piena (FORZA), cosi' il pavimento ha la sua stessa luce (la mediana del pavimento come nell'atrio). Sulle mappe gia'
+# scritte (senza i disegni):
+#
+#   /usr/bin/python3 -I strumenti/livelli/casa_corridoi.py --come-atrio
+#
+# poi notte.py --zona per ognuna. Il json segna 'colori': 'senza_luna', cosi' non si divide due volte.
 import json
 import os
 import sys
@@ -50,6 +62,63 @@ SCENE = {
                      'via': [(470, 440, 542, 594)],
                      'partenza': (660, 640), 'verso': (0, -1)},
 }
+
+
+# la riga del pavimento (sotto la boiserie) e i riquadri delle finestre nella mappa (i vetri: gli azzurri chiari)
+INTERNI = {'casa_corridoio': {'muro': 246, 'finestre': [(70, 61, 120, 139), (456, 61, 507, 139), (841, 61, 894, 139)]},
+           'casa_porta': {'muro': 246, 'finestre': []},
+           'casa_angolo': {'muro': 240, 'finestre': []},
+           'casa_macerie': {'muro': 0, 'finestre': []}}
+# SCURO sotto 1 schiarisce la mappa (la luna per terra come nell'atrio) facendo saturare l'1,7% dei pixel (i lumi
+# delle cose); CHIARO: la mediana del pavimento sotto la luna come nell'atrio (60 di luminosita')
+SCURO = 0.85
+CHIARO = 1.35
+FORZA = 1.0
+
+
+def vetri(mappa, box):
+    """i vetri di una finestra disegnata nella mappa: gli azzurri chiari dentro il riquadro"""
+    x0, y0, x1, y1 = box
+    q = mappa[y0:y1, x0:x1].astype(int)
+    m = np.zeros(mappa.shape[:2], bool)
+    m[y0:y1, x0:x1] = (q[..., 2] >= q[..., 0]) & (q[..., 2] > 90) & (q[..., 1] > 80)
+    return m
+
+
+def come_atrio(nomi=None):
+    """le mappe dei corridoi senza la luna disegnata (notte.py ci mette quella dell'atrio); i vetri restano"""
+    sys.path.insert(0, QUI)
+    import notte as nt
+    for nome in (nomi or SCENE):
+        fj = os.path.join(ART, nome + '.json')
+        with open(fj, encoding='utf-8') as f:
+            meta = json.load(f)
+        if meta.get('colori') == 'senza_luna':
+            print(nome, 'gia\' senza luna')
+            continue
+        mappa = np.asarray(Image.open(os.path.join(ART, nome + '.png')).convert('RGB'))
+        I = INTERNI[nome]
+        fermi = np.zeros(mappa.shape[:2], bool)
+        for b in I['finestre']:
+            fermi |= vetri(mappa, b)
+        cols, inv = np.unique(mappa.reshape(-1, 3), axis=0, return_inverse=True)
+        pre = cols / (nt.NOTTE[None, :] * SCURO)
+        s = np.maximum(1.0, pre.max(1, keepdims=True) / 255.0)
+        nuovi = np.clip(np.round(pre / s), 0, 255).astype(np.uint8)
+        out = nuovi[inv.reshape(-1)].reshape(mappa.shape)
+        out[fermi] = mappa[fermi]
+        Image.fromarray(out).save(os.path.join(ART, nome + '.png'))
+        meta['colori'] = 'senza_luna'
+        meta['interno'] = {'muro': I['muro'], 'finestre': [['mappa'] + list(b) for b in I['finestre']],
+                           'chiaro': CHIARO, 'forza': FORZA}
+        if I['finestre']:                          # i vetri per notte.py (dopo, nella mappa, i colori non bastano)
+            v = np.zeros(mappa.shape[:2] + (4,), np.uint8); v[fermi] = 255
+            Image.fromarray(v).save(os.path.join(ART, nome + '_vetri.png'))
+            meta['interno']['vetri'] = nome + '_vetri.png'
+        with open(fj, 'w') as f:
+            json.dump(meta, f, indent=1, ensure_ascii=False)
+        print(nome, 'colori', len(np.unique(out.reshape(-1, 3), axis=0)), 'scalati', int((s[:, 0] > 1).sum()),
+              'vetri', int(fermi.sum()))
 
 
 def _s(v):
@@ -114,6 +183,9 @@ def scrivi(nome, sc, mappa, prove=None):
 
 
 def main():
+    if sys.argv[1:2] == ['--come-atrio']:
+        come_atrio()
+        return
     files = sys.argv[1:5]
     prove = sys.argv[5] if len(sys.argv) > 5 else None
     if prove:
@@ -123,6 +195,7 @@ def main():
         scrivi(nome, sc, mappe[sc['disegno']], prove)
         if prove:
             Image.fromarray(prima[sc['disegno']]).save(os.path.join(prove, nome + '_box.png'))
+    come_atrio()
 
 
 if __name__ == '__main__':

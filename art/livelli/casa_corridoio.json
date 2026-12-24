@@ -35,5 +35,35 @@
     544
    ]
   }
- ]
+ ],
+ "colori": "senza_luna",
+ "interno": {
+  "muro": 246,
+  "finestre": [
+   [
+    "mappa",
+    70,
+    61,
+    120,
+    139
+   ],
+   [
+    "mappa",
+    456,
+    61,
+    507,
+    139
+   ],
+   [
+    "mappa",
+    841,
+    61,
+    894,
+    139
+   ]
+  ],
+  "chiaro": 1.35,
+  "forza": 1.0,
+  "vetri": "casa_corridoio_vetri.png"
+ }
 }
