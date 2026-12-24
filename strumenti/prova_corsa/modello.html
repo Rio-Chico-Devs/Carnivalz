@@ -3565,6 +3565,87 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.fillRect(0, 0, gw, gh);
     g.restore();
   }
+  // ---------------------------------------------------------------- il bitume dei Cunicoli di Jondoh
+  // Bru: "Proviamo ad animare il liquido nero". cunicoli.py scrive dove sta (Z.bitume); qui si disegna a pixel pieni nei
+  // toni del bitume, sopra la mappa e sotto Lei e le cose (il buio della galleria passa sopra a tutto):
+  // - le colate della parete: una goccia densa e lucida scende piano lungo la colata e in fondo fa luccicare la
+  //   pozzetta, dal centro ai lati;
+  // - le colate del ciglio: in punta una goccia si gonfia, si stacca e cade nel buio;
+  // - la pozza: una bolla si gonfia e scoppia in un anellino schiacciato, e un riflesso scivola piano avanti e indietro.
+  const TONI_BITUME = ["#060d0f", "#141520", "#222a38", "#3a445a", "#606c86", "#98a4c0"];   // il nero, l'orlo, i lucidi
+  function casoB(a, b) { return ((Math.imul(a | 0, 2654435761) ^ Math.imul((b | 0) + 7, 40503)) >>> 0) % 10007 / 10007; }
+  function bitume(g, cx, cy) {
+    const B = Z.bitume, t = OROLOGIO, ox = LX0 - cx, oy = LY0 - cy;
+    const vx0 = cx - LX0 - 12, vx1 = cx - LX0 + gw + 12, vy0 = cy - LY0 - 12, vy1 = cy - LY0 + gh + 12;
+    const pt = (x, y, k) => { g.fillStyle = TONI_BITUME[k]; g.fillRect(ox + x, oy + y, 1, 1); };
+    for (const [y0, xs, pz] of B.colate || []) {
+      const L = xs.length, x = xs[0];
+      if (x < vx0 || x > vx1 || y0 > vy1 || y0 + L < vy0) continue;
+      const h = casoB(x, y0), v = 9 + 6 * h;                  // pixel al secondo: il bitume e' denso
+      const T = L / v + 1.2 + 4.5 * casoB(y0, x);              // una goccia ogni T secondi
+      const p = ((t + 17 * h) % T) * v;
+      if (p < L) {
+        // la goccia: nera, tre pixel di larghezza, il lucido in alto a sinistra (la luce da in alto a sinistra), e
+        // dietro la scia bagnata che si spegne
+        const i = Math.floor(p), y = y0 + i, xi = xs[i], X = j => xs[Math.max(0, Math.min(L - 1, j))];
+        for (let j = 4; j >= 2; j--) if (i - j >= 0) pt(X(i - j), y - j, 5 - j);
+        if (i >= 1) pt(X(i - 1), y - 1, 0);
+        pt(xi - 1, y, 4); pt(xi, y, 5); pt(xi + 1, y, 0);
+        if (i + 1 < L) { const xj = X(i + 1); pt(xj - 1, y + 1, 0); pt(xj, y + 1, 0); pt(xj + 1, y + 1, 2); }
+        if (i + 2 < L) pt(X(i + 2), y + 2, 0);                 // la punta
+      } else if (pz) {
+        const k = (p - L) / v;                                  // i secondi da quando e' arrivata in fondo
+        if (k < 0.6) {
+          const [py, a, b] = pz, xi = Math.max(a, Math.min(b, xs[L - 1]));
+          const d = Math.floor(k / 0.15), tono = 5 - d;
+          if (d === 0) pt(xi, py, tono);
+          else { if (xi - d >= a) pt(xi - d, py, tono); if (xi + d <= b) pt(xi + d, py, tono); }
+        }
+      }
+    }
+    for (const [x, y, f] of B.gocce || []) {
+      if (x < vx0 || x > vx1 || y > vy1 || y + f < vy0) continue;
+      const h = casoB(x, y + 3), T = 2.6 + 3 * h, s = (t + 23 * h) % T, gonfia = 0.62 * T;
+      if (s < gonfia) {                                         // in punta la goccia si gonfia
+        const q = s / gonfia;
+        if (q < 0.35) { pt(x, y, 3); }
+        else if (q < 0.7) { pt(x, y, 4); pt(x, y + 1, 2); }
+        else { pt(x - 1, y + 1, 4); pt(x, y, 3); pt(x, y + 1, 5); pt(x + 1, y + 1, 2); pt(x, y + 2, 2); }
+      } else {                                                  // si stacca e cade nel buio
+        const c = s - gonfia, d = Math.floor(2 + 280 * c * c);
+        if (c < 0.15) pt(x, y, 3);                             // la punta che resta, ancora bagnata
+        if (d < f) {
+          const forte = d < f * 0.6;
+          pt(x, y + d, forte ? 5 : 4); pt(x, y + d + 1, forte ? 3 : 2);
+          if (d > 6) { pt(x, y + d - 1, 2); pt(x, y + d - 2, 1); }     // la goccia che cade si allunga
+        }
+      }
+    }
+    for (const P of B.pozze || []) {
+      const [ry, ra, rb] = P.riga;
+      if (rb < vx0 || ra > vx1 || ry < vy0 - 30 || ry > vy1 + 30) continue;
+      const dentro = (x, y) => P.dentro.some(r => r[0] === y && x >= r[1] && x <= r[2]);
+      const put = (x, y, k) => { if (dentro(x, y)) pt(x, y, k); };
+      // il riflesso: quattro pixel che scivolano piano avanti e indietro sulla riga piu' larga
+      const u = (t / 11) % 2, w = u < 1 ? u : 2 - u;
+      const xr = Math.round(ra + 2 + (rb - ra - 7) * (0.5 - 0.5 * Math.cos(Math.PI * w)));
+      [2, 3, 4, 5, 4, 3, 2].forEach((k, j) => put(xr - 1 + j, ry, k));
+      [2, 3, 3, 2].forEach((k, j) => put(xr + 1 + j, ry - 1, k));
+      // le bolle: due, ognuna col suo ritmo, ogni volta in un posto
+      for (let k = 0; k < 2 && P.bolle.length; k++) {
+        const T = 4.2 + 1.7 * k, s0 = t + 2.3 * k, n = Math.floor(s0 / T), s = s0 - n * T;
+        const [bx, by] = P.bolle[Math.floor(casoB(n, k + 11) * P.bolle.length)];
+        if (s < 0.5) put(bx, by, 2);
+        else if (s < 1.0) { put(bx - 1, by, 2); put(bx, by, 4); put(bx + 1, by, 2); }
+        else if (s < 1.6) {                                     // la bolla: la cupola nera, il lucido in alto a sinistra
+          put(bx - 2, by, 2); put(bx + 2, by, 2); put(bx - 1, by - 1, 5); put(bx, by - 1, 3); put(bx + 1, by - 1, 2);
+        }
+        else if (s < 1.75) { for (const [dx, dy] of [[-3, 0], [3, 0], [-2, -1], [2, -1], [-2, 1], [2, 1]]) put(bx + dx, by + dy, 4); }
+        else if (s < 1.95) { for (const [dx, dy] of [[-4, 0], [4, 0], [-3, -1], [3, -1], [-3, 1], [3, 1], [-1, -2], [1, 2]]) put(bx + dx, by + dy, 3); }
+        else if (s < 2.25) { for (const [dx, dy] of [[-5, 0], [5, 0], [-4, -1], [4, -1], [-4, 1], [4, 1], [-2, -2], [2, 2]]) put(bx + dx, by + dy, 2); }
+      }
+    }
+  }
   function disegna() {
     const g = mctx;
     g.imageSmoothingEnabled = false;
@@ -3609,6 +3690,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (luci) macchieDiSole(g, cx, cy);
     if (IM.porte && IM.porte.length) disegnaPorte(g, cx, cy);    // le porte della base, aperte quanto serve
     if (IM.tele) disegnaTele(g, cx, cy);                         // la sala teletrasporto: lente, computer, disco
+    if (Z.bitume) bitume(g, cx, cy);                             // i Cunicoli di Jondoh: il bitume cola, gocciola, bolle
     if (IM.specchio) lucido(g, cx, cy);                // il riflesso morbido che scorre sul pavimento lucido
     if (IM.specchio) riflessi(g, cx, cy, lx, ly);    // il pavimento nero della base: Lei e i personaggi riflessi
     // i pezzi che stanno in piedi e Lei, in ordine di piede: chi ha il piede piu' in basso e' davanti

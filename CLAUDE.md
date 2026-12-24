@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v193).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v194).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -645,6 +645,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   bridge ends' deck offset). Halls: wall above, thick sides, the ledge below; corridors: the curb rows. At 0.5 the
   tunnel mouths and the mine frame are lower than Lei, so they are blind side tunnels on the walls, not exits; the
   exits stay open corridors. The tunnels' ambient light is a little higher ([100, 104, 134]): the sheet is darker.
+  v194 (Bru: "Proviamo ad animare il liquido nero"): `bitume_di` in cunicoli.py finds the tar in each written map
+  (the sheet's darkest tone `NERO`): the wall drips (thin vertical runs, stitched where they pass behind the stone's
+  dark rim, at least 14 rows, with the little pool at their foot), the ledge drips hanging into the dark (their tip
+  and how far a drop can fall) and the bitumen puddle (its inside rows, bubble spots, the widest row); the zone json's
+  `bitume`. `bitume()` in `modello.html` draws them in flat tar tones (`TONI_BITUME`) over the map, under Lei and
+  the pieces: a glossy bead sliding down each wall drip into its pool, a drop swelling at each ledge tip and falling
+  into the dark, a bubble swelling and popping in a squashed ring and a sheen gliding on the puddle.
 - Base effects (v189). Bru: "secondo te possiamo applicare qualche effetto scenico alla base? ... Ma per la base ci
   vorrebbe altro", then of the four proposed: "Di effetti proviamo la crio nebbia ai piedi del tubo, quell'effetto sul
   pavimento la base non puo avere elementi difettosi se non in una particolare zona che faremo dopo" and "Anche
@@ -868,7 +875,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   on the base's black floors; v190 the cold mist pouring from each tube's foot, denser, flowing away and breathing; v191
   the Cunicoli di Jondoh (14 obsidian cave rooms) and Meridia (16 city rooms) with placeholders 48-116, the page
   published from files; v192 the Jondoh tunnels rebuilt with Bru's gallery sheet and furnished with their objects;
-  v193 the tunnels again with Bru's second gallery sheet (75: obsidian crystal walls, ledges with drips). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  v193 the tunnels again with Bru's second gallery sheet (75: obsidian crystal walls, ledges with drips); v194 the
+  black tar moves (drips, falling drops, bubbles). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

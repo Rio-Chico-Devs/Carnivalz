@@ -393,6 +393,7 @@ def gallerie(S, rng):
         return 0 <= x < W and 0 <= y < H and tutto[y, x]
     fuori = ~tutto
     facce = np.zeros((H, W), bool)
+    fasce = {'muro': [], 'ciglio': []}                   # dove stanno la parete e il ciglio: li' cola il bitume
     fs = LS.shape[1] - A['lato_sx']                     # quanto del lato sta sul pavimento
     for (a, b, y) in B['giu']:                           # sotto: il ciglio delle sale, il cordolo basso dei corridoi
         if sul_ponte((a + b) // 2, y - 1):
@@ -401,6 +402,7 @@ def gallerie(S, rng):
             a2 = a - (LS.shape[1] if not piena(a - 1, y - 1) else 0)
             b2 = b + (LD.shape[1] if not piena(b, y - 1) else 0)
             incolla(M, striscia_o(CI, b2 - a2, rng), a2, y - A['ciglio'])
+            fasce['ciglio'].append((a2, b2, y))
         else:
             a2 = a - (VS.shape[1] if not piena(a - 1, y - 1) else 0)
             b2 = b + (VD.shape[1] if not piena(b, y - 1) else 0)
@@ -433,6 +435,7 @@ def gallerie(S, rng):
                 t[:, -FA_DX.shape[1]:] = FA_DX[:, max(0, FA_DX.shape[1] - t.shape[1]):]
             incolla(M, t, a2, y - A['muro'])
             facce[max(0, y - A['muro']):y, max(0, a2):min(W, b2)] = True
+            fasce['muro'].append((a2, b2, y))
         else:
             a2 = a - (VS.shape[1] if conv_a else 0)
             b2 = b + (VD.shape[1] if conv_b else 0)
@@ -448,7 +451,100 @@ def gallerie(S, rng):
         incolla(M, sx, x0 - b, yd - A['ponte_sx'])
         incolla(M, dx, x1 + b - dx.shape[1], yd - A['ponte_dx'])
     muri = ~pav & (np.abs(M.astype(int) - roccia()).sum(-1) > 6)
-    return M, pav, muri, facce
+    return M, pav, muri, facce, fasce
+
+
+NERO = (6, 13, 15)          # il bitume del foglio delle gallerie: il tono piu' scuro delle colate e della pozza
+
+
+def corse(riga):
+    """le corse di True di una riga: [(a, b)], b escluso"""
+    d = np.diff(np.concatenate([[0], riga.astype(np.int8), [0]]))
+    return list(zip(np.nonzero(d == 1)[0].tolist(), np.nonzero(d == -1)[0].tolist()))
+
+
+def bitume_di(M, fasce, S):
+    """dove il bitume si muove (Bru: "Proviamo ad animare il liquido nero"), per la pagina (bitume() in modello.html):
+    'colate': le colate della parete, righe sottili del nero alte almeno 14: [riga di cima, x di ogni riga, la
+    pozzetta alla base [riga, da, a] o 0]; 'gocce': le colate del ciglio che pendono nel buio: [x, riga sotto la punta,
+    quanto puo' cadere]; 'pozze': la pozza di bitume: le sue righe dentro, i posti delle bolle, la riga del riflesso"""
+    H, W = M.shape[:2]
+    nero = np.all(M == NERO, -1)
+    scuro = M.astype(int).sum(-1) < 40
+    colate, gocce, pozze = [], [], []
+    for a2, b2, y in fasce['muro']:
+        y0, y1 = max(0, y - AGGANCI['muro'] + 12), min(H, y + 4)
+        a, b = max(0, a2), min(W, b2)
+        sott = np.zeros((y1 - y0, b - a), bool)
+        for r in range(y1 - y0):
+            for p, q in corse(nero[y0 + r, a:b]):
+                if q - p <= 6:
+                    sott[r, p:q] = True
+        # la colata passa a tratti dietro l'orlo scuro della pietra: si ricuce in verticale, poi i pezzi si seguono
+        cuc = ndimage.binary_closing(sott, structure=np.ones((7, 1), bool)) | sott
+        lab, n = ndimage.label(cuc, structure=np.ones((3, 3)))
+        for k, sl in enumerate(ndimage.find_objects(lab)):
+            m = lab[sl] == k + 1
+            h = m.shape[0]
+            if h < 14 or m.shape[1] * 2.5 > h:
+                continue
+            xs, ult = [], None
+            for r in range(h):
+                xx = np.nonzero(m[r])[0]
+                ult = int(round(xx.mean())) + sl[1].start + a if len(xx) else ult
+                xs.append(ult)
+            cima = sl[0].start + y0
+            fondo, xb, pozza = cima + h - 1, xs[-1], 0
+            for yy in range(fondo + 1, min(H, fondo + 5)):
+                for p, q in corse(nero[yy]):
+                    if p <= xb < q and q - p >= 4:
+                        pozza = [yy, p, q - 1]
+                        break
+                if pozza:
+                    break
+            colate.append([int(cima), xs, pozza])
+    hc = pz('ciglio').shape[0]
+    for a2, b2, y in fasce['ciglio']:
+        yb = y - AGGANCI['ciglio'] + hc - 1          # l'ultima riga del ciglio, nel buio
+        if yb + 1 >= H or yb - 6 < 0:
+            continue
+        a, b = max(1, a2), min(W - 1, b2)
+        for p, q in corse(~scuro[yb, a:b]):
+            if q - p > 4:
+                continue
+            x = a + (p + q - 1) // 2
+            if sum(bool((~scuro[yb - r, x - 1:x + 2]).any()) for r in range(1, 6)) < 4:
+                continue
+            f = 0
+            while yb + 1 + f < H and f < 90 and scuro[yb + 1 + f, x]:
+                f += 1
+            if f >= 12:
+                gocce.append([int(x), int(yb + 1), int(f)])
+    for nome, x, y in S.get('decali', []):
+        if not nome.startswith('pozza'):
+            continue
+        t = pz(nome)
+        h, w = t.shape[:2]
+        dentro = np.zeros((h, w), bool)
+        righe = []
+        for r in range(h):
+            for p, q in corse(nero[y + r, x:x + w] & (t[r, :, 3] > 0)):
+                if q - p >= 5:
+                    dentro[r, p:q] = True
+                    righe.append([y + r, x + p, x + q - 1])
+        posti = ndimage.binary_erosion(dentro, np.ones((3, 5), bool))
+        ys, xs = np.nonzero(posti)
+        rng = np.random.default_rng(7 + x)
+        bolle = []
+        for i in rng.permutation(len(ys)):
+            if all(abs(int(xs[i]) - bx) + 2 * abs(int(ys[i]) - by) >= 8 for bx, by in bolle):
+                bolle.append([int(xs[i]), int(ys[i])])
+            if len(bolle) >= 8:
+                break
+        bolle = [[bx + x, by + y] for bx, by in bolle]
+        lunga = max(righe, key=lambda r: r[2] - r[1])
+        pozze.append({'dentro': righe, 'bolle': bolle, 'riga': lunga})
+    return {'colate': colate, 'gocce': gocce, 'pozze': pozze}
 
 
 def decali(M, S, rng):
@@ -481,7 +577,7 @@ LUCI_COSE = {'lanterna': (150, CALDA, 18), 'lanterna_muro': (170, CALDA, 20), 'b
 def stanza(nome, S, prove=None):
     W, H = S['W'], S['H']
     rng = np.random.default_rng(100 + S['seme'])
-    M, pav, muri, facce = gallerie(S, rng)
+    M, pav, muri, facce, fasce = gallerie(S, rng)
     buche = decali(M, S, rng)
     libero = pav & ~buche
     op = muri
@@ -571,6 +667,7 @@ def stanza(nome, S, prove=None):
         assert ok[y0:y1, x0:x1].any(), (nome, k, 'uscita fuori dal cammino')
         ex, ey = u['entrata']
         assert ok[ey, ex], (nome, k, 'arrivo fuori dal cammino', u['entrata'])
+    bitume = bitume_di(M, fasce, S)
     Image.fromarray(M).save(os.path.join(ART, nome + '.png'))
     im = np.zeros((H, W, 4), np.uint8)
     im[ok] = 255
@@ -595,7 +692,7 @@ def stanza(nome, S, prove=None):
             'pezzi': nome + '_pezzi.json', 'passi': nome + '_passi.png', 'prato': nome + '_prato.png',
             'fiori': nome + '_fiori.json', 'luce': nome + '_luce.png', 'limiti': [0, 0, W, H],
             'partenza': list(S['partenza']), 'verso': list(S['verso']), 'nuvole': False, 'grotta': True,
-            'buio': buio, 'stanze': [{'nome': S['titolo'], 'rett': [0, 0, W, H]}]}
+            'buio': buio, 'bitume': bitume, 'stanze': [{'nome': S['titolo'], 'rett': [0, 0, W, H]}]}
     with open(os.path.join(ART, nome + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
     if prove:
@@ -614,7 +711,8 @@ def stanza(nome, S, prove=None):
             vv[y0:y1, x0:x1] = (vv[y0:y1, x0:x1] * 0.4 + np.array([0, 220, 255]) * 0.6).astype(np.uint8)
         Image.fromarray(vv).save(os.path.join(prove, nome + '_passi.png'))
     print(nome, (W, H), 'pezzi', len(pezzi), 'segnaposto', elenco, 'luci', len(luci), 'passi', int(ok.sum()),
-          'colori', len(np.unique(M.reshape(-1, 3), axis=0)))
+          'colori', len(np.unique(M.reshape(-1, 3), axis=0)), 'bitume', len(bitume['colate']), len(bitume['gocce']),
+          len(bitume['pozze']))
     return uscite
 
 

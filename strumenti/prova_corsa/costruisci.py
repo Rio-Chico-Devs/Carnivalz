@@ -436,7 +436,8 @@ def zona(nome):
         'stanze': [{'nome': s['nome'], 'rett': s['rett']} for s in pianta['stanze']],
         'grotta': bool(pianta.get('grotta')) or pianta.get('nuvole') is False,   # sotto terra (o senza nuvole: il
                                                           # giardino della grande casa): niente ombre di nuvole
-        'buio': pianta.get('buio'),                       # sotto terra: il buio e le luci (caverna.py)
+        'buio': pianta.get('buio'),
+        'bitume': pianta.get('bitume'),                   # i Cunicoli di Jondoh: dove il bitume cola (cunicoli.py)                       # sotto terra: il buio e le luci (caverna.py)
         'luce': uri(os.path.join(LIV, pianta['luce'])) if pianta.get('luce') else None,   # dove arriva la luce
         'guado': uri(os.path.join(LIV, pianta['guado'])) if pianta.get('guado') else None,  # dove Lei guada
         # il pavimento nero lucido della base (base.py): li' Lei e i personaggi si riflettono
