@@ -1,0 +1,525 @@
+{
+ "_nota": "Scritto da strumenti/livelli/jondoh_pezzi.py: non toccare a mano.",
+ "elementi": {
+  "pavimento": {
+   "file": "pezzi/jondoh/pavimento.png",
+   "w": 82,
+   "h": 82,
+   "piede": [
+    41,
+    81
+   ],
+   "tipo": "tessera"
+  },
+  "schegge": {
+   "file": "pezzi/jondoh/schegge.png",
+   "w": 33,
+   "h": 72,
+   "piede": [
+    16,
+    71
+   ],
+   "tipo": "terra"
+  },
+  "muro_sx": {
+   "file": "pezzi/jondoh/muro_sx.png",
+   "w": 40,
+   "h": 84,
+   "piede": [
+    20,
+    83
+   ],
+   "tipo": "tessera"
+  },
+  "muro": {
+   "file": "pezzi/jondoh/muro.png",
+   "w": 168,
+   "h": 84,
+   "piede": [
+    84,
+    83
+   ],
+   "tipo": "tessera"
+  },
+  "muro_dx": {
+   "file": "pezzi/jondoh/muro_dx.png",
+   "w": 39,
+   "h": 84,
+   "piede": [
+    19,
+    83
+   ],
+   "tipo": "tessera"
+  },
+  "lato_sx": {
+   "file": "pezzi/jondoh/lato_sx.png",
+   "w": 40,
+   "h": 166,
+   "piede": [
+    20,
+    165
+   ],
+   "tipo": "tessera"
+  },
+  "lato_dx": {
+   "file": "pezzi/jondoh/lato_dx.png",
+   "w": 40,
+   "h": 166,
+   "piede": [
+    20,
+    165
+   ],
+   "tipo": "tessera"
+  },
+  "ciglio_sx": {
+   "file": "pezzi/jondoh/ciglio_sx.png",
+   "w": 18,
+   "h": 39,
+   "piede": [
+    9,
+    38
+   ],
+   "tipo": "tessera"
+  },
+  "ciglio": {
+   "file": "pezzi/jondoh/ciglio.png",
+   "w": 156,
+   "h": 39,
+   "piede": [
+    78,
+    38
+   ],
+   "tipo": "tessera"
+  },
+  "ciglio_dx": {
+   "file": "pezzi/jondoh/ciglio_dx.png",
+   "w": 19,
+   "h": 39,
+   "piede": [
+    9,
+    38
+   ],
+   "tipo": "tessera"
+  },
+  "buca_1": {
+   "file": "pezzi/jondoh/buca_1.png",
+   "w": 29,
+   "h": 29,
+   "piede": [
+    14,
+    28
+   ],
+   "tipo": "terra"
+  },
+  "buca_2": {
+   "file": "pezzi/jondoh/buca_2.png",
+   "w": 33,
+   "h": 33,
+   "piede": [
+    16,
+    32
+   ],
+   "tipo": "terra"
+  },
+  "buca_3": {
+   "file": "pezzi/jondoh/buca_3.png",
+   "w": 40,
+   "h": 40,
+   "piede": [
+    20,
+    39
+   ],
+   "tipo": "terra"
+  },
+  "buca_4": {
+   "file": "pezzi/jondoh/buca_4.png",
+   "w": 51,
+   "h": 49,
+   "piede": [
+    25,
+    48
+   ],
+   "tipo": "terra"
+  },
+  "angolo_no": {
+   "file": "pezzi/jondoh/angolo_no.png",
+   "w": 61,
+   "h": 61,
+   "piede": [
+    30,
+    60
+   ],
+   "tipo": "tessera"
+  },
+  "angolo_ne": {
+   "file": "pezzi/jondoh/angolo_ne.png",
+   "w": 61,
+   "h": 61,
+   "piede": [
+    30,
+    60
+   ],
+   "tipo": "tessera"
+  },
+  "angolo_so": {
+   "file": "pezzi/jondoh/angolo_so.png",
+   "w": 61,
+   "h": 62,
+   "piede": [
+    30,
+    61
+   ],
+   "tipo": "tessera"
+  },
+  "angolo_se": {
+   "file": "pezzi/jondoh/angolo_se.png",
+   "w": 61,
+   "h": 62,
+   "piede": [
+    30,
+    61
+   ],
+   "tipo": "tessera"
+  },
+  "giunto_su": {
+   "file": "pezzi/jondoh/giunto_su.png",
+   "w": 55,
+   "h": 61,
+   "piede": [
+    27,
+    60
+   ],
+   "tipo": "tessera"
+  },
+  "giunto_giu": {
+   "file": "pezzi/jondoh/giunto_giu.png",
+   "w": 55,
+   "h": 62,
+   "piede": [
+    27,
+    61
+   ],
+   "tipo": "tessera"
+  },
+  "corridoio_o": {
+   "file": "pezzi/jondoh/corridoio_o.png",
+   "w": 93,
+   "h": 61,
+   "piede": [
+    46,
+    60
+   ],
+   "tipo": "tessera"
+  },
+  "corridoio_v": {
+   "file": "pezzi/jondoh/corridoio_v.png",
+   "w": 51,
+   "h": 72,
+   "piede": [
+    25,
+    71
+   ],
+   "tipo": "tessera"
+  },
+  "curva": {
+   "file": "pezzi/jondoh/curva.png",
+   "w": 106,
+   "h": 146,
+   "piede": [
+    53,
+    145
+   ],
+   "tipo": "tessera"
+  },
+  "ponte": {
+   "file": "pezzi/jondoh/ponte.png",
+   "w": 187,
+   "h": 58,
+   "piede": [
+    93,
+    57
+   ],
+   "tipo": "tessera"
+  },
+  "nicchia": {
+   "file": "pezzi/jondoh/nicchia.png",
+   "w": 37,
+   "h": 41,
+   "piede": [
+    18,
+    40
+   ],
+   "tipo": "tessera"
+  },
+  "graffi": {
+   "file": "pezzi/jondoh/graffi.png",
+   "w": 71,
+   "h": 28,
+   "piede": [
+    35,
+    27
+   ],
+   "tipo": "tessera"
+  },
+  "graffi_lunghi": {
+   "file": "pezzi/jondoh/graffi_lunghi.png",
+   "w": 134,
+   "h": 30,
+   "piede": [
+    67,
+    29
+   ],
+   "tipo": "tessera"
+  },
+  "trave": {
+   "file": "pezzi/jondoh/trave.png",
+   "w": 40,
+   "h": 61,
+   "piede": [
+    20,
+    60
+   ],
+   "tipo": "in_piedi"
+  },
+  "carrello": {
+   "file": "pezzi/jondoh/carrello.png",
+   "w": 57,
+   "h": 47,
+   "piede": [
+    28,
+    46
+   ],
+   "tipo": "in_piedi"
+  },
+  "piccone_pala": {
+   "file": "pezzi/jondoh/piccone_pala.png",
+   "w": 52,
+   "h": 46,
+   "piede": [
+    26,
+    45
+   ],
+   "tipo": "in_piedi"
+  },
+  "piccone": {
+   "file": "pezzi/jondoh/piccone.png",
+   "w": 41,
+   "h": 31,
+   "piede": [
+    20,
+    30
+   ],
+   "tipo": "in_piedi"
+  },
+  "pala": {
+   "file": "pezzi/jondoh/pala.png",
+   "w": 51,
+   "h": 16,
+   "piede": [
+    25,
+    15
+   ],
+   "tipo": "terra"
+  },
+  "casse": {
+   "file": "pezzi/jondoh/casse.png",
+   "w": 54,
+   "h": 47,
+   "piede": [
+    27,
+    46
+   ],
+   "tipo": "in_piedi"
+  },
+  "barile": {
+   "file": "pezzi/jondoh/barile.png",
+   "w": 33,
+   "h": 42,
+   "piede": [
+    16,
+    41
+   ],
+   "tipo": "in_piedi"
+  },
+  "carbone": {
+   "file": "pezzi/jondoh/carbone.png",
+   "w": 41,
+   "h": 24,
+   "piede": [
+    20,
+    23
+   ],
+   "tipo": "in_piedi"
+  },
+  "carriola": {
+   "file": "pezzi/jondoh/carriola.png",
+   "w": 63,
+   "h": 37,
+   "piede": [
+    31,
+    36
+   ],
+   "tipo": "in_piedi"
+  },
+  "gabbia_appesa": {
+   "file": "pezzi/jondoh/gabbia_appesa.png",
+   "w": 31,
+   "h": 72,
+   "piede": [
+    15,
+    71
+   ],
+   "tipo": "in_piedi"
+  },
+  "gabbia": {
+   "file": "pezzi/jondoh/gabbia.png",
+   "w": 51,
+   "h": 61,
+   "piede": [
+    25,
+    60
+   ],
+   "tipo": "in_piedi"
+  },
+  "gabbia_piccola": {
+   "file": "pezzi/jondoh/gabbia_piccola.png",
+   "w": 36,
+   "h": 42,
+   "piede": [
+    18,
+    41
+   ],
+   "tipo": "in_piedi"
+  },
+  "altare": {
+   "file": "pezzi/jondoh/altare.png",
+   "w": 49,
+   "h": 41,
+   "piede": [
+    24,
+    40
+   ],
+   "tipo": "in_piedi"
+  },
+  "candele": {
+   "file": "pezzi/jondoh/candele.png",
+   "w": 44,
+   "h": 32,
+   "piede": [
+    22,
+    31
+   ],
+   "tipo": "in_piedi"
+  },
+  "pentacolo": {
+   "file": "pezzi/jondoh/pentacolo.png",
+   "w": 69,
+   "h": 35,
+   "piede": [
+    34,
+    34
+   ],
+   "tipo": "terra"
+  },
+  "runa": {
+   "file": "pezzi/jondoh/runa.png",
+   "w": 21,
+   "h": 31,
+   "piede": [
+    10,
+    30
+   ],
+   "tipo": "in_piedi"
+  },
+  "braciere": {
+   "file": "pezzi/jondoh/braciere.png",
+   "w": 30,
+   "h": 40,
+   "piede": [
+    15,
+    39
+   ],
+   "tipo": "in_piedi"
+  },
+  "braciere_appeso": {
+   "file": "pezzi/jondoh/braciere_appeso.png",
+   "w": 24,
+   "h": 46,
+   "piede": [
+    12,
+    45
+   ],
+   "tipo": "in_piedi"
+  },
+  "lanterna": {
+   "file": "pezzi/jondoh/lanterna.png",
+   "w": 19,
+   "h": 32,
+   "piede": [
+    9,
+    31
+   ],
+   "tipo": "in_piedi"
+  },
+  "lanterna_muro": {
+   "file": "pezzi/jondoh/lanterna_muro.png",
+   "w": 26,
+   "h": 34,
+   "piede": [
+    13,
+    33
+   ],
+   "tipo": "muro"
+  },
+  "faro": {
+   "file": "pezzi/jondoh/faro.png",
+   "w": 27,
+   "h": 41,
+   "piede": [
+    13,
+    40
+   ],
+   "tipo": "in_piedi"
+  },
+  "lucerne": {
+   "file": "pezzi/jondoh/lucerne.png",
+   "w": 43,
+   "h": 31,
+   "piede": [
+    21,
+    30
+   ],
+   "tipo": "in_piedi"
+  },
+  "martello": {
+   "file": "pezzi/jondoh/martello.png",
+   "w": 39,
+   "h": 48,
+   "piede": [
+    19,
+    47
+   ],
+   "tipo": "in_piedi"
+  },
+  "trivella": {
+   "file": "pezzi/jondoh/trivella.png",
+   "w": 73,
+   "h": 44,
+   "piede": [
+    36,
+    43
+   ],
+   "tipo": "in_piedi"
+  },
+  "trivella_treppiede": {
+   "file": "pezzi/jondoh/trivella_treppiede.png",
+   "w": 42,
+   "h": 60,
+   "piede": [
+    21,
+    59
+   ],
+   "tipo": "in_piedi"
+  }
+ }
+}

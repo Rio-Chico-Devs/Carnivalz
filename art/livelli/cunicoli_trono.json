@@ -114,6 +114,30 @@
   "morbida": true,
   "luci": [
    {
+    "x": 330,
+    "y": 334,
+    "r": 210,
+    "colore": [
+     232,
+     72,
+     56
+    ],
+    "fase": 0.0,
+    "pezzo": "pezzi/jondoh/braciere.png"
+   },
+   {
+    "x": 694,
+    "y": 334,
+    "r": 210,
+    "colore": [
+     232,
+     72,
+     56
+    ],
+    "fase": 0.381,
+    "pezzo": "pezzi/jondoh/braciere.png"
+   },
+   {
     "x": 512,
     "y": 295,
     "r": 260,
@@ -122,32 +146,8 @@
      72,
      56
     ],
-    "fase": 0.0,
-    "pezzo": "pezzi/cunicoli/segnaposto/segnaposto_71.png"
-   },
-   {
-    "x": 330,
-    "y": 336,
-    "r": 230,
-    "colore": [
-     232,
-     72,
-     56
-    ],
-    "fase": 0.381,
-    "pezzo": "pezzi/cunicoli/segnaposto/segnaposto_73.png"
-   },
-   {
-    "x": 694,
-    "y": 336,
-    "r": 230,
-    "colore": [
-     232,
-     72,
-     56
-    ],
     "fase": 0.762,
-    "pezzo": "pezzi/cunicoli/segnaposto/segnaposto_73.png"
+    "pezzo": "pezzi/cunicoli/segnaposto/segnaposto_71.png"
    }
   ]
  },

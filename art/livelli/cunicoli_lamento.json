@@ -112,7 +112,20 @@
    "nelbuio": 0.4
   },
   "morbida": true,
-  "luci": []
+  "luci": [
+   {
+    "x": 520,
+    "y": 362,
+    "r": 180,
+    "colore": [
+     255,
+     176,
+     96
+    ],
+    "fase": 0.0,
+    "pezzo": "pezzi/jondoh/braciere_appeso.png"
+   }
+  ]
  },
  "stanze": [
   {

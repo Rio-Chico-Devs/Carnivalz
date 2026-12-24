@@ -114,16 +114,16 @@
   "morbida": true,
   "luci": [
    {
-    "x": 230,
-    "y": 350,
-    "r": 160,
+    "x": 770,
+    "y": 370,
+    "r": 200,
     "colore": [
-     154,
-     239,
-     220
+     236,
+     236,
+     214
     ],
     "fase": 0.0,
-    "pezzo": "pezzi/cunicoli/bivio_cristallo_0.png"
+    "pezzo": "pezzi/jondoh/faro.png"
    }
   ]
  },

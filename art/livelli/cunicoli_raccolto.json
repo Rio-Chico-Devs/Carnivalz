@@ -112,7 +112,20 @@
    "nelbuio": 0.4
   },
   "morbida": true,
-  "luci": []
+  "luci": [
+   {
+    "x": 650,
+    "y": 326,
+    "r": 110,
+    "colore": [
+     255,
+     176,
+     96
+    ],
+    "fase": 0.0,
+    "pezzo": "pezzi/jondoh/lucerne.png"
+   }
+  ]
  },
  "stanze": [
   {

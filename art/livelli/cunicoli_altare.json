@@ -114,20 +114,20 @@
   "morbida": true,
   "luci": [
    {
-    "x": 560,
-    "y": 366,
-    "r": 120,
+    "x": 640,
+    "y": 306,
+    "r": 150,
     "colore": [
      255,
      176,
      96
     ],
     "fase": 0.0,
-    "pezzo": "pezzi/cunicoli/segnaposto/segnaposto_69.png"
+    "pezzo": "pezzi/jondoh/altare.png"
    },
    {
-    "x": 724,
-    "y": 366,
+    "x": 556,
+    "y": 336,
     "r": 120,
     "colore": [
      255,
@@ -135,11 +135,11 @@
      96
     ],
     "fase": 0.381,
-    "pezzo": "pezzi/cunicoli/segnaposto/segnaposto_69.png"
+    "pezzo": "pezzi/jondoh/candele.png"
    },
    {
-    "x": 600,
-    "y": 286,
+    "x": 724,
+    "y": 336,
     "r": 120,
     "colore": [
      255,
@@ -147,19 +147,7 @@
      96
     ],
     "fase": 0.762,
-    "pezzo": "pezzi/cunicoli/segnaposto/segnaposto_69.png"
-   },
-   {
-    "x": 690,
-    "y": 286,
-    "r": 120,
-    "colore": [
-     255,
-     176,
-     96
-    ],
-    "fase": 0.143,
-    "pezzo": "pezzi/cunicoli/segnaposto/segnaposto_69.png"
+    "pezzo": "pezzi/jondoh/candele.png"
    },
    {
     "x": 480,
@@ -170,7 +158,7 @@
      72,
      56
     ],
-    "fase": 0.524
+    "fase": 0.143
    }
   ]
  },

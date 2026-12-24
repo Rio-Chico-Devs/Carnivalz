@@ -112,7 +112,32 @@
    "nelbuio": 0.4
   },
   "morbida": true,
-  "luci": []
+  "luci": [
+   {
+    "x": 872,
+    "y": 286,
+    "r": 150,
+    "colore": [
+     255,
+     176,
+     96
+    ],
+    "fase": 0.0,
+    "pezzo": "pezzi/jondoh/lanterna.png"
+   },
+   {
+    "x": 246,
+    "y": 286,
+    "r": 150,
+    "colore": [
+     255,
+     176,
+     96
+    ],
+    "fase": 0.381,
+    "pezzo": "pezzi/jondoh/lanterna.png"
+   }
+  ]
  },
  "stanze": [
   {

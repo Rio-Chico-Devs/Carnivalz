@@ -114,6 +114,18 @@
   "morbida": true,
   "luci": [
    {
+    "x": 740,
+    "y": 294,
+    "r": 110,
+    "colore": [
+     255,
+     176,
+     96
+    ],
+    "fase": 0.0,
+    "pezzo": "pezzi/jondoh/lucerne.png"
+   },
+   {
     "x": 236,
     "y": 320,
     "r": 156,
@@ -122,7 +134,7 @@
      164,
      205
     ],
-    "fase": 0.0,
+    "fase": 0.381,
     "pezzo": "pezzi/cunicoli/cripta_cristallo_0.png"
    }
   ]

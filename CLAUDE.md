@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v191).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v192).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -620,6 +620,22 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   holes and cracks, sidewalk slabs, kerbs, road lines, concrete, tiles), our prato in dead tones (`ERBA_MORTA`) on the
   hill and in the park; buildings, cars and furniture are placeholders; the garage floors are dark with soft neon
   lights. `meridia_collegamenti.json`. The 58 exits are walked like the house's (a list of cases for casa_giro.js).
+  v192 (Bru's sheets 73, the galleries made from our prompt, and 74, the Jondoh objects, not in the repo: "non devi per
+  forza usarli tutti, ragiona su coerenza e necessita' e eleganza"): `/usr/bin/python3 -I strumenti/livelli/jondoh_pezzi.py
+  SHEET73 SHEET74 [preview_dir]` (30 s) cuts every element off its background (73's green dilated 2 px against the
+  spill, 74's white, all of it inside the cages, chains and tripods: `BUCHI`), at 0.5 (`SCALA`: the sheets' fake pixels
+  are about 2 px, so a barrel is 33 px, the cart 57), traces them together (casa_interni.ricalca_tutto) and turns the
+  objects' black outline into the darkest tone they touch (`senza_nero`): `pezzi/jondoh/` and its elementi.json. Not
+  used (coherence): the street lamp, the TNT box with its text, the cordless drill, the low grate. cunicoli.py now draws
+  the galleries from them (`gallerie`): the floor tile cut into seamless patches (tc.trama), the rock's dark around,
+  over rooms the drip wall (`muro` with its two ends), over corridors the tall curb row of `corridoio_o`, under floors
+  its low curb row, at the sides `lato_sx`/`lato_dx` (strips joined where columns match: `striscia_o`); the sheet's
+  tiles lose 2 px of border (`TESSERE`: a green thread stayed there); the rotten bridge stretched over the chasm (its
+  dark background see-through); `decali` (niches and scratches on the walls, only the scratches' dark marks; the pits
+  in the fossa, not walkable); `oggetti` (cart, tools, crates, barrels, ore, wheelbarrow, cages, altar, candles,
+  pentagram, runes, braziers, lanterns, work light, oil lamps, jackhammer, borer, auger, beams), those with a flame
+  lighting (`LUCI_COSE`; the throne's braziers red); a few obsidian shards. Placeholders left: 48, 52-55, 58, 61-63,
+  67, 70-72 (the others became the sheets' pieces).
 - Base effects (v189). Bru: "secondo te possiamo applicare qualche effetto scenico alla base? ... Ma per la base ci
   vorrebbe altro", then of the four proposed: "Di effetti proviamo la crio nebbia ai piedi del tubo, quell'effetto sul
   pavimento la base non puo avere elementi difettosi se non in una particolare zona che faremo dopo" and "Anche
@@ -842,7 +858,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   rising in the cryo tubes, each tube on its own phase; v189 cold mist at the cryo tubes' feet and a soft sheen gliding
   on the base's black floors; v190 the cold mist pouring from each tube's foot, denser, flowing away and breathing; v191
   the Cunicoli di Jondoh (14 obsidian cave rooms) and Meridia (16 city rooms) with placeholders 48-116, the page
-  published from files. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  published from files; v192 the Jondoh tunnels rebuilt with Bru's gallery sheet and furnished with their objects. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

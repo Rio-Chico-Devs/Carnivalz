@@ -35,32 +35,21 @@ NOTA = 'Scritto da strumenti/livelli/cunicoli.py: non toccare a mano.'
 # i segnaposto (numero: nome corto, cosa serve, larghezza, altezza alla scala di Lei, dove sta)
 SEGNAPOSTO = {
     48: ('Il varco', "il varco: un taglio di luce fredda nella parete nera, alle spalle", 64, 96, 'in_piedi'),
-    49: ('Nicchia', 'nicchia scavata a mano nella roccia', 56, 60, 'muro'),
-    50: ('Graffi', 'graffi sulla parete di ossidiana', 96, 40, 'muro'),
-    51: ('Il fondo della fossa', 'il fondo della fossa oscura (un buco piu\' buio, per terra)', 200, 112, 'terra'),
     52: ('Zaino', 'zaino di qualcuno piu\' sfortunato', 28, 24, 'in_piedi'),
     53: ('Luccica', 'qualcosa che luccica incastrato fra due sporgenze di ossidiana', 40, 40, 'muro'),
     54: ('Sacco cucito', 'sacco cucito in modo primitivo', 40, 44, 'in_piedi'),
     55: ('Cadaveri', 'cadaveri disposti in fila (per terra)', 120, 56, 'terra'),
-    56: ('Macerie', 'macerie con una fiala intatta', 72, 40, 'in_piedi'),
-    57: ('Graffi alti', 'pareti coperte di graffi fino all\'altezza di un braccio', 200, 48, 'muro'),
     58: ('Pergamene', 'pergamene incomprensibili per terra', 56, 28, 'terra'),
-    59: ('Sostegni', 'travi di legno che reggono la volta del cunicolo', 48, 72, 'muro'),
-    60: ('Torcia', 'torcia accesa infilata nella roccia', 16, 56, 'in_piedi'),
     61: ('Yara', 'Yara, la sopravvissuta (in piedi, la schiena contro la roccia)', 40, 74, 'in_piedi'),
     62: ('Brilla', 'l\'oggetto brillante per terra (la bomba artigianale)', 20, 14, 'terra'),
     63: ('Cargo', 'cargo arrugginito, mezzo sepolto nella sabbia nera', 320, 150, 'in_piedi'),
-    64: ('Casse', 'casse sfondate', 64, 48, 'in_piedi'),
-    65: ('Provviste', 'provviste dimenticate', 48, 36, 'in_piedi'),
-    66: ('Il grande ponte marcio', 'il grande ponte marcio di assi e corde, teso sul baratro', 416, 64, 'terra'),
     67: ('L\'abominio', 'l\'abominio che cammina nella cripta senza arrivare da nessuna parte', 64, 96, 'in_piedi'),
-    68: ('Altare', 'altare scavato nella pietra nera, cera colata sopra cera', 160, 88, 'in_piedi'),
-    69: ('Candele', 'candele consumate fino alla base', 24, 28, 'in_piedi'),
     70: ('Scalinata', 'scalinata che scende verso una luce rossastra (per terra)', 64, 112, 'terra'),
     71: ('Il trono marcio', 'il trono marcio', 160, 170, 'in_piedi'),
     72: ('Jongo Dongo', 'Jongo Dongo, il capo maledetto', 80, 110, 'in_piedi'),
-    73: ('Braciere', 'braciere di luce rossastra', 40, 48, 'in_piedi'),
 }
+# v192: 49-51, 56, 57, 59, 60, 64-66, 68, 69 e 73 sono diventati i pezzi dei fogli 73 e 74 di Bru (le nicchie, i graffi,
+# le buche, il carbone, le travi, i bracieri, le casse, i barili, il ponte, l'altare, le candele)
 cs.SEGNAPOSTO.update(SEGNAPOSTO)
 
 # l'ossidiana: la roccia (bruna nel foglio) per luce sulla rampa nera e viola, coi riflessi freddi in cima; la
@@ -88,6 +77,7 @@ STANZE = {
         'pianta': {'bocca': (384, 512, 448, 640), 'camera': (192, 288, 640, 512), 'su': (384, 0, 448, 288)},
         'uscite': {'su': 'su'},
         'segnaposto': [(48, 416, 612)],
+        'oggetti': [('trave', 236, 300), ('trave', 596, 300), ('carbone', 262, 476)],
         'luci': [(416, 600, 150, FREDDA)],
         'giorno': {'bocca': [384, 448, 512, 640], 'colore': [196, 220, 255]},
         'partenza': (416, 470), 'verso': (0, -1)},
@@ -95,13 +85,17 @@ STANZE = {
         'titolo': 'Il corridoio di ossidiana', 'W': 1024, 'H': 672, 'seme': 2,
         'pianta': {'galleria': (0, 288, 1024, 512), 'giu': (480, 512, 544, 672)},
         'uscite': {'sinistra': 'galleria', 'destra': 'galleria', 'giu': 'giu'},
-        'segnaposto': [(49, 196, 216), (49, 456, 216), (49, 772, 216), (50, 300, 236), (50, 616, 236)],
+        'decali': [('nicchia', 168, 232), ('nicchia', 452, 232), ('nicchia', 790, 232), ('graffi', 270, 246),
+                   ('graffi_lunghi', 572, 246)],
+        'oggetti': [('lanterna_muro', 362, 292), ('lanterna_muro', 700, 292), ('trave', 70, 300), ('trave', 954, 300),
+                    ('carrello', 840, 470), ('piccone_pala', 150, 340)],
         'partenza': (512, 620), 'verso': (0, -1)},
     'cunicoli_fossa': {
         'titolo': 'La fossa oscura', 'W': 896, 'H': 672, 'seme': 3,
         'pianta': {'fossa': (128, 320, 640, 608), 'su': (448, 64, 512, 320), 'a_destra': (448, 64, 896, 128)},
         'uscite': {'destra': 'a_destra'},
-        'segnaposto': [(51, 236, 420), (52, 300, 566), (53, 170, 262)],
+        'decali': [('buca_4', 262, 404), ('buca_3', 340, 470), ('buca_2', 214, 492), ('buca_1', 420, 420)],
+        'segnaposto': [(52, 300, 590), (53, 170, 262)],
         'cristalli': [('caverna_38', 'blu', 176, 396), ('caverna_30', 'blu', 588, 590), ('caverna_39', 'lilla', 600, 396),
                       ('caverna_38', 'lilla', 170, 590)],
         'luci': [(190, 282, 60, [214, 232, 255])],
@@ -111,15 +105,17 @@ STANZE = {
         'pianta': {'sala': (192, 320, 832, 576), 'su_sx': (384, 64, 448, 320), 'a_sinistra': (0, 64, 448, 128),
                    'su': (576, 0, 640, 320)},
         'uscite': {'sinistra': 'a_sinistra', 'su': 'su'},
-        'segnaposto': [(54, 260, 392), (54, 770, 404), (54, 300, 560), (54, 730, 556), (55, 400, 430), (55, 570, 488),
-                       (56, 516, 394)],
+        'segnaposto': [(54, 360, 560), (54, 730, 556), (54, 300, 470), (54, 690, 470), (55, 400, 420), (55, 560, 482)],
+        'oggetti': [('gabbia', 244, 404), ('gabbia', 790, 410), ('carbone', 520, 384), ('lucerne', 650, 336)],
         'partenza': (40, 100), 'verso': (1, 0)},
     'cunicoli_lamento': {
         'titolo': 'La sala del lamento', 'W': 1024, 'H': 704, 'seme': 5,
         'pianta': {'sala': (192, 320, 832, 576), 'giu': (576, 576, 640, 704), 'su_sx': (384, 64, 448, 320),
                    'a_sinistra': (0, 64, 448, 128), 'su': (576, 0, 640, 320)},
         'uscite': {'giu': 'giu', 'sinistra': 'a_sinistra', 'su': 'su'},
-        'segnaposto': [(57, 180, 256), (57, 650, 256), (58, 470, 470)],
+        'decali': [('graffi_lunghi', 200, 262), ('graffi_lunghi', 452, 258), ('graffi_lunghi', 660, 262)],
+        'segnaposto': [(58, 470, 470)],
+        'oggetti': [('gabbia_appesa', 300, 440), ('gabbia_appesa', 742, 430), ('braciere_appeso', 520, 384)],
         'partenza': (608, 660), 'verso': (0, -1)},
     'cunicoli_ponte': {
         'titolo': 'Il grande ponte marcio', 'W': 1280, 'H': 640, 'seme': 6,
@@ -127,66 +123,72 @@ STANZE = {
                    'lontano': (0, 224, 288, 512)},
         'ponte': 'ponte',
         'uscite': {'destra': 'vicino', 'su': 'su', 'sinistra': 'lontano'},
-        'segnaposto': [(66, 352, 320)],
+        'oggetti': [('lanterna', 872, 304), ('lanterna', 246, 304)],
         'partenza': (1240, 400), 'verso': (-1, 0)},
     'cunicoli_bivio': {
         'titolo': 'Il bivio dei cunicoli', 'W': 1024, 'H': 768, 'seme': 7,
         'pianta': {'camera': (192, 288, 832, 448), 'su_a': (384, 0, 448, 288), 'su_b': (576, 0, 640, 288),
                    'giu': (384, 448, 448, 768), 'giu_dx': (640, 448, 704, 640), 'a_destra': (640, 640, 1024, 704)},
         'uscite': {'sinistra_su': 'su_a', 'destra_su': 'su_b', 'giu': 'giu', 'destra': 'a_destra'},
-        'segnaposto': [(59, 250, 214), (59, 722, 214)],
-        'cristalli': [('caverna_39', 'blu', 230, 360)],
+        'oggetti': [('trave', 340, 298), ('trave', 512, 298), ('trave', 684, 298), ('faro', 770, 404),
+                    ('carriola', 274, 424)],
         'partenza': (416, 720), 'verso': (0, -1)},
     'cunicoli_sinistra': {
         'titolo': 'Il cunicolo di sinistra', 'W': 1024, 'H': 640, 'seme': 8,
         'pianta': {'giu': (656, 448, 720, 640), 'camera': (256, 320, 832, 448), 'su': (448, 64, 512, 320),
                    'a_sinistra': (0, 64, 512, 128)},
         'uscite': {'giu': 'giu', 'sinistra': 'a_sinistra'},
+        'oggetti': [('lanterna', 570, 424), ('trave', 300, 330), ('trave', 790, 330)],
         'luci': [(10, 96, 170, CALDA)],
         'partenza': (688, 600), 'verso': (0, -1)},
     'cunicoli_destra': {
         'titolo': 'Il cunicolo di destra', 'W': 1024, 'H': 640, 'seme': 9,
         'pianta': {'giu': (384, 448, 448, 640), 'camera': (192, 288, 832, 448), 'su': (576, 0, 640, 288)},
         'uscite': {'giu': 'giu', 'su': 'su'},
-        'segnaposto': [(59, 280, 210), (59, 700, 210)],
+        'oggetti': [('martello', 300, 404), ('pala', 690, 420), ('trivella_treppiede', 480, 330), ('trave', 236, 298),
+                    ('trave', 790, 298)],
         'luci': [(608, 10, 190, FREDDA)],
         'partenza': (416, 600), 'verso': (0, -1)},
     'cunicoli_piazza': {
         'titolo': 'La piazza sotterranea', 'W': 1024, 'H': 704, 'seme': 10,
         'pianta': {'piazza': (128, 320, 896, 640), 'su': (640, 64, 704, 320), 'a_destra': (640, 64, 1024, 128)},
         'uscite': {'destra': 'a_destra'},
-        'segnaposto': [(60, 220, 356), (60, 520, 356), (60, 220, 624), (60, 820, 624), (61, 300, 500),
-                       (62, 560, 520)],
-        'luci_segnaposto': {60: (210, CALDA)},
+        'segnaposto': [(61, 330, 520), (62, 560, 520)],
+        'oggetti': [('braciere', 262, 424), ('braciere', 770, 424), ('lanterna', 520, 612), ('barile', 190, 600),
+                    ('casse', 834, 614)],
         'partenza': (990, 100), 'verso': (-1, 0)},
     'cunicoli_cargo': {
         'titolo': 'Il cargo abbandonato', 'W': 1024, 'H': 640, 'seme': 11, 'fuori': True,
         'pianta': {'spiazzo': (128, 160, 896, 512), 'giu': (448, 512, 512, 640)},
         'uscite': {'giu': 'giu'},
-        'segnaposto': [(63, 520, 360), (64, 250, 300), (64, 760, 450), (65, 300, 460)],
+        'segnaposto': [(63, 540, 360)],
+        'oggetti': [('casse', 250, 300), ('casse', 790, 462), ('barile', 310, 462), ('barile', 820, 300),
+                    ('trivella', 236, 420), ('carriola', 700, 232)],
         'partenza': (480, 600), 'verso': (0, -1)},
     'cunicoli_cripta': {
         'titolo': 'La cripta', 'W': 1024, 'H': 640, 'seme': 12,
         'pianta': {'galleria': (192, 288, 1024, 448), 'giu': (384, 448, 448, 640)},
         'uscite': {'destra': 'galleria', 'giu': 'giu'},
-        'segnaposto': [(67, 640, 400)],
+        'segnaposto': [(67, 660, 410)],
+        'oggetti': [('runa', 560, 320), ('runa', 870, 424), ('lucerne', 740, 304)],
         'cristalli': [('caverna_38', 'lilla', 236, 330)],
         'partenza': (990, 380), 'verso': (-1, 0)},
     'cunicoli_altare': {
         'titolo': "L'altare dei sacrifici", 'W': 1024, 'H': 704, 'seme': 13,
         'pianta': {'su': (448, 0, 512, 256), 'sala': (192, 256, 832, 544), 'giu': (448, 544, 512, 704)},
         'uscite': {'su': 'su', 'giu': 'giu'},
-        'segnaposto': [(68, 640, 360), (69, 560, 380), (69, 724, 380), (69, 600, 300), (69, 690, 300),
-                       (70, 448, 576)],
-        'luci_segnaposto': {69: (120, CALDA)},
+        'decali': [('pentacolo', 606, 380)],
+        'segnaposto': [(70, 448, 576)],
+        'oggetti': [('altare', 640, 336), ('candele', 556, 354), ('candele', 724, 354)],
         'luci': [(480, 704, 200, ROSSA)],
         'partenza': (480, 40), 'verso': (0, 1)},
     'cunicoli_trono': {
         'titolo': 'Il trono marcio', 'W': 1024, 'H': 704, 'seme': 14,
         'pianta': {'su': (448, 0, 512, 224), 'sala': (128, 224, 896, 608)},
         'uscite': {'su': 'su'},
-        'segnaposto': [(71, 512, 380), (72, 512, 500), (73, 330, 360), (73, 694, 360)],
-        'luci_segnaposto': {73: (230, ROSSA), 71: (260, ROSSA)},
+        'segnaposto': [(71, 512, 380), (72, 512, 500)],
+        'oggetti': [('braciere', 330, 364, ROSSA), ('braciere', 694, 364, ROSSA)],
+        'luci_segnaposto': {71: (260, ROSSA)},
         'partenza': (480, 40), 'verso': (0, 1)},
 }
 
@@ -266,28 +268,195 @@ def salva_pezzo(nome, a):
     return REL + nome + '.png'
 
 
+# ---------------------------------------------------------------- le gallerie (il foglio 73 di Bru)
+# Bru (dicembre 2026), dopo il prompt per le gallerie: i pezzi del foglio 73 (jondoh_pezzi.py) a pixel della scala di Lei.
+# Le stanze e i corridoi della pianta: il pavimento di lastre grigie (cucito a pezze senza giunture dalla tessera), il
+# buio della roccia attorno, sopra le sale la parete di pietre viola con le colate di bitume (coi suoi due capi), sopra
+# i corridoi la fila di pietre alte del cordolo, sotto la fila bassa, ai lati la colonna di pietre; il ponte marcio sul
+# baratro allungato con le sue assi; le buche della fossa, le nicchie e i graffi sulle pareti, le travi
+GJ = 'pezzi/jondoh/'
+_PZ = {}
+
+
+# le tessere del foglio 73 perdono 2 pixel di bordo: li' resta un filo del verde del fondo
+TESSERE = ('pavimento', 'muro', 'muro_sx', 'muro_dx', 'lato_sx', 'lato_dx', 'corridoio_o', 'corridoio_v', 'nicchia',
+           'ciglio', 'ciglio_sx', 'ciglio_dx', 'angolo_no', 'angolo_ne', 'angolo_so', 'angolo_se', 'giunto_su',
+           'giunto_giu', 'curva', 'graffi', 'graffi_lunghi')
+
+
+def pz(nome):
+    if nome not in _PZ:
+        a = np.asarray(Image.open(os.path.join(ART, GJ + nome + '.png')).convert('RGBA'))
+        if nome in TESSERE:
+            a = a[2:-2, 2:-2]
+        _PZ[nome] = a
+    return _PZ[nome]
+
+
+def striscia_o(a, L, rng):
+    """una striscia orizzontale lunga L coi pezzi della striscia a uno dopo l'altro: ogni pezzo riparte dalla colonna di
+    a che somiglia di piu' a quella dove il pezzo prima si e' fermato, cosi' le pietre si attaccano senza cuciture"""
+    h, w = a.shape[:2]
+    out = np.zeros((h, L, 4), np.uint8)
+    q = a.astype(int)
+    x, fine = 0, None
+    while x < L:
+        if fine is None:
+            s0 = int(rng.integers(0, max(1, w // 3)))
+        else:
+            d = np.abs(q[:, :w - 12] - fine[:, None]).sum((0, 2))
+            cand = np.argsort(d)[:4]
+            s0 = int(cand[int(rng.integers(len(cand)))]) + 1
+        n = min(w - s0, L - x)
+        if n > w // 3 and x + n < L:
+            n = int(rng.integers(w // 3, n + 1))
+        out[:, x:x + n] = a[:, s0:s0 + n]
+        fine = q[:, s0 + n - 1]
+        x += n
+    return out
+
+
+def striscia_v(a, L, rng):
+    return striscia_o(np.ascontiguousarray(a.transpose(1, 0, 2)), L, rng).transpose(1, 0, 2)
+
+
+def incolla(M, t, x0, y0, solo=None):
+    """t (RGBA) sopra M (RGB) in (x0, y0), tagliato ai bordi della mappa; 'solo': dove si puo' dipingere"""
+    H, W = M.shape[:2]
+    h, w = t.shape[:2]
+    X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
+    if X0 >= X1 or Y0 >= Y1:
+        return
+    tt = t[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]
+    al = tt[..., 3] > 127
+    if solo is not None:
+        al &= solo[Y0:Y1, X0:X1]
+    reg = M[Y0:Y1, X0:X1]
+    reg[al] = tt[..., :3][al]
+
+
+def roccia():
+    """il buio della roccia attorno alle gallerie: il colore piu' comune nelle prime righe del corridoio del foglio"""
+    a = pz('corridoio_o')[:3].reshape(-1, 4)
+    a = a[a[:, 3] > 0][:, :3]
+    c, n = np.unique(a, axis=0, return_counts=True)
+    return c[n.argmax()]
+
+
+def gallerie(S, rng):
+    """la mappa delle gallerie: -> M (RGB), pav (il pavimento), muri (pareti e cordoli), facce (la parete delle sale,
+    per la luce)"""
+    W, H = S['W'], S['H']
+    P = S['pianta']
+    ponte = S.get('ponte')
+    pav = np.zeros((H, W), bool)
+    sala = np.zeros((H, W), bool)
+    for k, (x0, y0, x1, y1) in P.items():
+        if k == ponte:
+            continue
+        pav[y0:y1, x0:x1] = True
+        if min(x1 - x0, y1 - y0) > 96:
+            sala[y0:y1, x0:x1] = True
+    tutto = pav.copy()
+    if ponte:
+        x0, y0, x1, y1 = P[ponte]
+        tutto[y0:y1, x0:x1] = True
+    M = np.zeros((H, W, 3), np.uint8)
+    M[:] = roccia()
+    fonte = pz('pavimento')[1:-1, 1:-1, :3].astype(float)
+    tr = tc.trama([fonte], W, H, rng, dove=pav, P=40, O=8, scelta=6)
+    M[pav] = np.clip(np.round(tr), 0, 255).astype(np.uint8)[pav]
+    LS, LD = pz('lato_sx'), pz('lato_dx')
+    CN, CS = pz('corridoio_o')[:18], pz('corridoio_o')[45:]
+    FA, FA_SX, FA_DX = pz('muro'), pz('muro_sx'), pz('muro_dx')
+    ws = LS.shape[1]
+    B = tc._bordi(tutto)
+
+    def sul_ponte(x, y):
+        if not ponte:
+            return False
+        x0, y0, x1, y1 = P[ponte]
+        return x0 <= x < x1 and y0 <= y < y1
+
+    def piena(x, y):
+        return 0 <= x < W and 0 <= y < H and tutto[y, x]
+    fuori = ~tutto
+    facce = np.zeros((H, W), bool)
+    for (a, b, x) in B['sx']:                            # i lati: la colonna di pietre accanto al pavimento
+        if sul_ponte(x, (a + b) // 2):
+            continue
+        incolla(M, striscia_v(LS, b - a + 8, rng), x - ws, a, fuori)
+    for (a, b, x) in B['dx']:
+        if sul_ponte(x - 1, (a + b) // 2):
+            continue
+        incolla(M, striscia_v(LD, b - a + 8, rng), x, a, fuori)
+    for (a, b, y) in B['giu']:                           # sotto: la fila bassa di pietre
+        if sul_ponte((a + b) // 2, y - 1):
+            continue
+        a2 = a - (ws if not piena(a - 1, y - 1) else 0)
+        b2 = b + (ws if not piena(b, y - 1) else 0)
+        incolla(M, striscia_o(CS, b2 - a2, rng), a2, y - 2, fuori | ~pav)
+    for (a, b, y) in B['su']:                            # sopra: la parete delle sale, il cordolo alto dei corridoi
+        if sul_ponte((a + b) // 2, y):
+            continue
+        conv_a, conv_b = not piena(a - 1, y), not piena(b, y)
+        a2 = a - (ws if conv_a else 0)
+        b2 = b + (ws if conv_b else 0)
+        if sala[y, (a + b) // 2] and y >= FA.shape[0]:
+            h = FA.shape[0]
+            t = striscia_o(FA, b2 - a2, rng)
+            t[:, :FA_SX.shape[1]] = FA_SX[:, :min(FA_SX.shape[1], t.shape[1])]
+            t[:, -FA_DX.shape[1]:] = FA_DX[:, max(0, FA_DX.shape[1] - t.shape[1]):]
+            incolla(M, t, a2, y - h)
+            facce[max(0, y - h):y, max(0, a2):min(W, b2)] = True
+        else:
+            incolla(M, striscia_o(CN, b2 - a2, rng), a2, y - CN.shape[0], fuori)
+    if ponte:                                            # il ponte marcio, lungo quanto il baratro
+        x0, y0, x1, y1 = P[ponte]
+        pt = pz('ponte').copy()
+        buio = np.abs(pt[..., :3].astype(int) - roccia()).sum(-1) < 40       # il fondo scuro del foglio attorno al ponte
+        pt[buio, 3] = 0
+        L = x1 - x0 + 24
+        sx, dx = pt[:, :30], pt[:, -30:]
+        mezzo = striscia_o(pt[:, 30:-30], L - 60, rng)
+        t = np.concatenate([sx, mezzo, dx], 1)
+        incolla(M, t, x0 - 12, (y0 + y1) // 2 - pt.shape[0] // 2 - 2)
+    muri = ~pav & (np.abs(M.astype(int) - roccia()).sum(-1) > 6)
+    return M, pav, muri, facce
+
+
+def decali(M, S, rng):
+    """le nicchie e i graffi sulle pareti (dei graffi solo i segni scuri), le buche per terra"""
+    buche = np.zeros(M.shape[:2], bool)
+    for nome, x, y in S.get('decali', []):
+        t = pz(nome)
+        if nome.startswith('graffi'):                    # solo i segni, nel tono scuro della parete
+            q = t[..., :3].astype(int).sum(-1)
+            segni = (t[..., 3] > 0) & (q < np.median(q[t[..., 3] > 0]) - 60)
+            tt = np.zeros_like(t)
+            tt[segni] = (24, 16, 34, 255)
+            incolla(M, tt, x, y)
+        else:
+            incolla(M, t, x, y)
+            if nome.startswith('buca'):
+                h, w = t.shape[:2]
+                buche[y:y + h, x:x + w] |= t[..., 3] > 0
+    return buche
+
+
+# le cose del foglio 74 che fanno luce: raggio, colore, quanto sopra il piede sta la fiamma
+LUCI_COSE = {'lanterna': (150, CALDA, 18), 'lanterna_muro': (170, CALDA, 20), 'braciere': (210, CALDA, 30),
+             'braciere_appeso': (180, CALDA, 22), 'faro': (200, [236, 236, 214], 34), 'lucerne': (110, CALDA, 10),
+             'candele': (120, CALDA, 18), 'altare': (150, CALDA, 30)}
+
+
 def stanza(nome, S, prove=None):
     W, H = S['W'], S['H']
     rng = np.random.default_rng(100 + S['seme'])
-    pav, muro, piedi = tc.caverna(S['pianta'], W, H, seme=200 + S['seme'])
-    muro = tc.orli(muro, pav, np.random.default_rng(300 + S['seme']))
-    op = muro[..., 3] > 0
-    if S.get('ponte'):                       # il ponte: sopra e sotto il vuoto, niente parete ne' ciglio
-        x0, y0, x1, y1 = S['pianta'][S['ponte']]
-        q = np.zeros((H, W), bool)
-        q[:, x0 + tc.FASCIA + tc.ORLO:x1 - tc.FASCIA - tc.ORLO] = True
-        q &= ~pav
-        muro[q] = 0
-        op = muro[..., 3] > 0
-    libero = pav & ~op
-    out = np.zeros((H, W, 3))
-    out[:] = tc.NERO
-    fonti = [tc.pavimento_pulito(n)[3:-3, 3:-3] for n in ('pavimento_1', 'pavimento_2')]
-    out[pav] = tc.trama(fonti, W, H, rng, dove=pav)[pav]
-    tc.ombra_piede(out, libero, tc.roccia_grande(op))
-    out[op] = muro[op, :3]
-    tc.sfumatura(out, op, ~pav & ~op)
-    # le cose in piedi: i cristalli (coi colori del foglio) e i segnaposto in piedi
+    M, pav, muri, facce = gallerie(S, rng)
+    buche = decali(M, S, rng)
+    libero = pav & ~buche
+    op = muri
     cose, pezzi, ostacoli, luci = [], [], [], []
     for i, (n, colori, x, y) in enumerate(S.get('cristalli', [])):
         a, piede = cv.ricolora(n, COLORI_CRISTALLO[colori], True)
@@ -295,21 +464,32 @@ def stanza(nome, S, prove=None):
         cose.append(('cristallo', f, x, y, piede, (6, 4), True))
         pezzi.append([f, x, y, int(piede[0]), int(piede[1])])
         ostacoli.append((x - 10, y - 6, x + 10, y + 3))
-    vicino = np.zeros((H, W), bool)
-    for (n, f, x, y, piede, imp, fa) in cose:
-        vicino[max(0, y - 40):y + 12, max(0, x - 30):x + 30] = True
-    in_piedi = []
-    for num, x, y in S.get('segnaposto', []):
-        corto, descr, w, h, dove = cs.SEGNAPOSTO[num]
-        if dove == 'in_piedi':
-            vicino[max(0, y - 30):y + 12, max(0, x - w // 2 - 10):x + w // 2 + 10] = True
-            in_piedi.append((num, x, y))
-        elif dove == 'terra':
-            vicino[max(0, y - 8):y + h + 8, max(0, x - 8):x + w + 8] = True
-    sassi = tc.spargi(out, libero, rng, {'sasso': 4, 'sassolino': 90}, evita=vicino)
-    sassi |= tc.spargi_piedi(out, libero & ~sassi, rng, piedi, evita=vicino)
-    cv.ombra_cose(out, libero, cose)
-    M = ossidiana(out, pav)
+    # le cose del foglio 74 (e le travi del 73), in piedi coi loro piedi; quelle che fanno luce, con la luce
+    for item in S.get('oggetti', []):
+        n, x, y = item[:3]
+        luce_col = item[3] if len(item) > 3 else None
+        t = pz(n)
+        h, w = t.shape[:2]
+        f = GJ + n + '.png'
+        pezzi.append([f, x, y, w // 2, h - 1])
+        if n not in ('lanterna_muro',):
+            ostacoli.append((x - int(w * 0.4), y - min(14, max(6, h // 4)), x + int(w * 0.4), y + 3))
+        if n in LUCI_COSE:
+            r, col, alto = LUCI_COSE[n]
+            luci.append({'x': x, 'y': y - alto, 'r': r, 'colore': luce_col or col,
+                         'fase': round((len(luci) * 0.381) % 1, 3), 'pezzo': f})
+    # le schegge d'ossidiana sparse per terra, poche
+    sch = pz('schegge')
+    lab, nn = ndimage.label(sch[..., 3] > 0, structure=np.ones((3, 3)))
+    pezzetti = [sch[sl] * (lab[sl] == k + 1)[..., None] for k, sl in enumerate(ndimage.find_objects(lab))]
+    pezzetti = [p for p in pezzetti if (p[..., 3] > 0).sum() >= 4]
+    ys, xs = np.nonzero(cv.lontano(libero))
+    for _ in range(S.get('schegge', 7) if len(ys) else 0):
+        i = int(rng.integers(len(ys)))
+        t = pezzetti[int(rng.integers(len(pezzetti)))]
+        incolla(M, t, int(xs[i]), int(ys[i]), libero)
+    cv.ombra_cose(M.astype(float), libero, cose)
+    sassi = np.zeros((H, W), bool)
     # i segnaposto: in piedi sono pezzi, sul muro e per terra nella mappa
     os.makedirs(os.path.join(ART, REL, 'segnaposto'), exist_ok=True)
     elenco = []
@@ -340,9 +520,9 @@ def stanza(nome, S, prove=None):
         luci.append(L)
     # dove si cammina: il pavimento scoperto lontano dalle pareti, non sui sassi, non ai piedi delle cose; sul ponte
     ok = cv.lontano(libero) & ~sassi
-    if S.get('ponte'):
+    if S.get('ponte'):                       # sul ponte: sulle assi, fra le corde
         x0, y0, x1, y1 = S['pianta'][S['ponte']]
-        ok[y0 + 10:y1 - 8, x0:x1] = libero[y0 + 10:y1 - 8, x0:x1]
+        ok[y0 + 16:y1 - 10, x0 - 20:x1 + 20] = True
     for x0, y0, x1, y1 in ostacoli:
         ok[max(0, y0):y1, max(0, x0):x1] = False
     for num, x, y in S.get('segnaposto', []):
