@@ -473,7 +473,8 @@ def zona(nome):
     # i pezzi della zona a fotogrammi che si muovono sempre (non solo con l'acqua): il goblin che mangia, la preda
     for k, v in pianta.get('animati', {}).items():
         assert k in immagini, k
-        z['animati'][k] = {'img': uri(os.path.join(LIV, v['file'])), 'n': v['n'], 'ms': v['ms'], 'sempre': True}
+        z['animati'][k] = {'img': uri(os.path.join(LIV, v['file'])), 'n': v['n'], 'ms': v['ms'], 'sempre': True,
+                           'sfasa': bool(v.get('sfasa'))}
     return z, immagini
 
 

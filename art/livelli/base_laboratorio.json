@@ -35,5 +35,13 @@
     640
    ]
   }
- ]
+ ],
+ "animati": {
+  "pezzi/base/capsula_crio.png": {
+   "file": "pezzi/base/capsula_crio_bolle.png",
+   "n": 32,
+   "ms": 90,
+   "sfasa": true
+  }
+ }
 }

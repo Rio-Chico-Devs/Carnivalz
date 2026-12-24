@@ -25,6 +25,7 @@ from scipy import ndimage
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import casa_stanze as cs          # noqa: E402
+import bolle                       # noqa: E402
 
 ART = cs.ART
 NOTA = 'Scritto da strumenti/livelli/base_stanze.py: non toccare a mano.'
@@ -356,6 +357,8 @@ def stanza(nome, S, K, M_, prove=None):
             'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'partenza': list(S['partenza']),
             'verso': list(S['verso']), 'grotta': True, 'specchio': nome + '_specchio.png',
             'stanze': [{'nome': S['titolo'], 'rett': [0, 0, W, H]}]}
+    if any(q[0] == bolle.TUBO for q in pezzi):    # i tubi criogenici con le bollicine che salgono (bolle.py)
+        meta['animati'] = {bolle.TUBO: {'file': bolle.STRISCIA, 'n': bolle.N, 'ms': bolle.MS, 'sfasa': True}}
     with open(os.path.join(ART, nome + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
     if prove:

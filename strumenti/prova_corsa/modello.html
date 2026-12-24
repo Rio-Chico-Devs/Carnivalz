@@ -477,7 +477,7 @@ kbd {
       }
       for (const k of Object.keys(z.animati || {})) {
         const a = z.animati[k];
-        im.animati[k] = { img: await immagine(a.img), n: a.n, ms: a.ms, sempre: !!a.sempre };
+        im.animati[k] = { img: await immagine(a.img), n: a.n, ms: a.ms, sempre: !!a.sempre, sfasa: !!a.sfasa };
       }
       if (z.pozza) im.pozza = Object.assign({}, z.pozza, { img: await immagine(z.pozza.img) });
       if (z.tele) q.tele = Object.assign({}, z.tele, { atl: teleAtl });   // la sala teletrasporto (un atlante)
@@ -1959,9 +1959,12 @@ kbd {
     ACQ.pre.sh = -1;
     mostra(x0, y0, x1, y1);
   }
-  function fotogramma(a) {
-    // i pezzi dell'acqua vanno col tempo dell'acqua; quelli che si muovono sempre (il fuoco, il goblin) con l'orologio
-    return Math.floor((a.sempre ? OROLOGIO : ACQ.t) * 1000 / a.ms) % a.n;
+  function fotogramma(a, x) {
+    // i pezzi dell'acqua vanno col tempo dell'acqua; quelli che si muovono sempre (il fuoco, il goblin) con l'orologio.
+    // 'sfasa' (le bollicine dei tubi criogenici, bolle.py): ogni copia parte da un fotogramma suo, preso dalla sua x
+    const f = Math.floor((a.sempre ? OROLOGIO : ACQ.t) * 1000 / a.ms);
+    const s = a.sfasa && x != null ? (Math.imul(Math.round(x) | 0, 2654435761) >>> 0) % a.n : 0;
+    return (f + s) % a.n;
   }
 
   // ---------------------------------------------------------------- l'acqua sulla scheda grafica
@@ -3223,7 +3226,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const im = IM.pezzi[p[0]], an = IM.animati[p[0]];   // Yhvina in attesa: il fotogramma di adesso
       const w = im.width, h = im.height;
       chi.push([p[2], p[1], an && an.sempre
-        ? (q, x, y) => q.drawImage(an.img, fotogramma(an) * w, 0, w, h, x - p[3], y - p[4], w, h)
+        ? (q, x, y) => q.drawImage(an.img, fotogramma(an, p[1]) * w, 0, w, h, x - p[3], y - p[4], w, h)
         : (q, x, y) => q.drawImage(im, x - p[3], y - p[4]), 0]);
     }
     for (const w of CAMM) {
@@ -3549,7 +3552,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         lista.push([p[2], 0, i, () => g.drawImage(porta.atl, k * w, porta.ya, w, h, x0 - cx, y0 - cy, w, h)]);
       } else if (an) {
         const w = im.width, h = im.height;
-        lista.push([p[2], 0, i, () => g.drawImage(an.img, fotogramma(an) * w, 0, w, h, x0 - cx, y0 - cy, w, h)]);
+        lista.push([p[2], 0, i, () => g.drawImage(an.img, fotogramma(an, p[1]) * w, 0, w, h, x0 - cx, y0 - cy, w, h)]);
       } else {
         lista.push([p[2], 0, i, () => g.drawImage(im, x0 - cx, y0 - cy)]);
       }

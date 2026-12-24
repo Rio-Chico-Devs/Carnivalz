@@ -35,5 +35,13 @@
   756
  ],
  "grotta": true,
- "specchio": "base_degenza_specchio.png"
+ "specchio": "base_degenza_specchio.png",
+ "animati": {
+  "pezzi/base/capsula_crio.png": {
+   "file": "pezzi/base/capsula_crio_bolle.png",
+   "n": 32,
+   "ms": 90,
+   "sfasa": true
+  }
+ }
 }
