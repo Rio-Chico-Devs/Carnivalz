@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v199).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v200).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -395,6 +395,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `yhvina_lato`); her old floating idle (`yhvina_attesa_fotogrammi`, "la vecchia") is now a pose (the levitation, after
   `sosta`, in `POSE_YHVINA`), and standing with her back to us she levitates from behind (`POSE_YHVINA_SU`, the PG's
   `pose_su`, `posePG()` in `modello.html`). Her infirmary patrol idles with `yhvina_ferma_davanti` at its ends.
+  v200 (Bru's GIFs 89 and 90 at 3x, not in the repo: "ho corretto le animazioni di yhvina che sbadiglia e che legge"):
+  `animazione_gif.py` over `yhvina_attesa_2` (the reading, 133 frames: 17 of the new idle from its frame 17, the stool
+  and the book up to frame 63, the pages) and `yhvina_attesa_3` (the yawn, 85 frames from the new idle's frame 1 to
+  32); both on the new idle's ground, foot 24,78 (`POSE_YHVINA`); the reading still ends seated, so it stands up by
+  playing frames 62 to 17 backwards (`_SEDUTA_DA`, `_INIZIO_LETTURA`).
 - Deleting from the editor (v198, Bru: "metti la possibilita' di scegliere di eliminare elementi da pixel editor, cosi li
   togliamo dal gioco"): the "Elimina dal gioco" button (not for Lei and the scenes) asks to confirm and saves
   `eliminati/<id>` {ogg, titolo, eliminato}; the object leaves the catalogue and shows at its bottom, where a click puts
@@ -918,7 +923,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   flows; v196 slower and dimmer, the pools at the drips' feet react softly; v197 Bru's Yhvina strips taken for walks
   (wrong); v198 they are her idles in the four directions, the old floating idle a levitation pose (front and back),
   and the editor's "Elimina dal gioco"; v199 five new big-house pieces (rocking chair, chaise longue, lamp tables, dead
-  plants, globe) in the rooms, placeholders 14, 15 and 19 gone. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  plants, globe) in the rooms, placeholders 14, 15 and 19 gone; v200 Bru's corrected yawn and reading for Yhvina. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

@@ -263,16 +263,19 @@ def _posa(file, fw, fh, px, py, seq):
 _YA2, _YA3, _VGA = _anim('yhvina_attesa_2'), _anim('yhvina_attesa_3'), _anim('veronica_guardia_alta')
 # le pose di quando resta ferma un po', una a caso a ogni sosta (mai la stessa due volte di fila). Bru: "ecco le altre
 # animazioni da implementare per i personaggi quando restano troppo tempo fermi" (le loro GIF 62, 63, 64 a 3x e 4x):
-# Yhvina sbadiglia (72 fotogrammi, comincia e finisce come la sua attesa); Yhvina legge (fluttua, compare lo sgabello,
-# si siede, compare il libro e gira le pagine coi tempi di Bru; il disegno finisce seduta: si rialza rifacendo
-# l'inizio al contrario); Veronica in guardia alta (i guantoni davanti al viso, due colpi), due giri
-_INIZIO_LETTURA = 65                       # i fotogrammi prima delle pagine: lo sgabello e il libro che compaiono
+# Yhvina sbadiglia; Yhvina legge (compare lo sgabello, si siede, compare il libro e gira le pagine coi tempi di Bru;
+# il disegno finisce seduta: si rialza rifacendo al contrario lo sgabello e il libro); Veronica in guardia alta (i
+# guantoni davanti al viso, due colpi), due giri. v200 (Bru: "ho corretto le animazioni di yhvina che sbadiglia e che
+# legge", le loro GIF 89 e 90 a 3x): partono dalla sua nuova idle di fronte (yhvina_ferma_davanti, il piede 24,78):
+# lo sbadiglio (85 fotogrammi) dal suo fotogramma 1 al 32, la lettura (133) dal 17, poi la idle per 17 fotogrammi,
+# lo sgabello e il libro fino al 63, le pagine
+_SEDUTA_DA, _INIZIO_LETTURA = 17, 63       # dove finisce la idle e dove cominciano le pagine
 POSE_YHVINA = [
     _posa('pezzi/personaggi/yhvina_posa_aura.png', 44, 86, 21, 82, [[k, 80] for k in range(16)] * 2),
-    _posa('pezzi/personaggi/yhvina_attesa_3.png', 48, 91, 24, 80, [[k, _YA3['tempi'][k]] for k in range(_YA3['n'])]),
-    _posa('pezzi/personaggi/yhvina_attesa_2.png', 48, 91, 24, 80,
+    _posa('pezzi/personaggi/yhvina_attesa_3.png', 48, 91, 24, 78, [[k, _YA3['tempi'][k]] for k in range(_YA3['n'])]),
+    _posa('pezzi/personaggi/yhvina_attesa_2.png', 48, 91, 24, 78,
           [[k, _YA2['tempi'][k]] for k in range(_YA2['n'])]
-          + [[k, _YA2['tempi'][k]] for k in range(_INIZIO_LETTURA - 1, -1, -1)]),
+          + [[k, _YA2['tempi'][k]] for k in range(_INIZIO_LETTURA - 1, _SEDUTA_DA - 1, -1)]),
     # la levitazione (la sua vecchia attesa che fluttua, 24 fotogrammi 50 ms): dal v198 una posa di quando resta ferma
     # un po' (Bru: "te ne ho data una nuova ma continua a esserci la vecchia": ferma ora ha le loro idle)
     _posa('pezzi/personaggi/yhvina_attesa_fotogrammi.png', 48, 91, 24, 80, [[k, 50] for k in range(24)] * 3),
