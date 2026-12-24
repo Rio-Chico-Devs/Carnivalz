@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v200).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v201).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -400,6 +400,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and the book up to frame 63, the pages) and `yhvina_attesa_3` (the yawn, 85 frames from the new idle's frame 1 to
   32); both on the new idle's ground, foot 24,78 (`POSE_YHVINA`); the reading still ends seated, so it stands up by
   playing frames 62 to 17 backwards (`_SEDUTA_DA`, `_INIZIO_LETTURA`).
+  v201 (Bru's strips 91-94, with GIFs 95 and 96 as previews, not in the repo: "ecco corrette anche per yhvina idle a
+  destra e sinistra e in movimento a destra e sinistra"): `strisce_yhvina.py --lati IDLE_SX IDLE_DX CAMMINO_SX
+  CAMMINO_DX` keeps them as they are: `yhvina_ferma_sinistra`/`_destra` (32 frames, 90 ms, feet 26,78 and 21,78) and
+  `yhvina_cammina_sinistra`/`_destra` (12 frames 48x91, 70 ms; she bobs whole, feet too). Each way is its own drawing,
+  never mirrored: the playable Yhvina and the infirmary patrol (`lato_sx`, `pxs`) walk with them, feet as the idle of
+  the same way, so her head stays put between standing and walking. The old side walk `yhvina_lato` is unused. In the
+  GIF previews the right-facing figure is on the left. Test hook `provaErba.figura(w)`: a walker's strip, frame x and
+  mirroring.
 - Deleting from the editor (v198, Bru: "metti la possibilita' di scegliere di eliminare elementi da pixel editor, cosi li
   togliamo dal gioco"): the "Elimina dal gioco" button (not for Lei and the scenes) asks to confirm and saves
   `eliminati/<id>` {ogg, titolo, eliminato}; the object leaves the catalogue and shows at its bottom, where a click puts
@@ -923,7 +931,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   flows; v196 slower and dimmer, the pools at the drips' feet react softly; v197 Bru's Yhvina strips taken for walks
   (wrong); v198 they are her idles in the four directions, the old floating idle a levitation pose (front and back),
   and the editor's "Elimina dal gioco"; v199 five new big-house pieces (rocking chair, chaise longue, lamp tables, dead
-  plants, globe) in the rooms, placeholders 14, 15 and 19 gone; v200 Bru's corrected yawn and reading for Yhvina. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  plants, globe) in the rooms, placeholders 14, 15 and 19 gone; v200 Bru's corrected yawn and reading for Yhvina; v201 their corrected side
+  idles and side walks for Yhvina. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

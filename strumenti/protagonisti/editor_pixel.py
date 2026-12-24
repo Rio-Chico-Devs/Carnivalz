@@ -85,7 +85,8 @@ GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
         'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
         'yhvina_giu_ferma': 'Yhvina ferma di fronte (la vecchia, non usata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (la vecchia, non usata)',
-        'yhvina_attesa_fotogrammi': 'Yhvina fluttua di fronte (la levitazione)', 'yhvina_lato': 'Yhvina cammina di lato (verso destra)',
+        'yhvina_attesa_fotogrammi': 'Yhvina fluttua di fronte (la levitazione)', 'yhvina_lato': 'Yhvina cammina di lato (la vecchia, non usata)',
+        'yhvina_cammina_destra': 'Yhvina cammina verso destra', 'yhvina_cammina_sinistra': 'Yhvina cammina verso sinistra',
         'yhvina_ferma_davanti': 'Yhvina ferma di fronte (idle)', 'yhvina_ferma_dietro': 'Yhvina ferma di spalle (idle)',
         'yhvina_ferma_destra': 'Yhvina ferma verso destra (idle)', 'yhvina_ferma_sinistra': 'Yhvina ferma verso sinistra (idle)',
         'yhvina_levita_dietro': 'Yhvina fluttua di spalle (la levitazione)', 'yhvina_posa': 'Yhvina in posa (quando resta ferma; l\'aura la aggiunge il gioco)',
@@ -234,8 +235,12 @@ def catalogo():
                                                                               "quando resta ferma un po'"),
                              'pezzi/personaggi/yhvina_posa.png': (34, 80, "l'infermeria: la posa quando resta ferma "
                                                                   "un po' (ai capi del giro, dopo l'attesa)"),
-                             'pezzi/personaggi/yhvina_lato.png': (49, 70, "l'infermeria e Yhvina giocata: cammina "
-                                                                  "di lato (verso sinistra specchiata)"),
+                             'pezzi/personaggi/yhvina_lato.png': (49, 70, "la vecchia camminata di lato (non piu' "
+                                                                  "usata)"),
+                             'pezzi/personaggi/yhvina_cammina_destra.png': (48, 70, "l'infermeria e Yhvina giocata: "
+                                                                            "cammina verso destra"),
+                             'pezzi/personaggi/yhvina_cammina_sinistra.png': (48, 70, "l'infermeria e Yhvina giocata: "
+                                                                              "cammina verso sinistra"),
                              'pezzi/personaggi/yhvina_ferma_davanti.png': (48, 90, "Yhvina ferma di fronte (anche "
                                                                            "ai capi del giro nell'infermeria)"),
                              'pezzi/personaggi/yhvina_ferma_dietro.png': (48, 90, "Yhvina giocata: ferma di spalle"),

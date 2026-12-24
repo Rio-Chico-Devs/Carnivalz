@@ -283,8 +283,9 @@ POSE_YHVINA = [
 # ferma di spalle da un po': la levitazione di spalle (Bru, la striscia 78, 24 fotogrammi)
 POSE_YHVINA_SU = [_posa('pezzi/personaggi/yhvina_levita_dietro.png', 48, 91, 24, 80, [[k, 50] for k in range(24)] * 3)]
 PATTUGLIA_YHVINA = {'tipo': 'lato', 'chi': 'yhvina', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
-                    'lato': 'pezzi/personaggi/yhvina_lato.png', 'n': 12, 'ms': 70, 'fw': 49, 'fh': 79, 'px': 17,
-                    'py': 77, 'attesa': 'pezzi/personaggi/yhvina_ferma_davanti.png', 'an': 32, 'ams': 90,
+                    'lato': 'pezzi/personaggi/yhvina_cammina_destra.png', 'n': 12, 'ms': 70, 'fw': 48, 'fh': 91,
+                    'px': 21, 'py': 78, 'lato_sx': 'pezzi/personaggi/yhvina_cammina_sinistra.png', 'pxs': 26,
+                    'attesa': 'pezzi/personaggi/yhvina_ferma_davanti.png', 'an': 32, 'ams': 90,
                     'afw': 48, 'afh': 91, 'apx': 24, 'apy': 78,
                     # la posa quando resta ferma un po' (Bru: "implementiamo la posa di yhvina quando rimane ferma per
                     # un po come abbiamo fatto per la protagonista", il loro GIF 46, yhvina_lato.py --posa): a ogni capo
@@ -341,8 +342,11 @@ PG = {
                'pose_su': POSE_YHVINA_SU,
                'corsa': {'giu': _pg('yhvina_giu.png', 12, 90, 40, 74, 20, 72),
                          'su': _pg('yhvina_su.png', 12, 90, 40, 74, 20, 72),
-                         'destra': _pg('yhvina_lato.png', 12, 70, 49, 79, 17, 77),
-                         'sinistra': _pg('yhvina_lato.png', 12, 70, 49, 79, 17, 77, specchio=True)},
+                         # di lato le camminate corrette da Bru (strisce 91 e 92, 12 fotogrammi a 70 ms come la GIF
+                         # 96), una per verso, col piede della idle dello stesso verso: la testa resta dov'e' fra
+                         # ferma e camminata (Yhvina fluttua: nel passo sale e scende tutta, piedi compresi)
+                         'destra': _pg('yhvina_cammina_destra.png', 12, 70, 48, 91, 21, 78),
+                         'sinistra': _pg('yhvina_cammina_sinistra.png', 12, 70, 48, 91, 26, 78)},
                # ferma: le sue idle di Bru (strisce 77, 76, 80 e la GIF 82, 32 fotogrammi 48x91 a 90 ms; strisce_yhvina.py
                # e animazione_gif.py), una per verso: si muovono tutte
                'ferma': {'giu': _pg('yhvina_ferma_davanti.png', 32, 90, 48, 91, 24, 78),
@@ -465,7 +469,7 @@ def zona(nome):
         'vapore': vapore_di(nome),
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
-                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}
+                                                               | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'lato_sx', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}
                                                                | {p['file'] for c in CAMMINATORI.get(nome, []) for p in c.get('pose', [])})}
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
