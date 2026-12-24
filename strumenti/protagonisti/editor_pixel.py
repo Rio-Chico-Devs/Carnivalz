@@ -231,8 +231,8 @@ def catalogo():
     # 40x74, le pose ferme della camminata e la posa ferma da cui sono fatti
     # Yhvina che va e viene nell'infermeria (PATTUGLIA_YHVINA in costruisci.py): l'attesa (24 fotogrammi 48x91) e la
     # camminata di lato (12 fotogrammi 43x69, il disegno rivolto a destra: verso sinistra la pagina la specchia)
-    for f, (fw, ms, uso) in {'pezzi/personaggi/yhvina_attesa_fotogrammi.png': (48, 50, "la levitazione: una posa di "
-                                                                              "quando resta ferma un po'"),
+    for f, (fw, ms, uso) in {'pezzi/personaggi/yhvina_attesa_fotogrammi.png': (48, 50, "la vecchia levitazione di "
+                                                                              "fronte (non piu' usata)"),
                              'pezzi/personaggi/yhvina_posa.png': (34, 80, "l'infermeria: la posa quando resta ferma "
                                                                   "un po' (ai capi del giro, dopo l'attesa)"),
                              'pezzi/personaggi/yhvina_lato.png': (49, 70, "la vecchia camminata di lato (non piu' "
@@ -241,9 +241,11 @@ def catalogo():
                                                                             "cammina verso destra"),
                              'pezzi/personaggi/yhvina_cammina_sinistra.png': (48, 70, "l'infermeria e Yhvina giocata: "
                                                                               "cammina verso sinistra"),
-                             'pezzi/personaggi/yhvina_ferma_davanti.png': (48, 90, "Yhvina ferma di fronte (anche "
-                                                                           "ai capi del giro nell'infermeria)"),
-                             'pezzi/personaggi/yhvina_ferma_dietro.png': (48, 90, "Yhvina giocata: ferma di spalle"),
+                             'pezzi/personaggi/yhvina_ferma_davanti.png': (48, 90, "Yhvina ferma di fronte e "
+                                                                           "quando va in giu' (anche ai capi del giro "
+                                                                           "nell'infermeria)"),
+                             'pezzi/personaggi/yhvina_ferma_dietro.png': (48, 90, "Yhvina giocata: ferma di spalle e "
+                                                                          "quando va in su"),
                              'pezzi/personaggi/yhvina_ferma_destra.png': (48, 90, "Yhvina giocata: ferma verso destra"),
                              'pezzi/personaggi/yhvina_ferma_sinistra.png': (48, 90, "Yhvina giocata: ferma verso "
                                                                             "sinistra"),
@@ -273,7 +275,7 @@ def catalogo():
         w = Image.open(os.path.join(LIV, f)).size[0]
         if f.endswith('yhvina_attesa.png'):
             fermi.add(f)
-            usi[f] = ["il primo fotogramma dell'attesa (la pagina ne usa solo la misura)"]
+            usi[f] = ["il primo fotogramma della vecchia levitazione di fronte (non usato)"]
             continue
         if w > 40:
             animati[f] = {'file': f, 'n': w // 40, 'ms': 90}

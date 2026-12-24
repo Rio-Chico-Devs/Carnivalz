@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v201).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v202).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -391,10 +391,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   48x91, her colours): `pezzi/personaggi/yhvina_ferma_davanti.png`, `_ferma_dietro`, `_ferma_destra` (32 frames, feet
   24,78 and 21,78), `yhvina_levita_dietro.png` (24 frames, she floats, ground row 80); the left idle
   `yhvina_ferma_sinistra` (32 frames, feet 26,78) by `animazione_gif.py GIF82 yhvina_ferma_sinistra`. The playable
-  Yhvina (`PG`) stands with them in every direction (they move); she walks with the old strips (`yhvina_giu/su`,
-  `yhvina_lato`); her old floating idle (`yhvina_attesa_fotogrammi`, "la vecchia") is now a pose (the levitation, after
-  `sosta`, in `POSE_YHVINA`), and standing with her back to us she levitates from behind (`POSE_YHVINA_SU`, the PG's
-  `pose_su`, `posePG()` in `modello.html`). Her infirmary patrol idles with `yhvina_ferma_davanti` at its ends.
+  Yhvina (`PG`) stands with them in every direction (they move); standing with her back to us a while she levitates
+  from behind (`POSE_YHVINA_SU`, the PG's `pose_su`, `posePG()` in `modello.html`). Her infirmary patrol idles with
+  `yhvina_ferma_davanti` at its ends. v202: Bru deleted in the editor her old floating idle `yhvina_attesa_fotogrammi`
+  (it was the front levitation pose), the old walks `yhvina_giu`/`yhvina_su` and their standing frames: she now moves
+  up and down with her front and back idles (she floats as she goes); `yhvina_attesa.png` (its old frame 1) is unused.
+  `yhvina_cammino.py` would write the deleted walks again: don't rerun it.
   v200 (Bru's GIFs 89 and 90 at 3x, not in the repo: "ho corretto le animazioni di yhvina che sbadiglia e che legge"):
   `animazione_gif.py` over `yhvina_attesa_2` (the reading, 133 frames: 17 of the new idle from its frame 17, the stool
   and the book up to frame 63, the pages) and `yhvina_attesa_3` (the yawn, 85 frames from the new idle's frame 1 to
@@ -414,8 +416,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   it back. `editor_pixel.py --importa` (also on that collection's export) deletes the file (and its `_specchio` copy and
   json), the zone pieces and animati using it, records it in `strumenti/protagonisti/eliminati.json` and re-applies
   that list at every import; a file still named in costruisci.py or modello.html is left and reported: take it out of
-  the code by hand. `PROVA=1` only prints what it would do. The unused old-walk table `CAMMINATA_YHVINA` is gone, so
-  the old standing frames can be deleted.
+  the code by hand. `PROVA=1` only prints what it would do. Import only the docs saved since the last import (check
+  `updatedAt`; v202 passed `eliminati` alone): re-importing old edits can undo later work of the generators.
 - Yhvina idle (v152, Bru's sprite 37-39: "ecco lo sprite esatto e perfetto per la idle pose di yhvina implementalo cosi'
   lo posso editare, lascia stare la camminata nella stanza infermeria, metteremo lei idle pose per testarla"): their
   strip as is, the game asset: `pezzi/personaggi/yhvina_attesa_fotogrammi.png` (24 frames 48x91, 50 ms, 27 colours; she
@@ -932,7 +934,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (wrong); v198 they are her idles in the four directions, the old floating idle a levitation pose (front and back),
   and the editor's "Elimina dal gioco"; v199 five new big-house pieces (rocking chair, chaise longue, lamp tables, dead
   plants, globe) in the rooms, placeholders 14, 15 and 19 gone; v200 Bru's corrected yawn and reading for Yhvina; v201 their corrected side
-  idles and side walks for Yhvina. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  idles and side walks for Yhvina; v202 their editor deletions (five old Yhvina strips). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

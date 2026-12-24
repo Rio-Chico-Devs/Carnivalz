@@ -32,7 +32,9 @@ LATI = [('yhvina_ferma_sinistra', 32), ('yhvina_ferma_destra', 32), ('yhvina_cam
 
 
 def main(percorsi, strisce=STRISCE):
-    attesa = np.asarray(Image.open(os.path.join(DEST, 'yhvina_attesa_fotogrammi.png')).convert('RGBA'))
+    # i colori di confronto: la sua idle di fronte, se c'e' gia'
+    rif = os.path.join(DEST, 'yhvina_ferma_davanti.png')
+    attesa = np.asarray(Image.open(rif).convert('RGBA')) if os.path.exists(rif) else np.zeros((1, 1, 4), np.uint8)
     tav = set(map(tuple, attesa[attesa[..., 3] > 0][:, :3].tolist()))
     for (nome, n), p in zip(strisce, percorsi):
         a = np.asarray(Image.open(p).convert('RGBA')).copy()

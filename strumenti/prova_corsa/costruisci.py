@@ -276,9 +276,7 @@ POSE_YHVINA = [
     _posa('pezzi/personaggi/yhvina_attesa_2.png', 48, 91, 24, 78,
           [[k, _YA2['tempi'][k]] for k in range(_YA2['n'])]
           + [[k, _YA2['tempi'][k]] for k in range(_INIZIO_LETTURA - 1, _SEDUTA_DA - 1, -1)]),
-    # la levitazione (la sua vecchia attesa che fluttua, 24 fotogrammi 50 ms): dal v198 una posa di quando resta ferma
-    # un po' (Bru: "te ne ho data una nuova ma continua a esserci la vecchia": ferma ora ha le loro idle)
-    _posa('pezzi/personaggi/yhvina_attesa_fotogrammi.png', 48, 91, 24, 80, [[k, 50] for k in range(24)] * 3),
+    # la levitazione di fronte (la sua vecchia attesa) non c'e' piu': Bru l'ha eliminata dall'editor (v202)
 ]
 # ferma di spalle da un po': la levitazione di spalle (Bru, la striscia 78, 24 fotogrammi)
 POSE_YHVINA_SU = [_posa('pezzi/personaggi/yhvina_levita_dietro.png', 48, 91, 24, 80, [[k, 50] for k in range(24)] * 3)]
@@ -340,8 +338,10 @@ PG = {
                            'sinistra': _pg('veronica_sinistra.png', 1, 0, 48, 80, 25, 78)}},
     'yhvina': {'nome': 'Yhvina', 'vel': 1.0, 'sosta': 4.0, 'pose': POSE_YHVINA,
                'pose_su': POSE_YHVINA_SU,
-               'corsa': {'giu': _pg('yhvina_giu.png', 12, 90, 40, 74, 20, 72),
-                         'su': _pg('yhvina_su.png', 12, 90, 40, 74, 20, 72),
+               # in giu' e in su le sue idle di fronte e di spalle (fluttua mentre va): Bru ha eliminato dall'editor
+               # le vecchie camminate in giu' e in su (v202)
+               'corsa': {'giu': _pg('yhvina_ferma_davanti.png', 32, 90, 48, 91, 24, 78),
+                         'su': _pg('yhvina_ferma_dietro.png', 32, 90, 48, 91, 24, 78),
                          # di lato le camminate corrette da Bru (strisce 91 e 92, 12 fotogrammi a 70 ms come la GIF
                          # 96), una per verso, col piede della idle dello stesso verso: la testa resta dov'e' fra
                          # ferma e camminata (Yhvina fluttua: nel passo sale e scende tutta, piedi compresi)

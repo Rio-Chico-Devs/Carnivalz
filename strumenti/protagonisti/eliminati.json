@@ -1,0 +1,45 @@
+{
+ "_nota": "Scritto da strumenti/protagonisti/editor_pixel.py --importa: gli oggetti che Bru ha eliminato nell'editor (eliminati/<id>), tolti dal gioco.",
+ "eliminati": [
+  {
+   "ogg": "personaggi-yhvina_attesa_fotogrammi",
+   "titolo": "Yhvina fluttua di fronte (la levitazione)",
+   "file": [
+    "pezzi/personaggi/yhvina_attesa_fotogrammi.png"
+   ],
+   "quando": "2026-12-24"
+  },
+  {
+   "ogg": "personaggi-yhvina_giu",
+   "titolo": "Yhvina cammina in giu' (di fronte)",
+   "file": [
+    "pezzi/personaggi/yhvina_giu.png"
+   ],
+   "quando": "2026-12-24"
+  },
+  {
+   "ogg": "personaggi-yhvina_giu_ferma",
+   "titolo": "Yhvina ferma di fronte (la vecchia, non usata)",
+   "file": [
+    "pezzi/personaggi/yhvina_giu_ferma.png"
+   ],
+   "quando": "2026-12-24"
+  },
+  {
+   "ogg": "personaggi-yhvina_su",
+   "titolo": "Yhvina cammina in su (di spalle)",
+   "file": [
+    "pezzi/personaggi/yhvina_su.png"
+   ],
+   "quando": "2026-12-24"
+  },
+  {
+   "ogg": "personaggi-yhvina_su_ferma",
+   "titolo": "Yhvina ferma di spalle (la vecchia, non usata)",
+   "file": [
+    "pezzi/personaggi/yhvina_su_ferma.png"
+   ],
+   "quando": "2026-12-24"
+  }
+ ]
+}
