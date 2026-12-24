@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v189).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v190).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -601,8 +601,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   pavimento la base non puo avere elementi difettosi se non in una particolare zona che faremo dopo" and "Anche
   l'effetto pavimento volevo": no flickering lights, no faults in the base (a special zone will have them later).
   The cold mist: `/usr/bin/python3 -I strumenti/livelli/base_effetti.py` (2 s) writes `<zona>_vapore.png` for the zones
-  with cryo tubes (the floor in front of the tube row, blurred, times the blurred walk mask: scene-shaped, no oval) and
-  `base_effetti.json` (the soft veils `VAPORE`, cold white, slow wind); costruisci.py `vapore_di`, `vapore()` in
+  with cryo tubes and `base_effetti.json` (the soft veils `VAPORE`). Since v190 (Bru: "Migliora la nebbia fredda") the
+  mask is a fan from each tube's foot (`VENTAGLIO`: it rises 26 px round the foot, widens toward the viewer by 1 px a
+  row from 50 px and fades over 72 rows; the fans joined as 1 - prod(1 - f), kept on the floor, ^0.7), the veils
+  denser (alpha up to 0.4, cold white), sliding away from the tubes (wind down-right and down-left) and breathing
+  (`respiro`: x0.78-1 every 6.5 s); costruisci.py `vapore_di`, `vapore()` in
   `modello.html` over everything (Lei too). Rerun it after base_stanze.py and degenza.py. The floor sheen: `LUCIDO` /
   `lucido()` in `modello.html`, on every zone with a floor mirror (`_specchio`): soft diagonal bands (cos^2 along x+y,
   a tile that repeats every 420 px, alpha up to 0.11, screen) clipped to the mirror mask, moving at 0.3 of the camera
@@ -813,7 +816,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (8 composed rooms, 29 numbered placeholders, the list sent to Bru: they will procure the elements); v187 the rest of
   the base (6 rooms behind the closed steel doors and at the left wing's far end, placeholders 30-47); v188 bubbles
   rising in the cryo tubes, each tube on its own phase; v189 cold mist at the cryo tubes' feet and a soft sheen gliding
-  on the base's black floors. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  on the base's black floors; v190 the cold mist pouring from each tube's foot, denser, flowing away and breathing. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

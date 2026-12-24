@@ -3499,7 +3499,12 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     q.globalCompositeOperation = "destination-in";
     q.drawImage(IM.vapore, LX0 - cx, LY0 - cy);
     q.globalCompositeOperation = "source-over";
+    // respira piano: a ondate, come se i tubi la buttassero fuori (respiro: [minimo, massimo, periodo in s])
+    const [r0, r1, rp] = V.respiro || [1, 1, 1];
+    g.save();
+    g.globalAlpha = r0 + (r1 - r0) * (0.5 + 0.5 * Math.sin(OROLOGIO * 6.2832 / rp));
     g.drawImage(VAPORE_C.c, 0, 0);
+    g.restore();
   }
 
   const NOTTE_C = { c: null, g: null, n: null, ng: null, veli: null };
