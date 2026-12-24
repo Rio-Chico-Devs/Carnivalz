@@ -28,9 +28,9 @@
  "grotta": true,
  "buio": {
   "ambiente": [
-   80,
-   84,
-   116
+   100,
+   104,
+   134
   ],
   "schiaccia": 0.75,
   "tinta": 0.5,
@@ -114,7 +114,7 @@
   "morbida": true,
   "luci": [
    {
-    "x": 362,
+    "x": 382,
     "y": 272,
     "r": 170,
     "colore": [
@@ -126,7 +126,7 @@
     "pezzo": "pezzi/jondoh/lanterna_muro.png"
    },
    {
-    "x": 700,
+    "x": 680,
     "y": 272,
     "r": 170,
     "colore": [

@@ -62,7 +62,7 @@ VUOTO = (8, 7, 12)
 CONTRASTO_PAVIMENTO = 0.65
 
 # il buio dei cunicoli: come la caverna segreta, il buio appena piu' chiaro (l'ossidiana e' nera)
-BUIO = dict(cv.BUIO, ambiente=[80, 84, 116], morbida=True)    # le luci sfumano, senza anelli (Bru li odia)
+BUIO = dict(cv.BUIO, ambiente=[100, 104, 134], morbida=True)  # le luci sfumano, senza anelli (Bru li odia); v193: il foglio 75 e' piu' scuro
 BUIO.pop('giorno', None)
 FREDDA = [176, 206, 255]          # la luce del varco e del vento dalla superficie
 CALDA = [255, 176, 96]            # le torce e le candele
@@ -77,7 +77,7 @@ STANZE = {
         'pianta': {'bocca': (384, 512, 448, 640), 'camera': (192, 288, 640, 512), 'su': (384, 0, 448, 288)},
         'uscite': {'su': 'su'},
         'segnaposto': [(48, 416, 612)],
-        'oggetti': [('trave', 236, 300), ('trave', 596, 300), ('carbone', 262, 476)],
+        'oggetti': [('carbone', 262, 476)],
         'luci': [(416, 600, 150, FREDDA)],
         'giorno': {'bocca': [384, 448, 512, 640], 'colore': [196, 220, 255]},
         'partenza': (416, 470), 'verso': (0, -1)},
@@ -85,16 +85,16 @@ STANZE = {
         'titolo': 'Il corridoio di ossidiana', 'W': 1024, 'H': 672, 'seme': 2,
         'pianta': {'galleria': (0, 288, 1024, 512), 'giu': (480, 512, 544, 672)},
         'uscite': {'sinistra': 'galleria', 'destra': 'galleria', 'giu': 'giu'},
-        'decali': [('nicchia', 168, 232), ('nicchia', 452, 232), ('nicchia', 790, 232), ('graffi', 270, 246),
-                   ('graffi_lunghi', 572, 246)],
-        'oggetti': [('lanterna_muro', 362, 292), ('lanterna_muro', 700, 292), ('trave', 70, 300), ('trave', 954, 300),
-                    ('carrello', 840, 470), ('piccone_pala', 150, 340)],
+        'decali': [('bocca_1', 196, 288), ('bocca_2', 846, 288), ('imbocco', 520, 288), ('graffi', 300, 236),
+                   ('graffi_lunghi', 590, 232)],
+        'oggetti': [('lanterna_muro', 382, 292), ('lanterna_muro', 680, 292), ('carrello', 840, 470),
+                    ('piccone_pala', 150, 340)],
         'partenza': (512, 620), 'verso': (0, -1)},
     'cunicoli_fossa': {
         'titolo': 'La fossa oscura', 'W': 896, 'H': 672, 'seme': 3,
         'pianta': {'fossa': (128, 320, 640, 608), 'su': (448, 64, 512, 320), 'a_destra': (448, 64, 896, 128)},
         'uscite': {'destra': 'a_destra'},
-        'decali': [('buca_4', 262, 404), ('buca_3', 340, 470), ('buca_2', 214, 492), ('buca_1', 420, 420)],
+        'decali': [('nicchia', 262, 404), ('buca_1', 352, 478), ('buca_2', 214, 492), ('pozza', 400, 412)],
         'segnaposto': [(52, 300, 590), (53, 170, 262)],
         'cristalli': [('caverna_38', 'blu', 176, 396), ('caverna_30', 'blu', 588, 590), ('caverna_39', 'lilla', 600, 396),
                       ('caverna_38', 'lilla', 170, 590)],
@@ -130,23 +130,24 @@ STANZE = {
         'pianta': {'camera': (192, 288, 832, 448), 'su_a': (384, 0, 448, 288), 'su_b': (576, 0, 640, 288),
                    'giu': (384, 448, 448, 768), 'giu_dx': (640, 448, 704, 640), 'a_destra': (640, 640, 1024, 704)},
         'uscite': {'sinistra_su': 'su_a', 'destra_su': 'su_b', 'giu': 'giu', 'destra': 'a_destra'},
-        'oggetti': [('trave', 340, 298), ('trave', 512, 298), ('trave', 684, 298), ('faro', 770, 404),
-                    ('carriola', 274, 424)],
+        'decali': [('imbocco', 290, 288), ('imbocco', 736, 288)],
+        'oggetti': [('faro', 770, 404), ('carriola', 274, 424)],
         'partenza': (416, 720), 'verso': (0, -1)},
     'cunicoli_sinistra': {
         'titolo': 'Il cunicolo di sinistra', 'W': 1024, 'H': 640, 'seme': 8,
         'pianta': {'giu': (656, 448, 720, 640), 'camera': (256, 320, 832, 448), 'su': (448, 64, 512, 320),
                    'a_sinistra': (0, 64, 512, 128)},
         'uscite': {'giu': 'giu', 'sinistra': 'a_sinistra'},
-        'oggetti': [('lanterna', 570, 424), ('trave', 300, 330), ('trave', 790, 330)],
+        'decali': [('bocca_2', 330, 320), ('graffi', 640, 268)],
+        'oggetti': [('lanterna', 570, 424)],
         'luci': [(10, 96, 170, CALDA)],
         'partenza': (688, 600), 'verso': (0, -1)},
     'cunicoli_destra': {
         'titolo': 'Il cunicolo di destra', 'W': 1024, 'H': 640, 'seme': 9,
         'pianta': {'giu': (384, 448, 448, 640), 'camera': (192, 288, 832, 448), 'su': (576, 0, 640, 288)},
         'uscite': {'giu': 'giu', 'su': 'su'},
-        'oggetti': [('martello', 300, 404), ('pala', 690, 420), ('trivella_treppiede', 480, 330), ('trave', 236, 298),
-                    ('trave', 790, 298)],
+        'decali': [('imbocco', 260, 288), ('imbocco', 760, 288)],
+        'oggetti': [('martello', 330, 404), ('pala', 690, 420), ('trivella_treppiede', 480, 330)],
         'luci': [(608, 10, 190, FREDDA)],
         'partenza': (416, 600), 'verso': (0, -1)},
     'cunicoli_piazza': {
@@ -278,10 +279,15 @@ GJ = 'pezzi/jondoh/'
 _PZ = {}
 
 
-# le tessere del foglio 73 perdono 2 pixel di bordo: li' resta un filo del verde del fondo
-TESSERE = ('pavimento', 'muro', 'muro_sx', 'muro_dx', 'lato_sx', 'lato_dx', 'corridoio_o', 'corridoio_v', 'nicchia',
-           'ciglio', 'ciglio_sx', 'ciglio_dx', 'angolo_no', 'angolo_ne', 'angolo_so', 'angolo_se', 'giunto_su',
-           'giunto_giu', 'curva', 'graffi', 'graffi_lunghi')
+# le tessere del foglio delle gallerie perdono 2 pixel di bordo: li' resta un filo del verde del fondo
+TESSERE = ('pavimento_1', 'pavimento_2', 'pavimento_3', 'pavimento_4', 'muro', 'muro_sx', 'muro_dx', 'lato_sx',
+           'lato_dx', 'corridoio_o', 'corridoio_v', 'ciglio', 'ciglio_sx', 'ciglio_dx', 'nicchia', 'buca_1', 'buca_2',
+           'pozza', 'bocca_1', 'bocca_2', 'imbocco', 'graffi', 'graffi_lunghi', 'ponte', 'ponte_sx', 'ponte_dx')
+# dove i pezzi si attaccano al pavimento (misurati sui pezzi, gia' senza i 2 pixel di bordo): la riga dove comincia il
+# pavimento nella parete, nelle bocche, nell'imbocco, dove finisce nel ciglio; la colonna dove comincia nel lato
+# sinistro, dove finisce nel destro; le righe del pavimento nei cordoli dei corridoi
+AGGANCI = {'muro': 77, 'bocca_1': 64, 'bocca_2': 64, 'imbocco': 48, 'ciglio': 15, 'lato_sx': 34, 'lato_dx': 5,
+           'corridoio_o': (10, 31), 'corridoio_v': (9, 30), 'ponte_sx': 14, 'ponte_dx': 14, 'ponte_bordo': 13}
 
 
 def pz(nome):
@@ -345,7 +351,9 @@ def roccia():
 
 def gallerie(S, rng):
     """la mappa delle gallerie: -> M (RGB), pav (il pavimento), muri (pareti e cordoli), facce (la parete delle sale,
-    per la luce)"""
+    per la luce). Le sale: sopra la parete di colonne d'ossidiana (il suo pavimento sopra il nostro), ai lati il lato
+    spesso, sotto il ciglio con le colate; i corridoi: sopra e sotto i cordoli del corridoio orizzontale, ai lati quelli
+    del verticale"""
     W, H = S['W'], S['H']
     P = S['pianta']
     ponte = S.get('ponte')
@@ -363,13 +371,16 @@ def gallerie(S, rng):
         tutto[y0:y1, x0:x1] = True
     M = np.zeros((H, W, 3), np.uint8)
     M[:] = roccia()
-    fonte = pz('pavimento')[1:-1, 1:-1, :3].astype(float)
-    tr = tc.trama([fonte], W, H, rng, dove=pav, P=40, O=8, scelta=6)
+    fonti = [pz('pavimento_%d' % i)[..., :3].astype(float) for i in (1, 2, 3, 4)]
+    tr = tc.trama(fonti, W, H, rng, dove=pav, P=32, O=6, scelta=8)
     M[pav] = np.clip(np.round(tr), 0, 255).astype(np.uint8)[pav]
+    A = AGGANCI
     LS, LD = pz('lato_sx'), pz('lato_dx')
-    CN, CS = pz('corridoio_o')[:18], pz('corridoio_o')[45:]
+    co, cv_ = pz('corridoio_o'), pz('corridoio_v')
+    CN, CS = co[:A['corridoio_o'][0]], co[A['corridoio_o'][1]:]
+    VS, VD = cv_[:, :A['corridoio_v'][0]], cv_[:, A['corridoio_v'][1]:]
     FA, FA_SX, FA_DX = pz('muro'), pz('muro_sx'), pz('muro_dx')
-    ws = LS.shape[1]
+    CI = pz('ciglio')
     B = tc._bordi(tutto)
 
     def sul_ponte(x, y):
@@ -382,45 +393,60 @@ def gallerie(S, rng):
         return 0 <= x < W and 0 <= y < H and tutto[y, x]
     fuori = ~tutto
     facce = np.zeros((H, W), bool)
-    for (a, b, x) in B['sx']:                            # i lati: la colonna di pietre accanto al pavimento
+    fs = LS.shape[1] - A['lato_sx']                     # quanto del lato sta sul pavimento
+    for (a, b, y) in B['giu']:                           # sotto: il ciglio delle sale, il cordolo basso dei corridoi
+        if sul_ponte((a + b) // 2, y - 1):
+            continue
+        if sala[y - 1, (a + b) // 2]:
+            a2 = a - (LS.shape[1] if not piena(a - 1, y - 1) else 0)
+            b2 = b + (LD.shape[1] if not piena(b, y - 1) else 0)
+            incolla(M, striscia_o(CI, b2 - a2, rng), a2, y - A['ciglio'])
+        else:
+            a2 = a - (VS.shape[1] if not piena(a - 1, y - 1) else 0)
+            b2 = b + (VD.shape[1] if not piena(b, y - 1) else 0)
+            incolla(M, striscia_o(CS, b2 - a2, rng), a2, y, fuori)
+    for (a, b, x) in B['sx']:                            # i lati
         if sul_ponte(x, (a + b) // 2):
             continue
-        incolla(M, striscia_v(LS, b - a + 8, rng), x - ws, a, fuori)
+        if sala[(a + b) // 2, x]:
+            incolla(M, striscia_v(LS, b - a + 6, rng), x - A['lato_sx'], a)
+        else:
+            incolla(M, striscia_v(VS, b - a, rng), x - VS.shape[1], a, fuori)
     for (a, b, x) in B['dx']:
         if sul_ponte(x - 1, (a + b) // 2):
             continue
-        incolla(M, striscia_v(LD, b - a + 8, rng), x, a, fuori)
-    for (a, b, y) in B['giu']:                           # sotto: la fila bassa di pietre
-        if sul_ponte((a + b) // 2, y - 1):
-            continue
-        a2 = a - (ws if not piena(a - 1, y - 1) else 0)
-        b2 = b + (ws if not piena(b, y - 1) else 0)
-        incolla(M, striscia_o(CS, b2 - a2, rng), a2, y - 2, fuori | ~pav)
+        if sala[(a + b) // 2, x - 1]:
+            incolla(M, striscia_v(LD, b - a + 6, rng), x - A['lato_dx'], a)
+        else:
+            incolla(M, striscia_v(VD, b - a, rng), x, a, fuori)
     for (a, b, y) in B['su']:                            # sopra: la parete delle sale, il cordolo alto dei corridoi
         if sul_ponte((a + b) // 2, y):
             continue
         conv_a, conv_b = not piena(a - 1, y), not piena(b, y)
-        a2 = a - (ws if conv_a else 0)
-        b2 = b + (ws if conv_b else 0)
-        if sala[y, (a + b) // 2] and y >= FA.shape[0]:
-            h = FA.shape[0]
+        if sala[y, (a + b) // 2] and y >= A['muro']:
+            a2 = a - (fs if conv_a else 0)
+            b2 = b + (fs if conv_b else 0)
             t = striscia_o(FA, b2 - a2, rng)
-            t[:, :FA_SX.shape[1]] = FA_SX[:, :min(FA_SX.shape[1], t.shape[1])]
-            t[:, -FA_DX.shape[1]:] = FA_DX[:, max(0, FA_DX.shape[1] - t.shape[1]):]
-            incolla(M, t, a2, y - h)
-            facce[max(0, y - h):y, max(0, a2):min(W, b2)] = True
+            if conv_a:
+                t[:, :FA_SX.shape[1]] = FA_SX[:, :min(FA_SX.shape[1], t.shape[1])]
+            if conv_b:
+                t[:, -FA_DX.shape[1]:] = FA_DX[:, max(0, FA_DX.shape[1] - t.shape[1]):]
+            incolla(M, t, a2, y - A['muro'])
+            facce[max(0, y - A['muro']):y, max(0, a2):min(W, b2)] = True
         else:
+            a2 = a - (VS.shape[1] if conv_a else 0)
+            b2 = b + (VD.shape[1] if conv_b else 0)
             incolla(M, striscia_o(CN, b2 - a2, rng), a2, y - CN.shape[0], fuori)
-    if ponte:                                            # il ponte marcio, lungo quanto il baratro
+    if ponte:                                            # il ponte marcio: i due capi coi pali, le assi in mezzo
         x0, y0, x1, y1 = P[ponte]
-        pt = pz('ponte').copy()
-        buio = np.abs(pt[..., :3].astype(int) - roccia()).sum(-1) < 40       # il fondo scuro del foglio attorno al ponte
-        pt[buio, 3] = 0
-        L = x1 - x0 + 24
-        sx, dx = pt[:, :30], pt[:, -30:]
-        mezzo = striscia_o(pt[:, 30:-30], L - 60, rng)
-        t = np.concatenate([sx, mezzo, dx], 1)
-        incolla(M, t, x0 - 12, (y0 + y1) // 2 - pt.shape[0] // 2 - 2)
+        mezzo = pz('ponte')
+        sx, dx = pz('ponte_sx'), pz('ponte_dx')
+        yd = (y0 + y1) // 2 - mezzo.shape[0] // 2
+        b = A['ponte_bordo']
+        L = (x1 + b) - (x0 - b) - (sx.shape[1] - b) - (dx.shape[1] - b)
+        incolla(M, striscia_o(mezzo, max(8, L + 8), rng), x0 - b + sx.shape[1] - b - 4, yd)
+        incolla(M, sx, x0 - b, yd - A['ponte_sx'])
+        incolla(M, dx, x1 + b - dx.shape[1], yd - A['ponte_dx'])
     muri = ~pav & (np.abs(M.astype(int) - roccia()).sum(-1) > 6)
     return M, pav, muri, facce
 
@@ -430,6 +456,8 @@ def decali(M, S, rng):
     buche = np.zeros(M.shape[:2], bool)
     for nome, x, y in S.get('decali', []):
         t = pz(nome)
+        if nome in ('bocca_1', 'bocca_2', 'imbocco'):     # sulla parete: x il centro, y la riga del pavimento
+            x, y = x - t.shape[1] // 2, y - AGGANCI[nome]
         if nome.startswith('graffi'):                    # solo i segni, nel tono scuro della parete
             q = t[..., :3].astype(int).sum(-1)
             segni = (t[..., 3] > 0) & (q < np.median(q[t[..., 3] > 0]) - 60)
@@ -438,7 +466,7 @@ def decali(M, S, rng):
             incolla(M, tt, x, y)
         else:
             incolla(M, t, x, y)
-            if nome.startswith('buca'):
+            if nome.startswith(('buca', 'nicchia', 'pozza')):
                 h, w = t.shape[:2]
                 buche[y:y + h, x:x + w] |= t[..., 3] > 0
     return buche
@@ -479,12 +507,12 @@ def stanza(nome, S, prove=None):
             luci.append({'x': x, 'y': y - alto, 'r': r, 'colore': luce_col or col,
                          'fase': round((len(luci) * 0.381) % 1, 3), 'pezzo': f})
     # le schegge d'ossidiana sparse per terra, poche
-    sch = pz('schegge')
+    sch = pz('sassi')
     lab, nn = ndimage.label(sch[..., 3] > 0, structure=np.ones((3, 3)))
     pezzetti = [sch[sl] * (lab[sl] == k + 1)[..., None] for k, sl in enumerate(ndimage.find_objects(lab))]
     pezzetti = [p for p in pezzetti if (p[..., 3] > 0).sum() >= 4]
     ys, xs = np.nonzero(cv.lontano(libero))
-    for _ in range(S.get('schegge', 7) if len(ys) else 0):
+    for _ in range(S.get('schegge', 5) if len(ys) else 0):
         i = int(rng.integers(len(ys)))
         t = pezzetti[int(rng.integers(len(pezzetti)))]
         incolla(M, t, int(xs[i]), int(ys[i]), libero)

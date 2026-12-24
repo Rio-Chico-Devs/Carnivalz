@@ -1,5 +1,6 @@
-"""I pezzi dei Cunicoli di Jondoh dai fogli 73 (le gallerie: pavimento, pareti, cordoli, angoli, cigli, buche, il
-ponte marcio, nicchie, graffi, travi) e 74 (gli oggetti: carrelli, attrezzi, casse, barili, gabbie, l'altare, candele,
+"""I pezzi dei Cunicoli di Jondoh dai fogli 75 (le gallerie, rifatte da Bru dopo il 73: pavimento, pareti di colonne
+d'ossidiana con le colate, lati, cigli, buche, bocche di galleria, la pozza di bitume, cordoli, angoli, il ponte marcio
+in tre pezzi, la nicchia, i graffi, l'imbocco di miniera) e 74 (gli oggetti: carrelli, attrezzi, casse, barili, gabbie, l'altare, candele,
 bracieri, lanterne, trivelle). Dicembre 2026, Bru: "Ecco gli elementi di jondo non devi per forza usarli tutti, ragiona
 su coerenza e necessita' e eleganza".
 
@@ -10,7 +11,7 @@ dell'area premoltiplicata e tutti si ricalcano insieme (base.ricalca, una tavolo
 linee nere: la regola di Lei). Non usati (coerenza): il lampione da strada, la cassa del TNT con la scritta, il trapano a
 batteria, la grata bassa.
 
-  /usr/bin/python3 -I strumenti/livelli/jondoh_pezzi.py FOGLIO_73 FOGLIO_74 [cartella_anteprime]
+  /usr/bin/python3 -I strumenti/livelli/jondoh_pezzi.py FOGLIO_75 FOGLIO_74 [cartella_anteprime]
 Scrive art/livelli/pezzi/jondoh/<nome>.png e pezzi/jondoh/elementi.json (misura, piede, tipo).
 """
 import json
@@ -34,35 +35,41 @@ SCALA = 0.5
 # nome: (foglio, riquadro nel foglio, tipo). tipo: 'tessera' (tutto il riquadro, senza il verde attorno), 'in_piedi'
 # (un oggetto, il piede in basso al centro), 'muro' (sulla parete), 'terra' (per terra)
 ELEMENTI = {
-    # il foglio 73: le gallerie
-    'pavimento': (73, (44, 44, 208, 208), 'tessera'),
-    'schegge': (73, (255, 48, 335, 202), 'terra'),
-    'muro_sx': (73, (400, 42, 484, 210), 'tessera'),
-    'muro': (73, (505, 42, 840, 210), 'tessera'),
-    'muro_dx': (73, (860, 42, 946, 210), 'tessera'),
-    'lato_sx': (73, (1028, 40, 1112, 380), 'tessera'),
-    'lato_dx': (73, (1153, 40, 1242, 380), 'tessera'),
-    'ciglio_sx': (73, (18, 270, 64, 358), 'tessera'),
-    'ciglio': (73, (83, 270, 400, 358), 'tessera'),
-    'ciglio_dx': (73, (418, 270, 464, 358), 'tessera'),
-    'buca_1': (73, (508, 282, 582, 358), 'terra'),
-    'buca_2': (73, (606, 276, 688, 358), 'terra'),
-    'buca_3': (73, (710, 268, 806, 360), 'terra'),
-    'buca_4': (73, (834, 256, 950, 364), 'terra'),
-    'angolo_no': (73, (40, 418, 170, 547), 'tessera'),
-    'angolo_ne': (73, (208, 418, 337, 547), 'tessera'),
-    'angolo_so': (73, (40, 586, 170, 714), 'tessera'),
-    'angolo_se': (73, (208, 586, 337, 714), 'tessera'),
-    'giunto_su': (73, (376, 418, 494, 547), 'tessera'),
-    'giunto_giu': (73, (376, 586, 494, 714), 'tessera'),
-    'corridoio_o': (73, (543, 418, 737, 547), 'tessera'),
-    'corridoio_v': (73, (543, 566, 652, 714), 'tessera'),
-    'curva': (73, (670, 418, 882, 714), 'tessera'),
-    'ponte': (73, (922, 402, 1304, 527), 'tessera'),
-    'nicchia': (73, (938, 546, 1020, 630), 'tessera'),
-    'graffi': (73, (1046, 566, 1198, 630), 'tessera'),
-    'graffi_lunghi': (73, (922, 650, 1198, 714), 'tessera'),
-    'trave': (73, (1214, 586, 1306, 716), 'in_piedi'),
+    # il foglio 75: le gallerie (rifatte da Bru dopo il 73: "Non e' un granche prova con queste")
+    'pavimento_1': (75, (25, 25, 113, 113), 'tessera'),
+    'pavimento_2': (75, (127, 25, 216, 113), 'tessera'),
+    'pavimento_3': (75, (25, 128, 113, 216), 'tessera'),
+    'pavimento_4': (75, (127, 128, 216, 216), 'tessera'),
+    'sassi': (75, (230, 28, 318, 202), 'terra'),
+    'muro_sx': (75, (382, 25, 472, 217), 'tessera'),
+    'muro': (75, (498, 25, 847, 217), 'tessera'),
+    'muro_dx': (75, (873, 25, 962, 217), 'tessera'),
+    'lato_sx': (75, (1050, 25, 1139, 379), 'tessera'),
+    'lato_dx': (75, (1166, 25, 1255, 379), 'tessera'),
+    'ciglio_sx': (75, (25, 333, 70, 379), 'tessera'),
+    'ciglio': (75, (78, 290, 429, 379), 'tessera'),
+    'ciglio_dx': (75, (437, 333, 482, 379), 'tessera'),
+    'buca_1': (75, (537, 293, 607, 362), 'tessera'),
+    'buca_2': (75, (626, 293, 696, 362), 'tessera'),
+    'bocca_1': (75, (716, 283, 865, 432), 'tessera'),
+    'bocca_2': (75, (523, 387, 673, 536), 'tessera'),
+    'pozza': (75, (716, 453, 851, 510), 'tessera'),
+    'angolo_no': (75, (25, 438, 159, 572), 'tessera'),
+    'giunto_su': (75, (182, 438, 270, 546), 'tessera'),
+    'angolo_ne': (75, (293, 438, 428, 572), 'tessera'),
+    'angolo_so': (75, (25, 598, 159, 732), 'tessera'),
+    'giunto_giu': (75, (182, 622, 270, 732), 'tessera'),
+    'angolo_se': (75, (293, 598, 428, 732), 'tessera'),
+    'corridoio_o': (75, (450, 620, 628, 709), 'tessera'),
+    'corridoio_v': (75, (651, 570, 740, 732), 'tessera'),
+    'curva': (75, (762, 598, 897, 732), 'tessera'),
+    'ponte_sx': (75, (920, 408, 1009, 572), 'tessera'),
+    'ponte': (75, (1030, 438, 1211, 549), 'tessera'),
+    'ponte_dx': (75, (1232, 408, 1320, 572), 'tessera'),
+    'nicchia': (75, (924, 608, 1009, 705), 'tessera'),
+    'graffi': (75, (1062, 598, 1191, 658), 'tessera'),
+    'graffi_lunghi': (75, (1030, 672, 1223, 732), 'tessera'),
+    'imbocco': (75, (1244, 608, 1320, 719), 'tessera'),
     # il foglio 74: gli oggetti
     'carrello': (74, (26, 38, 154, 146), 'in_piedi'),
     'piccone_pala': (74, (182, 40, 300, 146), 'in_piedi'),
@@ -99,7 +106,7 @@ BUCHI = {'gabbia_appesa', 'gabbia', 'gabbia_piccola', 'pentacolo', 'braciere_app
 def fondo(a, foglio, tutto=False):
     """il fondo del foglio nel riquadro: il verde pieno del 73, il bianco del 74 (collegato al bordo)"""
     q = a.astype(int)
-    if foglio == 73:                                    # il verde, e i suoi aloni (due pixel del foglio: uno del gioco)
+    if foglio != 74:                                    # il verde, e i suoi aloni (due pixel del foglio: uno del gioco)
         vic = (q[..., 1] > 120) & (q[..., 1] - q[..., 0] > 50) & (q[..., 1] - q[..., 2] > 50)
         vic = ndimage.binary_dilation(vic, iterations=2)
     else:
@@ -147,9 +154,9 @@ def senza_nero(t):
 
 
 def main():
-    p73, p74 = sys.argv[1], sys.argv[2]
+    p75, p74 = sys.argv[1], sys.argv[2]
     prove = sys.argv[3] if len(sys.argv) > 3 else None
-    fogli = {73: np.asarray(Image.open(p73).convert('RGB')), 74: np.asarray(Image.open(p74).convert('RGB'))}
+    fogli = {75: np.asarray(Image.open(p75).convert('RGB')), 74: np.asarray(Image.open(p74).convert('RGB'))}
     parti = taglia(fogli)
     vecchie = (bs.W, bs.H)
     pezzi, tela, R = ci.ricalca_tutto(parti)
@@ -160,6 +167,11 @@ def main():
         tipo = ELEMENTI[nome][2]
         if ELEMENTI[nome][0] == 74:
             t = senza_nero(t)
+        else:                                           # il verde del fondo rimasto dentro (fra le assi del ponte)
+            q = t[..., :3].astype(int)
+            verde = (q[..., 1] - np.maximum(q[..., 0], q[..., 2]) > 22) & (t[..., 3] > 0)
+            t = t.copy()
+            t[verde] = 0
         ys, xs = np.nonzero(t[..., 3])
         t = t[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         f = CART + nome + '.png'

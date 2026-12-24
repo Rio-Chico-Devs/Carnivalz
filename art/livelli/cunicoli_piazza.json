@@ -28,9 +28,9 @@
  "grotta": true,
  "buio": {
   "ambiente": [
-   80,
-   84,
-   116
+   100,
+   104,
+   134
   ],
   "schiaccia": 0.75,
   "tinta": 0.5,
