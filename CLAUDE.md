@@ -47,12 +47,17 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v190).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v191).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
+- Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
+  code and data) plus the image files `u_<hash>.js` that costruisci.py writes beside it (every distinct image once, in
+  `self.CARNIVALZ_U`, at most about 12 MB and 150 images a file; the data call them `U[i]`); `OUT/file_pagina.json`
+  lists them. The 16 MiB cap is per file, so there is room again. Locally the page loads them as `<script src>` from
+  file://, so the checks run as before.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_camera casa_cameretta casa_bagno base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_camera casa_cameretta casa_bagno base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino cunicoli_varco cunicoli_corridoio cunicoli_fossa cunicoli_raccolto cunicoli_lamento cunicoli_ponte cunicoli_bivio cunicoli_sinistra cunicoli_destra cunicoli_piazza cunicoli_cargo cunicoli_cripta cunicoli_altare cunicoli_trono meridia_varco meridia_periferia meridia_ingresso meridia_complessi meridia_struttura meridia_garage_1 meridia_garage_2 meridia_garage_3 meridia_garage_4 meridia_parco meridia_strada meridia_supermercato meridia_officina meridia_edicola meridia_vicolo meridia_quartieri`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
   `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 12.9 MB (the cap is 16 MiB): since v144 the
   maps are embedded as lossless WebP (`uri_mappa` in costruisci.py, checked pixel-exact, cached in `OUT/mappe_webp/`).
@@ -596,6 +601,25 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `animati` with `sfasa` (`fotogramma(a, x)` in `modello.html`: each copy starts from a frame hashed from its x;
   costruisci.py passes the flag); base_stanze.py adds it to the rooms with tubes itself. Rerun bolle.py after
   degenza.py and after a retouch of the tube in the editor.
+- The Cunicoli di Jondoh and Meridia (v191, Bru: "Programmiamo gia anche i cunicoli di jondo e la grande citta per
+  favore"): two more settings with their Ambientazione buttons (`VAI.cunicoli`, `VAI.meridia`: Lei arrives at the
+  zone's `partenza` in the varco). The rooms and their links follow the game's zones (`data/vuoti/rocca_ossidiana.json`,
+  `data/vuoti/meridia.json`, `mappa_dungeon.connessioni`); the layout is ours. Placeholders 48-73 (cunicoli) and
+  74-116 (Meridia), lists in `cunicoli_segnaposto.json` and `meridia_segnaposto.json`.
+  `/usr/bin/python3 -I strumenti/livelli/cunicoli.py [preview_dir]` (1 min): 14 rooms (the 11 of the game's map plus
+  the crypt, the altar and Jongo Dongo's throne beyond the bridge) made with the cave kit (`tc.caverna` with a plan of
+  rectangles: corridors leave rooms only from the top or bottom, a vertical joint at least about 190 px long; a room
+  that touches a map edge is open there), recoloured as obsidian (`ossidiana`: rock and pebbles on the black-violet
+  ramp `OSSIDIANA`, the floor on the grey dust ramp `POLVERE`), the bridge a walkable floor placeholder over the void
+  (`ponte`: the corridor's walls removed), in the dark like the secret cave with `buio.morbida` (the lights fade
+  smoothly, no rings: `luceFonte` in `modello.html`), the cold light of the rift at the varco's mouth (`giorno`, now
+  cached per zone), torches, candles and red braziers as placeholder lights. `cunicoli_collegamenti.json`.
+  `/usr/bin/python3 -I strumenti/livelli/meridia.py [preview_dir]` (30 s): 16 rooms (the hill with the panorama, the
+  streets, the park, the abandoned structure and four garage floors, the main street with the supermarket, the
+  workshop and the newsstand, the alley, the deep quarters) in flat cold tones drawn by code (asphalt with patches,
+  holes and cracks, sidewalk slabs, kerbs, road lines, concrete, tiles), our prato in dead tones (`ERBA_MORTA`) on the
+  hill and in the park; buildings, cars and furniture are placeholders; the garage floors are dark with soft neon
+  lights. `meridia_collegamenti.json`. The 58 exits are walked like the house's (a list of cases for casa_giro.js).
 - Base effects (v189). Bru: "secondo te possiamo applicare qualche effetto scenico alla base? ... Ma per la base ci
   vorrebbe altro", then of the four proposed: "Di effetti proviamo la crio nebbia ai piedi del tubo, quell'effetto sul
   pavimento la base non puo avere elementi difettosi se non in una particolare zona che faremo dopo" and "Anche
@@ -816,7 +840,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (8 composed rooms, 29 numbered placeholders, the list sent to Bru: they will procure the elements); v187 the rest of
   the base (6 rooms behind the closed steel doors and at the left wing's far end, placeholders 30-47); v188 bubbles
   rising in the cryo tubes, each tube on its own phase; v189 cold mist at the cryo tubes' feet and a soft sheen gliding
-  on the base's black floors; v190 the cold mist pouring from each tube's foot, denser, flowing away and breathing. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  on the base's black floors; v190 the cold mist pouring from each tube's foot, denser, flowing away and breathing; v191
+  the Cunicoli di Jondoh (14 obsidian cave rooms) and Meridia (16 city rooms) with placeholders 48-116, the page
+  published from files. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
