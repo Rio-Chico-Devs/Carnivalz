@@ -79,9 +79,11 @@ EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: resta
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',
           'Oggetti', 'La grande casa', 'Scene']
 NOMI = {'albero_alto_138': 'Albero alto', 'albero_alto_138_specchio': 'Albero alto, specchiato',
-        'yhvina_giu': 'Yhvina cammina in giu\' (di fronte)', 'yhvina_su': 'Yhvina cammina in su (di spalle)',
+        'yhvina_giu': 'Yhvina cammina in giu\' (la vecchia, 12 fotogrammi)', 'yhvina_su': 'Yhvina cammina in su (la vecchia, 12 fotogrammi)',
         'yhvina_giu_ferma': 'Yhvina ferma di fronte (nella camminata)', 'yhvina_su_ferma': 'Yhvina ferma di spalle (nella camminata)',
-        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)', 'yhvina_lato': 'Yhvina cammina di lato (verso destra)', 'yhvina_posa': 'Yhvina in posa (quando resta ferma; l\'aura la aggiunge il gioco)',
+        'yhvina_attesa_fotogrammi': 'Yhvina in attesa (fluttua)', 'yhvina_lato': 'Yhvina cammina di lato (la vecchia, ingrandita)',
+        'yhvina_davanti': 'Yhvina cammina di fronte', 'yhvina_dietro': 'Yhvina cammina di spalle',
+        'yhvina_attesa_dietro': 'Yhvina in attesa di spalle (fluttua)', 'yhvina_destra': 'Yhvina cammina di lato (verso destra)', 'yhvina_posa': 'Yhvina in posa (quando resta ferma; l\'aura la aggiunge il gioco)',
         'capsula_crio': 'Capsula criogenica', 'capsula_medica': 'Capsula medica (anche quelle a specchio)',
         'capsula_vuota': 'Capsula medica senza monitor', 'carrello_teli': 'Carrello coi teli',
         'carrello_teli_degenza': 'Carrello coi teli (degenza)', 'carrello_flaconi': 'Carrello coi flaconi',
@@ -227,8 +229,14 @@ def catalogo():
                                                                               "suo giro, in attesa"),
                              'pezzi/personaggi/yhvina_posa.png': (34, 80, "l'infermeria: la posa quando resta ferma "
                                                                   "un po' (ai capi del giro, dopo l'attesa)"),
-                             'pezzi/personaggi/yhvina_lato.png': (49, 70, "l'infermeria: cammina di lato (verso "
-                                                                  "sinistra specchiata)"),
+                             'pezzi/personaggi/yhvina_lato.png': (49, 70, "la vecchia camminata di lato (non piu' "
+                                                                  "usata)"),
+                             'pezzi/personaggi/yhvina_destra.png': (48, 90, "l'infermeria e Yhvina giocata: cammina "
+                                                                    "di lato (verso sinistra specchiata)"),
+                             'pezzi/personaggi/yhvina_davanti.png': (48, 90, "Yhvina giocata: cammina di fronte"),
+                             'pezzi/personaggi/yhvina_dietro.png': (48, 90, "Yhvina giocata: cammina di spalle"),
+                             'pezzi/personaggi/yhvina_attesa_dietro.png': (48, 50, "Yhvina giocata: ferma di "
+                                                                           "spalle, fluttua"),
                              'pezzi/personaggi/veronica_giu.png': (48, 50, "la sala combattimento: Veronica corre verso il basso (12 fotogrammi)"),
                              'pezzi/personaggi/veronica_su.png': (48, 50, "la sala combattimento: Veronica corre verso l'alto (12 fotogrammi)"),
                              'pezzi/personaggi/veronica_destra.png': (48, 50, "la sala combattimento: Veronica corre verso destra (12 fotogrammi)"),

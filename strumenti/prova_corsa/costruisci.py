@@ -280,8 +280,8 @@ POSE_YHVINA = [
           + [[k, _YA2['tempi'][k]] for k in range(_INIZIO_LETTURA - 1, -1, -1)]),
 ]
 PATTUGLIA_YHVINA = {'tipo': 'lato', 'chi': 'yhvina', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
-                    'lato': 'pezzi/personaggi/yhvina_lato.png', 'n': 12, 'ms': 70, 'fw': 49, 'fh': 79, 'px': 17,
-                    'py': 77, 'attesa': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'an': 24, 'ams': 50,
+                    'lato': 'pezzi/personaggi/yhvina_destra.png', 'n': 32, 'ms': 90, 'fw': 48, 'fh': 91, 'px': 21,
+                    'py': 78, 'attesa': 'pezzi/personaggi/yhvina_attesa_fotogrammi.png', 'an': 24, 'ams': 50,
                     'afw': 48, 'afh': 91, 'apx': 24, 'apy': 80,
                     # la posa quando resta ferma un po' (Bru: "implementiamo la posa di yhvina quando rimane ferma per
                     # un po come abbiamo fatto per la protagonista", il loro GIF 46, yhvina_lato.py --posa): a ogni capo
@@ -335,14 +335,18 @@ PG = {
                            'destra': _pg('veronica_destra.png', 1, 0, 48, 80, 22, 78),
                            'sinistra': _pg('veronica_sinistra.png', 1, 0, 48, 80, 25, 78)}},
     'yhvina': {'nome': 'Yhvina', 'vel': 1.0, 'sosta': 4.0, 'pose': POSE_YHVINA,
-               'corsa': {'giu': _pg('yhvina_giu.png', 12, 90, 40, 74, 20, 72),
-                         'su': _pg('yhvina_su.png', 12, 90, 40, 74, 20, 72),
-                         'destra': _pg('yhvina_lato.png', 12, 70, 49, 79, 17, 77),
-                         'sinistra': _pg('yhvina_lato.png', 12, 70, 49, 79, 17, 77, specchio=True)},
+               # le sue camminate di Bru (strisce 76, 77, 80, a 90 ms come le loro GIF; strisce_yhvina.py): 32
+               # fotogrammi 48x91 per verso, di lato rivolta a destra (verso sinistra specchiata); ferma di fronte
+               # l'attesa che fluttua, di spalle la loro attesa di spalle (striscia 78, 24 fotogrammi), di lato il
+               # fotogramma coi piedi piu' vicini
+               'corsa': {'giu': _pg('yhvina_davanti.png', 32, 90, 48, 91, 24, 78),
+                         'su': _pg('yhvina_dietro.png', 32, 90, 48, 91, 24, 78),
+                         'destra': _pg('yhvina_destra.png', 32, 90, 48, 91, 21, 78),
+                         'sinistra': _pg('yhvina_destra.png', 32, 90, 48, 91, 21, 78, specchio=True)},
                'ferma': {'giu': _pg('yhvina_attesa_fotogrammi.png', 24, 50, 48, 91, 24, 80),
-                         'su': _pg('yhvina_su_ferma.png', 1, 0, 40, 74, 20, 72),
-                         'destra': _pg('yhvina_lato.png', 1, 0, 49, 79, 17, 77, k=3),
-                         'sinistra': _pg('yhvina_lato.png', 1, 0, 49, 79, 17, 77, k=3, specchio=True)}},
+                         'su': _pg('yhvina_attesa_dietro.png', 24, 50, 48, 91, 24, 80),
+                         'destra': _pg('yhvina_destra.png', 1, 0, 48, 91, 21, 78, k=2),
+                         'sinistra': _pg('yhvina_destra.png', 1, 0, 48, 91, 21, 78, k=2, specchio=True)}},
 }
 
 # le porte della base che si aprono quando Lei si avvicina (strumenti/livelli/porte.py: i fotogrammi da chiusa ad
