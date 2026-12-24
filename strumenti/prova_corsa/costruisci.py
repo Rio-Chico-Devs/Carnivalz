@@ -378,6 +378,20 @@ for (d, k, suf), (x_, y_) in zip(_TP, _tp):
     d['xa' + suf], d['ya' + suf] = x_, y_
 
 
+def vapore_di(nome):
+    """il vapore freddo ai piedi dei tubi criogenici (strumenti/livelli/base_effetti.py): i veli e la maschera"""
+    f = os.path.join(LIV, 'base_effetti.json')
+    if not os.path.exists(f):
+        return None
+    with open(f, encoding='utf-8') as g:
+        v = json.load(g)['zone'].get(nome, {}).get('vapore')
+    if not v:
+        return None
+    v = dict(v)
+    v['img'] = uri_mappa(os.path.join(LIV, v.pop('file')))
+    return v
+
+
 def notte_di(nome):
     f = os.path.join(LIV, nome + '_notte.json')
     if not os.path.exists(f):
@@ -440,6 +454,7 @@ def zona(nome):
         'tele': dict(TELE) if TELE['zona'] == nome else None,
         # la notte (strumenti/livelli/notte.py, la grande casa fuori): la luce della notte e i tremolii dei lumi
         'notte': notte_di(nome),
+        'vapore': vapore_di(nome),
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}

@@ -449,6 +449,7 @@ kbd {
       const z = D.zone[n], q = { mappa: await immagine(z.mappa), passi: null, PW: 0, prato: null, mappaPx: null,
         luce: z.luce ? await immagine(z.luce) : null, guado: null, GW: 0,
         specchio: z.specchio ? await immagine(z.specchio) : null,
+        vapore: z.vapore ? await immagine(z.vapore.img) : null,
         apparizione: z.apparizione ? await immagine(z.apparizione.img) : null };
       if (z.vita) {                 // la vita della palude: l'acqua, le piante sopra, i raggi
         q.vita = { acquaImg: await immagine(z.vita.acqua), ninfeeImg: await immagine(z.vita.ninfee),
@@ -519,6 +520,7 @@ kbd {
     const q = IM.zone[n];
     IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx; IM.luce = q.luce;
     IM.specchio = q.specchio;
+    IM.vapore = q.vapore;
     IM.apparizione = q.apparizione;
     IM.porte = q.porte || [];
     IM.tele = q.tele || null;
@@ -3438,6 +3440,68 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   // un poco (le ombre blu, non nere). La nebbiolina bassa che scorre piano (non sulla terrazza) va sotto la luce.
   // v169 (Bru: "piu' atmosfera misteriosa ai confini delle scene piu' buio mentre piu' chiaro verso il centro e dove ci
   // sono le luci"): cinque gradini dal mezzo chiaro ai bordi bui, le luci dei lumi piu' larghe e piu' forti
+  // il vapore freddo ai piedi dei tubi criogenici della base (Bru: "Di effetti proviamo la crio nebbia ai piedi del
+  // tubo, quell'effetto sul pavimento"; base_effetti.py): i veli morbidi della nebbiolina, freddi, che scivolano piano,
+  // tenuti dalla maschera (il pavimento davanti alla fila dei tubi, sfumato); sopra tutto, anche a Lei che ci passa
+  // il pavimento lucido della base (Bru: "Anche l'effetto pavimento volevo"): sul pavimento nero che riflette (la sua
+  // maschera _specchio) un riflesso morbido di luce, bande diagonali come quelle disegnate nei corridoi, che scorre piu'
+  // piano del pavimento quando la camera si muove (come la luce riflessa da lontano), e appena appena da sola; sfumato,
+  // senza bordi: ogni banda e' un coseno al quadrato lungo x+y (la tessera torna su se stessa ogni LUCIDO.P px)
+  const LUCIDO = { P: 420, A: 0.11, col: [214, 232, 242], bande: [[0, 64, 1], [150, 26, 0.6], [262, 92, 0.45]],
+    parallasse: 0.3, deriva: 3, c: null, g: null, pat: null };
+  function tesseraLucido() {
+    const P = LUCIDO.P, c = document.createElement("canvas");
+    c.width = P; c.height = P;
+    const x = c.getContext("2d"), im = x.createImageData(P, P), d = im.data;
+    const f = new Float32Array(P);
+    for (let u = 0; u < P; u++) {
+      let v = 0;
+      for (const [cc, w, k] of LUCIDO.bande) {
+        let du = Math.abs(u - cc); du = Math.min(du, P - du);
+        if (du < w) { const q = Math.cos(Math.PI * du / (2 * w)); v += k * q * q; }
+      }
+      f[u] = Math.min(1, v);
+    }
+    for (let y = 0; y < P; y++) for (let xx = 0; xx < P; xx++) {
+      const i = 4 * (y * P + xx), a = f[(xx + y) % P];
+      d[i] = LUCIDO.col[0]; d[i + 1] = LUCIDO.col[1]; d[i + 2] = LUCIDO.col[2]; d[i + 3] = Math.round(255 * LUCIDO.A * a);
+    }
+    x.putImageData(im, 0, 0);
+    return c;
+  }
+  function lucido(g, cx, cy) {
+    if (!LUCIDO.c) { LUCIDO.c = document.createElement("canvas"); LUCIDO.g = LUCIDO.c.getContext("2d"); LUCIDO.t = tesseraLucido(); }
+    if (LUCIDO.c.width !== gw || LUCIDO.c.height !== gh) { LUCIDO.c.width = gw; LUCIDO.c.height = gh; }
+    const q = LUCIDO.g, P = LUCIDO.P;
+    q.globalCompositeOperation = "source-over"; q.globalAlpha = 1;
+    q.clearRect(0, 0, gw, gh);
+    // la tessera spostata: meno del pavimento quando la camera si muove (parallasse), e piano piano col tempo
+    const ox = (((-cx * LUCIDO.parallasse + OROLOGIO * LUCIDO.deriva) % P) + P) % P - P;
+    const oy = (((-cy * LUCIDO.parallasse) % P) + P) % P - P;
+    for (let y = oy; y < gh; y += P) for (let x = ox; x < gw; x += P) q.drawImage(LUCIDO.t, Math.round(x), Math.round(y));
+    q.globalCompositeOperation = "destination-in";
+    q.drawImage(IM.specchio, LX0 - cx, LY0 - cy);
+    q.globalCompositeOperation = "source-over";
+    g.save(); g.globalCompositeOperation = "screen"; g.drawImage(LUCIDO.c, 0, 0); g.restore();
+  }
+
+  const VAPORE_C = { c: null, g: null };
+  function vapore(g, cx, cy) {
+    const V = Z.vapore;
+    if (!V._veli) V._veli = veli(V);
+    if (!VAPORE_C.c) { VAPORE_C.c = document.createElement("canvas"); VAPORE_C.g = VAPORE_C.c.getContext("2d"); }
+    if (VAPORE_C.c.width !== gw || VAPORE_C.c.height !== gh) { VAPORE_C.c.width = gw; VAPORE_C.c.height = gh; }
+    const q = VAPORE_C.g;
+    q.imageSmoothingEnabled = false;
+    q.globalCompositeOperation = "source-over"; q.globalAlpha = 1;
+    q.clearRect(0, 0, gw, gh);
+    nebbiolina(q, cx, cy, V, V._veli);
+    q.globalCompositeOperation = "destination-in";
+    q.drawImage(IM.vapore, LX0 - cx, LY0 - cy);
+    q.globalCompositeOperation = "source-over";
+    g.drawImage(VAPORE_C.c, 0, 0);
+  }
+
   const NOTTE_C = { c: null, g: null, n: null, ng: null, veli: null };
   function notte(g, cx, cy) {
     const Q = IM.notte, N = Z.notte;
@@ -3531,6 +3595,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (luci) macchieDiSole(g, cx, cy);
     if (IM.porte && IM.porte.length) disegnaPorte(g, cx, cy);    // le porte della base, aperte quanto serve
     if (IM.tele) disegnaTele(g, cx, cy);                         // la sala teletrasporto: lente, computer, disco
+    if (IM.specchio) lucido(g, cx, cy);                // il riflesso morbido che scorre sul pavimento lucido
     if (IM.specchio) riflessi(g, cx, cy, lx, ly);    // il pavimento nero della base: Lei e i personaggi riflessi
     // i pezzi che stanno in piedi e Lei, in ordine di piede: chi ha il piede piu' in basso e' davanti
     const lista = [];
@@ -3576,7 +3641,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     lista.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     for (const voce of lista) voce[3]();
-    if (IM.tele) luceTele(g, cx, cy);                             // il cono di luce sopra la piattaforma, sopra Lei
+    if (IM.tele) luceTele(g, cx, cy);
+    if (IM.vapore && Z.vapore) vapore(g, cx, cy);                  // il vapore freddo ai piedi dei tubi criogenici                             // il cono di luce sopra la piattaforma, sopra Lei
     if (Z.vita) vitaSopra(g, cx, cy);
     if (IM.notte) notte(g, cx, cy);                              // la grande casa di notte, sopra tutto
     if (luci) nuvole(g, cx, cy);

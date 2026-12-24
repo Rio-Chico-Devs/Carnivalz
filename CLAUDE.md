@@ -4,8 +4,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 
 ## Working with Bru (the user, art director)
 - Reply in the language of their last message (Italian or English). Keep it short and plain, with no excuses.
-- Show results as pictures: before/after sheets and GIFs, zoomed crops at NEAREST, sent with SendUserFile (render).
-  Give a short progress line every few steps.
+- No screenshots, GIFs or recordings for Bru any more (December 2026: "D'ora in poi limitati a mettere le cose nel
+  gioco non mi interessano screenshot o recordings ok? Dobbiamo essere piu svelti testo io e vedo io nella demo"): put
+  the change in the game, run the checks, update the demo and say in a few lines what changed. Check your own work
+  internally as much as needed, but don't send the pictures.
 - Follow their references exactly: shapes, structure and pixel layout. Only colours may shift to blend with the scene.
   A drawing they send to trace is traced 1:1 at game scale.
 - Pixel art must be crisp:
@@ -45,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v188).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v189).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
@@ -594,6 +596,17 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `animati` with `sfasa` (`fotogramma(a, x)` in `modello.html`: each copy starts from a frame hashed from its x;
   costruisci.py passes the flag); base_stanze.py adds it to the rooms with tubes itself. Rerun bolle.py after
   degenza.py and after a retouch of the tube in the editor.
+- Base effects (v189). Bru: "secondo te possiamo applicare qualche effetto scenico alla base? ... Ma per la base ci
+  vorrebbe altro", then of the four proposed: "Di effetti proviamo la crio nebbia ai piedi del tubo, quell'effetto sul
+  pavimento la base non puo avere elementi difettosi se non in una particolare zona che faremo dopo" and "Anche
+  l'effetto pavimento volevo": no flickering lights, no faults in the base (a special zone will have them later).
+  The cold mist: `/usr/bin/python3 -I strumenti/livelli/base_effetti.py` (2 s) writes `<zona>_vapore.png` for the zones
+  with cryo tubes (the floor in front of the tube row, blurred, times the blurred walk mask: scene-shaped, no oval) and
+  `base_effetti.json` (the soft veils `VAPORE`, cold white, slow wind); costruisci.py `vapore_di`, `vapore()` in
+  `modello.html` over everything (Lei too). Rerun it after base_stanze.py and degenza.py. The floor sheen: `LUCIDO` /
+  `lucido()` in `modello.html`, on every zone with a floor mirror (`_specchio`): soft diagonal bands (cos^2 along x+y,
+  a tile that repeats every 420 px, alpha up to 0.11, screen) clipped to the mirror mask, moving at 0.3 of the camera
+  (parallax) and 3 px/s on their own; drawn over the map, before the reflections and the figures.
 - The big house (v161): `/usr/bin/python3 -I strumenti/livelli/casa.py SHEET [preview_dir]` (1.5 min;
   `--cache SHEET CACHE.npz`, then `--da-cache CACHE.npz [preview_dir]`, 25 s). The sheet is already at game scale
   (a statue on its plinth 130 px, a lamp post 150): base.ricalca at 1:1, then each element (`ELEMENTI`: seed points,
@@ -799,7 +812,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   Personaggio buttons: Bru can play as Veronica or Yhvina; v185 both as fast as Lei; v186 the rest of the big house
   (8 composed rooms, 29 numbered placeholders, the list sent to Bru: they will procure the elements); v187 the rest of
   the base (6 rooms behind the closed steel doors and at the left wing's far end, placeholders 30-47); v188 bubbles
-  rising in the cryo tubes, each tube on its own phase. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  rising in the cryo tubes, each tube on its own phase; v189 cold mist at the cryo tubes' feet and a soft sheen gliding
+  on the base's black floors. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
