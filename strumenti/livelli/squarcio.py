@@ -80,8 +80,9 @@ C = {
     'nastro': (32, 32, 36), 'segmento': (46, 46, 52), 'rullo': (96, 98, 106), 'rullo_ombra': (58, 60, 66),
     'terra': [(120, 74, 58), (106, 64, 52), (134, 86, 66)], 'crepa': (90, 54, 46),
 }
-ROSSA = [255, 92, 70]             # la luce d'emergenza
-FREDDA = [214, 222, 238]          # le luci bianche che vanno e vengono
+ROSSA = [255, 36, 18]             # la luce d'emergenza: rossa, minacciosa (Bru: "luci rosse e minacciose")
+FREDDA = [255, 118, 42]           # le altre luci: il bagliore arancio delle caldaie (Bru: "un colore come le caldaie del
+#                                   film di nightmare"; erano bianche e fredde)
 
 
 # ---------------------------------------------------------------- i materiali dello Squarcio
@@ -295,18 +296,55 @@ def striscia(W, varchi, tubi):
                 if x1 - x0 < larg + 20:
                     break
                 xx = x0 if i == 0 else x1 - larg
-                for n in g:
-                    incolla(base, pz(n), xx, 0); xx += pz(n).shape[1]
+                for j, n in enumerate(g):
+                    incolla(base, pz(n), xx, 0)
+                    w = pz(n).shape[1]
+                    if j == 0:                          # la fine del tubo a sinistra: il vapore esce verso sinistra
+                        for r in righe_tubo(pz(n), 0):
+                            GIUNTURE.append((xx, r, -1.0, 0.15, 'fine'))
+                    if j == len(g) - 1:                 # e a destra
+                        for r in righe_tubo(pz(n), w - 1):
+                            GIUNTURE.append((xx + w - 1, r, 1.0, 0.15, 'fine'))
+                    else:                               # la giuntura fra due tessere: il vapore viene in avanti
+                        for r in righe_tubo(pz(n), w - 1):
+                            if r in righe_tubo(pz(g[j + 1]), 0, 2):
+                                GIUNTURE.append((xx + w, r, 0.25, 1.0, 'giuntura'))
+                    xx += w
                 if i == 0:
                     x0 += larg + 60
     return base, piana
+
+
+GIUNTURE = []                   # i getti della parete in costruzione: (x, riga nella tessera, direzione x, y)
+
+
+def righe_tubo(t, x, tolleranza=0):
+    """le righe dove il tubo (marrone ruggine, non il grigio del muro) passa la colonna x: il mezzo di ogni tratto"""
+    q = t[:, max(0, x - 1):x + 2, :3].astype(int)
+    tubo = ((q[..., 0] - q[..., 2] >= 6) & (q[..., 0] >= 50)).any(1)     # la ruggine: il muro e' grigio-blu (r-b -9)
+    out = []
+    for a, b in corse(tubo):
+        if b - a >= 3:
+            m = (a + b) // 2
+            out += list(range(m - tolleranza, m + tolleranza + 1))
+    return out
 
 
 def parete_kit(M, S):
     """la parete di fondo alta S['parete']: in basso la tessera intera (coi tubi), sopra fascia e lastre ripetute,
     tagliate in cima dal bordo"""
     h, W = S['parete'], S['W']
+    GIUNTURE.clear()
     base, piana = striscia(W, S.get('lati', {}).get('su', []), S.get('tubi'))
+    visti, scelti = set(), []                           # per ogni punto una riga sola; i gruppi di tubi a turno
+    for q in GIUNTURE:
+        if q[0] not in visti:
+            visti.add(q[0]); scelti.append(q)
+    fini = [q for q in scelti if q[4] == 'fine']
+    giunt = [q for q in scelti if q[4] == 'giuntura']
+    scelti = (fini + giunt[::2])[:8]                    # non troppi: "ogni tanto"
+    S['_getti'] = [getto(x, h - BASE + r, dx, dy, S, (10, 18) if k == 'fine' else (16, 28))
+                   for x, r, dx, dy, k in scelti if h >= BASE]
     P = np.zeros((h, W, 4), np.uint8)
     if h >= BASE:
         P[h - BASE:h] = base
@@ -428,8 +466,41 @@ def nastro_kit(M, cammina, r):
     cammina[max(0, y0 - 6):y1, xx - 4:xx + t.shape[1] + 4] = False
 
 
+def getto(x, y, dx, dy, S, ogni=(12, 20)):
+    """un getto di vapore: ogni tot secondi (fra ogni[0] e ogni[1]) soffia per 0,8 s (getti() in modello.html)"""
+    h = (x * 73856093 ^ y * 19349663 ^ S['seme'] * 83492791) % 10007 / 10007.0
+    n = (dx * dx + dy * dy) ** 0.5
+    return {'x': int(x), 'y': int(y), 'dx': round(dx / n, 3), 'dy': round(dy / n, 3),
+            'periodo': round(ogni[0] + (ogni[1] - ogni[0]) * h, 2), 'fase': round(14 * ((h * 7.31) % 1), 2), 'soffia': 1.0, 'vita': 1.8, 'forza': 150, 'largo': 17, 'sale': 12,
+            'alfa': 0.42, 'colore': [226, 182, 162]}
+
+
+def getti_pezzo(n, t, x, y, S):
+    """le valvole sfiatano dai lati: dove finisce il tubo a sinistra e a destra, a meta' altezza"""
+    if n != 'valvola':
+        return []
+    h, w = t.shape[:2]
+    a = t[..., 3] > 0
+    out = []
+    righe = range(int(h * 0.45), int(h * 0.8))
+    for verso in (-1, 1):
+        cols = [(np.nonzero(a[r])[0].min() if verso < 0 else np.nonzero(a[r])[0].max(), r) for r in righe if a[r].any()]
+        c, r = min(cols) if verso < 0 else max(cols)
+        out.append(getto(x - w // 2 + c, y - h + r, float(verso), 0.1, S))
+    return out
+
+
+# il buio dello Squarcio (sopra quello della caverna): niente nebbia, il buio rosso scuro delle caldaie, le luci che
+# pulsano piano invece di tremolare, piu' forti; e la polvere sottile nell'aria (aria in modello.html)
+BUIO_SQ = {'nebbia': None, 'ambiente': [90, 36, 26], 'tinta': 0.85, 'tremolio': {'forza': 0.35, 'freq': [0.3, 0.8, 1.9]},
+           'anelli': [[0.53, 0.56], [0.74, 0.2]], 'scala_luci': 1.45}
+ARIA_SQ = {'densita': 1.5, 'vento': [3.0, -1.2], 'colore': [255, 150, 105], 'base': 0.09, 'luce': 0.9, 'massimo': 0.8,
+           'seme': 11}
+
+
 KIT = {'parete': parete_kit, 'stipiti': stipiti_kit, 'lati': lati_kit, 'bordi': bordi_kit, 'pericolo': pericolo_kit,
-       'nastro': nastro_kit, 'pezzo': pz, 'tipo': tipo_pezzo, 'cartella': GS, 'materiali': MATERIALI, 'stipite': SPESSO}
+       'nastro': nastro_kit, 'pezzo': pz, 'tipo': tipo_pezzo, 'cartella': GS, 'materiali': MATERIALI, 'stipite': SPESSO,
+       'getti': getti_pezzo, 'buio': BUIO_SQ, 'aria': ARIA_SQ}
 
 
 # ---------------------------------------------------------------- le stanze
@@ -735,6 +806,8 @@ def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove
                 t[np.arange(t.shape[0])[:, None] >= prof[None, :]] = 0
             h, w = t.shape[:2]
             tp = kit['tipo'](n)
+            if kit.get('getti'):
+                S.setdefault('_getti', []).extend(kit['getti'](n, t, x, y, S))
             if tp == 'in_piedi':
                 pezzi.append([kit['cartella'] + n + '.png', x, y, w // 2, h - 1])
                 prof = min(36, max(8, h // 3))
@@ -790,13 +863,23 @@ def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove
             import caverna as cv
             buio = dict(cv.BUIO, ambiente=S.get('ambiente', [122, 62, 66]), morbida=True)
             buio.pop('giorno', None)
+            for k, v in ((kit or {}).get('buio') or {}).items():
+                if v is None:
+                    buio.pop(k, None)
+                elif k != 'scala_luci':
+                    buio[k] = v
+            sl = ((kit or {}).get('buio') or {}).get('scala_luci', 1.0)
             tinte = {'rossa': ROSSA, 'fredda': FREDDA}
             tinte.update(S.get('tinte', {}))
-            buio['luci'] = [{'x': x, 'y': y, 'r': r, 'colore': tinte[t], 'fase': round((i * 0.381) % 1, 3)}
+            buio['luci'] = [{'x': x, 'y': y, 'r': int(r * sl), 'colore': tinte[t], 'fase': round((i * 0.381) % 1, 3)}
                             for i, (x, y, r, t) in enumerate(S['luci'])]
             meta['buio'] = buio
         elif S.get('grotta'):
             meta['grotta'] = True
+        if kit and kit.get('aria'):
+            meta['aria'] = kit['aria']
+        if S.get('_getti'):
+            meta['getti'] = S.pop('_getti')
         with open(os.path.join(ART, nome + '.json'), 'w') as f:
             json.dump(meta, f, indent=1, ensure_ascii=False)
         if prove:

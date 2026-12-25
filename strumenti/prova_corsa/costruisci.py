@@ -453,7 +453,9 @@ def zona(nome):
         'grotta': bool(pianta.get('grotta')) or pianta.get('nuvole') is False,   # sotto terra (o senza nuvole: il
                                                           # giardino della grande casa): niente ombre di nuvole
         'buio': pianta.get('buio'),
-        'bitume': pianta.get('bitume'),                   # i Cunicoli di Jondoh: dove il bitume cola (cunicoli.py)                       # sotto terra: il buio e le luci (caverna.py)
+        'bitume': pianta.get('bitume'),
+        'aria': pianta.get('aria'),                       # lo Squarcio: la polvere sottile nell'aria (squarcio.py)
+        'getti': pianta.get('getti'),                     # lo Squarcio: i getti di vapore dalle giunture                   # i Cunicoli di Jondoh: dove il bitume cola (cunicoli.py)                       # sotto terra: il buio e le luci (caverna.py)
         'luce': uri(os.path.join(LIV, pianta['luce'])) if pianta.get('luce') else None,   # dove arriva la luce
         'guado': uri(os.path.join(LIV, pianta['guado'])) if pianta.get('guado') else None,  # dove Lei guada
         # il pavimento nero lucido della base (base.py): li' Lei e i personaggi si riflettono

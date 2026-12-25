@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v209).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v210).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -788,6 +788,16 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   backdrops = top-left, an optional crop) put the pieces where the placeholders stood. The yard: the sky's top 300 rows
   with a wavy bottom (`panorama` 306) and scrap heaps along it; the Padiglione room: the sky behind the dome. Only the
   patrol robot (118) is still a placeholder. vuoto_ardente.py still uses the old code path (no `kit`).
+  v210 (Bru: "Nello squarcio industriale non vogliamo nebbia ma della sottile polvere dell'aria e un colore come le
+  caldaie del film di nightmare, luci rosse e minacciose e getti di vapore che ogni tanto escono dalle giunture"):
+  `BUIO_SQ` over the cave's darkness: no `nebbia`, the dark red-brown of the boilers (`ambiente` [90, 36, 26], `tinta`
+  0.85), the lights pulsing slowly instead of flickering (`tremolio` freq 0.3-1.9), stronger and 1.45 wider
+  (`scala_luci`); the emergency red `ROSSA` [255, 36, 18], the other lights the boilers' orange (`FREDDA` is now
+  [255, 118, 42]). `ARIA_SQ` (zone json `aria`, also outdoors): `polvereAria` in `modello.html`, 1-px specks drifting
+  with the wind, almost off in the dark and lit near the lights, added over the darkness. `getti` (zone json): the open
+  ends of each wall pipe run and one joint each (`righe_tubo`: the pipes are rust, r-b >= 6, the wall blue-grey), and
+  the valves' sides (`getti_pezzo`), each blowing for 1 s every 10-28 s: `getti()` in `modello.html` draws soft puffs
+  (one round sprite, smoothing on) fast along the jet, slowing, widening, rising and fading, all from the clock.
 - Base effects (v189). Bru: "secondo te possiamo applicare qualche effetto scenico alla base? ... Ma per la base ci
   vorrebbe altro", then of the four proposed: "Di effetti proviamo la crio nebbia ai piedi del tubo, quell'effetto sul
   pavimento la base non puo avere elementi difettosi se non in una particolare zona che faremo dopo" and "Anche
@@ -1023,7 +1033,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   clear steps per tone group), two sword armours at the hall's garden door; v206 Lo Squarcio Industriale (14 rooms)
   and Il Vuoto Ardente (17 rooms, the final level) with placeholders 117-190; v207 Bru's new Jondoh objects (sheet
   104) in the tunnels; v208 the Squarcio rebuilt from Bru's sheets 105-110 (tiles, objects, Padiglione, sky); v209 Yhvina moves in the four
-  directions with Bru's new floating strips. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  directions with Bru's new floating strips; v210 the Squarcio without fog: boiler-room red, pulsing red lights, dust
+  and steam jets from the pipe joints. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
