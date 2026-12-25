@@ -288,8 +288,8 @@ POSE_YHVINA = [
 # ferma di spalle da un po': la levitazione di spalle (Bru, la striscia 78, 24 fotogrammi)
 POSE_YHVINA_SU = [_posa('pezzi/personaggi/yhvina_levita_dietro.png', 48, 91, 24, 80, [[k, 50] for k in range(24)] * 3)]
 PATTUGLIA_YHVINA = {'tipo': 'lato', 'chi': 'yhvina', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
-                    'lato': 'pezzi/personaggi/yhvina_cammina_destra.png', 'n': 12, 'ms': 70, 'fw': 48, 'fh': 91,
-                    'px': 21, 'py': 78, 'lato_sx': 'pezzi/personaggi/yhvina_cammina_sinistra.png', 'pxs': 26,
+                    'lato': 'pezzi/personaggi/yhvina_vola_destra.png', 'n': 12, 'ms': 70, 'fw': 64, 'fh': 91,
+                    'px': 40, 'py': 78, 'lato_sx': 'pezzi/personaggi/yhvina_vola_sinistra.png', 'pxs': 23,
                     'attesa': 'pezzi/personaggi/yhvina_ferma_davanti.png', 'an': 32, 'ams': 90,
                     'afw': 48, 'afh': 91, 'apx': 24, 'apy': 78,
                     # la posa quando resta ferma un po' (Bru: "implementiamo la posa di yhvina quando rimane ferma per
@@ -345,15 +345,14 @@ PG = {
                            'sinistra': _pg('veronica_sinistra.png', 1, 0, 48, 80, 25, 78)}},
     'yhvina': {'nome': 'Yhvina', 'vel': 1.0, 'sosta': 4.0, 'pose': POSE_YHVINA,
                'pose_su': POSE_YHVINA_SU,
-               # in giu' e in su le sue idle di fronte e di spalle (fluttua mentre va): Bru ha eliminato dall'editor
-               # le vecchie camminate in giu' e in su (v202)
-               'corsa': {'giu': _pg('yhvina_ferma_davanti.png', 32, 90, 48, 91, 24, 78),
-                         'su': _pg('yhvina_ferma_dietro.png', 32, 90, 48, 91, 24, 78),
-                         # di lato le camminate corrette da Bru (strisce 91 e 92, 12 fotogrammi a 70 ms come la GIF
-                         # 96), una per verso, col piede della idle dello stesso verso: la testa resta dov'e' fra
-                         # ferma e camminata (Yhvina fluttua: nel passo sale e scende tutta, piedi compresi)
-                         'destra': _pg('yhvina_cammina_destra.png', 12, 70, 48, 91, 21, 78),
-                         'sinistra': _pg('yhvina_cammina_sinistra.png', 12, 70, 48, 91, 26, 78)},
+               # come si muove (dicembre 2026, Bru: "Implementiamo le modifiche a yhvina che si muova a destra
+               # sinistra sotto e sopra", la loro GIF coi quattro versi, strisce_yhvina.py --vola): 12 fotogrammi 64x91
+               # a 70 ms per verso, di lato scivola in avanti; il piede tiene la testa dov'e' nella idle dello stesso
+               # verso, cosi' fra ferma e in moto la testa non salta
+               'corsa': {'giu': _pg('yhvina_vola_giu.png', 12, 70, 64, 91, 32, 82),
+                         'su': _pg('yhvina_vola_su.png', 12, 70, 64, 91, 32, 79),
+                         'destra': _pg('yhvina_vola_destra.png', 12, 70, 64, 91, 40, 78),
+                         'sinistra': _pg('yhvina_vola_sinistra.png', 12, 70, 64, 91, 23, 78)},
                # ferma: le sue idle di Bru (strisce 77, 76, 80 e la GIF 82, 32 fotogrammi 48x91 a 90 ms; strisce_yhvina.py
                # e animazione_gif.py), una per verso: si muovono tutte
                'ferma': {'giu': _pg('yhvina_ferma_davanti.png', 32, 90, 48, 91, 24, 78),

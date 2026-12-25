@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v208).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v209).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -412,6 +412,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   the same way, so her head stays put between standing and walking. The old side walk `yhvina_lato` is unused. In the
   GIF previews the right-facing figure is on the left. Test hook `provaErba.figura(w)`: a walker's strip, frame x and
   mirroring.
+  v209 (Bru's GIF 107 at 4x with the four directions together, 12 frames at 70 ms, and two strips equal to it, not in
+  the repo: "Implementiamo le modifiche a yhvina che si muova a destra sinistra sotto e sopra"): `strisce_yhvina.py
+  --vola GIF` brings it to 1:1 (128x182, every 4x4 block checked uniform) and cuts the four 64x91 views:
+  `yhvina_vola_destra` (top left: she glides forward, the skirt trailing), `_sinistra` (top right, its own drawing),
+  `_giu` (front), `_su` (back). The playable Yhvina moves with them in the four directions and the infirmary patrol
+  glides with the side ones; each foot keeps her head where it is in the idle of the same direction (printed by the
+  script: right 40,78, left 23,78, down 32,82, up 32,79). The v201 side walks `yhvina_cammina_*` are unused.
 - Deleting from the editor (v198, Bru: "metti la possibilita' di scegliere di eliminare elementi da pixel editor, cosi li
   togliamo dal gioco"): the "Elimina dal gioco" button (not for Lei and the scenes) asks to confirm and saves
   `eliminati/<id>` {ogg, titolo, eliminato}; the object leaves the catalogue and shows at its bottom, where a click puts
@@ -1015,7 +1022,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   black iron (six poses) and their two statues in the house; v205 the armours' plates readable again (the iron in
   clear steps per tone group), two sword armours at the hall's garden door; v206 Lo Squarcio Industriale (14 rooms)
   and Il Vuoto Ardente (17 rooms, the final level) with placeholders 117-190; v207 Bru's new Jondoh objects (sheet
-  104) in the tunnels; v208 the Squarcio rebuilt from Bru's sheets 105-110 (tiles, objects, Padiglione, sky). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  104) in the tunnels; v208 the Squarcio rebuilt from Bru's sheets 105-110 (tiles, objects, Padiglione, sky); v209 Yhvina moves in the four
+  directions with Bru's new floating strips. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

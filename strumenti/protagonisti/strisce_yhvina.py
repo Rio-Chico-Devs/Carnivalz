@@ -15,7 +15,16 @@ ognuna i piedi (il mezzo delle suole, la riga piu' bassa).
 Le loro idle verso sinistra e destra (strisce 93 e 94, 32 fotogrammi) e le camminate verso sinistra e destra (91 e 92,
 12 fotogrammi a 70 ms come la GIF 96), corrette da Bru ("ecco corrette anche per yhvina idle a destra e sinistra e in
 movimento a destra e sinistra"): yhvina_ferma_sinistra.png, yhvina_ferma_destra.png, yhvina_cammina_sinistra.png,
-yhvina_cammina_destra.png. Ogni verso e' un disegno suo: niente specchio."""
+yhvina_cammina_destra.png. Ogni verso e' un disegno suo: niente specchio.
+
+    /usr/bin/python3 -I strumenti/protagonisti/strisce_yhvina.py --vola GIF
+
+Il suo nuovo modo di muoversi nei quattro versi (dicembre 2026, Bru: "Implementiamo le modifiche a yhvina che si muova
+a destra sinistra sotto e sopra"; la loro GIF a 4x coi quattro versi insieme, 12 fotogrammi a 70 ms, e due strisce
+uguali alla GIF): a 1:1 la GIF e' 128x182, quattro riquadri 64x91: in alto a sinistra verso destra (scivola in avanti,
+la gonna dietro), in alto a destra verso sinistra (un disegno suo, non lo specchio), in basso a sinistra di fronte, in
+basso a destra di spalle. Scrive yhvina_vola_destra/sinistra/giu/su.png e stampa per ognuna il piede che tiene la testa
+dov'e' nella idle dello stesso verso."""
 import os
 import sys
 
@@ -56,8 +65,52 @@ def main(percorsi, strisce=STRISCE):
               'piedi piu\' vicini nel fotogramma', k + 1)
 
 
+VOLA = [('yhvina_vola_destra', 0, 0, 'yhvina_ferma_destra', (21, 78)),
+        ('yhvina_vola_sinistra', 64, 0, 'yhvina_ferma_sinistra', (26, 78)),
+        ('yhvina_vola_giu', 0, 91, 'yhvina_ferma_davanti', (24, 78)),
+        ('yhvina_vola_su', 64, 91, 'yhvina_ferma_dietro', (24, 78))]
+
+
+def testa(a, fw, n):
+    """dove sta la testa: la riga piu' alta della figura e il mezzo delle sue prime 16 righe (la mediana)"""
+    cima, mezzo = [], []
+    for i in range(n):
+        f = a[:, i * fw:(i + 1) * fw, 3] > 0
+        ys = np.nonzero(f.any(1))[0]
+        xs = np.nonzero(f[ys.min():ys.min() + 16].any(0))[0]
+        cima.append(ys.min()); mezzo.append((xs.min() + xs.max()) / 2)
+    return float(np.median(mezzo)), float(np.median(cima))
+
+
+def vola(p):
+    g = Image.open(p)
+    fr = []
+    for k in range(g.n_frames):
+        g.seek(k)
+        fr.append(np.asarray(g.convert('RGBA')).copy())
+    b = fr[0].shape[0] // 182
+    assert fr[0].shape[:2] == (182 * b, 128 * b), fr[0].shape
+    for f in fr:                                        # ogni blocco b x b tutto di un colore: torna 1:1 com'e'
+        q = f.reshape(182, b, 128, b, 4)
+        assert (q == q[:, :1, :, :1]).all(), 'blocchi non uniformi'
+    uno = [f[::b, ::b] for f in fr]
+    n = len(uno)
+    for nome, x0, y0, idle, piede in VOLA:
+        a = np.concatenate([f[y0:y0 + 91, x0:x0 + 64] for f in uno], axis=1).copy()
+        a[a[..., 3] < 128] = 0
+        a[a[..., 3] > 0, 3] = 255
+        Image.fromarray(a).save(os.path.join(DEST, nome + '.png'))
+        ri = np.asarray(Image.open(os.path.join(DEST, idle + '.png')).convert('RGBA'))
+        hx, hy = testa(a, 64, n)
+        ix, iy = testa(ri, FW, ri.shape[1] // FW)
+        print(nome, n, 'fotogrammi 64 x 91, ms', g.info.get('duration'), 'piede', (round(piede[0] + hx - ix), round(piede[1] + hy - iy)),
+              'colori', len(np.unique(a[a[..., 3] > 0][:, :3], axis=0)))
+
+
 if __name__ == '__main__':
-    if len(sys.argv) == 6 and sys.argv[1] == '--lati':
+    if len(sys.argv) == 3 and sys.argv[1] == '--vola':
+        vola(sys.argv[2])
+    elif len(sys.argv) == 6 and sys.argv[1] == '--lati':
         main(sys.argv[2:], LATI)
     elif len(sys.argv) == 5:
         main(sys.argv[1:])
