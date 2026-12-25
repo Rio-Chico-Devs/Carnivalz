@@ -158,7 +158,7 @@ def pericolo(M, m):
     M[m & ((((xx + yy) // 8) % 2) == 1)] = C['nero']
 
 
-MATERIALI = {'lamiera': lamiera, 'griglia': griglia, 'cemento': cemento, 'terra': terra}
+MATERIALI_CODICE = {'lamiera': lamiera, 'griglia': griglia, 'cemento': cemento, 'terra': terra}   # prima dei fogli
 
 
 def parete(M, S):
@@ -202,6 +202,236 @@ def nastro(M, cammina, r):
     cammina[max(0, y0 - 6):y1, x0 - 4:x1 + 4] = False
 
 
+# ---------------------------------------------------------------- il kit dei fogli di Bru (squarcio_pezzi.py)
+# dicembre 2026, Bru: "Ecco quelle per il complesso industriale". Pavimenti a tessere (una lastra 81x80), la parete di
+# lastre rivettate a fasce (in basso la tessera intera, sopra la fascia piccola e le lastre ripetute, in cima il bordo),
+# i tubi a gruppi di tessere, i capi del muro, i muri di lato e davanti visti dall'alto, gli orli dei corridoi stretti,
+# il nastro, le strisce gialle e nere; gli oggetti al posto dei segnaposto ('oggetti': nome, x, y: in piedi il piede,
+# sul muro e per terra il centro in basso, gli sfondi l'angolo in alto a sinistra)
+GS = 'pezzi/squarcio/'
+_PZ, _EL = {}, {}
+SEME = [0]                      # la stanza che si sta facendo: le tessere per cella non cambiano da un riempimento all'altro
+PAVIMENTI = {'lamiera': ('lamiera', 4), 'griglia': ('griglia', 2), 'cemento': ('cemento', 3), 'terra': ('terra', 3)}
+CIMA, UNITA, BASE = 12, (12, 69), 80        # la tessera del muro: il bordo, la fascia e le lastre che si ripetono, tutta
+LISCIO = (38, 287)                          # sei lastre del muro liscio, da giunta a giunta: si ripete senza cucitura
+SPESSO = 21                                 # i muri di lato visti dall'alto
+FRONTE = 48                                 # il muro davanti: l'orlo e la faccia
+
+
+def pz(nome):
+    if nome not in _PZ:
+        _PZ[nome] = np.asarray(Image.open(os.path.join(ART, GS + nome + '.png')).convert('RGBA'))
+    return _PZ[nome]
+
+
+def tipo_pezzo(nome):
+    if not _EL:
+        _EL.update(json.load(open(os.path.join(ART, GS, 'elementi.json')))['elementi'])
+    return _EL[nome]['tipo']
+
+
+def incolla(M, t, x0, y0, solo=None, x1=None):
+    """t (RGBA) sopra M in (x0, y0), tagliato ai bordi (e a x1); 'solo': dove si puo' dipingere"""
+    H, W = M.shape[:2]
+    h, w = t.shape[:2]
+    X1 = min(W, x0 + w, W if x1 is None else x1)
+    X0, Y0, Y1 = max(0, x0), max(0, y0), min(H, y0 + h)
+    if X0 >= X1 or Y0 >= Y1:
+        return
+    tt = t[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]
+    a = tt[..., 3] > 127
+    if solo is not None:
+        a &= solo[Y0:Y1, X0:X1]
+    M[Y0:Y1, X0:X1][a] = tt[..., :M.shape[2]][a] if M.shape[2] == 4 else tt[..., :3][a]
+
+
+def tessere(nome, n):
+    t = pz(nome)
+    w = t.shape[1] // n
+    return [t[:, i * w:(i + 1) * w] for i in range(n)]
+
+
+def riempi(M, m, nome):
+    """le tessere del pavimento a celle; per ogni cella sempre la stessa (dalla stanza e dalla cella)"""
+    ts = tessere(*PAVIMENTI[nome])
+    th, tw = ts[0].shape[:2]
+    ys, xs = np.nonzero(m)
+    if not len(ys):
+        return
+    for gy in range(ys.min() // th * th, ys.max() + 1, th):
+        for gx in range(xs.min() // tw * tw, xs.max() + 1, tw):
+            k = ((gx // tw) * 73856093 ^ (gy // th) * 19349663 ^ SEME[0] * 83492791) % len(ts)
+            incolla(M, ts[k], gx, gy, m)
+
+
+MATERIALI = {k: (lambda M, m, rng, *altro, k=k: riempi(M, m, k)) for k in PAVIMENTI}
+
+
+def striscia(W, varchi, tubi):
+    """la tessera del muro lungo tutta la stanza (80 righe): il liscio ripetuto, i capi accanto ai muri di lato e ai
+    varchi, coi tubi un gruppo all'inizio e uno alla fine di ogni tratto; e la stessa senza tubi (per le fasce sopra)"""
+    base = np.zeros((BASE, W, 4), np.uint8)
+    piana = np.zeros((BASE, W, 4), np.uint8)
+    liscio = pz('muro')[:, LISCIO[0]:LISCIO[1]]
+    tratti, x = [], 0
+    for a, b in sorted(varchi):
+        tratti.append((x, a)); x = b
+    tratti.append((x, W))
+    gruppi = [['tubi_c', 'tubi_d', 'tubi_e'], ['tubi_a', 'tubi_b']]
+    for a, b in tratti:
+        if b - a < 30:
+            continue
+        for D in (base, piana):
+            for xx in range(a, b, liscio.shape[1]):
+                incolla(D, liscio, xx, 0, x1=b)
+            sx, dx = pz('muro_sx'), pz('muro_dx')
+            incolla(D, sx, a + (SPESSO if a == 0 else 0), 0, x1=b)
+            incolla(D, dx, b - dx.shape[1] - (SPESSO if b == W else 0), 0)
+        if tubi:
+            x0 = a + (SPESSO if a == 0 else 0) + pz('muro_sx').shape[1]
+            x1 = b - (SPESSO if b == W else 0) - pz('muro_dx').shape[1]
+            for i, g in enumerate(gruppi):              # un gruppo all'inizio del tratto, uno alla fine se c'e' posto
+                larg = sum(pz(n).shape[1] for n in g)
+                if x1 - x0 < larg + 20:
+                    break
+                xx = x0 if i == 0 else x1 - larg
+                for n in g:
+                    incolla(base, pz(n), xx, 0); xx += pz(n).shape[1]
+                if i == 0:
+                    x0 += larg + 60
+    return base, piana
+
+
+def parete_kit(M, S):
+    """la parete di fondo alta S['parete']: in basso la tessera intera (coi tubi), sopra fascia e lastre ripetute,
+    tagliate in cima dal bordo"""
+    h, W = S['parete'], S['W']
+    base, piana = striscia(W, S.get('lati', {}).get('su', []), S.get('tubi'))
+    P = np.zeros((h, W, 4), np.uint8)
+    if h >= BASE:
+        P[h - BASE:h] = base
+        fine = h - BASE
+    else:
+        P[:] = base[BASE - h:]
+        fine = 0
+    unita = piana[UNITA[0]:UNITA[1]]
+    while fine > CIMA:
+        ini = fine - unita.shape[0]
+        src = unita if ini >= CIMA else unita[CIMA - ini:]
+        ini = max(ini, CIMA)
+        P[ini:fine] = src
+        fine = ini
+    if h >= BASE:
+        P[:CIMA] = piana[:CIMA]
+    a = P[..., 3] > 127
+    M[:h][a] = P[..., :3][a]
+    M[h:h + 4] = (M[h:h + 4].astype(float) * 0.8).astype(np.uint8)      # l'ombra della parete per terra
+
+
+def stipiti_kit(M, S, x0, x1, h):
+    """i varchi nella parete: ai lati i muri del corridoio che sale, visti dall'alto"""
+    for y in range(0, h + 2, BASE):
+        incolla(M, pz('lato_sx'), x0, y, x1=x0 + SPESSO)
+        incolla(M, pz('lato_dx'), x1 - SPESSO, y)
+
+
+def lati_kit(M, cammina, S):
+    """i muri di lato e davanti: le strisce dall'alto e il muro davanti (orlo e faccia), aperti dove passano le
+    uscite, gli angoli in basso"""
+    W, H = S['W'], S['H']
+    a = S.get('lati', {})
+    sx_ok, dx_ok = np.ones((H, W), bool), np.ones((H, W), bool)
+    for y0, y1 in a.get('sinistra', []):
+        sx_ok[y0:y1] = False
+    for y0, y1 in a.get('destra', []):
+        dx_ok[y0:y1] = False
+    for y in range(0, H, BASE):
+        incolla(M, pz('lato_sx'), 0, y, sx_ok)
+        incolla(M, pz('lato_dx'), W - SPESSO, y, dx_ok)
+    giu = np.ones((H, W), bool)
+    for x0, x1 in a.get('giu', []):
+        giu[:, x0:x1] = False
+    for x in range(0, W, pz('fronte').shape[1]):
+        incolla(M, pz('fronte'), x, H - FRONTE, giu)
+    if not a.get('sinistra') or min(y0 for y0, _ in a['sinistra']) < H - 120:
+        incolla(M, pz('angolo_so'), 0, H - pz('angolo_so').shape[0], giu)
+    if not a.get('destra') or min(y0 for y0, _ in a['destra']) < H - 120:
+        incolla(M, pz('angolo_se'), W - pz('angolo_se').shape[1], H - pz('angolo_se').shape[0], giu)
+    muro = np.zeros((H, W), bool)
+    muro[:, :SPESSO] = True; muro[:, W - SPESSO:] = True; muro[H - FRONTE:] = True
+    for y0, y1 in a.get('sinistra', []):
+        muro[y0:y1, :SPESSO] = False
+    for y0, y1 in a.get('destra', []):
+        muro[y0:y1, W - SPESSO:] = False
+    for x0, x1 in a.get('giu', []):
+        muro[H - FRONTE:, x0:x1] = False
+    cammina[ndimage.binary_dilation(muro, iterations=8)] = False
+    for y0, y1 in a.get('sinistra', []):
+        cammina[y0 + 8:y1 - 8, :SPESSO + 10] = True
+    for y0, y1 in a.get('destra', []):
+        cammina[y0 + 8:y1 - 8, W - SPESSO - 10:] = True
+    for x0, x1 in a.get('giu', []):
+        cammina[H - FRONTE - 10:, x0 + 8:x1 - 8] = True
+
+
+def corse(riga):
+    """le corse di True in una riga: (inizio, fine)"""
+    d = np.diff(np.concatenate([[0], riga.astype(np.int8), [0]]))
+    return list(zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]))
+
+
+def bordi_kit(M, vuoto):
+    """il buio dei corridoi stretti e i loro muri: sopra il pavimento la faccia del muro col suo orlo (che sta nel
+    buio), ai lati le strisce dall'alto, sotto il muro davanti"""
+    H, W = vuoto.shape
+    pav = ~vuoto
+    buio = pz('orlo_su_1')[2, 2, :3]
+    M[vuoto] = buio
+    su = np.zeros((H, W), bool); su[1:] = vuoto[:-1] & pav[1:]
+    giu = np.zeros((H, W), bool); giu[1:] = pav[:-1] & vuoto[1:]
+    sx = np.zeros((H, W), bool); sx[:, 1:] = vuoto[:, :-1] & pav[:, 1:]
+    dx = np.zeros((H, W), bool); dx[:, 1:] = pav[:, :-1] & vuoto[:, 1:]
+    orli = [pz('orlo_su_1'), pz('orlo_su_2')]
+    for y in np.nonzero(su.any(1))[0]:
+        for a, b in corse(su[y]):
+            for i, x in enumerate(range(a, b, orli[0].shape[1])):
+                t = orli[i % 2]
+                incolla(M, t, x, y - t.shape[0], vuoto, x1=b)
+    for x in np.nonzero(sx.any(0))[0]:
+        for a, b in corse(sx[:, x]):
+            for y in range(a, b, BASE):
+                incolla(M, pz('lato_sx')[:min(BASE, b - y)], x - SPESSO, y, vuoto)
+    for x in np.nonzero(dx.any(0))[0]:
+        for a, b in corse(dx[:, x]):
+            for y in range(a, b, BASE):
+                incolla(M, pz('lato_dx')[:min(BASE, b - y)], x, y, vuoto)
+    for y in np.nonzero(giu.any(1))[0]:
+        for a, b in corse(giu[y]):
+            for x in range(a, b, pz('fronte').shape[1]):
+                incolla(M, pz('fronte'), x, y, vuoto, x1=b)
+
+
+def pericolo_kit(M, r):
+    x0, y0, x1, y1 = r
+    t = pz('pericolo')
+    for x in range(x0, x1, t.shape[1]):
+        incolla(M, t, x, y0, x1=x1)
+
+
+def nastro_kit(M, cammina, r):
+    """il nastro trasportatore: la tessera ripetuta in verticale"""
+    x0, y0, x1, y1 = r
+    t = pz('nastro')
+    xx = (x0 + x1) // 2 - t.shape[1] // 2
+    for y in range(y0, y1, t.shape[0]):
+        incolla(M, t, xx, y)
+    cammina[max(0, y0 - 6):y1, xx - 4:xx + t.shape[1] + 4] = False
+
+
+KIT = {'parete': parete_kit, 'stipiti': stipiti_kit, 'lati': lati_kit, 'bordi': bordi_kit, 'pericolo': pericolo_kit,
+       'nastro': nastro_kit, 'pezzo': pz, 'tipo': tipo_pezzo, 'cartella': GS, 'materiali': MATERIALI, 'stipite': SPESSO}
+
+
 # ---------------------------------------------------------------- le stanze
 # 'pavimento' e 'terreno' [(materiale, rettangolo)], 'parete' l'altezza della parete di fondo (dentro) con 'tubi',
 # 'lati' i muri di lato e davanti visti dall'alto con le loro 'aperture', 'vuoti' il buio dove non c'e' stanza (per
@@ -211,8 +441,9 @@ STANZE = {
     'squarcio_varco': {
         'titolo': 'Il varco', 'W': 1024, 'H': 640, 'seme': 1, 'pavimento': 'lamiera', 'parete': 160,
         'lati': {'su': [(452, 572)]}, 'pericolo': [(452, 160, 572, 172)],
-        'segnaposto': [(117, 512, 628), (119, 120, 236), (119, 170, 236), (121, 300, 70), (121, 724, 70),
-                       (133, 860, 40), (127, 640, 420)],
+        'oggetti': [('squarcio', 512, 620), ('armadietto', 120, 236), ('armadietto_aperto', 170, 236),
+                    ('lampada_rossa', 312, 86), ('lampada_rossa', 736, 86), ('quadro', 896, 140),
+                    ('pozza_olio', 672, 444), ('tanica', 860, 300)],
         'uscite': {'su': ('su', 452, 572)},
         'luci': [(300, 180, 170, 'rossa'), (724, 180, 170, 'rossa'), (512, 470, 120, 'fredda')],
         'partenza': (512, 520), 'verso': (0, -1)},
@@ -220,7 +451,7 @@ STANZE = {
         'titolo': 'Corridoi stretti', 'W': 1024, 'H': 768, 'seme': 2, 'pavimento': 'lamiera',
         'vuoti': [(0, 0, 412, 768), (772, 0, 1024, 768), (412, 0, 572, 300), (612, 420, 772, 768)],
         'lati': {'giu': [(452, 572)]}, 'tubi_lato': True,
-        'segnaposto': [(121, 680, 30), (127, 500, 600), (119, 440, 470)],
+        'oggetti': [('pozza_olio', 532, 624), ('armadietto', 448, 470), ('cassa_metallo', 700, 360)],
         'uscite': {'giu': ('giu', 452, 572), 'su': ('su', 612, 732)},
         'luci': [(512, 680, 120, 'fredda'), (512, 480, 110, 'fredda'), (690, 330, 120, 'fredda'),
                  (672, 60, 170, 'rossa')],
@@ -228,8 +459,9 @@ STANZE = {
     'squarcio_sala_vetrata': {
         'titolo': 'La sala vetrata', 'W': 1024, 'H': 640, 'seme': 3, 'pavimento': 'lamiera', 'parete': 170,
         'terreno': [('griglia', (352, 300, 672, 520))], 'lati': {'su': [(452, 572)], 'giu': [(452, 572)]},
-        'segnaposto': [(120, 70, 30), (120, 634, 30), (118, 512, 420), (121, 512, 20), (140, 220, 520),
-                       (140, 820, 380), (125, 860, 560)],
+        'segnaposto': [(118, 512, 420)],
+        'oggetti': [('vetrata', 228, 142), ('vetrata_assi', 796, 142), ('rottami_1', 220, 520), ('rottami_2', 820, 380),
+                    ('cassa_metallo', 860, 560)],
         'uscite': {'giu': ('giu', 452, 572), 'su': ('su', 452, 572)},
         'luci': [(512, 200, 230, 'rossa'), (200, 400, 130, 'fredda'), (820, 400, 130, 'fredda')],
         'partenza': (512, 590), 'verso': (0, -1)},
@@ -239,8 +471,9 @@ STANZE = {
         'lati': {'su': [(452, 572), (980, 1080)], 'giu': [(580, 700)], 'sinistra': [(280, 440)],
                  'destra': [(280, 440)]},
         'pericolo': [(980, 170, 1080, 182)],
-        'segnaposto': [(119, 300, 236), (119, 344, 236), (119, 388, 236), (143, 998, 60), (121, 760, 70),
-                       (127, 820, 420), (140, 200, 480)],
+        'oggetti': [('armadietto', 300, 236), ('armadietto_aperto', 344, 236), ('armadietto', 392, 236),
+                    ('scala_ferro', 1030, 170), ('lampada_rossa', 772, 86), ('pozza_olio', 852, 444),
+                    ('rottami_3', 200, 480), ('valvola', 640, 300)],
         'uscite': {'giu': ('giu', 580, 700), 'sinistra': ('sinistra', 280, 440), 'destra': ('destra', 280, 440),
                    'su': ('su', 452, 572), 'scala': ('su', 980, 1080)},
         'luci': [(640, 220, 160, 'rossa'), (220, 360, 120, 'fredda'), (1060, 360, 120, 'fredda')],
@@ -250,7 +483,7 @@ STANZE = {
         'vuoti': [(0, 0, 1536, 200), (0, 400, 1536, 576)],
         'rami': [(150, 300), (480, 300), (810, 300), (1140, 300)],
         'lati': {'sinistra': [(220, 380)], 'destra': [(220, 380)]}, 'tubi_lato': True,
-        'segnaposto': [(129, 60, 300), (121, 330, 210), (121, 990, 210)],
+        'oggetti': [('lampada_rossa', 342, 186), ('lampada_rossa', 1002, 186), ('cassetta', 700, 330)],
         'uscite': {'destra': ('destra', 220, 380), 'sinistra': ('sinistra', 220, 380)},
         'luci': [(330, 300, 130, 'fredda'), (660, 300, 120, 'fredda'), (990, 300, 130, 'fredda'),
                  (1320, 300, 120, 'fredda'), (90, 300, 150, 'rossa')],
@@ -259,8 +492,8 @@ STANZE = {
         'titolo': 'La stanza degli schermi', 'W': 1024, 'H': 640, 'seme': 6, 'pavimento': 'griglia', 'parete': 180,
         'terreno': [('lamiera', (0, 180, 1024, 640))],
         'lati': {'destra': [(300, 460)]},
-        'segnaposto': [(122, 40, 40), (122, 360, 40), (122, 680, 40), (123, 820, 380), (131, 760, 400),
-                       (140, 260, 520)],
+        'oggetti': [('console', 512, 204), ('monitor', 190, 150), ('monitor', 834, 150), ('computer', 820, 380),
+                    ('poltrona', 760, 400), ('rottami_1', 260, 520)],
         'uscite': {'destra': ('destra', 300, 460)},
         'luci': [(200, 220, 150, 'fredda'), (520, 220, 150, 'fredda'), (840, 220, 150, 'fredda'),
                  (820, 420, 110, 'rossa')],
@@ -268,8 +501,9 @@ STANZE = {
     'squarcio_deposito': {
         'titolo': 'Il deposito', 'W': 1024, 'H': 640, 'seme': 7, 'pavimento': 'cemento', 'parete': 160, 'olio': 6,
         'lati': {'sinistra': [(280, 440)]},
-        'segnaposto': [(124, 200, 270), (124, 360, 270), (124, 680, 270), (124, 840, 270), (125, 300, 460),
-                       (125, 600, 520), (125, 820, 470), (148, 500, 400), (140, 700, 380)],
+        'oggetti': [('scaffale', 200, 270), ('scaffale', 360, 270), ('scaffale', 680, 270), ('scaffale', 840, 270),
+                    ('cassa_legno', 300, 460), ('cassa_metallo', 600, 520), ('cassa_legno', 820, 470),
+                    ('mattonelle', 516, 424), ('rottami_2', 700, 380)],
         'uscite': {'sinistra': ('sinistra', 280, 440)},
         'luci': [(512, 200, 180, 'rossa'), (300, 420, 120, 'fredda')],
         'partenza': (80, 360), 'verso': (1, 0)},
@@ -278,33 +512,34 @@ STANZE = {
         'tubi': [30, 48, 66, 84, 116, 134],
         'lati': {'giu': [(452, 572)], 'su': [(120, 240), (820, 920)]},
         'pericolo': [(820, 180, 920, 192)],
-        'segnaposto': [(126, 330, 360), (126, 560, 520), (126, 760, 380), (127, 420, 450), (127, 640, 340),
-                       (127, 250, 560), (143, 838, 70), (121, 512, 30)],
+        'oggetti': [('valvola', 330, 360), ('valvola', 560, 520), ('valvola', 760, 380), ('pozza_olio', 452, 474),
+                    ('pozza_olio', 672, 364), ('pozza_olio', 282, 584), ('scala_ferro', 870, 180),
+                    ('lampada_rossa', 524, 60), ('quadro', 300, 172)],
         'uscite': {'giu': ('giu', 452, 572), 'nastro': ('su', 120, 240), 'scala': ('su', 820, 920)},
         'luci': [(512, 220, 200, 'rossa'), (300, 500, 130, 'fredda'), (760, 560, 120, 'fredda')],
         'partenza': (512, 640), 'verso': (0, -1)},
     'squarcio_sala_schede': {
         'titolo': 'La sala informatica', 'W': 1024, 'H': 704, 'seme': 9, 'pavimento': 'griglia', 'parete': 240,
         'terreno': [('lamiera', (0, 240, 1024, 704))], 'tubi': [40, 58],
-        'lati': {'su': [(480, 544)], 'giu': [(120, 240), (780, 900)]},
-        'segnaposto': [(128, 60, 70), (128, 704, 70), (129, 480, 144), (145, 120, 330), (145, 180, 330),
-                       (145, 844, 330), (145, 904, 330), (140, 512, 560)],
-        'uscite': {'su': ('su', 480, 544), 'valvole': ('giu', 120, 240), 'tubi': ('giu', 780, 900)},
+        'lati': {'su': [(460, 564)], 'giu': [(120, 240), (780, 900)]},
+        'oggetti': [('monitor', 190, 210), ('monitor', 834, 210), ('server', 120, 330), ('server_rotto', 184, 330),
+                    ('server', 844, 330), ('server_rotto', 908, 330), ('rottami_1', 512, 560), ('computer', 640, 300)],
+        'uscite': {'su': ('su', 460, 564), 'valvole': ('giu', 120, 240), 'tubi': ('giu', 780, 900)},
         'luci': [(512, 280, 200, 'rossa'), (200, 470, 130, 'fredda'), (820, 470, 130, 'fredda')],
         'partenza': (180, 640), 'verso': (0, -1)},
     'squarcio_centro_controllo': {
         'titolo': 'Il vecchio centro di controllo', 'W': 1024, 'H': 640, 'seme': 10, 'pavimento': 'lamiera',
         'parete': 170, 'lati': {'giu': [(452, 572)]},
-        'segnaposto': [(130, 362, 50), (132, 512, 340), (131, 512, 400), (133, 120, 50), (125, 840, 480),
-                       (144, 220, 470)],
+        'oggetti': [('monitor', 512, 152), ('scrivania', 512, 340), ('poltrona', 572, 396), ('quadro', 156, 150),
+                    ('cassa_metallo', 840, 480), ('cassetta', 220, 470), ('server', 840, 220)],
         'uscite': {'giu': ('giu', 452, 572)},
         'luci': [(512, 330, 190, 'fredda'), (840, 250, 140, 'rossa')],
         'partenza': (512, 590), 'verso': (0, -1)},
     'squarcio_nastro': {
         'titolo': 'Il nastro trasportatore', 'W': 768, 'H': 1024, 'seme': 11, 'pavimento': 'griglia',
         'vuoti': [(0, 0, 220, 1024), (548, 0, 768, 1024)], 'lati': {'giu': [(228, 330)]}, 'tubi_lato': True,
-        'nastro': (330, 0, 438, 1024), 'ponti': [(322, 496, 446, 532)],
-        'segnaposto': [(134, 290, 600), (146, 488, 380), (121, 500, 120), (121, 260, 760)],
+        'nastro': (354, 0, 415, 1024), 'ponti': [(340, 494, 430, 532)],
+        'oggetti': [('tanica', 290, 600), ('bottiglia', 488, 380), ('cassetta', 480, 820)],
         'uscite': {'giu': ('giu', 228, 330), 'su': ('su', 228, 330)},
         'luci': [(280, 880, 130, 'rossa'), (490, 640, 130, 'rossa'), (280, 400, 130, 'rossa'),
                  (490, 160, 130, 'rossa')],
@@ -314,22 +549,24 @@ STANZE = {
         'tubi': [40, 58, 76, 160, 178], 'terreno': [('cemento', (0, 250, 1280, 768))],
         'pericolo': [(500, 470, 780, 482)],
         'lati': {'giu': [(560, 680)], 'su': [(1080, 1200)]},
-        'segnaposto': [(136, 490, 20), (135, 640, 470), (137, 260, 420), (137, 1020, 520), (137, 300, 640),
-                       (144, 900, 360), (140, 820, 640), (121, 1140, 40)],
+        'oggetti': [('turbina', 640, 470), ('insegna', 420, 300), ('macchina_1', 260, 420), ('macchina_2', 1020, 520),
+                    ('macchina_1', 300, 640), ('cassetta', 900, 360), ('rottami_3', 820, 640), ('quadro', 1000, 240)],
         'uscite': {'giu': ('giu', 560, 680), 'su': ('su', 1080, 1200)},
         'luci': [(640, 300, 260, 'rossa'), (260, 560, 140, 'fredda'), (1020, 600, 140, 'fredda')],
         'partenza': (620, 700), 'verso': (0, -1)},
     'squarcio_discarica': {
         'titolo': 'La grande discarica', 'W': 1280, 'H': 704, 'seme': 13, 'pavimento': 'terra', 'aperto': True,
-        'panorama': 150,
-        'segnaposto': [(147, 0, 0), (138, 260, 360), (138, 900, 300), (138, 1100, 560), (139, 640, 420),
-                       (140, 420, 560), (140, 760, 600), (140, 1000, 420), (140, 180, 620)],
-        'uscite': {'giu': ('giu', 580, 700), 'sinistra': ('sinistra', 300, 460)},
+        'panorama': 306,
+        'oggetti': [('cielo', 0, 0, (0, 0, 1280, 300)), ('cumulo_1', 150, 360), ('cumulo_2', 470, 340),
+                    ('cumulo_1', 1150, 350), ('cumulo_2', 880, 330), ('container', 640, 470), ('rottami_1', 420, 600),
+                    ('rottami_2', 780, 620), ('rottami_3', 1040, 460), ('rottami_1', 200, 640)],
+        'uscite': {'giu': ('giu', 580, 700), 'sinistra': ('sinistra', 520, 660)},
         'partenza': (640, 640), 'verso': (0, -1)},
     'squarcio_padiglione': {
         'titolo': 'Il Padiglione', 'W': 1024, 'H': 768, 'seme': 14, 'pavimento': 'terra', 'aperto': True,
-        'facciata': 300,
-        'segnaposto': [(141, 132, 0), (142, 472, 200), (140, 240, 520), (140, 780, 600), (138, 120, 720)],
+        'facciata': 312,
+        'oggetti': [('cielo', 0, 0, (128, 0, 1152, 300)), ('padiglione', 135, 8), ('cumulo_2', 80, 360),
+                    ('cumulo_2', 960, 360), ('rottami_2', 240, 540), ('rottami_3', 780, 620), ('rottami_1', 140, 720)],
         'uscite': {'destra': ('destra', 420, 580)},
         'partenza': (940, 500), 'verso': (-1, 0)},
 }
@@ -382,7 +619,8 @@ def lati(M, cammina, S, bordo, filo):
         cammina[H - t - 10:, x0 + 8:x1 - 8] = True
 
 
-def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove=None, pareti=None, colori=None):
+def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove=None, pareti=None, colori=None,
+               kit=None):
     """ogni stanza: la mappa a materiali, i muri, i segnaposto, dove si cammina, le uscite; poi i collegamenti e la
     lista dei segnaposto"""
     col = colori or C
@@ -391,6 +629,7 @@ def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove
     for nome, S in stanze.items():
         W, H = S['W'], S['H']
         rng = np.random.default_rng(900 + S['seme'])
+        SEME[0] = S['seme']
         M = np.zeros((H, W, 3), np.uint8)
         cammina = np.ones((H, W), bool)
         tutto = np.ones((H, W), bool)
@@ -401,9 +640,9 @@ def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove
             materiali[mat](M, m, rng)
         for (x0, y0, x1, y1) in S.get('pericolo', []):
             m = np.zeros((H, W), bool); m[y0:y1, x0:x1] = True
-            pericolo(M, m)
+            kit['pericolo'](M, (x0, y0, x1, y1)) if kit else pericolo(M, m)
         if S.get('nastro'):
-            nastro(M, cammina, S['nastro'])
+            (kit['nastro'] if kit else nastro)(M, cammina, S['nastro'])
         for (x0, y0, x1, y1) in S.get('ponti', []):              # una passerella sopra il nastro
             m = np.zeros((H, W), bool); m[y0:y1, x0:x1] = True
             materiali['lamiera'](M, m, rng)
@@ -416,16 +655,32 @@ def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove
             for x0, x1 in S.get('lati', {}).get('su', []):       # i varchi nella parete di fondo: il pavimento
                 m = np.zeros((H, W), bool); m[:h + 2, x0:x1] = True    # continua dentro, gli stipiti scuri
                 materiali[S['pavimento']](M, m, rng) if S['pavimento'] != 'cemento' else materiali['cemento'](M, m, rng, 0)
-                M[:h, x0:x0 + 6] = col['bordo']; M[:h, x1 - 6:x1] = col['bordo']
-                M[:h, x0 + 6:x0 + 8] = col['bordo_filo']
-                cammina[:h + 8, x0 + 12:x1 - 12] = True
+                if kit:
+                    kit['stipiti'](M, S, x0, x1, h)
+                    cammina[:h + 8, x0 + kit['stipite'] + 4:x1 - kit['stipite'] - 4] = True
+                else:
+                    M[:h, x0:x0 + 6] = col['bordo']; M[:h, x1 - 6:x1] = col['bordo']
+                    M[:h, x0 + 6:x0 + 8] = col['bordo_filo']
+                    cammina[:h + 8, x0 + 12:x1 - 12] = True
         if not S.get('aperto'):
-            lati(M, cammina, S, col['bordo'], col['bordo_filo'])
-        for (x0, y0, x1, y1) in S.get('vuoti', []):              # il buio fuori dai corridoi stretti
+            kit['lati'](M, cammina, S) if kit else lati(M, cammina, S, col['bordo'], col['bordo_filo'])
+        if kit and S.get('vuoti'):                               # il buio dei corridoi stretti coi muri del foglio
+            vuoto = np.zeros((H, W), bool)
+            for (x0, y0, x1, y1) in S['vuoti']:
+                vuoto[y0:y1, x0:x1] = True
+            for (cx, cy) in S.get('rami', []):                   # i rami ciechi: pavimento nel buio, chiusi in fondo
+                vuoto[24:cy - 60, cx - 50:cx + 50] = False; vuoto[cy + 60:H - 24, cx - 50:cx + 50] = False
+                m = np.zeros((H, W), bool); m[24:cy - 60, cx - 50:cx + 50] = True; m[cy + 60:H - 24, cx - 50:cx + 50] = True
+                materiali[S['pavimento']](M, m, rng)
+            kit['bordi'](M, vuoto)
+            cammina[ndimage.binary_dilation(vuoto, iterations=10)] = False
+            for (cx, cy) in S.get('rami', []):
+                cammina[34:cy - 50, cx - 36:cx + 36] = True; cammina[cy + 50:H - 34, cx - 36:cx + 36] = True
+        for (x0, y0, x1, y1) in ([] if kit else S.get('vuoti', [])):     # il buio fuori dai corridoi stretti
             M[y0:y1, x0:x1] = col['buio']
             m = np.zeros((H, W), bool); m[y0:y1, x0:x1] = True
             cammina[ndimage.binary_dilation(m, iterations=10)] = False
-        if S.get('vuoti') and S.get('tubi_lato'):                # gli orli dei corridoi: il muro visto di sbieco
+        if S.get('vuoti') and S.get('tubi_lato') and not kit:    # gli orli dei corridoi: il muro visto di sbieco
             fuori = np.zeros((H, W), bool)
             for (x0, y0, x1, y1) in S['vuoti']:
                 fuori[y0:y1, x0:x1] = True
@@ -434,7 +689,7 @@ def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove
             M[orlo] = col['muro']
             M[ndimage.binary_dilation(dentro, iterations=2) & fuori] = col['bordo_filo']
             M[ndimage.binary_dilation(dentro, iterations=1) & fuori] = col['muro_luce'] if 'muro_luce' in col else col['bordo_filo']
-        for (cx, cy) in S.get('rami', []):                       # i rami ciechi dei corridoi infiniti
+        for (cx, cy) in ([] if kit else S.get('rami', [])):     # i rami ciechi dei corridoi infiniti
             m = np.zeros((H, W), bool); m[0:cy - 60, cx - 50:cx + 50] = True; m[cy + 60:H, cx - 50:cx + 50] = True
             materiali[S['pavimento']](M, m, rng)
             M[:cy - 60, cx - 56:cx - 50] = col['bordo_filo']; M[:cy - 60, cx + 50:cx + 56] = col['bordo_filo']
@@ -468,6 +723,25 @@ def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove
                 M[y0:y1, x0:x1] = np.round(M[y0:y1, x0:x1] * (1 - al) + bb[..., :3] * al).astype(np.uint8)
                 if dove == 'muro' and not S.get('parete'):
                     cammina[y0:y1, x0:x1] = False
+        for item in S.get('oggetti', []):                        # i pezzi dei fogli al posto dei segnaposto
+            n, x, y = item[:3]
+            t = kit['pezzo'](n)
+            if len(item) > 3:                                    # un ritaglio (il cielo), il fondo storto
+                cx0, cy0, cx1, cy1 = item[3]
+                t = t[cy0:cy1 + 18, cx0:cx1].copy()
+                xs = np.arange(t.shape[1])
+                prof = (cy1 - cy0) + np.round(6 * np.sin(xs / 37.0 + S['seme']) + 4 * np.sin(xs / 13.0 + 1.3 * S['seme'])
+                                              + 3 * np.sin(xs / 5.3)).astype(int)
+                t[np.arange(t.shape[0])[:, None] >= prof[None, :]] = 0
+            h, w = t.shape[:2]
+            tp = kit['tipo'](n)
+            if tp == 'in_piedi':
+                pezzi.append([kit['cartella'] + n + '.png', x, y, w // 2, h - 1])
+                prof = min(36, max(8, h // 3))
+                ostacoli.append((x - int(w * 0.4), y - prof, x + int(w * 0.4), y + 3))
+            else:
+                x0, y0 = (x, y) if tp == 'sfondo' else (x - w // 2, y - h)
+                incolla(M, t, x0, y0)
         for x0, y0, x1, y1 in ostacoli:
             cammina[max(0, y0):y1, max(0, x0):x1] = False
         us = {k: md.uscita(S, k, u) for k, u in S['uscite'].items()}
@@ -555,7 +829,7 @@ def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove
         for num, x, y in S.get('segnaposto', []):
             usati.setdefault(num, S['titolo'])
     lista = [{'numero': n, 'nome': segnaposto[n][1], 'stanza': usati.get(n, ''), 'larghezza': segnaposto[n][2],
-              'altezza': segnaposto[n][3], 'dove': segnaposto[n][4]} for n in sorted(segnaposto)]
+              'altezza': segnaposto[n][3], 'dove': segnaposto[n][4]} for n in sorted(usati)]
     with open(os.path.join(ART, prefisso + '_segnaposto.json'), 'w') as f:
         json.dump({'_nota': nota + ' I segnaposto: gli elementi da procurare.', 'segnaposto': lista}, f, indent=1,
                   ensure_ascii=False)
@@ -564,7 +838,8 @@ def costruisci(stanze, legami, segnaposto, materiali, prefisso, nota, rel, prove
 
 def main():
     prove = sys.argv[1] if len(sys.argv) > 1 else None
-    costruisci(STANZE, LEGAMI, SEGNAPOSTO, MATERIALI, 'squarcio', NOTA, 'pezzi/squarcio/segnaposto/', prove)
+    costruisci(STANZE, LEGAMI, SEGNAPOSTO, MATERIALI, 'squarcio', NOTA, 'pezzi/squarcio/segnaposto/', prove,
+               pareti=parete_kit, kit=KIT)
 
 
 if __name__ == '__main__':

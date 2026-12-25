@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v207).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v208).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -765,6 +765,22 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   ripples, cracked earth, the ruedo's sand with the two picador rings inside the red barrera); under the stands warm
   dark with fire lights. Placeholders 149-190 (`vuoto_segnaposto.json`), exits `vuoto_collegamenti.json`. Zones with
   no grass embed no `_prato` mask (costruisci.py `prato_di`): 474 distinct images in v206.
+  v208 (Bru's sheets 105-110 from our prompts, not in the repo: "Ecco quelle per il complesso industriale"):
+  `/usr/bin/python3 -I strumenti/livelli/squarcio_pezzi.py F105 F106 F107 F108 F109 F110 [preview_dir]` (2 min) cuts
+  every element off the green (`ELEMENTI`): the tileset at 1:1 (a floor plate 81x80, the wall tile 80 rows: rim 0-12,
+  band and plates 12-69 that repeat, plinth; the door and the doorway at 1.3, the stair 0.8), the objects at their
+  game height (`('alto', px)`, the sheet drew them all the same size), the Padiglione 760 wide, the sky 1280 wide;
+  traced in three groups (tiles; objects, large pieces and Padiglione; sky), tiles keep their black (the corridors'
+  void) and lose the green thread, objects `senza_nero` and at most 40 colours: `pezzi/squarcio/`. squarcio.py's
+  `KIT` builds the rooms from them: floors by cells (`riempi`, the same tile per cell whatever the fill), the back
+  wall stacked (`parete_kit`: the full tile at the bottom, band and plates repeated above, the rim on top; the plain
+  wall repeats seam to seam, `LISCIO`; the wall ends; with `tubi` a pipe group at the start of each span), the
+  doorways' jambs and the side walls from the side strips (21 px), the front wall 48 rows with the bottom corners, the
+  narrow corridors' void with the wall faces standing on the floor's top edges, side strips and the front wall below
+  (`bordi_kit`), the belt tile, the hazard stripe; `oggetti` (name, x, y: standing = foot, wall/floor = bottom-centre,
+  backdrops = top-left, an optional crop) put the pieces where the placeholders stood. The yard: the sky's top 300 rows
+  with a wavy bottom (`panorama` 306) and scrap heaps along it; the Padiglione room: the sky behind the dome. Only the
+  patrol robot (118) is still a placeholder. vuoto_ardente.py still uses the old code path (no `kit`).
 - Base effects (v189). Bru: "secondo te possiamo applicare qualche effetto scenico alla base? ... Ma per la base ci
   vorrebbe altro", then of the four proposed: "Di effetti proviamo la crio nebbia ai piedi del tubo, quell'effetto sul
   pavimento la base non puo avere elementi difettosi se non in una particolare zona che faremo dopo" and "Anche
@@ -999,7 +1015,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   black iron (six poses) and their two statues in the house; v205 the armours' plates readable again (the iron in
   clear steps per tone group), two sword armours at the hall's garden door; v206 Lo Squarcio Industriale (14 rooms)
   and Il Vuoto Ardente (17 rooms, the final level) with placeholders 117-190; v207 Bru's new Jondoh objects (sheet
-  104) in the tunnels. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  104) in the tunnels; v208 the Squarcio rebuilt from Bru's sheets 105-110 (tiles, objects, Padiglione, sky). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
