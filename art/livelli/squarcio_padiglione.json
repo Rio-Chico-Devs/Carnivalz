@@ -1,0 +1,38 @@
+{
+ "_nota": "Il Padiglione: fatto da strumenti/livelli/squarcio.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Il Padiglione",
+ "mappa": "squarcio_padiglione.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "squarcio_padiglione_pezzi.json",
+ "passi": "squarcio_padiglione_passi.png",
+ "prato": "squarcio_padiglione_prato.png",
+ "fiori": "squarcio_padiglione_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  768
+ ],
+ "partenza": [
+  940,
+  500
+ ],
+ "verso": [
+  -1,
+  0
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Il Padiglione",
+   "rett": [
+    0,
+    0,
+    1024,
+    768
+   ]
+  }
+ ]
+}

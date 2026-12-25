@@ -1,0 +1,261 @@
+{
+ "_nota": "Scritto da strumenti/livelli/squarcio.py: non toccare a mano. I segnaposto: gli elementi da procurare.",
+ "segnaposto": [
+  {
+   "numero": 117,
+   "nome": "il varco: lo squarcio che si richiude con un sospiro di vapore",
+   "stanza": "Il varco",
+   "larghezza": 64,
+   "altezza": 96,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 118,
+   "nome": "il robot di pattuglia della sala vetrata (il nemico)",
+   "stanza": "La sala vetrata",
+   "larghezza": 56,
+   "altezza": 72,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 119,
+   "nome": "armadietto arrugginito",
+   "stanza": "Il varco",
+   "larghezza": 40,
+   "altezza": 84,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 120,
+   "nome": "la vetrata della sala: grandi vetri sporchi con la luce rossa dietro",
+   "stanza": "La sala vetrata",
+   "larghezza": 320,
+   "altezza": 110,
+   "dove": "muro"
+  },
+  {
+   "numero": 121,
+   "nome": "la luce rossa d'emergenza sulla parete",
+   "stanza": "Il varco",
+   "larghezza": 24,
+   "altezza": 16,
+   "dove": "muro"
+  },
+  {
+   "numero": 122,
+   "nome": "gli schermi che ti riprendono da ogni angolazione",
+   "stanza": "La stanza degli schermi",
+   "larghezza": 300,
+   "altezza": 120,
+   "dove": "muro"
+  },
+  {
+   "numero": 123,
+   "nome": "il computer coi file aperti",
+   "stanza": "La stanza degli schermi",
+   "larghezza": 72,
+   "altezza": 64,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 124,
+   "nome": "scaffale piegato dal caldo",
+   "stanza": "Il deposito",
+   "larghezza": 120,
+   "altezza": 100,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 125,
+   "nome": "cassa sventrata",
+   "stanza": "La sala vetrata",
+   "larghezza": 56,
+   "altezza": 44,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 126,
+   "nome": "ruota di valvola grande come un carro",
+   "stanza": "La sala delle valvole",
+   "larghezza": 96,
+   "altezza": 96,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 127,
+   "nome": "perdita: una pozza d'acqua e olio per terra",
+   "stanza": "Il varco",
+   "larghezza": 64,
+   "altezza": 24,
+   "dove": "terra"
+  },
+  {
+   "numero": 128,
+   "nome": "circuiti alle pareti",
+   "stanza": "La sala informatica",
+   "larghezza": 260,
+   "altezza": 130,
+   "dove": "muro"
+  },
+  {
+   "numero": 129,
+   "nome": "porta di ferro nella parete (si apre)",
+   "stanza": "I corridoi infiniti",
+   "larghezza": 64,
+   "altezza": 96,
+   "dove": "muro"
+  },
+  {
+   "numero": 130,
+   "nome": "monitor spenti",
+   "stanza": "Il vecchio centro di controllo",
+   "larghezza": 300,
+   "altezza": 100,
+   "dove": "muro"
+  },
+  {
+   "numero": 131,
+   "nome": "l'unica poltrona",
+   "stanza": "La stanza degli schermi",
+   "larghezza": 44,
+   "altezza": 52,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 132,
+   "nome": "la scrivania coi tre diari",
+   "stanza": "Il vecchio centro di controllo",
+   "larghezza": 120,
+   "altezza": 60,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 133,
+   "nome": "quadro elettrico con le leve",
+   "stanza": "Il varco",
+   "larghezza": 72,
+   "altezza": 96,
+   "dove": "muro"
+  },
+  {
+   "numero": 134,
+   "nome": "tanica di benzina sotto il rullo",
+   "stanza": "Il nastro trasportatore",
+   "larghezza": 24,
+   "altezza": 28,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 135,
+   "nome": "la turbina ferma, i nomi incisi sulle pale",
+   "stanza": "Il cuore del complesso",
+   "larghezza": 260,
+   "altezza": 240,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 136,
+   "nome": "l'insegna sbiadita del complesso",
+   "stanza": "Il cuore del complesso",
+   "larghezza": 300,
+   "altezza": 70,
+   "dove": "muro"
+  },
+  {
+   "numero": 137,
+   "nome": "macchinario distrutto",
+   "stanza": "Il cuore del complesso",
+   "larghezza": 96,
+   "altezza": 80,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 138,
+   "nome": "montagna di lamiere",
+   "stanza": "La grande discarica",
+   "larghezza": 220,
+   "altezza": 150,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 139,
+   "nome": "container ribaltato",
+   "stanza": "La grande discarica",
+   "larghezza": 180,
+   "altezza": 90,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 140,
+   "nome": "rottami sparsi",
+   "stanza": "La sala vetrata",
+   "larghezza": 80,
+   "altezza": 40,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 141,
+   "nome": "il Padiglione: la struttura tonda enorme con la cupola (la facciata)",
+   "stanza": "Il Padiglione",
+   "larghezza": 760,
+   "altezza": 300,
+   "dove": "muro"
+  },
+  {
+   "numero": 142,
+   "nome": "l'unico portello, sigillato",
+   "stanza": "Il Padiglione",
+   "larghezza": 80,
+   "altezza": 100,
+   "dove": "muro"
+  },
+  {
+   "numero": 143,
+   "nome": "scala di ferro che sale (per terra)",
+   "stanza": "Il corridoio dei tubi",
+   "larghezza": 64,
+   "altezza": 110,
+   "dove": "terra"
+  },
+  {
+   "numero": 144,
+   "nome": "la cassetta chiusa",
+   "stanza": "Il vecchio centro di controllo",
+   "larghezza": 36,
+   "altezza": 28,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 145,
+   "nome": "armadio dei server, coi led spenti",
+   "stanza": "La sala informatica",
+   "larghezza": 56,
+   "altezza": 110,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 146,
+   "nome": "la bottiglia artigianale (molotov)",
+   "stanza": "Il nastro trasportatore",
+   "larghezza": 16,
+   "altezza": 24,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 147,
+   "nome": "il cielo rosso sopra la discarica, i rottami fino all'orizzonte",
+   "stanza": "La grande discarica",
+   "larghezza": 1280,
+   "altezza": 150,
+   "dove": "muro"
+  },
+  {
+   "numero": 148,
+   "nome": "la mattonella smossa (per terra)",
+   "stanza": "Il deposito",
+   "larghezza": 32,
+   "altezza": 24,
+   "dove": "terra"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "_nota": "Il sentiero delle torce: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Il sentiero delle torce",
+ "mappa": "vuoto_lanterne.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "vuoto_lanterne_pezzi.json",
+ "passi": "vuoto_lanterne_passi.png",
+ "prato": "vuoto_lanterne_prato.png",
+ "fiori": "vuoto_lanterne_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  960
+ ],
+ "partenza": [
+  512,
+  900
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Il sentiero delle torce",
+   "rett": [
+    0,
+    0,
+    1024,
+    960
+   ]
+  }
+ ]
+}

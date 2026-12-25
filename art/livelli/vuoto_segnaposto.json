@@ -1,0 +1,333 @@
+{
+ "_nota": "Scritto da strumenti/livelli/vuoto_ardente.py: non toccare a mano. I segnaposto: gli elementi da procurare.",
+ "segnaposto": [
+  {
+   "numero": 149,
+   "nome": "all'orizzonte la plaza de toros in fiamme, il cielo rosso",
+   "stanza": "Il deserto rosso",
+   "larghezza": 1024,
+   "altezza": 200,
+   "dove": "muro"
+  },
+  {
+   "numero": 150,
+   "nome": "la biglietteria da corrida rovesciata, mezza sepolta nella sabbia",
+   "stanza": "Fra le dune",
+   "larghezza": 140,
+   "altezza": 90,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 151,
+   "nome": "monete sparse nella sabbia (per terra)",
+   "stanza": "Fra le dune",
+   "larghezza": 28,
+   "altezza": 14,
+   "dove": "terra"
+  },
+  {
+   "numero": 152,
+   "nome": "la razione ancora sigillata",
+   "stanza": "Fra le dune",
+   "larghezza": 20,
+   "altezza": 16,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 153,
+   "nome": "la lanterna spenta che pulsa come un cuore",
+   "stanza": "L'arroyo secco",
+   "larghezza": 20,
+   "altezza": 28,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 154,
+   "nome": "il carro da mercante ribaltato",
+   "stanza": "Il carro ribaltato",
+   "larghezza": 200,
+   "altezza": 110,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 155,
+   "nome": "il carico sparso nella sabbia (per terra)",
+   "stanza": "Il carro ribaltato",
+   "larghezza": 64,
+   "altezza": 26,
+   "dove": "terra"
+  },
+  {
+   "numero": 156,
+   "nome": "torcia di ferro nero che si accende al tuo passaggio",
+   "stanza": "Il sentiero delle torce",
+   "larghezza": 16,
+   "altezza": 64,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 157,
+   "nome": "le mura della plaza de toros e la porta grande (la facciata)",
+   "stanza": "Il piazzale della plaza",
+   "larghezza": 1024,
+   "altezza": 220,
+   "dove": "muro"
+  },
+  {
+   "numero": 158,
+   "nome": "cactus alto come un uomo",
+   "stanza": "Il deserto rosso",
+   "larghezza": 40,
+   "altezza": 90,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 159,
+   "nome": "sombrero bruciato appeso a un palo",
+   "stanza": "Il piazzale della plaza",
+   "larghezza": 30,
+   "altezza": 80,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 160,
+   "nome": "il Fomentado in maschera di toro, a braccia aperte (il nemico)",
+   "stanza": "Il piazzale della plaza",
+   "larghezza": 64,
+   "altezza": 80,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 161,
+   "nome": "arcata sotto le gradinate",
+   "stanza": "Il patio delle cuadrillas",
+   "larghezza": 160,
+   "altezza": 150,
+   "dove": "muro"
+  },
+  {
+   "numero": 162,
+   "nome": "l'ingresso della sala degli specchi, ancora accesa",
+   "stanza": "Il patio delle cuadrillas",
+   "larghezza": 120,
+   "altezza": 150,
+   "dove": "muro"
+  },
+  {
+   "numero": 163,
+   "nome": "il carro con la lampada alla finestra (la porta davanti)",
+   "stanza": "Il patio delle cuadrillas",
+   "larghezza": 220,
+   "altezza": 130,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 164,
+   "nome": "le sbarre del toril smontate pezzo per pezzo (per terra)",
+   "stanza": "Il toril",
+   "larghezza": 130,
+   "altezza": 40,
+   "dove": "terra"
+  },
+  {
+   "numero": 165,
+   "nome": "la cassa degli attrezzi",
+   "stanza": "Il toril",
+   "larghezza": 60,
+   "altezza": 36,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 166,
+   "nome": "un petardo del vecchio spettacolo pirotecnico",
+   "stanza": "Il toril",
+   "larghezza": 12,
+   "altezza": 20,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 167,
+   "nome": "specchio che riflette i mondi che non ci sono piu'",
+   "stanza": "La sala degli specchi",
+   "larghezza": 100,
+   "altezza": 130,
+   "dove": "muro"
+  },
+  {
+   "numero": 168,
+   "nome": "specchio in piedi",
+   "stanza": "La sala degli specchi",
+   "larghezza": 60,
+   "altezza": 110,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 169,
+   "nome": "la scheggia che luccica",
+   "stanza": "La sala degli specchi",
+   "larghezza": 10,
+   "altezza": 14,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 170,
+   "nome": "il vecchio proprietario del teatro (Raphael, il genio del teatro)",
+   "stanza": "Il carro illuminato",
+   "larghezza": 40,
+   "altezza": 74,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 171,
+   "nome": "la lampada alla finestra",
+   "stanza": "Il carro illuminato",
+   "larghezza": 60,
+   "altezza": 60,
+   "dove": "muro"
+  },
+  {
+   "numero": 172,
+   "nome": "il tavolino con la bevanda",
+   "stanza": "Il carro illuminato",
+   "larghezza": 60,
+   "altezza": 44,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 173,
+   "nome": "la giostra dei cavalli da picador che gira da sola, a luci spente",
+   "stanza": "La giostra dei cavalli",
+   "larghezza": 300,
+   "altezza": 200,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 174,
+   "nome": "il banco: tre bersagli di latta, la pistola a spuntoni incatenata",
+   "stanza": "Il banco di gioco",
+   "larghezza": 260,
+   "altezza": 110,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 175,
+   "nome": "i premi che nessuno ha mai vinto",
+   "stanza": "Il banco di gioco",
+   "larghezza": 240,
+   "altezza": 90,
+   "dove": "muro"
+  },
+  {
+   "numero": 176,
+   "nome": "il toro di pezza con un occhio solo",
+   "stanza": "Il banco di gioco",
+   "larghezza": 24,
+   "altezza": 24,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 177,
+   "nome": "l'arco d'ingresso al ruedo",
+   "stanza": "Sotto l'arco del ruedo",
+   "larghezza": 400,
+   "altezza": 220,
+   "dove": "muro"
+  },
+  {
+   "numero": 178,
+   "nome": "il falo' (lo accendi tu)",
+   "stanza": "Sotto l'arco del ruedo",
+   "larghezza": 48,
+   "altezza": 40,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 179,
+   "nome": "il cumulo di rose e fiamme sul tablao",
+   "stanza": "Il tablao",
+   "larghezza": 120,
+   "altezza": 80,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 180,
+   "nome": "il giocoliere che si alza dalle fiamme (il nemico)",
+   "stanza": "Il tablao",
+   "larghezza": 40,
+   "altezza": 78,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 181,
+   "nome": "la botola del tablao (si scardina: sotto, il callejon)",
+   "stanza": "Il tablao",
+   "larghezza": 56,
+   "altezza": 36,
+   "dove": "terra"
+  },
+  {
+   "numero": 182,
+   "nome": "corde e drappi bruciacchiati",
+   "stanza": "Il callejon",
+   "larghezza": 220,
+   "altezza": 140,
+   "dove": "muro"
+  },
+  {
+   "numero": 183,
+   "nome": "la barrera di legno rosso e giallo del ruedo",
+   "stanza": "Il callejon",
+   "larghezza": 1280,
+   "altezza": 60,
+   "dove": "muro"
+  },
+  {
+   "numero": 185,
+   "nome": "scala a pioli (per terra)",
+   "stanza": "Il callejon",
+   "larghezza": 40,
+   "altezza": 100,
+   "dove": "terra"
+  },
+  {
+   "numero": 186,
+   "nome": "l'ultimo drappo, verso il ruedo",
+   "stanza": "Il callejon",
+   "larghezza": 80,
+   "altezza": 150,
+   "dove": "muro"
+  },
+  {
+   "numero": 187,
+   "nome": "la medaglia della vecchia plaza",
+   "stanza": "Fra le travi",
+   "larghezza": 14,
+   "altezza": 14,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 188,
+   "nome": "le gradinate in fiamme tutto attorno al ruedo",
+   "stanza": "Il ruedo",
+   "larghezza": 900,
+   "altezza": 180,
+   "dove": "muro"
+  },
+  {
+   "numero": 189,
+   "nome": "Jerah, la fonte (il boss finale)",
+   "stanza": "Il ruedo",
+   "larghezza": 72,
+   "altezza": 90,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 190,
+   "nome": "la corda che scende dalle travi",
+   "stanza": "Il ruedo",
+   "larghezza": 20,
+   "altezza": 150,
+   "dove": "in_piedi"
+  }
+ ]
+}

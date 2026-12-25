@@ -1,0 +1,38 @@
+{
+ "_nota": "L'arroyo secco: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "L'arroyo secco",
+ "mappa": "vuoto_arroyo.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "vuoto_arroyo_pezzi.json",
+ "passi": "vuoto_arroyo_passi.png",
+ "prato": "vuoto_arroyo_prato.png",
+ "fiori": "vuoto_arroyo_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  640
+ ],
+ "partenza": [
+  60,
+  520
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "L'arroyo secco",
+   "rett": [
+    0,
+    0,
+    1280,
+    640
+   ]
+  }
+ ]
+}

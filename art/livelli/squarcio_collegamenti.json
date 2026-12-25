@@ -1,0 +1,509 @@
+{
+ "_nota": "Scritto da strumenti/livelli/squarcio.py: non toccare a mano. Le uscite, aggiunte a quelle di costruisci.py.",
+ "uscite": {
+  "squarcio_varco": [
+   {
+    "rett": [
+     460,
+     0,
+     564,
+     12
+    ],
+    "zona": "squarcio_corridoi_stretti",
+    "entrata": [
+     512,
+     728
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "squarcio_corridoi_stretti": [
+   {
+    "rett": [
+     460,
+     756,
+     564,
+     768
+    ],
+    "zona": "squarcio_varco",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     620,
+     0,
+     724,
+     12
+    ],
+    "zona": "squarcio_sala_vetrata",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "squarcio_sala_vetrata": [
+   {
+    "rett": [
+     460,
+     628,
+     564,
+     640
+    ],
+    "zona": "squarcio_corridoi_stretti",
+    "entrata": [
+     672,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     460,
+     0,
+     564,
+     12
+    ],
+    "zona": "squarcio_corridoio_tubi",
+    "entrata": [
+     640,
+     536
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "squarcio_corridoio_tubi": [
+   {
+    "rett": [
+     588,
+     564,
+     692,
+     576
+    ],
+    "zona": "squarcio_sala_vetrata",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     288,
+     12,
+     432
+    ],
+    "zona": "squarcio_corridoi_infiniti",
+    "entrata": [
+     1506,
+     300
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1268,
+     288,
+     1280,
+     432
+    ],
+    "zona": "squarcio_deposito",
+    "entrata": [
+     30,
+     360
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     460,
+     0,
+     564,
+     12
+    ],
+    "zona": "squarcio_valvole",
+    "entrata": [
+     512,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     988,
+     0,
+     1072,
+     12
+    ],
+    "zona": "squarcio_sala_schede",
+    "entrata": [
+     840,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "squarcio_corridoi_infiniti": [
+   {
+    "rett": [
+     1524,
+     228,
+     1536,
+     372
+    ],
+    "zona": "squarcio_corridoio_tubi",
+    "entrata": [
+     30,
+     360
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     0,
+     228,
+     12,
+     372
+    ],
+    "zona": "squarcio_sorveglianza",
+    "entrata": [
+     994,
+     380
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "squarcio_sorveglianza": [
+   {
+    "rett": [
+     1012,
+     308,
+     1024,
+     452
+    ],
+    "zona": "squarcio_corridoi_infiniti",
+    "entrata": [
+     30,
+     300
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "squarcio_deposito": [
+   {
+    "rett": [
+     0,
+     288,
+     12,
+     432
+    ],
+    "zona": "squarcio_corridoio_tubi",
+    "entrata": [
+     1250,
+     360
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "squarcio_valvole": [
+   {
+    "rett": [
+     460,
+     692,
+     564,
+     704
+    ],
+    "zona": "squarcio_corridoio_tubi",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     828,
+     0,
+     912,
+     12
+    ],
+    "zona": "squarcio_sala_schede",
+    "entrata": [
+     180,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     128,
+     0,
+     232,
+     12
+    ],
+    "zona": "squarcio_nastro",
+    "entrata": [
+     279,
+     984
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "squarcio_sala_schede": [
+   {
+    "rett": [
+     788,
+     692,
+     892,
+     704
+    ],
+    "zona": "squarcio_corridoio_tubi",
+    "entrata": [
+     1030,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     128,
+     692,
+     232,
+     704
+    ],
+    "zona": "squarcio_valvole",
+    "entrata": [
+     870,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     488,
+     0,
+     536,
+     12
+    ],
+    "zona": "squarcio_centro_controllo",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "squarcio_centro_controllo": [
+   {
+    "rett": [
+     460,
+     628,
+     564,
+     640
+    ],
+    "zona": "squarcio_sala_schede",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "squarcio_nastro": [
+   {
+    "rett": [
+     236,
+     1012,
+     322,
+     1024
+    ],
+    "zona": "squarcio_valvole",
+    "entrata": [
+     180,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     236,
+     0,
+     322,
+     12
+    ],
+    "zona": "squarcio_cuore",
+    "entrata": [
+     620,
+     728
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "squarcio_cuore": [
+   {
+    "rett": [
+     568,
+     756,
+     672,
+     768
+    ],
+    "zona": "squarcio_nastro",
+    "entrata": [
+     279,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     1088,
+     0,
+     1192,
+     12
+    ],
+    "zona": "squarcio_discarica",
+    "entrata": [
+     640,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "squarcio_discarica": [
+   {
+    "rett": [
+     588,
+     692,
+     692,
+     704
+    ],
+    "zona": "squarcio_cuore",
+    "entrata": [
+     1140,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     308,
+     12,
+     452
+    ],
+    "zona": "squarcio_padiglione",
+    "entrata": [
+     994,
+     500
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "squarcio_padiglione": [
+   {
+    "rett": [
+     1012,
+     428,
+     1024,
+     572
+    ],
+    "zona": "squarcio_discarica",
+    "entrata": [
+     30,
+     380
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ]
+ }
+}

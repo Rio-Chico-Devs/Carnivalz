@@ -1,0 +1,38 @@
+{
+ "_nota": "Fra le dune: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Fra le dune",
+ "mappa": "vuoto_dune.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "vuoto_dune_pezzi.json",
+ "passi": "vuoto_dune_passi.png",
+ "prato": "vuoto_dune_prato.png",
+ "fiori": "vuoto_dune_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  940,
+  470
+ ],
+ "verso": [
+  -1,
+  0
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Fra le dune",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ]
+}

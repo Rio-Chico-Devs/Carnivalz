@@ -1,0 +1,38 @@
+{
+ "_nota": "Il ruedo: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Il ruedo",
+ "mappa": "vuoto_ruedo.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "vuoto_ruedo_pezzi.json",
+ "passi": "vuoto_ruedo_passi.png",
+ "prato": "vuoto_ruedo_prato.png",
+ "fiori": "vuoto_ruedo_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  960
+ ],
+ "partenza": [
+  640,
+  880
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Il ruedo",
+   "rett": [
+    0,
+    0,
+    1280,
+    960
+   ]
+  }
+ ]
+}

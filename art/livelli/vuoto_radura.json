@@ -1,0 +1,38 @@
+{
+ "_nota": "Il piazzale della plaza: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Il piazzale della plaza",
+ "mappa": "vuoto_radura.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "vuoto_radura_pezzi.json",
+ "passi": "vuoto_radura_passi.png",
+ "prato": "vuoto_radura_prato.png",
+ "fiori": "vuoto_radura_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  704
+ ],
+ "partenza": [
+  512,
+  640
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Il piazzale della plaza",
+   "rett": [
+    0,
+    0,
+    1024,
+    704
+   ]
+  }
+ ]
+}

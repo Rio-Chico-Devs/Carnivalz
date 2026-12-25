@@ -1,0 +1,719 @@
+{
+ "_nota": "Scritto da strumenti/livelli/vuoto_ardente.py: non toccare a mano. Le uscite, aggiunte a quelle di costruisci.py.",
+ "uscite": {
+  "vuoto_inizio": [
+   {
+    "rett": [
+     0,
+     388,
+     12,
+     552
+    ],
+    "zona": "vuoto_dune",
+    "entrata": [
+     994,
+     470
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1012,
+     388,
+     1024,
+     552
+    ],
+    "zona": "vuoto_arroyo",
+    "entrata": [
+     30,
+     520
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "vuoto_dune": [
+   {
+    "rett": [
+     1012,
+     388,
+     1024,
+     552
+    ],
+    "zona": "vuoto_inizio",
+    "entrata": [
+     30,
+     470
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     448,
+     0,
+     576,
+     12
+    ],
+    "zona": "vuoto_lanterne",
+    "entrata": [
+     512,
+     920
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_arroyo": [
+   {
+    "rett": [
+     0,
+     448,
+     12,
+     592
+    ],
+    "zona": "vuoto_inizio",
+    "entrata": [
+     994,
+     470
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1048,
+     0,
+     1172,
+     12
+    ],
+    "zona": "vuoto_riva",
+    "entrata": [
+     830,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_riva": [
+   {
+    "rett": [
+     768,
+     628,
+     892,
+     640
+    ],
+    "zona": "vuoto_arroyo",
+    "entrata": [
+     1110,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     248,
+     12,
+     392
+    ],
+    "zona": "vuoto_lanterne",
+    "entrata": [
+     994,
+     680
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "vuoto_lanterne": [
+   {
+    "rett": [
+     1012,
+     608,
+     1024,
+     752
+    ],
+    "zona": "vuoto_riva",
+    "entrata": [
+     30,
+     320
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     448,
+     948,
+     576,
+     960
+    ],
+    "zona": "vuoto_dune",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     448,
+     0,
+     576,
+     12
+    ],
+    "zona": "vuoto_radura",
+    "entrata": [
+     512,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_radura": [
+   {
+    "rett": [
+     448,
+     692,
+     576,
+     704
+    ],
+    "zona": "vuoto_lanterne",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     492,
+     222,
+     532,
+     234
+    ],
+    "zona": "vuoto_patio",
+    "entrata": [
+     640,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_patio": [
+   {
+    "rett": [
+     588,
+     692,
+     692,
+     704
+    ],
+    "zona": "vuoto_radura",
+    "entrata": [
+     512,
+     262
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     308,
+     12,
+     452
+    ],
+    "zona": "vuoto_toril",
+    "entrata": [
+     994,
+     380
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     248,
+     0,
+     352,
+     12
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     1080,
+     478,
+     1120,
+     490
+    ],
+    "zona": "vuoto_carovana",
+    "entrata": [
+     384,
+     504
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     868,
+     0,
+     972,
+     12
+    ],
+    "zona": "vuoto_giostra",
+    "entrata": [
+     512,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_toril": [
+   {
+    "rett": [
+     1012,
+     308,
+     1024,
+     452
+    ],
+    "zona": "vuoto_patio",
+    "entrata": [
+     30,
+     380
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     188,
+     0,
+     332,
+     12
+    ],
+    "zona": "vuoto_giostra",
+    "entrata": [
+     30,
+     380
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "vuoto_specchi": [
+   {
+    "rett": [
+     460,
+     628,
+     564,
+     640
+    ],
+    "zona": "vuoto_patio",
+    "entrata": [
+     300,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "vuoto_carovana": [
+   {
+    "rett": [
+     332,
+     532,
+     436,
+     544
+    ],
+    "zona": "vuoto_patio",
+    "entrata": [
+     1100,
+     518
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "vuoto_giostra": [
+   {
+    "rett": [
+     460,
+     692,
+     564,
+     704
+    ],
+    "zona": "vuoto_patio",
+    "entrata": [
+     920,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     308,
+     12,
+     452
+    ],
+    "zona": "vuoto_toril",
+    "entrata": [
+     260,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     1012,
+     308,
+     1024,
+     452
+    ],
+    "zona": "vuoto_baraccone",
+    "entrata": [
+     30,
+     360
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "vuoto_baraccone": [
+   {
+    "rett": [
+     0,
+     288,
+     12,
+     432
+    ],
+    "zona": "vuoto_giostra",
+    "entrata": [
+     994,
+     380
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     460,
+     0,
+     564,
+     12
+    ],
+    "zona": "vuoto_proscenio",
+    "entrata": [
+     512,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_proscenio": [
+   {
+    "rett": [
+     460,
+     628,
+     564,
+     640
+    ],
+    "zona": "vuoto_baraccone",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     460,
+     0,
+     564,
+     12
+    ],
+    "zona": "vuoto_palco",
+    "entrata": [
+     640,
+     664
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_palco": [
+   {
+    "rett": [
+     588,
+     692,
+     692,
+     704
+    ],
+    "zona": "vuoto_proscenio",
+    "entrata": [
+     512,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     588,
+     0,
+     692,
+     12
+    ],
+    "zona": "vuoto_ruedo",
+    "entrata": [
+     640,
+     920
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     360,
+     300,
+     416,
+     336
+    ],
+    "zona": "vuoto_callejon",
+    "entrata": [
+     120,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "vuoto_ruedo": [
+   {
+    "rett": [
+     588,
+     948,
+     692,
+     960
+    ],
+    "zona": "vuoto_palco",
+    "entrata": [
+     640,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     528,
+     12,
+     632
+    ],
+    "zona": "vuoto_callejon",
+    "entrata": [
+     1250,
+     300
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     988,
+     0,
+     1092,
+     12
+    ],
+    "zona": "vuoto_travi",
+    "entrata": [
+     994,
+     318
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   }
+  ],
+  "vuoto_callejon": [
+   {
+    "rett": [
+     68,
+     0,
+     172,
+     12
+    ],
+    "zona": "vuoto_palco",
+    "entrata": [
+     388,
+     396
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     908,
+     0,
+     992,
+     12
+    ],
+    "zona": "vuoto_travi",
+    "entrata": [
+     140,
+     600
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     1268,
+     228,
+     1280,
+     372
+    ],
+    "zona": "vuoto_ruedo",
+    "entrata": [
+     30,
+     580
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "vuoto_travi": [
+   {
+    "rett": [
+     108,
+     628,
+     172,
+     640
+    ],
+    "zona": "vuoto_callejon",
+    "entrata": [
+     950,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     1012,
+     308,
+     1024,
+     328
+    ],
+    "zona": "vuoto_ruedo",
+    "entrata": [
+     1040,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ]
+ }
+}

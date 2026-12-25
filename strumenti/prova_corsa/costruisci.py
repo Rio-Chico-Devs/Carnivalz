@@ -36,6 +36,13 @@ def uri(percorso):
         return 'data:' + tipo + ';base64,' + base64.b64encode(f.read()).decode('ascii')
 
 
+def prato_di(percorso):
+    """la maschera del prato, o None se la zona non ha prato (tutta trasparente): un'immagine in meno nella pagina"""
+    if not Image.open(percorso).convert('RGBA').getchannel('A').getbbox():
+        return None
+    return uri(percorso)
+
+
 def atlante(percorsi):
     """piu' immagini in una (una sotto l'altra): meno immagini nella pagina. Il dato e le y di ciascuna"""
     ims = [Image.open(q).convert('RGBA') for q in percorsi]
@@ -234,7 +241,7 @@ COLLEGAMENTI = {
 # e allo stesso modo le stanze nuove della base (strumenti/livelli/base_stanze.py, Bru: "puoi fare anche le parti
 # restanti della base"): dietro le porte d'acciaio dei corridoi e in fondo al corridoio a sinistra
 for _nome in ('casa_collegamenti.json', 'base_collegamenti.json', 'cunicoli_collegamenti.json',
-              'meridia_collegamenti.json'):
+              'meridia_collegamenti.json', 'squarcio_collegamenti.json', 'vuoto_collegamenti.json'):
     with open(os.path.join(LIV, _nome), encoding='utf-8') as _f:
         for _z, _u in json.load(_f)['uscite'].items():
             COLLEGAMENTI.setdefault(_z, []).extend(_u)
@@ -438,7 +445,7 @@ def zona(nome):
         'mappa': uri_mappa(os.path.join(LIV, vita and v['fondo'] or pianta['mappa'])),
         'vita': vita,
         'passi': uri(os.path.join(LIV, pianta['passi'])),
-        'prato': uri(os.path.join(LIV, pianta['prato'])),
+        'prato': prato_di(os.path.join(LIV, pianta['prato'])),
         'pezzi': [[p[0], int(p[1]), int(p[2]), int(p[3]), int(p[4])] for p in pezzi],
         'limiti': pianta['limiti'],
         'partenza': pianta['partenza'],
@@ -531,7 +538,7 @@ for _p in PG.values():
 # v175: anche i pezzi della base (i mobili delle hall tagliati a fasce di 8 righe sono quasi duecento immagini): la
 # pagina conta le immagini diverse, e sopra le circa 510 chi e' fuori dall'organizzazione non la apre
 _casa = sorted(f for f in dati['immagini'] if f.startswith(('pezzi/casa/', 'pezzi/base/', 'pezzi/cunicoli/',
-                                                               'pezzi/meridia/'))
+                                                               'pezzi/meridia/', 'pezzi/squarcio/', 'pezzi/vuoto/'))
                or f.startswith('pezzi/personaggi/yhvina_'))
 dati['atlantePezzi'] = None
 if _casa:

@@ -77,7 +77,13 @@ ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 
         'cunicoli_cargo', 'cunicoli_cripta', 'cunicoli_altare', 'cunicoli_trono', 'meridia_varco',
         'meridia_periferia', 'meridia_ingresso', 'meridia_complessi', 'meridia_struttura', 'meridia_garage_1',
         'meridia_garage_2', 'meridia_garage_3', 'meridia_garage_4', 'meridia_parco', 'meridia_strada',
-        'meridia_supermercato', 'meridia_officina', 'meridia_edicola', 'meridia_vicolo', 'meridia_quartieri']
+        'meridia_supermercato', 'meridia_officina', 'meridia_edicola', 'meridia_vicolo', 'meridia_quartieri',
+        'squarcio_varco', 'squarcio_corridoi_stretti', 'squarcio_sala_vetrata', 'squarcio_corridoio_tubi', 'squarcio_corridoi_infiniti',
+        'squarcio_sorveglianza', 'squarcio_deposito', 'squarcio_valvole', 'squarcio_sala_schede', 'squarcio_centro_controllo',
+        'squarcio_nastro', 'squarcio_cuore', 'squarcio_discarica', 'squarcio_padiglione',
+        'vuoto_inizio', 'vuoto_dune', 'vuoto_arroyo', 'vuoto_riva', 'vuoto_lanterne', 'vuoto_radura',
+        'vuoto_patio', 'vuoto_toril', 'vuoto_specchi', 'vuoto_carovana', 'vuoto_giostra', 'vuoto_baraccone',
+        'vuoto_proscenio', 'vuoto_palco', 'vuoto_callejon', 'vuoto_travi', 'vuoto_ruedo']
 TESSERA = 64                                           # le scene si salvano a tessere
 EFFETTI = ('lago_luci', 'cascata', 'ninfee_bru')       # fatti dal codice: restano fuori
 GRUPPI = ['Lei', 'Personaggi', 'Creature', 'Sassi volanti', 'Piante', 'Fiori del prato', 'Sassi e rocce', 'Caverna',

@@ -1,0 +1,44 @@
+{
+ "_nota": "Il deserto rosso: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "Il deserto rosso",
+ "mappa": "vuoto_inizio.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "vuoto_inizio_pezzi.json",
+ "passi": "vuoto_inizio_passi.png",
+ "prato": "vuoto_inizio_prato.png",
+ "fiori": "vuoto_inizio_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  704
+ ],
+ "partenza": [
+  512,
+  600
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "Il deserto rosso",
+   "rett": [
+    0,
+    0,
+    1024,
+    704
+   ]
+  }
+ ],
+ "panorama": [
+  [
+   0,
+   200
+  ]
+ ]
+}

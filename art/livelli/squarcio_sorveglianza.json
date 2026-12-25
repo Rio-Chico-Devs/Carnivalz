@@ -1,0 +1,173 @@
+{
+ "_nota": "La stanza degli schermi: fatto da strumenti/livelli/squarcio.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "La stanza degli schermi",
+ "mappa": "squarcio_sorveglianza.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "squarcio_sorveglianza_pezzi.json",
+ "passi": "squarcio_sorveglianza_passi.png",
+ "prato": "squarcio_sorveglianza_prato.png",
+ "fiori": "squarcio_sorveglianza_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  940,
+  380
+ ],
+ "verso": [
+  -1,
+  0
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "La stanza degli schermi",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "luce": "squarcio_sorveglianza_luce.png",
+ "grotta": true,
+ "buio": {
+  "ambiente": [
+   122,
+   62,
+   66
+  ],
+  "schiaccia": 0.75,
+  "tinta": 0.5,
+  "anelli": [
+   [
+    0.53,
+    0.4
+   ],
+   [
+    0.74,
+    0.2
+   ]
+  ],
+  "tremolio": {
+   "forza": 0.2,
+   "freq": [
+    1.3,
+    2.9,
+    5.3
+   ]
+  },
+  "cristallo": [
+   0.15,
+   0.45
+  ],
+  "lei": {
+   "r": 80,
+   "schiaccia": 0.6,
+   "anelli": [
+    [
+     0.47,
+     0.4
+    ],
+    [
+     0.7,
+     0.2
+    ]
+   ],
+   "corpo": 0.5,
+   "colore": [
+    255,
+    236,
+    206
+   ]
+  },
+  "nebbia": {
+   "lato": 256,
+   "semi": [
+    777,
+    4242
+   ],
+   "quanto": [
+    0.5,
+    0.32,
+    0.18,
+    0.08
+   ],
+   "veli": [
+    0.025,
+    0.05,
+    0.075,
+    0.1
+   ],
+   "colore": [
+    176,
+    192,
+    218
+   ],
+   "vento": [
+    [
+     5.0,
+     1.0
+    ],
+    [
+     -3.0,
+     0.6
+    ]
+   ],
+   "nelbuio": 0.4
+  },
+  "morbida": true,
+  "luci": [
+   {
+    "x": 200,
+    "y": 220,
+    "r": 150,
+    "colore": [
+     214,
+     222,
+     238
+    ],
+    "fase": 0.0
+   },
+   {
+    "x": 520,
+    "y": 220,
+    "r": 150,
+    "colore": [
+     214,
+     222,
+     238
+    ],
+    "fase": 0.381
+   },
+   {
+    "x": 840,
+    "y": 220,
+    "r": 150,
+    "colore": [
+     214,
+     222,
+     238
+    ],
+    "fase": 0.762
+   },
+   {
+    "x": 820,
+    "y": 420,
+    "r": 110,
+    "colore": [
+     255,
+     92,
+     70
+    ],
+    "fase": 0.143
+   }
+  ]
+ }
+}

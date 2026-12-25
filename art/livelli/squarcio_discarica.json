@@ -1,0 +1,44 @@
+{
+ "_nota": "La grande discarica: fatto da strumenti/livelli/squarcio.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "nome": "La grande discarica",
+ "mappa": "squarcio_discarica.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "squarcio_discarica_pezzi.json",
+ "passi": "squarcio_discarica_passi.png",
+ "prato": "squarcio_discarica_prato.png",
+ "fiori": "squarcio_discarica_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1280,
+  704
+ ],
+ "partenza": [
+  640,
+  640
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "stanze": [
+  {
+   "nome": "La grande discarica",
+   "rett": [
+    0,
+    0,
+    1280,
+    704
+   ]
+  }
+ ],
+ "panorama": [
+  [
+   0,
+   150
+  ]
+ ]
+}

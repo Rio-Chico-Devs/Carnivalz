@@ -285,6 +285,8 @@ kbd {
         <button type="button" data-vai="casa" aria-pressed="false">La grande casa</button>
         <button type="button" data-vai="cunicoli" aria-pressed="false">Cunicoli di Jondoh</button>
         <button type="button" data-vai="meridia" aria-pressed="false">Meridia</button>
+        <button type="button" data-vai="squarcio" aria-pressed="false">Lo Squarcio Industriale</button>
+        <button type="button" data-vai="vuoto" aria-pressed="false">Il Vuoto Ardente</button>
       </div>
       <div class="fila" role="group" aria-label="Personaggio">
         <span class="nome">Personaggio</span>
@@ -471,10 +473,11 @@ kbd {
         q.passi = null;
       }
       try {
+        q.mappaPx = new Uint32Array(pixelDi(q.mappa).buffer);
+        if (!z.prato) throw new Error("senza prato");     // la zona non ha prato: nessuna maschera nella pagina
         const pr = await immagine(z.prato);
         if (pr.width !== q.PW) throw new Error("misura");
         q.prato = maschera(pr);
-        q.mappaPx = new Uint32Array(pixelDi(q.mappa).buffer);
       } catch (e) {
         q.prato = null;
       }
@@ -1305,11 +1308,13 @@ kbd {
   // ovviamente poi si deforma come per le pianure"): si arriva nel giardino e Lei appare come nelle pianure
   // i Cunicoli di Jondoh e Meridia (Bru: "Programmiamo gia anche i cunicoli di jondo e la grande citta"): si arriva al
   // varco di ciascuna (cunicoli.py, meridia.py)
-  const AMBIENTE = (n) => { n = n || ""; for (const p of ["base", "casa", "cunicoli", "meridia"]) if (n.startsWith(p + "_")) return p; return "radenna"; };
+  const AMBIENTE = (n) => { n = n || ""; for (const p of ["base", "casa", "cunicoli", "meridia", "squarcio", "vuoto"]) if (n.startsWith(p + "_")) return p; return "radenna"; };
   const VAI = { base: { zona: "base_corridoi", entrata: [672, 224], verso: [0, -1] }, radenna: null,
     casa: { zona: "casa_arrivo", entrata: null, verso: [0, 1], appare: true },
     cunicoli: { zona: "cunicoli_varco", entrata: null, verso: [0, -1], appare: true },
-    meridia: { zona: "meridia_varco", entrata: null, verso: [0, -1], appare: true } };
+    meridia: { zona: "meridia_varco", entrata: null, verso: [0, -1], appare: true },
+    squarcio: { zona: "squarcio_varco", entrata: null, verso: [0, -1], appare: true },
+    vuoto: { zona: "vuoto_inizio", entrata: null, verso: [0, -1], appare: true } };
   const zonaOra = () => Object.keys(D.zone).find((k) => D.zone[k] === Z);
   function segnaAmbiente() {
     const a = AMBIENTE(zonaOra());

@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v205).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v206).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -57,7 +57,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   file://, so the checks run as before.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_camera casa_cameretta casa_bagno base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino cunicoli_varco cunicoli_corridoio cunicoli_fossa cunicoli_raccolto cunicoli_lamento cunicoli_ponte cunicoli_bivio cunicoli_sinistra cunicoli_destra cunicoli_piazza cunicoli_cargo cunicoli_cripta cunicoli_altare cunicoli_trono meridia_varco meridia_periferia meridia_ingresso meridia_complessi meridia_struttura meridia_garage_1 meridia_garage_2 meridia_garage_3 meridia_garage_4 meridia_parco meridia_strada meridia_supermercato meridia_officina meridia_edicola meridia_vicolo meridia_quartieri`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_camera casa_cameretta casa_bagno base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino cunicoli_varco cunicoli_corridoio cunicoli_fossa cunicoli_raccolto cunicoli_lamento cunicoli_ponte cunicoli_bivio cunicoli_sinistra cunicoli_destra cunicoli_piazza cunicoli_cargo cunicoli_cripta cunicoli_altare cunicoli_trono meridia_varco meridia_periferia meridia_ingresso meridia_complessi meridia_struttura meridia_garage_1 meridia_garage_2 meridia_garage_3 meridia_garage_4 meridia_parco meridia_strada meridia_supermercato meridia_officina meridia_edicola meridia_vicolo meridia_quartieri squarcio_varco squarcio_corridoi_stretti squarcio_sala_vetrata squarcio_corridoio_tubi squarcio_corridoi_infiniti squarcio_sorveglianza squarcio_deposito squarcio_valvole squarcio_sala_schede squarcio_centro_controllo squarcio_nastro squarcio_cuore squarcio_discarica squarcio_padiglione vuoto_inizio vuoto_dune vuoto_arroyo vuoto_riva vuoto_lanterne vuoto_radura vuoto_patio vuoto_toril vuoto_specchi vuoto_carovana vuoto_giostra vuoto_baraccone vuoto_proscenio vuoto_palco vuoto_callejon vuoto_travi vuoto_ruedo`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
   `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 12.9 MB (the cap is 16 MiB): since v144 the
   maps are embedded as lossless WebP (`uri_mappa` in costruisci.py, checked pixel-exact, cached in `OUT/mappe_webp/`).
@@ -110,6 +110,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     the hall's right side is open too: casa_salotto, right casa_sala_pranzo (its back-wall door: casa_cucina, whose
     stone stair in the back wall climbs to casa_piano_sopra, the upper corridor: its left end is the stair, its three
     back-wall doors lead to casa_camera, casa_cameretta, casa_bagno).
+  - Lo Squarcio Industriale and Il Vuoto Ardente (v206): two more settings with their Ambientazione buttons
+    (`VAI.squarcio`, `VAI.vuoto`), see the code map.
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
   - `entra(zona, x, y, dir)`, `zona()`, `lei`;
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
@@ -732,6 +734,25 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   px/s; the pool is the widest tar run (4-24 px) round the drip's foot, and it reacts to every shine and bead that
   reaches it (`reagisci`: a dim ring a pixel wider every 0.3 s, gone in 1.2 s); the ledge drops, the puddle's sheen and
   the bubbles one tone dimmer.
+- Lo Squarcio Industriale and Il Vuoto Ardente (v206, Bru: "Cominciamo a creare anche il complesso industriale e il
+  livello finale"): rooms composed by code like Meridia, placeholders numbered on (`casa_stanze.blocco`), the layout ours.
+  `/usr/bin/python3 -I strumenti/livelli/squarcio.py [preview_dir]` (20 s): the 14 rooms of
+  `data/vuoti/squarcio_industriale.json` (mappa_dungeon.stanze and connessioni, the docs/mappe.md grid: varco, corridoi
+  stretti, sala vetrata, corridoio dei tubi, corridoi infiniti, stanza degli schermi, deposito, valvole, sala
+  informatica, centro di controllo, nastro, cuore, discarica, Padiglione). Materials drawn by code in flat tones
+  (`lamiera` tread plate, `griglia`, `cemento` with oil, the yard's red `terra`), back walls of panels with rusty pipes
+  (`parete`), hazard stripes, the belt (`nastro`) with a footbridge; inside dark with red emergency light and cold
+  lights (`buio` morbida, `luci` (x, y, r, rossa|fredda)); the yard and the Padiglione outside. Placeholders 117-148
+  (`squarcio_segnaposto.json`), exits `squarcio_collegamenti.json`. Its `costruisci()` is the shared builder (walls
+  `lati`, dark `vuoti` round narrow corridors, `rami`, placeholders, walk mask with reachability asserted, exits).
+  `/usr/bin/python3 -I strumenti/livelli/vuoto_ardente.py [preview_dir]` (20 s): the final level, Jerah's campaign
+  (data/events.json has no map: the places of its scenes in path order): desert, dunes, dry arroyo, the overturned
+  cart, the path of iron torches, the plaza forecourt, the cuadrillas' patio (the toril, the mirror hall, the old man's
+  caravan), the picador carousel, the game booth, under the ruedo arch (the bonfire), the tablao (its trapdoor to the
+  callejon), the callejon, the iron beams, the ruedo (the boss). Red light baked into the tones outside (sand with wind
+  ripples, cracked earth, the ruedo's sand with the two picador rings inside the red barrera); under the stands warm
+  dark with fire lights. Placeholders 149-190 (`vuoto_segnaposto.json`), exits `vuoto_collegamenti.json`. Zones with
+  no grass embed no `_prato` mask (costruisci.py `prato_di`): 474 distinct images in v206.
 - Base effects (v189). Bru: "secondo te possiamo applicare qualche effetto scenico alla base? ... Ma per la base ci
   vorrebbe altro", then of the four proposed: "Di effetti proviamo la crio nebbia ai piedi del tubo, quell'effetto sul
   pavimento la base non puo avere elementi difettosi se non in una particolare zona che faremo dopo" and "Anche
@@ -964,7 +985,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   idles and side walks for Yhvina; v202 their editor deletions (five old Yhvina strips); v203 the hall's runner continues into the corridor and the
   four corridor scenes have the hall's night, with the moon through the corridor's three windows; v204 Bru's armour in
   black iron (six poses) and their two statues in the house; v205 the armours' plates readable again (the iron in
-  clear steps per tone group), two sword armours at the hall's garden door. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  clear steps per tone group), two sword armours at the hall's garden door; v206 Lo Squarcio Industriale (14 rooms)
+  and Il Vuoto Ardente (17 rooms, the final level) with placeholders 117-190. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
