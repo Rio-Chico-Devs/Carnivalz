@@ -1,5 +1,5 @@
 {
- "_nota": "L'officina abbandonata, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "L'officina abbandonata, a Meridia: fatto da strumenti/livelli/meridia.py coi pezzi di Bru (meridia_pezzi.py) e i segnaposto di quelli che mancano.",
  "nome": "L'officina abbandonata",
  "mappa": "meridia_officina.png",
  "scala": 1,

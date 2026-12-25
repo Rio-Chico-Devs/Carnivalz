@@ -4,7 +4,7 @@
   {
    "numero": 74,
    "nome": "il panorama di Meridia dalla collina: la citta' enorme sotto la nube densa",
-   "stanza": "La collina sopra Meridia",
+   "stanza": "",
    "larghezza": 440,
    "altezza": 200,
    "dove": "muro"
@@ -36,7 +36,7 @@
   {
    "numero": 78,
    "nome": "auto abbandonata",
-   "stanza": "Le strade di periferia",
+   "stanza": "",
    "larghezza": 120,
    "altezza": 64,
    "dove": "in_piedi"
@@ -44,7 +44,7 @@
   {
    "numero": 79,
    "nome": "lampione spento",
-   "stanza": "Le strade di periferia",
+   "stanza": "",
    "larghezza": 16,
    "altezza": 112,
    "dove": "in_piedi"
@@ -76,7 +76,7 @@
   {
    "numero": 83,
    "nome": "uno dei primi palazzi della citta'",
-   "stanza": "L'ingresso della citta'",
+   "stanza": "",
    "larghezza": 260,
    "altezza": 240,
    "dove": "in_piedi"
@@ -84,7 +84,7 @@
   {
    "numero": 84,
    "nome": "complesso di palazzi alti",
-   "stanza": "I primi complessi",
+   "stanza": "",
    "larghezza": 300,
    "altezza": 260,
    "dove": "in_piedi"
@@ -92,7 +92,7 @@
   {
    "numero": 85,
    "nome": "la struttura abbandonata: il parcheggio a piu' piani (la facciata)",
-   "stanza": "La struttura abbandonata",
+   "stanza": "",
    "larghezza": 560,
    "altezza": 220,
    "dove": "muro"
@@ -100,7 +100,7 @@
   {
    "numero": 86,
    "nome": "rampa che scende (per terra)",
-   "stanza": "La struttura abbandonata",
+   "stanza": "",
    "larghezza": 160,
    "altezza": 120,
    "dove": "terra"
@@ -108,7 +108,7 @@
   {
    "numero": 87,
    "nome": "luce al neon che nessuno ha mai spento",
-   "stanza": "La struttura abbandonata",
+   "stanza": "",
    "larghezza": 64,
    "altezza": 14,
    "dove": "muro"
@@ -116,7 +116,7 @@
   {
    "numero": 88,
    "nome": "pilastro di cemento del garage",
-   "stanza": "Il garage, piano -1",
+   "stanza": "",
    "larghezza": 40,
    "altezza": 112,
    "dove": "in_piedi"
@@ -124,7 +124,7 @@
   {
    "numero": 89,
    "nome": "rampa che sale (per terra)",
-   "stanza": "Il garage, piano -1",
+   "stanza": "",
    "larghezza": 160,
    "altezza": 120,
    "dove": "terra"
@@ -132,7 +132,7 @@
   {
    "numero": 90,
    "nome": "rottami sparsi",
-   "stanza": "Il garage, piano -2",
+   "stanza": "",
    "larghezza": 96,
    "altezza": 48,
    "dove": "in_piedi"
@@ -172,7 +172,7 @@
   {
    "numero": 95,
    "nome": "il supermercato: la vetrina rotta e la porta (la facciata)",
-   "stanza": "La strada principale",
+   "stanza": "",
    "larghezza": 360,
    "altezza": 220,
    "dove": "muro"
@@ -180,7 +180,7 @@
   {
    "numero": 96,
    "nome": "l'officina: la saracinesca aperta (la facciata)",
-   "stanza": "La strada principale",
+   "stanza": "",
    "larghezza": 300,
    "altezza": 220,
    "dove": "muro"
@@ -188,7 +188,7 @@
   {
    "numero": 97,
    "nome": "palazzo con le vetrine rotte (la facciata)",
-   "stanza": "La struttura abbandonata",
+   "stanza": "",
    "larghezza": 300,
    "altezza": 220,
    "dove": "muro"
@@ -196,7 +196,7 @@
   {
    "numero": 98,
    "nome": "scaffali al muro",
-   "stanza": "Il supermercato saccheggiato",
+   "stanza": "",
    "larghezza": 240,
    "altezza": 110,
    "dove": "muro"
@@ -204,7 +204,7 @@
   {
    "numero": 99,
    "nome": "scaffale rovesciato",
-   "stanza": "Il supermercato saccheggiato",
+   "stanza": "",
    "larghezza": 200,
    "altezza": 60,
    "dove": "in_piedi"
@@ -212,7 +212,7 @@
   {
    "numero": 100,
    "nome": "carrello fermo a meta' corsia",
-   "stanza": "Il supermercato saccheggiato",
+   "stanza": "",
    "larghezza": 40,
    "altezza": 44,
    "dove": "in_piedi"
@@ -220,7 +220,7 @@
   {
    "numero": 101,
    "nome": "casse del supermercato",
-   "stanza": "Il supermercato saccheggiato",
+   "stanza": "",
    "larghezza": 120,
    "altezza": 60,
    "dove": "in_piedi"
@@ -228,7 +228,7 @@
   {
    "numero": 102,
    "nome": "una cassa ancora chiusa",
-   "stanza": "Il supermercato saccheggiato",
+   "stanza": "",
    "larghezza": 56,
    "altezza": 44,
    "dove": "in_piedi"
@@ -236,7 +236,7 @@
   {
    "numero": 103,
    "nome": "attrezzi appesi al muro",
-   "stanza": "L'officina abbandonata",
+   "stanza": "",
    "larghezza": 260,
    "altezza": 90,
    "dove": "muro"
@@ -244,7 +244,7 @@
   {
    "numero": 104,
    "nome": "il furgone ancora sollevato sul ponte",
-   "stanza": "L'officina abbandonata",
+   "stanza": "",
    "larghezza": 240,
    "altezza": 170,
    "dove": "in_piedi"
@@ -252,7 +252,7 @@
   {
    "numero": 105,
    "nome": "banco degli attrezzi con la spranga di ferro",
-   "stanza": "L'officina abbandonata",
+   "stanza": "",
    "larghezza": 140,
    "altezza": 64,
    "dove": "in_piedi"
@@ -260,7 +260,7 @@
   {
    "numero": 106,
    "nome": "armadietto degli attrezzi",
-   "stanza": "L'officina abbandonata",
+   "stanza": "",
    "larghezza": 60,
    "altezza": 104,
    "dove": "in_piedi"
@@ -268,7 +268,7 @@
   {
    "numero": 107,
    "nome": "pila di pneumatici",
-   "stanza": "L'officina abbandonata",
+   "stanza": "",
    "larghezza": 56,
    "altezza": 40,
    "dove": "in_piedi"
@@ -276,7 +276,7 @@
   {
    "numero": 108,
    "nome": "l'edicola con la saracinesca a meta'",
-   "stanza": "L'edicola",
+   "stanza": "",
    "larghezza": 200,
    "altezza": 170,
    "dove": "in_piedi"
@@ -284,7 +284,7 @@
   {
    "numero": 109,
    "nome": "pile di giornali mai ritirati",
-   "stanza": "L'edicola",
+   "stanza": "",
    "larghezza": 48,
    "altezza": 36,
    "dove": "in_piedi"
@@ -292,7 +292,7 @@
   {
    "numero": 110,
    "nome": "pagina di giornale per terra",
-   "stanza": "L'edicola",
+   "stanza": "",
    "larghezza": 24,
    "altezza": 18,
    "dove": "terra"
@@ -300,7 +300,7 @@
   {
    "numero": 111,
    "nome": "il fianco di un palazzo, lungo il vicolo",
-   "stanza": "Il vicolo sul retro",
+   "stanza": "",
    "larghezza": 320,
    "altezza": 640,
    "dove": "muro"
@@ -316,7 +316,7 @@
   {
    "numero": 113,
    "nome": "la scala antincendio verso il nulla",
-   "stanza": "Il vicolo sul retro",
+   "stanza": "",
    "larghezza": 120,
    "altezza": 300,
    "dove": "muro"
@@ -340,7 +340,7 @@
   {
    "numero": 116,
    "nome": "palazzi che si stringono (la facciata)",
-   "stanza": "L'edicola",
+   "stanza": "",
    "larghezza": 300,
    "altezza": 220,
    "dove": "muro"

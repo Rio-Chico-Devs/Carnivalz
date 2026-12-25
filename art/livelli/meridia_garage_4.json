@@ -1,5 +1,5 @@
 {
- "_nota": "Il garage, piano -4, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "Il garage, piano -4, a Meridia: fatto da strumenti/livelli/meridia.py coi pezzi di Bru (meridia_pezzi.py) e i segnaposto di quelli che mancano.",
  "nome": "Il garage, piano -4",
  "mappa": "meridia_garage_4.png",
  "scala": 1,

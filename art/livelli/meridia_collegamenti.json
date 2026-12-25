@@ -4,10 +4,10 @@
   "meridia_varco": [
    {
     "rett": [
-     460,
-     0,
-     564,
-     12
+     462,
+     244,
+     562,
+     262
     ],
     "zona": "meridia_periferia",
     "entrata": [
@@ -31,7 +31,7 @@
     "zona": "meridia_varco",
     "entrata": [
      512,
-     44
+     322
     ],
     "verso": [
      0,
@@ -120,7 +120,7 @@
     "zona": "meridia_struttura",
     "entrata": [
      994,
-     480
+     580
     ],
     "verso": [
      -1,
@@ -154,7 +154,7 @@
     "zona": "meridia_strada",
     "entrata": [
      640,
-     600
+     780
     ],
     "verso": [
      0,
@@ -166,9 +166,9 @@
    {
     "rett": [
      1012,
-     418,
+     528,
      1024,
-     542
+     632
     ],
     "zona": "meridia_complessi",
     "entrata": [
@@ -182,10 +182,10 @@
    },
    {
     "rett": [
-     448,
-     222,
-     576,
-     250
+     462,
+     410,
+     562,
+     440
     ],
     "zona": "meridia_garage_1",
     "entrata": [
@@ -221,9 +221,9 @@
    {
     "rett": [
      584,
-     628,
+     808,
      696,
-     640
+     820
     ],
     "zona": "meridia_complessi",
     "entrata": [
@@ -237,10 +237,10 @@
    },
    {
     "rett": [
-     200,
-     216,
-     240,
-     228
+     612,
+     416,
+     652,
+     428
     ],
     "zona": "meridia_supermercato",
     "entrata": [
@@ -254,10 +254,10 @@
    },
    {
     "rett": [
-     620,
-     216,
-     660,
-     228
+     1221,
+     416,
+     1261,
+     428
     ],
     "zona": "meridia_officina",
     "entrata": [
@@ -272,14 +272,14 @@
    {
     "rett": [
      1268,
-     238,
+     438,
      1280,
-     622
+     802
     ],
     "zona": "meridia_edicola",
     "entrata": [
      30,
-     373
+     610
     ],
     "verso": [
      1,
@@ -298,7 +298,7 @@
     "zona": "meridia_struttura",
     "entrata": [
      512,
-     310
+     500
     ],
     "verso": [
      0,
@@ -424,8 +424,8 @@
     ],
     "zona": "meridia_strada",
     "entrata": [
-     220,
-     256
+     632,
+     456
     ],
     "verso": [
      0,
@@ -443,8 +443,8 @@
     ],
     "zona": "meridia_strada",
     "entrata": [
-     640,
-     256
+     1241,
+     456
     ],
     "verso": [
      0,
@@ -456,14 +456,14 @@
    {
     "rett": [
      0,
-     244,
+     438,
      12,
-     502
+     782
     ],
     "zona": "meridia_strada",
     "entrata": [
      1250,
-     430
+     620
     ],
     "verso": [
      -1,
@@ -472,15 +472,15 @@
    },
    {
     "rett": [
-     328,
+     314,
      0,
-     392,
+     412,
      12
     ],
     "zona": "meridia_vicolo",
     "entrata": [
      512,
-     600
+     760
     ],
     "verso": [
      0,
@@ -492,13 +492,13 @@
    {
     "rett": [
      388,
-     628,
+     788,
      636,
-     640
+     800
     ],
     "zona": "meridia_edicola",
     "entrata": [
-     360,
+     363,
      44
     ],
     "verso": [
@@ -508,15 +508,15 @@
    },
    {
     "rett": [
-     388,
+     352,
      0,
-     636,
+     476,
      12
     ],
     "zona": "meridia_quartieri",
     "entrata": [
-     510,
-     600
+     520,
+     760
     ],
     "verso": [
      0,
@@ -527,19 +527,127 @@
   "meridia_quartieri": [
    {
     "rett": [
-     444,
-     628,
+     464,
+     788,
      576,
-     640
+     800
     ],
     "zona": "meridia_vicolo",
     "entrata": [
-     512,
+     414,
      44
     ],
     "verso": [
      0,
      1
+    ]
+   },
+   {
+    "rett": [
+     1268,
+     448,
+     1280,
+     682
+    ],
+    "zona": "meridia_viale",
+    "entrata": [
+     30,
+     700
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "meridia_viale": [
+   {
+    "rett": [
+     0,
+     528,
+     12,
+     872
+    ],
+    "zona": "meridia_quartieri",
+    "entrata": [
+     1250,
+     565
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1588,
+     528,
+     1600,
+     872
+    ],
+    "zona": "meridia_piazza",
+    "entrata": [
+     30,
+     700
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "meridia_piazza": [
+   {
+    "rett": [
+     0,
+     528,
+     12,
+     872
+    ],
+    "zona": "meridia_viale",
+    "entrata": [
+     1570,
+     700
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1888,
+     528,
+     1900,
+     872
+    ],
+    "zona": "meridia_jazz",
+    "entrata": [
+     30,
+     595
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "meridia_jazz": [
+   {
+    "rett": [
+     0,
+     408,
+     12,
+     782
+    ],
+    "zona": "meridia_piazza",
+    "entrata": [
+     1870,
+     700
+    ],
+    "verso": [
+     -1,
+     0
     ]
    }
   ]

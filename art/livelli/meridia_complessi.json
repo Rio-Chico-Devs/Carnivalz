@@ -1,5 +1,5 @@
 {
- "_nota": "I primi complessi, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "I primi complessi, a Meridia: fatto da strumenti/livelli/meridia.py coi pezzi di Bru (meridia_pezzi.py) e i segnaposto di quelli che mancano.",
  "nome": "I primi complessi",
  "mappa": "meridia_complessi.png",
  "scala": 1,

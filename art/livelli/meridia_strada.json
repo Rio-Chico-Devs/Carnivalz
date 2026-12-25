@@ -1,5 +1,5 @@
 {
- "_nota": "La strada principale, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "La strada principale, a Meridia: fatto da strumenti/livelli/meridia.py coi pezzi di Bru (meridia_pezzi.py) e i segnaposto di quelli che mancano.",
  "nome": "La strada principale",
  "mappa": "meridia_strada.png",
  "scala": 1,
@@ -13,11 +13,11 @@
   0,
   0,
   1280,
-  640
+  820
  ],
  "partenza": [
   640,
-  600
+  780
  ],
  "verso": [
   0,
@@ -31,7 +31,7 @@
     0,
     0,
     1280,
-    640
+    820
    ]
   }
  ]

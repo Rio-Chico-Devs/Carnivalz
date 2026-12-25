@@ -1,5 +1,5 @@
 {
- "_nota": "L'edicola, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "L'edicola, a Meridia: fatto da strumenti/livelli/meridia.py coi pezzi di Bru (meridia_pezzi.py) e i segnaposto di quelli che mancano.",
  "nome": "L'edicola",
  "mappa": "meridia_edicola.png",
  "scala": 1,
@@ -13,11 +13,11 @@
   0,
   0,
   1024,
-  640
+  800
  ],
  "partenza": [
   40,
-  400
+  560
  ],
  "verso": [
   1,
@@ -31,7 +31,7 @@
     0,
     0,
     1024,
-    640
+    800
    ]
   }
  ]

@@ -1,5 +1,5 @@
 {
- "_nota": "La struttura abbandonata, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "La struttura abbandonata, a Meridia: fatto da strumenti/livelli/meridia.py coi pezzi di Bru (meridia_pezzi.py) e i segnaposto di quelli che mancano.",
  "nome": "La struttura abbandonata",
  "mappa": "meridia_struttura.png",
  "scala": 1,
@@ -13,11 +13,11 @@
   0,
   0,
   1024,
-  640
+  720
  ],
  "partenza": [
   970,
-  480
+  580
  ],
  "verso": [
   -1,
@@ -31,7 +31,7 @@
     0,
     0,
     1024,
-    640
+    720
    ]
   }
  ]

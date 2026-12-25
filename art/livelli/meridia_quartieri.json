@@ -1,5 +1,5 @@
 {
- "_nota": "I quartieri profondi, a Meridia: fatto da strumenti/livelli/meridia.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "I quartieri profondi, a Meridia: fatto da strumenti/livelli/meridia.py coi pezzi di Bru (meridia_pezzi.py) e i segnaposto di quelli che mancano.",
  "nome": "I quartieri profondi",
  "mappa": "meridia_quartieri.png",
  "scala": 1,
@@ -12,12 +12,12 @@
  "limiti": [
   0,
   0,
-  1024,
-  640
+  1280,
+  800
  ],
  "partenza": [
-  510,
-  600
+  520,
+  760
  ],
  "verso": [
   0,
@@ -30,8 +30,245 @@
    "rett": [
     0,
     0,
-    1024,
-    640
+    1280,
+    800
+   ]
+  }
+ ],
+ "buio": {
+  "ambiente": [
+   70,
+   80,
+   112
+  ],
+  "schiaccia": 0.75,
+  "tinta": 0.55,
+  "anelli": [
+   [
+    0.53,
+    0.52
+   ],
+   [
+    0.74,
+    0.2
+   ]
+  ],
+  "tremolio": {
+   "forza": 0.12,
+   "freq": [
+    0.35,
+    0.9,
+    2.1
+   ]
+  },
+  "cristallo": [
+   0.15,
+   0.45
+  ],
+  "lei": {
+   "r": 80,
+   "schiaccia": 0.6,
+   "anelli": [
+    [
+     0.47,
+     0.4
+    ],
+    [
+     0.7,
+     0.2
+    ]
+   ],
+   "corpo": 0.5,
+   "colore": [
+    255,
+    236,
+    206
+   ]
+  },
+  "morbida": true,
+  "luci": [
+   {
+    "x": 262,
+    "y": 312,
+    "r": 90,
+    "colore": [
+     96,
+     232,
+     222
+    ],
+    "fase": 0.0
+   },
+   {
+    "x": 770,
+    "y": 303,
+    "r": 90,
+    "colore": [
+     255,
+     196,
+     80
+    ],
+    "fase": 0.381
+   },
+   {
+    "x": 1000,
+    "y": 318,
+    "r": 130,
+    "colore": [
+     255,
+     214,
+     150
+    ],
+    "fase": 0.762
+   },
+   {
+    "x": 120,
+    "y": 368,
+    "r": 190,
+    "colore": [
+     255,
+     196,
+     128
+    ],
+    "fase": 0.143
+   },
+   {
+    "x": 700,
+    "y": 368,
+    "r": 190,
+    "colore": [
+     255,
+     196,
+     128
+    ],
+    "fase": 0.524
+   },
+   {
+    "x": 1180,
+    "y": 368,
+    "r": 190,
+    "colore": [
+     255,
+     196,
+     128
+    ],
+    "fase": 0.905
+   },
+   {
+    "x": 14,
+    "y": 161,
+    "r": 46,
+    "colore": [
+     255,
+     184,
+     104
+    ],
+    "fase": 0.286
+   },
+   {
+    "x": 14,
+    "y": -12,
+    "r": 46,
+    "colore": [
+     255,
+     184,
+     104
+    ],
+    "fase": 0.667
+   },
+   {
+    "x": 14,
+    "y": -185,
+    "r": 46,
+    "colore": [
+     255,
+     184,
+     104
+    ],
+    "fase": 0.048
+   },
+   {
+    "x": 216,
+    "y": 161,
+    "r": 46,
+    "colore": [
+     255,
+     184,
+     104
+    ],
+    "fase": 0.429
+   },
+   {
+    "x": 625,
+    "y": -52,
+    "r": 46,
+    "colore": [
+     255,
+     184,
+     104
+    ],
+    "fase": 0.81
+   },
+   {
+    "x": 1028,
+    "y": 161,
+    "r": 46,
+    "colore": [
+     255,
+     184,
+     104
+    ],
+    "fase": 0.191
+   },
+   {
+    "x": 1028,
+    "y": -185,
+    "r": 46,
+    "colore": [
+     255,
+     184,
+     104
+    ],
+    "fase": 0.572
+   }
+  ]
+ },
+ "getti": [
+  {
+   "x": 520,
+   "y": 557,
+   "dx": 0.0,
+   "dy": -1.0,
+   "periodo": 17.5,
+   "fase": 2.78,
+   "soffia": 2.4,
+   "vita": 2.6,
+   "forza": 24,
+   "largo": 18,
+   "sale": 22,
+   "alfa": 0.3,
+   "colore": [
+    188,
+    196,
+    210
+   ]
+  },
+  {
+   "x": 1040,
+   "y": 587,
+   "dx": 0.0,
+   "dy": -1.0,
+   "periodo": 9.52,
+   "fase": 4.94,
+   "soffia": 2.4,
+   "vita": 2.6,
+   "forza": 24,
+   "largo": 18,
+   "sale": 22,
+   "alfa": 0.3,
+   "colore": [
+    188,
+    196,
+    210
    ]
   }
  ]

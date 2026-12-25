@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v210).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v211).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -57,7 +57,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   file://, so the checks run as before.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_camera casa_cameretta casa_bagno base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino cunicoli_varco cunicoli_corridoio cunicoli_fossa cunicoli_raccolto cunicoli_lamento cunicoli_ponte cunicoli_bivio cunicoli_sinistra cunicoli_destra cunicoli_piazza cunicoli_cargo cunicoli_cripta cunicoli_altare cunicoli_trono meridia_varco meridia_periferia meridia_ingresso meridia_complessi meridia_struttura meridia_garage_1 meridia_garage_2 meridia_garage_3 meridia_garage_4 meridia_parco meridia_strada meridia_supermercato meridia_officina meridia_edicola meridia_vicolo meridia_quartieri squarcio_varco squarcio_corridoi_stretti squarcio_sala_vetrata squarcio_corridoio_tubi squarcio_corridoi_infiniti squarcio_sorveglianza squarcio_deposito squarcio_valvole squarcio_sala_schede squarcio_centro_controllo squarcio_nastro squarcio_cuore squarcio_discarica squarcio_padiglione vuoto_inizio vuoto_dune vuoto_arroyo vuoto_riva vuoto_lanterne vuoto_radura vuoto_patio vuoto_toril vuoto_specchi vuoto_carovana vuoto_giostra vuoto_baraccone vuoto_proscenio vuoto_palco vuoto_callejon vuoto_travi vuoto_ruedo`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_camera casa_cameretta casa_bagno base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino cunicoli_varco cunicoli_corridoio cunicoli_fossa cunicoli_raccolto cunicoli_lamento cunicoli_ponte cunicoli_bivio cunicoli_sinistra cunicoli_destra cunicoli_piazza cunicoli_cargo cunicoli_cripta cunicoli_altare cunicoli_trono meridia_varco meridia_periferia meridia_ingresso meridia_complessi meridia_struttura meridia_garage_1 meridia_garage_2 meridia_garage_3 meridia_garage_4 meridia_parco meridia_strada meridia_supermercato meridia_officina meridia_edicola meridia_vicolo meridia_quartieri meridia_viale meridia_piazza meridia_jazz squarcio_varco squarcio_corridoi_stretti squarcio_sala_vetrata squarcio_corridoio_tubi squarcio_corridoi_infiniti squarcio_sorveglianza squarcio_deposito squarcio_valvole squarcio_sala_schede squarcio_centro_controllo squarcio_nastro squarcio_cuore squarcio_discarica squarcio_padiglione vuoto_inizio vuoto_dune vuoto_arroyo vuoto_riva vuoto_lanterne vuoto_radura vuoto_patio vuoto_toril vuoto_specchi vuoto_carovana vuoto_giostra vuoto_baraccone vuoto_proscenio vuoto_palco vuoto_callejon vuoto_travi vuoto_ruedo`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
   `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 12.9 MB (the cap is 16 MiB): since v144 the
   maps are embedded as lossless WebP (`uri_mappa` in costruisci.py, checked pixel-exact, cached in `OUT/mappe_webp/`).
@@ -753,6 +753,26 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   altar room, the skull altar in the crypt, chains, barbed wire and a table in the throne room); a lit piece's light
   sits on its flame (`alto_fiamma`), the cart and wheelbarrow ore glow (`BRACE`). `pezzi/jondoh/` is in the pieces
   atlas (453 distinct images).
+- Meridia from Bru's sheets (v211, sheets 108-122 from our prompts, not in the repo: "Ecco meridia poi dimmi se ti manca
+  qualcosa"): `/usr/bin/python3 -I strumenti/livelli/meridia_pezzi.py F108 ... F122 [preview_dir]` (6 min; with
+  `MERIDIA_CACHE=FILE.npz` the trace is cached and a rerun redoes only the steps after it, 5 s) cuts 203 pieces into
+  `pezzi/meridia/` at Lei's scale by the doors: the three facade kits (108 stone, 117 brick, 119 concrete: ground floors
+  saracinesca/vetrina/ingresso, storeys buio/luce/rotto/tenda/balcone, cornice, ends) at 0.92 (a door 92 px), floors at
+  0.6 (112 day, 121 night: slabs 39 and 83 px), the landmarks each by its door (bank 0.74, cinema 0.71, skyscraper 0.72,
+  hotel 0.63, diner 0.51, jazz club 0.39), objects at their game height; the green round tiles and modules transparent,
+  green threads and dark green fringes removed. `meridia_kit.py` composes: `riempi` (tiles on the map grid), `edificio`
+  (a kit building: ground floors in a row, storeys from the weighted mix, fire escapes, cornice; the brick ground floor
+  loses its top 52 rows), `fila` (buildings side by side at a ground line, baked and cut at the map top so they rise out
+  of the screen; landmarks as `('pezzo', name, {'sopra': kit})` get that kit's storeys stacked above), `tetto` (roofs
+  from above with parapets and corners), the night lights. meridia.py: 19 rooms (16 plus the inner city beyond the
+  quarters: `meridia_viale` cinema and hotel with tram tracks, `meridia_piazza` bank, diner and skyscraper with the
+  subway entrance, `meridia_jazz` the sunken jazz club door under the elevated railway). Day rooms keep the cloud;
+  `notte` rooms (vicolo, quartieri, viale, piazza, jazz) get the darkness `NOTTE` (cold blue, `morbida`) with lights
+  from the lamps, neon, wall lamps, lit windows and the landmarks (`luci_palazzo`: warm and neon clusters; a marquee's
+  bulbs make one light in its middle, no lobes) and steam from the manholes and grates (`getti`). Placeholders left:
+  75 rift, 76 dead tree, 77 house, 80 fence, 81 road sign, 82 the Meridia sign, 91 holes, 92 rubble heap, 93 bench,
+  94 dried lake, 112 dumpsters, 114 flail, 115 nail gun. Exit cases: cunicoli from the old list plus
+  `casi_uscite.py meridia` (36).
 - Lo Squarcio Industriale and Il Vuoto Ardente (v206, Bru: "Cominciamo a creare anche il complesso industriale e il
   livello finale"): rooms composed by code like Meridia, placeholders numbered on (`casa_stanze.blocco`), the layout ours.
   `/usr/bin/python3 -I strumenti/livelli/squarcio.py [preview_dir]` (20 s): the 14 rooms of
@@ -1034,7 +1054,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and Il Vuoto Ardente (17 rooms, the final level) with placeholders 117-190; v207 Bru's new Jondoh objects (sheet
   104) in the tunnels; v208 the Squarcio rebuilt from Bru's sheets 105-110 (tiles, objects, Padiglione, sky); v209 Yhvina moves in the four
   directions with Bru's new floating strips; v210 the Squarcio without fog: boiler-room red, pulsing red lights, dust
-  and steam jets from the pipe joints. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  and steam jets from the pipe joints; v211 Meridia rebuilt from Bru's 15 sheets, three inner-city rooms at night. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
