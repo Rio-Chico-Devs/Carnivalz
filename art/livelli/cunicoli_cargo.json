@@ -112,7 +112,32 @@
    "nelbuio": 0.4
   },
   "morbida": true,
-  "luci": []
+  "luci": [
+   {
+    "x": 330,
+    "y": 438,
+    "r": 80,
+    "colore": [
+     255,
+     118,
+     76
+    ],
+    "fase": 0.0,
+    "pezzo": "pezzi/jondoh/carrello.png"
+   },
+   {
+    "x": 700,
+    "y": 203,
+    "r": 70,
+    "colore": [
+     255,
+     118,
+     76
+    ],
+    "fase": 0.381,
+    "pezzo": "pezzi/jondoh/carriola.png"
+   }
+  ]
  },
  "bitume": {
   "colate": [

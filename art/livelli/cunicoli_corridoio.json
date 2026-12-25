@@ -115,7 +115,7 @@
   "luci": [
    {
     "x": 382,
-    "y": 272,
+    "y": 277,
     "r": 170,
     "colore": [
      255,
@@ -127,7 +127,7 @@
    },
    {
     "x": 680,
-    "y": 272,
+    "y": 277,
     "r": 170,
     "colore": [
      255,
@@ -136,6 +136,18 @@
     ],
     "fase": 0.381,
     "pezzo": "pezzi/jondoh/lanterna_muro.png"
+   },
+   {
+    "x": 840,
+    "y": 446,
+    "r": 80,
+    "colore": [
+     255,
+     118,
+     76
+    ],
+    "fase": 0.762,
+    "pezzo": "pezzi/jondoh/carrello.png"
    }
   ]
  },

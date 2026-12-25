@@ -49,7 +49,7 @@ SEGNAPOSTO = {
     72: ('Jongo Dongo', 'Jongo Dongo, il capo maledetto', 80, 110, 'in_piedi'),
 }
 # v192: 49-51, 56, 57, 59, 60, 64-66, 68, 69 e 73 sono diventati i pezzi dei fogli 73 e 74 di Bru (le nicchie, i graffi,
-# le buche, il carbone, le travi, i bracieri, le casse, i barili, il ponte, l'altare, le candele)
+# le buche, il ponte; dal 104 gli oggetti: carrelli, attrezzi, gabbie, catene, bracieri, lanterne, l'altare)
 cs.SEGNAPOSTO.update(SEGNAPOSTO)
 
 # l'ossidiana: la roccia (bruna nel foglio) per luce sulla rampa nera e viola, coi riflessi freddi in cima; la
@@ -77,7 +77,7 @@ STANZE = {
         'pianta': {'bocca': (384, 512, 448, 640), 'camera': (192, 288, 640, 512), 'su': (384, 0, 448, 288)},
         'uscite': {'su': 'su'},
         'segnaposto': [(48, 416, 612)],
-        'oggetti': [('carbone', 262, 476)],
+        'oggetti': [('piccone', 262, 476)],
         'luci': [(416, 600, 150, FREDDA)],
         'giorno': {'bocca': [384, 448, 512, 640], 'colore': [196, 220, 255]},
         'partenza': (416, 470), 'verso': (0, -1)},
@@ -86,7 +86,7 @@ STANZE = {
         'pianta': {'galleria': (0, 288, 1024, 512), 'giu': (480, 512, 544, 672)},
         'uscite': {'sinistra': 'galleria', 'destra': 'galleria', 'giu': 'giu'},
         'decali': [('bocca_1', 196, 288), ('bocca_2', 846, 288), ('imbocco', 520, 288), ('graffi', 300, 236),
-                   ('graffi_lunghi', 590, 232)],
+                   ('graffi_lunghi', 590, 232), ('macchia_nera', 452, 452), ('macchia_nera', 688, 380)],
         'oggetti': [('lanterna_muro', 382, 292), ('lanterna_muro', 680, 292), ('carrello', 840, 470),
                     ('piccone_pala', 150, 340)],
         'partenza': (512, 620), 'verso': (0, -1)},
@@ -106,7 +106,7 @@ STANZE = {
                    'su': (576, 0, 640, 320)},
         'uscite': {'sinistra': 'a_sinistra', 'su': 'su'},
         'segnaposto': [(54, 360, 560), (54, 730, 556), (54, 300, 470), (54, 690, 470), (55, 400, 420), (55, 560, 482)],
-        'oggetti': [('gabbia', 244, 404), ('gabbia', 790, 410), ('carbone', 520, 384), ('lucerne', 650, 336)],
+        'oggetti': [('gabbia', 244, 404), ('gabbia', 790, 410), ('gabbia_piccola', 520, 384), ('lanterna', 650, 336)],
         'partenza': (40, 100), 'verso': (1, 0)},
     'cunicoli_lamento': {
         'titolo': 'La sala del lamento', 'W': 1024, 'H': 704, 'seme': 5,
@@ -115,7 +115,8 @@ STANZE = {
         'uscite': {'giu': 'giu', 'sinistra': 'a_sinistra', 'su': 'su'},
         'decali': [('graffi_lunghi', 200, 262), ('graffi_lunghi', 452, 258), ('graffi_lunghi', 660, 262)],
         'segnaposto': [(58, 470, 470)],
-        'oggetti': [('gabbia_appesa', 300, 440), ('gabbia_appesa', 742, 430), ('braciere_appeso', 520, 384)],
+        'oggetti': [('gabbia_appesa', 300, 440), ('gabbia_appesa', 742, 430), ('braciere_appeso', 520, 384),
+                    ('catene', 250, 360), ('gogna', 400, 540)],
         'partenza': (608, 660), 'verso': (0, -1)},
     'cunicoli_ponte': {
         'titolo': 'Il grande ponte marcio', 'W': 1280, 'H': 640, 'seme': 6,
@@ -123,14 +124,14 @@ STANZE = {
                    'lontano': (0, 224, 288, 512)},
         'ponte': 'ponte',
         'uscite': {'destra': 'vicino', 'su': 'su', 'sinistra': 'lontano'},
-        'oggetti': [('lanterna', 872, 304), ('lanterna', 246, 304)],
+        'oggetti': [('lanterna_palo', 872, 304), ('lanterna_palo', 246, 304)],
         'partenza': (1240, 400), 'verso': (-1, 0)},
     'cunicoli_bivio': {
         'titolo': 'Il bivio dei cunicoli', 'W': 1024, 'H': 768, 'seme': 7,
         'pianta': {'camera': (192, 288, 832, 448), 'su_a': (384, 0, 448, 288), 'su_b': (576, 0, 640, 288),
                    'giu': (384, 448, 448, 768), 'giu_dx': (640, 448, 704, 640), 'a_destra': (640, 640, 1024, 704)},
         'uscite': {'sinistra_su': 'su_a', 'destra_su': 'su_b', 'giu': 'giu', 'destra': 'a_destra'},
-        'decali': [('imbocco', 290, 288), ('imbocco', 736, 288)],
+        'decali': [('imbocco', 290, 288), ('imbocco', 736, 288), ('braci_bitume', 486, 356)],
         'oggetti': [('faro', 770, 404), ('carriola', 274, 424)],
         'partenza': (416, 720), 'verso': (0, -1)},
     'cunicoli_sinistra': {
@@ -147,7 +148,7 @@ STANZE = {
         'pianta': {'giu': (384, 448, 448, 640), 'camera': (192, 288, 832, 448), 'su': (576, 0, 640, 288)},
         'uscite': {'giu': 'giu', 'su': 'su'},
         'decali': [('imbocco', 260, 288), ('imbocco', 760, 288)],
-        'oggetti': [('martello', 330, 404), ('pala', 690, 420), ('trivella_treppiede', 480, 330)],
+        'oggetti': [('martello', 330, 404), ('casse', 690, 420), ('trivella_treppiede', 480, 330)],
         'luci': [(608, 10, 190, FREDDA)],
         'partenza': (416, 600), 'verso': (0, -1)},
     'cunicoli_piazza': {
@@ -155,7 +156,7 @@ STANZE = {
         'pianta': {'piazza': (128, 320, 896, 640), 'su': (640, 64, 704, 320), 'a_destra': (640, 64, 1024, 128)},
         'uscite': {'destra': 'a_destra'},
         'segnaposto': [(61, 330, 520), (62, 560, 520)],
-        'oggetti': [('braciere', 262, 424), ('braciere', 770, 424), ('lanterna', 520, 612), ('barile', 190, 600),
+        'oggetti': [('braciere', 262, 424), ('braciere', 770, 424), ('lanterna', 520, 612), ('carriola', 190, 600),
                     ('casse', 834, 614)],
         'partenza': (990, 100), 'verso': (-1, 0)},
     'cunicoli_cargo': {
@@ -163,7 +164,7 @@ STANZE = {
         'pianta': {'spiazzo': (128, 160, 896, 512), 'giu': (448, 512, 512, 640)},
         'uscite': {'giu': 'giu'},
         'segnaposto': [(63, 540, 360)],
-        'oggetti': [('casse', 250, 300), ('casse', 790, 462), ('barile', 310, 462), ('barile', 820, 300),
+        'oggetti': [('casse', 250, 300), ('casse', 790, 462), ('carrello', 330, 462), ('piccone_pala', 820, 300),
                     ('trivella', 236, 420), ('carriola', 700, 232)],
         'partenza': (480, 600), 'verso': (0, -1)},
     'cunicoli_cripta': {
@@ -171,16 +172,17 @@ STANZE = {
         'pianta': {'galleria': (192, 288, 1024, 448), 'giu': (384, 448, 448, 640)},
         'uscite': {'destra': 'galleria', 'giu': 'giu'},
         'segnaposto': [(67, 660, 410)],
-        'oggetti': [('runa', 560, 320), ('runa', 870, 424), ('lucerne', 740, 304)],
+        'oggetti': [('runa', 560, 320), ('runa', 870, 424), ('altare_teschio', 740, 330), ('lanterna', 400, 330)],
         'cristalli': [('caverna_38', 'lilla', 236, 330)],
         'partenza': (990, 380), 'verso': (-1, 0)},
     'cunicoli_altare': {
         'titolo': "L'altare dei sacrifici", 'W': 1024, 'H': 704, 'seme': 13,
         'pianta': {'su': (448, 0, 512, 256), 'sala': (192, 256, 832, 544), 'giu': (448, 544, 512, 704)},
         'uscite': {'su': 'su', 'giu': 'giu'},
-        'decali': [('pentacolo', 606, 380)],
+        'decali': [('pentacolo', 611, 380), ('macchia_rossa', 360, 430), ('macchia_rossa', 712, 478)],
         'segnaposto': [(70, 448, 576)],
-        'oggetti': [('altare', 640, 336), ('candele', 556, 354), ('candele', 724, 354)],
+        'oggetti': [('altare', 640, 336), ('lanterna_palo', 556, 354), ('lanterna_palo', 724, 354),
+                    ('tubo_sangue', 300, 292)],
         'luci': [(480, 704, 200, ROSSA)],
         'partenza': (480, 40), 'verso': (0, 1)},
     'cunicoli_trono': {
@@ -188,7 +190,8 @@ STANZE = {
         'pianta': {'su': (448, 0, 512, 224), 'sala': (128, 224, 896, 608)},
         'uscite': {'su': 'su'},
         'segnaposto': [(71, 512, 380), (72, 512, 500)],
-        'oggetti': [('braciere', 330, 364, ROSSA), ('braciere', 694, 364, ROSSA)],
+        'oggetti': [('braciere', 330, 364, ROSSA), ('braciere', 694, 364, ROSSA), ('catene', 230, 330),
+                    ('catene', 790, 330), ('filo_spinato', 260, 560), ('tavolo', 770, 560)],
         'luci_segnaposto': {71: (260, ROSSA)},
         'partenza': (480, 40), 'verso': (0, 1)},
 }
@@ -577,16 +580,27 @@ def decali(M, S, rng):
             incolla(M, tt, x, y)
         else:
             incolla(M, t, x, y)
-            if nome.startswith(('buca', 'nicchia', 'pozza')):
+            if nome.startswith(('buca', 'nicchia', 'pozza', 'braci')):     # non ci si cammina sopra
                 h, w = t.shape[:2]
                 buche[y:y + h, x:x + w] |= t[..., 3] > 0
     return buche
 
 
-# le cose del foglio 74 che fanno luce: raggio, colore, quanto sopra il piede sta la fiamma
-LUCI_COSE = {'lanterna': (150, CALDA, 18), 'lanterna_muro': (170, CALDA, 20), 'braciere': (210, CALDA, 30),
-             'braciere_appeso': (180, CALDA, 22), 'faro': (200, [236, 236, 214], 34), 'lucerne': (110, CALDA, 10),
-             'candele': (120, CALDA, 18), 'altare': (150, CALDA, 30)}
+# le cose del foglio 104 che fanno luce: raggio, colore; la luce sta sulla fiamma (o sulla brace) del pezzo
+BRACE = [255, 118, 76]
+LUCI_COSE = {'lanterna': (150, CALDA), 'lanterna_muro': (170, CALDA), 'braciere': (210, CALDA),
+             'braciere_appeso': (180, CALDA), 'faro': (200, [255, 176, 128]), 'altare': (150, CALDA),
+             'lanterna_palo': (170, CALDA), 'carrello': (80, BRACE), 'carriola': (70, BRACE)}
+
+
+def alto_fiamma(t):
+    """quanto sopra il piede sta la luce del pezzo: il centro dei suoi pixel di fuoco (rossi-arancio chiari)"""
+    q = t[..., :3].astype(int)
+    fuoco = (t[..., 3] > 0) & (q[..., 0] > 200) & (q[..., 1] > 60) & (q[..., 0] - q[..., 2] > 80)
+    h = t.shape[0]
+    if not fuoco.any():
+        return h // 2
+    return int(round(h - 1 - np.nonzero(fuoco)[0].mean()))
 
 
 def stanza(nome, S, prove=None):
@@ -614,7 +628,8 @@ def stanza(nome, S, prove=None):
         if n not in ('lanterna_muro',):
             ostacoli.append((x - int(w * 0.4), y - min(14, max(6, h // 4)), x + int(w * 0.4), y + 3))
         if n in LUCI_COSE:
-            r, col, alto = LUCI_COSE[n]
+            r, col = LUCI_COSE[n]
+            alto = alto_fiamma(t)
             luci.append({'x': x, 'y': y - alto, 'r': r, 'colore': luce_col or col,
                          'fase': round((len(luci) * 0.381) % 1, 3), 'pezzo': f})
     # le schegge d'ossidiana sparse per terra, poche

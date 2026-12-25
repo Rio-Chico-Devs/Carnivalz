@@ -127,27 +127,27 @@
    },
    {
     "x": 556,
-    "y": 336,
-    "r": 120,
+    "y": 312,
+    "r": 170,
     "colore": [
      255,
      176,
      96
     ],
     "fase": 0.381,
-    "pezzo": "pezzi/jondoh/candele.png"
+    "pezzo": "pezzi/jondoh/lanterna_palo.png"
    },
    {
     "x": 724,
-    "y": 336,
-    "r": 120,
+    "y": 312,
+    "r": 170,
     "colore": [
      255,
      176,
      96
     ],
     "fase": 0.762,
-    "pezzo": "pezzi/jondoh/candele.png"
+    "pezzo": "pezzi/jondoh/lanterna_palo.png"
    },
    {
     "x": 480,

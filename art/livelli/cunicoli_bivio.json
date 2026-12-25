@@ -115,15 +115,27 @@
   "luci": [
    {
     "x": 770,
-    "y": 370,
+    "y": 368,
     "r": 200,
     "colore": [
-     236,
-     236,
-     214
+     255,
+     176,
+     128
     ],
     "fase": 0.0,
     "pezzo": "pezzi/jondoh/faro.png"
+   },
+   {
+    "x": 274,
+    "y": 395,
+    "r": 70,
+    "colore": [
+     255,
+     118,
+     76
+    ],
+    "fase": 0.381,
+    "pezzo": "pezzi/jondoh/carriola.png"
    }
   ]
  },

@@ -115,27 +115,27 @@
   "luci": [
    {
     "x": 872,
-    "y": 286,
-    "r": 150,
+    "y": 262,
+    "r": 170,
     "colore": [
      255,
      176,
      96
     ],
     "fase": 0.0,
-    "pezzo": "pezzi/jondoh/lanterna.png"
+    "pezzo": "pezzi/jondoh/lanterna_palo.png"
    },
    {
     "x": 246,
-    "y": 286,
-    "r": 150,
+    "y": 262,
+    "r": 170,
     "colore": [
      255,
      176,
      96
     ],
     "fase": 0.381,
-    "pezzo": "pezzi/jondoh/lanterna.png"
+    "pezzo": "pezzi/jondoh/lanterna_palo.png"
    }
   ]
  },

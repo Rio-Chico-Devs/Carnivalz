@@ -114,16 +114,16 @@
   "morbida": true,
   "luci": [
    {
-    "x": 740,
-    "y": 294,
-    "r": 110,
+    "x": 400,
+    "y": 318,
+    "r": 150,
     "colore": [
      255,
      176,
      96
     ],
     "fase": 0.0,
-    "pezzo": "pezzi/jondoh/lucerne.png"
+    "pezzo": "pezzi/jondoh/lanterna.png"
    },
    {
     "x": 236,

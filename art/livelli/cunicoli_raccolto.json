@@ -115,15 +115,15 @@
   "luci": [
    {
     "x": 650,
-    "y": 326,
-    "r": 110,
+    "y": 324,
+    "r": 150,
     "colore": [
      255,
      176,
      96
     ],
     "fase": 0.0,
-    "pezzo": "pezzi/jondoh/lucerne.png"
+    "pezzo": "pezzi/jondoh/lanterna.png"
    }
   ]
  },

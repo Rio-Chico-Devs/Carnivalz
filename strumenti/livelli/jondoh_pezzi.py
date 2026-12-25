@@ -13,6 +13,16 @@ batteria, la grata bassa.
 
   /usr/bin/python3 -I strumenti/livelli/jondoh_pezzi.py FOGLIO_75 FOGLIO_74 [cartella_anteprime]
 Scrive art/livelli/pezzi/jondoh/<nome>.png e pezzi/jondoh/elementi.json (misura, piede, tipo).
+
+Gli oggetti dal foglio 104 (Bru, dicembre 2026: "Nel frattempo implementa questi oggetti per i cunicoli"), al posto di
+quelli del 74: gli stessi (carrello, attrezzi, casse col barile, carriola, gabbie, altare, pentacolo, runa, bracieri,
+lanterne, faro, martello, trivelle) col corno e le punte, e i nuovi (catene, tavolo, gogna, filo spinato, il tubo che
+versa il rosso, il bitume con le braci, le macchie, l'altare col teschio, la lanterna sul palo). I suoi pixel
+finti non sono netti (circa 3 px, morbidi): SCALA_104 tiene le misure del gioco degli oggetti del 74 (il carrello 56
+px). Si ricalcano fra loro (una tavolozza), senza toccare le tessere del 75; via il fumo chiaro attorno (`aloni`).
+Il giro intero qui sopra rifa' solo le tessere (ricalcate ancora col 74, per la stessa tavolozza).
+
+  /usr/bin/python3 -I strumenti/livelli/jondoh_pezzi.py --oggetti FOGLIO_104 [cartella_anteprime]
 """
 import json
 import os
@@ -98,6 +108,48 @@ ELEMENTI = {
 }
 
 
+# il foglio 104: nome: (riquadro, tipo, scala o (scala x, scala y)). Il pentacolo e' disegnato dall'alto: schiacciato
+# come una cosa per terra in 3/4
+SCALA_104 = 0.35
+OGGETTI = {
+    'carrello': ((15, 44, 181, 174), 'in_piedi', SCALA_104),
+    'piccone_pala': ((201, 48, 331, 180), 'in_piedi', SCALA_104),
+    'piccone': ((361, 49, 477, 168), 'in_piedi', SCALA_104),
+    'trivella_treppiede': ((517, 10, 649, 201), 'in_piedi', SCALA_104),
+    'trivella': ((675, 50, 843, 177), 'in_piedi', SCALA_104),
+    'martello': ((873, 41, 986, 184), 'in_piedi', SCALA_104),
+    'casse': ((1012, 51, 1150, 176), 'in_piedi', SCALA_104),
+    'carriola': ((1178, 60, 1328, 174), 'in_piedi', SCALA_104),
+    'catene': ((23, 211, 160, 387), 'in_piedi', SCALA_104),
+    'gabbia_appesa': ((202, 197, 307, 395), 'in_piedi', SCALA_104),
+    'gabbia': ((351, 209, 475, 399), 'in_piedi', SCALA_104),
+    'tavolo': ((505, 257, 673, 389), 'in_piedi', SCALA_104),
+    'gogna': ((695, 236, 849, 381), 'in_piedi', SCALA_104),
+    'gabbia_piccola': ((871, 264, 996, 376), 'in_piedi', SCALA_104),
+    'filo_spinato': ((1026, 279, 1165, 373), 'in_piedi', SCALA_104),
+    'tubo_sangue': ((223, 439, 368, 536), 'in_piedi', SCALA_104),
+    'braci_bitume': ((21, 452, 193, 528), 'terra', SCALA_104),     # non 'pozza': quella del 75 e' animata
+    'macchia_nera': ((405, 470, 485, 522), 'terra', SCALA_104),
+    'macchia_rossa': ((520, 473, 606, 520), 'terra', SCALA_104),
+    'altare': ((22, 582, 177, 736), 'in_piedi', SCALA_104),
+    'pentacolo': ((206, 581, 357, 740), 'terra', (0.42, 0.22)),
+    'altare_teschio': ((389, 590, 491, 737), 'in_piedi', SCALA_104),
+    'braciere': ((525, 581, 651, 740), 'in_piedi', SCALA_104),
+    'runa': ((684, 617, 771, 730), 'in_piedi', SCALA_104),
+    'braciere_appeso': ((800, 583, 882, 729), 'in_piedi', SCALA_104),
+    'lanterna_palo': ((921, 555, 991, 741), 'in_piedi', SCALA_104),
+    'lanterna': ((1024, 624, 1086, 728), 'in_piedi', SCALA_104),
+    'lanterna_muro': ((1113, 600, 1196, 714), 'muro', SCALA_104),
+    'faro': ((1224, 590, 1317, 741), 'in_piedi', SCALA_104),
+}
+BUCHI_104 = {'catene', 'gabbia_appesa', 'gabbia', 'gabbia_piccola', 'tavolo', 'gogna', 'filo_spinato', 'pentacolo',
+             'braciere_appeso', 'trivella_treppiede', 'faro', 'lanterna_muro', 'lanterna_palo', 'piccone_pala', 'piccone',
+             'carriola', 'martello', 'braciere', 'altare_teschio', 'lanterna'}
+COLORI_104 = 40                 # al piu' tanti colori per oggetto (il foglio e' morbido: i toni quasi uguali si uniscono)
+# gli oggetti del 74 che il 104 non ha piu': i file si tolgono
+VECCHI_74 = ('pala', 'carbone', 'candele', 'lucerne', 'barile')
+
+
 # gli oggetti col fondo anche dentro (fra le sbarre delle gabbie, le catene, le gambe dei treppiedi, il pentacolo)
 BUCHI = {'gabbia_appesa', 'gabbia', 'gabbia_piccola', 'pentacolo', 'braciere_appeso', 'trivella_treppiede', 'faro',
          'lanterna_muro', 'piccone_pala', 'piccone', 'carriola', 'martello', 'lucerne'}
@@ -153,7 +205,74 @@ def senza_nero(t):
     return out
 
 
+def aloni(a, fo):
+    """il fumo e gli aloni chiari attorno agli oggetti (rosa attorno al braciere appeso): dal fondo dentro i pixel
+    chiari e poco colorati che lo toccano"""
+    q = a.astype(int)
+    lum = q @ np.array([0.299, 0.587, 0.114])
+    cand = (lum > 175) & (q.max(-1) - q.min(-1) < 90)
+    return ndimage.binary_propagation(fo, mask=fo | cand, structure=np.ones((3, 3)))
+
+
+def scala2(rgb, alfa, sx, sy):
+    """come casa_interni.scala, con due scale (x, y)"""
+    h, w = alfa.shape
+    W, H = max(1, round(w * sx)), max(1, round(h * sy))
+    al = alfa.astype(np.float32)
+    pm = rgb.astype(np.float32) * al[..., None]
+    pm2 = cv2.resize(pm, (W, H), interpolation=cv2.INTER_AREA)
+    a2 = np.clip(cv2.resize(al, (W, H), interpolation=cv2.INTER_AREA), 0, 1)
+    return np.clip(pm2 / np.maximum(a2[..., None], 1e-3), 0, 255), a2 > 0.5
+
+
+def oggetti(p104, prove=None):
+    """gli oggetti del foglio 104 al posto di quelli del 74: ritagliati, alla scala, ricalcati fra loro, senza nero"""
+    foglio = np.asarray(Image.open(p104).convert('RGB'))
+    parti = {}
+    for nome, ((x0, y0, x1, y1), tipo, sc) in OGGETTI.items():
+        a = foglio[y0:y1, x0:x1]
+        fo = aloni(a, fondo(a, 74, nome in BUCHI_104))
+        el = ~fo
+        lab, n = ndimage.label(el, structure=np.ones((3, 3)))
+        if n > 1:                                       # via le braci e i puntini staccati
+            dim = ndimage.sum(el, lab, np.arange(1, n + 1))
+            el = np.isin(lab, 1 + np.nonzero(dim >= 0.02 * dim.max())[0])
+        sx, sy = sc if isinstance(sc, tuple) else (sc, sc)
+        parti[nome] = scala2(a, el, sx, sy)
+    pezzi, tela, R = ci.ricalca_tutto(parti)
+    cartella = os.path.join(ART, CART)
+    js = os.path.join(cartella, 'elementi.json')
+    elenco = json.load(open(js))['elementi'] if os.path.exists(js) else {}
+    for nome in list(VECCHI_74) + [k for k, v in elenco.items() if v.get('foglio') == 104 and k not in OGGETTI]:
+        elenco.pop(nome, None)
+        f = os.path.join(cartella, nome + '.png')
+        if os.path.exists(f):
+            os.remove(f)
+    fatti = {}
+    for nome, t in pezzi.items():
+        t = senza_nero(t)
+        vis = t[..., 3] > 0
+        t[vis, :3] = ci.riduci_colori(t[vis, :3][:, None], COLORI_104)[:, 0]
+        ys, xs = np.nonzero(t[..., 3])
+        t = t[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        f = CART + nome + '.png'
+        Image.fromarray(t).save(os.path.join(ART, f))
+        h, w = t.shape[:2]
+        elenco[nome] = {'file': f, 'w': w, 'h': h, 'piede': [w // 2, h - 1], 'tipo': OGGETTI[nome][1], 'foglio': 104}
+        fatti[nome] = t
+        print(' ', nome, w, 'x', h, 'colori', len(np.unique(t[t[..., 3] > 0][:, :3], axis=0)))
+    with open(js, 'w') as f:
+        json.dump({'_nota': 'Scritto da strumenti/livelli/jondoh_pezzi.py: non toccare a mano.', 'elementi': elenco},
+                  f, indent=1, ensure_ascii=False)
+    if prove:
+        os.makedirs(prove, exist_ok=True)
+        lei = Image.open(os.path.join(QUI, '..', 'protagonisti', 'lei_chibi', 'davanti_ferma.png')).convert('RGBA')
+        ci.foglio_prova(fatti, os.path.join(prove, 'oggetti_jondoh.png'), lei.crop((0, 0, 40, 74)))
+
+
 def main():
+    if sys.argv[1] == '--oggetti':
+        return oggetti(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     p75, p74 = sys.argv[1], sys.argv[2]
     prove = sys.argv[3] if len(sys.argv) > 3 else None
     fogli = {75: np.asarray(Image.open(p75).convert('RGB')), 74: np.asarray(Image.open(p74).convert('RGB'))}
@@ -161,10 +280,14 @@ def main():
     vecchie = (bs.W, bs.H)
     pezzi, tela, R = ci.ricalca_tutto(parti)
     os.makedirs(os.path.join(ART, CART), exist_ok=True)
-    elenco = {}
+    js = os.path.join(ART, CART, 'elementi.json')
+    vecchio = json.load(open(js))['elementi'] if os.path.exists(js) else {}
+    elenco = {k: v for k, v in vecchio.items() if v.get('foglio') == 104}     # gli oggetti del 104 restano
     fatti = {}
     for nome, t in pezzi.items():
         tipo = ELEMENTI[nome][2]
+        if ELEMENTI[nome][0] == 74:                     # gli oggetti ora vengono dal 104 (--oggetti)
+            continue
         if ELEMENTI[nome][0] == 74:
             t = senza_nero(t)
         else:                                           # il verde del fondo rimasto dentro (fra le assi del ponte)
@@ -180,7 +303,7 @@ def main():
         elenco[nome] = {'file': f, 'w': w, 'h': h, 'piede': [w // 2, h - 1], 'tipo': tipo}
         fatti[nome] = t
         print(' ', nome, w, 'x', h, 'colori', len(np.unique(t[t[..., 3] > 0][:, :3], axis=0)))
-    with open(os.path.join(ART, CART, 'elementi.json'), 'w') as f:
+    with open(js, 'w') as f:
         json.dump({'_nota': 'Scritto da strumenti/livelli/jondoh_pezzi.py: non toccare a mano.', 'elementi': elenco},
                   f, indent=1, ensure_ascii=False)
     if prove:

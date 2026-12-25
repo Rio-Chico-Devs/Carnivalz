@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v206).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v207).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -734,6 +734,18 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   px/s; the pool is the widest tar run (4-24 px) round the drip's foot, and it reacts to every shine and bead that
   reaches it (`reagisci`: a dim ring a pixel wider every 0.3 s, gone in 1.2 s); the ledge drops, the puddle's sheen and
   the bubbles one tone dimmer.
+  v207 (Bru's sheet 104, not in the repo: "Nel frattempo implementa questi oggetti per i cunicoli"): the objects come
+  from it instead of sheet 74: `/usr/bin/python3 -I strumenti/livelli/jondoh_pezzi.py --oggetti SHEET104 [preview_dir]`
+  (`OGGETTI`, white background, `aloni` peels the light smoke round them, `SCALA_104` 0.35 keeps the old in-game sizes:
+  the sheet's fake pixels are soft, about 3 px; the pentagram squashed 0.42 x 0.22; traced among themselves, so the
+  gallery tiles of sheet 75 and the tar tone `NERO` stay as they were; `senza_nero`, at most `COLORI_104` 40 colours a
+  piece). Sheet 74's pala, carbone, candele, lucerne and barile are gone; new: catene, tavolo, gogna, filo_spinato,
+  tubo_sangue, braci_bitume (not `pozza*`: that prefix is the animated puddle), macchia_nera/rossa, altare_teschio,
+  lanterna_palo. The full run (75 + 74) now writes only the tiles. cunicoli.py places them by room (chains, pillory and
+  hanging cages in the lament hall, post lanterns at the bridge ends and by the altar, the blood pipe and splats in the
+  altar room, the skull altar in the crypt, chains, barbed wire and a table in the throne room); a lit piece's light
+  sits on its flame (`alto_fiamma`), the cart and wheelbarrow ore glow (`BRACE`). `pezzi/jondoh/` is in the pieces
+  atlas (453 distinct images).
 - Lo Squarcio Industriale and Il Vuoto Ardente (v206, Bru: "Cominciamo a creare anche il complesso industriale e il
   livello finale"): rooms composed by code like Meridia, placeholders numbered on (`casa_stanze.blocco`), the layout ours.
   `/usr/bin/python3 -I strumenti/livelli/squarcio.py [preview_dir]` (20 s): the 14 rooms of
@@ -986,7 +998,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   four corridor scenes have the hall's night, with the moon through the corridor's three windows; v204 Bru's armour in
   black iron (six poses) and their two statues in the house; v205 the armours' plates readable again (the iron in
   clear steps per tone group), two sword armours at the hall's garden door; v206 Lo Squarcio Industriale (14 rooms)
-  and Il Vuoto Ardente (17 rooms, the final level) with placeholders 117-190. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  and Il Vuoto Ardente (17 rooms, the final level) with placeholders 117-190; v207 Bru's new Jondoh objects (sheet
+  104) in the tunnels. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

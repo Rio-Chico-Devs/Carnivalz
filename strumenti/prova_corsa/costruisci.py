@@ -538,7 +538,8 @@ for _p in PG.values():
 # v175: anche i pezzi della base (i mobili delle hall tagliati a fasce di 8 righe sono quasi duecento immagini): la
 # pagina conta le immagini diverse, e sopra le circa 510 chi e' fuori dall'organizzazione non la apre
 _casa = sorted(f for f in dati['immagini'] if f.startswith(('pezzi/casa/', 'pezzi/base/', 'pezzi/cunicoli/',
-                                                               'pezzi/meridia/', 'pezzi/squarcio/', 'pezzi/vuoto/'))
+                                                               'pezzi/meridia/', 'pezzi/squarcio/', 'pezzi/vuoto/',
+                                                               'pezzi/jondoh/'))
                or f.startswith('pezzi/personaggi/yhvina_'))
 dati['atlantePezzi'] = None
 if _casa:
