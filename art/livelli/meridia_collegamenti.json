@@ -137,7 +137,7 @@
     "zona": "meridia_parco",
     "entrata": [
      30,
-     405
+     530
     ],
     "verso": [
      1,
@@ -202,9 +202,9 @@
    {
     "rett": [
      0,
-     368,
+     428,
      12,
-     442
+     632
     ],
     "zona": "meridia_complessi",
     "entrata": [

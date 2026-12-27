@@ -219,9 +219,9 @@
    {
     "rett": [
      492,
-     222,
+     312,
      532,
-     234
+     324
     ],
     "zona": "vuoto_patio",
     "entrata": [
@@ -245,7 +245,7 @@
     "zona": "vuoto_radura",
     "entrata": [
      512,
-     262
+     352
     ],
     "verso": [
      0,
@@ -468,9 +468,9 @@
    },
    {
     "rett": [
-     460,
+     440,
      0,
-     564,
+     584,
      12
     ],
     "zona": "vuoto_proscenio",

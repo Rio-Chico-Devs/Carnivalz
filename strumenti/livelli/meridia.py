@@ -213,16 +213,10 @@ STANZE = {
         'uscite': {'su': ('dentro', 820, 150, 948, 176)},
         'chiuso': [(60, 150, 220, 310)],
         'partenza': (884, 300), 'verso': (0, 1)},
-    'meridia_parco': {
-        'titolo': 'Il parco', 'W': 1024, 'H': 704, 'seme': 10,
-        'terreno': [('erba', (0, 0, 1024, 704))],
-        'sentiero': [(0, 400), (150, 410), (300, 380), (450, 420), (600, 470), (760, 450), (900, 380), (1024, 360)],
-        'oggetti': [('lampione_rotto', 120, 440), ('foglie', 560, 520), ('foglia', 330, 430)],
-        'segnaposto': [(94, 420, 140), (76, 140, 260), (76, 320, 600), (76, 860, 250), (76, 700, 640), (76, 960, 560),
-                       (93, 250, 470), (93, 640, 380)],
-        'uscite': {'sinistra': ('sinistra', 360, 450)},
-        'acqua': (420, 140, 780, 320),
-        'partenza': (40, 410), 'verso': (1, 0)},
+    'meridia_parco': {                                   # ricalcato dal disegno di Bru: lo scrive meridia_parco.py
+        'titolo': 'Il parco', 'W': 1344, 'H': 756, 'seme': 10, 'disegno': 'meridia_parco.py',
+        'uscite': {'sinistra': ('sinistra', 420, 640)},
+        'partenza': (40, 530), 'verso': (1, 0)},
     'meridia_strada': {
         'titolo': 'La strada principale', 'W': 1280, 'H': 820, 'seme': 11,
         'facciate': [(420, -90, [('edificio', 'pietra', ['vetrina', 'ingresso'], 2, {'seme': 11}),
@@ -791,8 +785,9 @@ NOTTE = {'ambiente': [70, 80, 112], 'tinta': 0.55, 'morbida': True, 'tremolio': 
 def main():
     prove = sys.argv[1] if len(sys.argv) > 1 else None
     uscite = {}
-    for nome, S in STANZE.items():
-        for chiave, u in stanza(nome, S, prove).items():
+    for nome, S in STANZE.items():                      # (quelle ricalcate da un disegno le scrive il loro script)
+        fatte = {k: uscita(S, k, u) for k, u in S['uscite'].items()} if S.get('disegno') else stanza(nome, S, prove)
+        for chiave, u in fatte.items():
             uscite[(nome, chiave)] = u
     coll = {}
     for a, b in LEGAMI:

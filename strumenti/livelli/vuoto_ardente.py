@@ -10,13 +10,24 @@ tablao (le rose e le fiamme, il giocoliere, la botola), il callejon dietro la ba
 ruedo, dove aspetta Jerah. La pianta in pixel e' nostra. Fuori la luce rossa e' nei toni stessi (sabbia, terra
 crepata); sotto le gradinate e nei carri e' buio, con la luce del fuoco. Tutto il resto sono segnaposto numerati:
 149-190, la lista in vuoto_segnaposto.json. Usa il costruttore di squarcio.py.
+Dicembre 2026 (Bru: "Ecco per il vuoto ardente", i fogli 123-135 dai nostri prompt): le stanze coi pezzi di
+vuoto_pezzi.py (`KIT`): i pavimenti a celle di 60 (la sabbia pettinata a scacchiera di onde dritte e di traverso, il
+carbone spaccato dai tizzoni nell'arroyo, le lastre chiare con gli intarsi d'ottone, le assi nere a parquet e a spina,
+la scacchiera che sprofonda nella sala degli specchi, le spirali nel banco di gioco, le grate sulla brace nel toril, gli
+anelli d'ottone sul sentiero delle torce, i binari attorno alla giostra), i muri di fondo ripetuti dalla cucitura
+migliore (blocchi rossi con le spine e gli anelli, cuoio imbottito con le cinghie, tende di velluto legate), i muri di
+lato e davanti visti dall'alto con gli angoli, le porte (la sala degli specchi, le arcate foderate di nervi, la
+membrana fra le pieghe a orecchio, l'arco col balcone verso il ruedo, le mura con la porta grande), l'orizzonte col
+cilindro di carbone, il ruedo dal suo quarto ripetuto quattro volte; gli oggetti al posto dei segnaposto.
 
   /usr/bin/python3 -I strumenti/livelli/vuoto_ardente.py [cartella_anteprime]       (20 s)
 """
+import json
 import os
 import sys
 
 import numpy as np
+from PIL import Image
 from scipy import ndimage
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +37,8 @@ import meridia as md                             # noqa: E402
 import squarcio as sq                            # noqa: E402
 
 NOTA = 'Scritto da strumenti/livelli/vuoto_ardente.py: non toccare a mano.'
+ART = os.path.join(QUI, '..', '..', 'art', 'livelli')
+GV = 'pezzi/vuoto/'
 
 SEGNAPOSTO = {
     149: ("La plaza all'orizzonte", "all'orizzonte la plaza de toros in fiamme, il cielo rosso", 1024, 200, 'muro'),
@@ -176,8 +189,179 @@ def vuoto(M, m, rng):
         M[ys[i], xs[i]] = V['brace_px']
 
 
-MATERIALI = {'sabbia': sabbia, 'crepata': crepata, 'pietra': pietra, 'assi': assi, 'battuta': battuta,
-             'vuoto': vuoto, 'lamiera': assi, 'cemento': lambda M, m, rng, olio=0: pietra(M, m, rng)}
+MATERIALI_CODICE = {'sabbia': sabbia, 'crepata': crepata, 'pietra': pietra, 'assi': assi, 'battuta': battuta,
+                    'vuoto': vuoto}       # prima dei fogli di Bru
+
+
+# ---------------------------------------------------------------- i pezzi dei fogli (vuoto_pezzi.py)
+_PZ, _EL = {}, {}
+LATO = 60                       # la cella del pavimento
+SP = 37                         # i muri di lato visti dall'alto (bordo_v)
+FR = 39                         # il muro davanti visto dall'alto (bordo_o)
+
+
+def pz(nome):
+    if nome not in _PZ:
+        _PZ[nome] = np.asarray(Image.open(os.path.join(ART, GV + nome + '.png')).convert('RGBA'))
+    return _PZ[nome]
+
+
+def tipo_pezzo(nome):
+    if not _EL:
+        _EL.update(json.load(open(os.path.join(ART, GV, 'elementi.json')))['elementi'])
+    return _EL[nome]['tipo']
+
+
+# i pavimenti: (modo, tessere); 'scacchiera' le alterna come le caselle, 'caso' una per cella dalla stanza e dalla cella
+PAVIMENTI = {
+    'sabbia': ('scacchiera', ('sabbia_onde', 'sabbia_onde_v')),
+    'rombi': ('caso', ('sabbia_rombi',)), 'cerchi': ('caso', ('sabbia_cerchi',)),
+    'carbone': ('caso', ('carbone_1', 'carbone_2', 'carbone_ragno')),
+    'osso': ('scacchiera', ('osso_1', 'osso_2')),
+    'assi': ('scacchiera', ('assi_o', 'assi_v')),
+    'spina': ('caso', ('assi_spina',)),
+    'scacchi': ('caso', ('scacchi_vortice',)),
+    'spirale': ('scacchiera', ('spirale_1', 'spirale_2')),
+    'grata': ('scacchiera', ('grata_1', 'grata_2')),
+    'anelli': ('scacchiera', ('anello_1', 'anello_2')),
+}
+
+
+def riempi(M, m, nome):
+    modo, nomi = PAVIMENTI[nome]
+    ys, xs = np.nonzero(m)
+    if not len(ys):
+        return
+    for gy in range(ys.min() // LATO * LATO, ys.max() + 1, LATO):
+        for gx in range(xs.min() // LATO * LATO, xs.max() + 1, LATO):
+            i, j = gx // LATO, gy // LATO
+            k = (i + j) % len(nomi) if modo == 'scacchiera' else \
+                (i * 73856093 ^ j * 19349663 ^ sq.SEME[0] * 83492791) % len(nomi)
+            sq.incolla(M, pz(nomi[k])[:LATO, :LATO], gx, gy, m)
+
+
+MATERIALI = {k: (lambda M, m, rng, *altro, k=k: riempi(M, m, k)) for k in PAVIMENTI}
+MATERIALI['vuoto'] = vuoto
+
+
+def unita(t, p, margine):
+    """il pezzo che si ripete: p colonne da dove la cucitura salta meno (lontano dalle teste)"""
+    q = t.astype(int)
+    d = [np.abs(q[:, c] - q[:, c + p]).sum() for c in range(margine, t.shape[1] - margine - p)]
+    c = margine + int(np.argmin(d))
+    return t[:, c:c + p]
+
+
+def fascia(t, p, margine, L, centro=None):
+    """una striscia lunga L dal pezzo t ripetuto (periodo p); 'centro': dove cade il mezzo di un'unita'"""
+    u = unita(t, p, margine)
+    off = 0 if centro is None else (centro - p // 2) % p
+    s = np.concatenate([u] * (L // p + 3), axis=1)
+    return s[:, p - off:p - off + L]
+
+
+_FV = {}
+
+
+def fascia_v(L):
+    """il muro di lato visto dall'alto, lungo L"""
+    if L not in _FV:
+        t = pz('bordo_v')
+        _FV[L] = fascia(t.transpose(1, 0, 2), 105, 20, L).transpose(1, 0, 2)
+    return _FV[L]
+
+
+def fascia_o(L):
+    return fascia(pz('bordo_o'), 87, 20, L)
+
+
+PARETI = {'spine': ('muro_spine', 102, 55), 'cuoio': ('muro_cuoio', 251, 40), 'tende': ('muro_tende', 341, 40)}
+
+
+def parete_kit(M, S):
+    """la parete di fondo: il muro del foglio ripetuto dalla sua cucitura migliore, il piede sulla riga 'parete';
+    sopra il buio"""
+    h, W = S['parete'], S['W']
+    nome, p, mg = PARETI[S.get('muro', 'spine')]
+    s = fascia(pz(nome), p, mg, W, W // 2)
+    M[:h] = V['buio']
+    sq.incolla(M, s, 0, h - s.shape[0])
+    M[h:h + 4] = (M[h:h + 4].astype(float) * 0.8).astype(np.uint8)
+
+
+def stipiti_kit(M, S, x0, x1, h):
+    """i varchi nella parete: ai lati i muri del passaggio visti dall'alto (non dove c'e' una porta del foglio)"""
+    if any(a <= (x0 + x1) // 2 <= b for a, b in S.get('porte_su', [])):
+        return
+    s = fascia_v(h + 2)
+    sq.incolla(M, s, x0, 0)
+    sq.incolla(M, s, x1 - SP, 0)
+
+
+def lati_kit(M, cammina, S):
+    """i muri di lato e davanti visti dall'alto, aperti dove passano le uscite, gli angoli in basso"""
+    W, H = S['W'], S['H']
+    a = S.get('lati', {})
+    sx_ok, dx_ok, giu = np.ones((H, W), bool), np.ones((H, W), bool), np.ones((H, W), bool)
+    for y0, y1 in a.get('sinistra', []):
+        sx_ok[y0:y1] = False
+    for y0, y1 in a.get('destra', []):
+        dx_ok[y0:y1] = False
+    for x0, x1 in a.get('giu', []):
+        giu[:, x0:x1] = False
+    v = fascia_v(H)
+    sq.incolla(M, v, 0, 0, sx_ok)
+    sq.incolla(M, v, W - SP, 0, dx_ok)
+    sq.incolla(M, fascia_o(W), 0, H - FR, giu)
+    so, se = pz('bordo_angolo_so'), pz('bordo_angolo_se')
+    if sx_ok[H - 1, 0]:
+        sq.incolla(M, so, 0, H - so.shape[0], giu & sx_ok)
+    if dx_ok[H - 1, W - 1]:
+        sq.incolla(M, se, W - se.shape[1], H - se.shape[0], giu & dx_ok)
+    muro = np.zeros((H, W), bool)
+    muro[:, :SP] = True; muro[:, W - SP:] = True; muro[H - FR:] = True
+    for y0, y1 in a.get('sinistra', []):
+        muro[y0:y1, :SP] = False
+    for y0, y1 in a.get('destra', []):
+        muro[y0:y1, W - SP:] = False
+    for x0, x1 in a.get('giu', []):
+        muro[H - FR:, x0:x1] = False
+    cammina[ndimage.binary_dilation(muro, iterations=8)] = False
+    for y0, y1 in a.get('sinistra', []):
+        cammina[y0 + 8:y1 - 8, :SP + 10] = True
+    for y0, y1 in a.get('destra', []):
+        cammina[y0 + 8:y1 - 8, W - SP - 10:] = True
+    for x0, x1 in a.get('giu', []):
+        cammina[H - FR - 10:, x0 + 8:x1 - 8] = True
+
+
+def bordi_kit(M, vuoto_m):
+    """il buio dei corridoi stretti (rosso-nero, qualche brace) e i loro muri visti dall'alto, nel buio"""
+    H, W = vuoto_m.shape
+    vuoto(M, vuoto_m, np.random.default_rng(5 + sq.SEME[0]))
+    pav = ~vuoto_m
+    su = np.zeros((H, W), bool); su[1:] = vuoto_m[:-1] & pav[1:]
+    giu = np.zeros((H, W), bool); giu[1:] = pav[:-1] & vuoto_m[1:]
+    sx = np.zeros((H, W), bool); sx[:, 1:] = vuoto_m[:, :-1] & pav[:, 1:]
+    dx = np.zeros((H, W), bool); dx[:, 1:] = pav[:, :-1] & vuoto_m[:, 1:]
+    for y in np.nonzero(su.any(1))[0]:
+        for a, b in sq.corse(su[y]):
+            sq.incolla(M, fascia_o(b - a + 2 * FR), a - FR, y - FR, vuoto_m)
+    for y in np.nonzero(giu.any(1))[0]:
+        for a, b in sq.corse(giu[y]):
+            sq.incolla(M, fascia_o(b - a + 2 * FR), a - FR, y, vuoto_m)
+    for x in np.nonzero(sx.any(0))[0]:
+        for a, b in sq.corse(sx[:, x]):
+            sq.incolla(M, fascia_v(b - a + 2 * SP), x - SP, a - SP, vuoto_m)
+    for x in np.nonzero(dx.any(0))[0]:
+        for a, b in sq.corse(dx[:, x]):
+            sq.incolla(M, fascia_v(b - a + 2 * SP), x, a - SP, vuoto_m)
+
+
+def toni(nome):
+    """i toni di una tessera dal piu' scuro al piu' chiaro"""
+    c = np.unique(pz(nome)[:LATO, :LATO, :3].reshape(-1, 3), axis=0)
+    return c[np.argsort(c @ np.array([0.299, 0.587, 0.114]))]
 
 
 def parete(M, S):
@@ -213,13 +397,14 @@ def tablao(M, cammina, S, rng):
     """il tablao: il palco di assi chiare con la faccia davanti piu' scura e i gradini in mezzo"""
     x0, y0, x1, y1 = S['tablao']
     m = np.zeros(M.shape[:2], bool); m[y0:y1, x0:x1] = True
-    assi(M, m, rng)
-    M[m] = np.clip(M[m].astype(int) + 16, 0, 255).astype(np.uint8)
-    M[y1:y1 + 14, x0:x1] = V['assi_giunto']
-    M[y1, x0:x1] = V['assi_luce']
+    riempi(M, m, 'spina')                                   # il palco: le assi nere a spina
+    T = toni('assi_spina')
+    scuro, medio, chiaro = T[1], T[len(T) // 2], T[-2]
+    M[y1:y1 + 14, x0:x1] = scuro
+    M[y1, x0:x1] = chiaro
     cx = (x0 + x1) // 2
     for i, y in enumerate(range(y1, y1 + 14, 5)):           # tre gradini davanti
-        M[y:y + 5, cx - 60 - 8 * i:cx + 60 + 8 * i] = V['assi'] if i % 2 == 0 else V['assi_luce']
+        M[y:y + 5, cx - 60 - 8 * i:cx + 60 + 8 * i] = medio if i % 2 == 0 else chiaro
     cammina[y1:y1 + 12, x0:cx - 70] = False
     cammina[y1:y1 + 12, cx + 70:x1] = False
 
@@ -252,19 +437,16 @@ def ruedo(M, cammina, S, rng):
     yy, xx = np.mgrid[0:H, 0:W]
     d = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
     M[:] = V['gradinate']
-    M[((yy % 24) < 2) & (d > 1.12)] = V['gradinate_luce']    # le file delle gradinate
+    M[((yy % 24) < 2) & (d > 1.0)] = V['gradinate_luce']     # le file delle gradinate
+    q = pz('ruedo_quarto')                                  # il quarto in alto a destra: il centro nel suo angolo
+    qh, qw = q.shape[:2]                                    # in basso a sinistra; gli altri tre specchiati
+    tondo = np.zeros((2 * qh, 2 * qw, 4), np.uint8)
+    tondo[:qh, qw:] = q
+    tondo[:qh, :qw] = q[:, ::-1]
+    tondo[qh:] = tondo[:qh][::-1]
+    sq.incolla(M, tondo, cx - qw, cy - qh)
     dentro = d <= 1
-    q = campo(rng, H, W, 140)
-    M[dentro] = V['arena'][0]
-    M[dentro & (q < np.quantile(q, 0.4))] = V['arena'][1]
-    rr = np.sqrt(d)
-    for r in (0.72, 0.8):                                   # le due righe, larghe un pixel e mezzo
-        M[dentro & (np.abs(rr - r) < 0.75 / ry)] = V['arena_riga']
-    anello = (d > 1) & (d <= 1.11)
-    M[anello] = V['barrera']
-    M[(d > 1.08) & (d <= 1.11)] = V['barrera_ombra']
-    M[(d > 1) & (d <= 1.025)] = V['barrera_oro']
-    cammina[:] = dentro & (d < 0.95)
+    cammina[:] = d < 0.88
     for k, (tipo, a, b) in S['varchi'].items():             # i varchi nella barrera e nelle gradinate
         m = np.zeros((H, W), bool)
         if tipo == 'giu':
@@ -273,118 +455,195 @@ def ruedo(M, cammina, S, rng):
             m[a:b, :cx] = True
         else:
             m[:cy, a:b] = True
-        m &= ~dentro | (d > 0.9)
-        pietra(M, m, rng)
-        M[m & (((xx - a) < 4) | ((b - xx) < 4)) & (tipo != 'sinistra')] = V['pietra_fuga']
-        cammina[m] = True
+        riempi(M, m & ~dentro, 'osso')
+        cammina[m & (~dentro | (d > 0.8))] = True
 
 
+def allarga(t, W):
+    """un pezzo largo quasi quanto la stanza: le colonne dei bordi ripetute fino a W"""
+    w = t.shape[1]
+    if w >= W:
+        return t[:, (w - W) // 2:(w - W) // 2 + W]
+    s = (W - w) // 2
+    return np.concatenate([t[:, :1].repeat(s, 1), t, t[:, -1:].repeat(W - w - s, 1)], axis=1)
+
+
+def orizzonte(M, cammina, S, rng):
+    """in cima l'orizzonte del foglio (il cielo livido, il cilindro di carbone, le guglie nere nella sabbia rossa), il
+    fondo storto per entrare nella sabbia pettinata; le guglie non si attraversano"""
+    t = allarga(pz('orizzonte')[:, 2:-2], S['W']).copy()
+    h, W = t.shape[:2]
+    xs = np.arange(W)
+    prof = h - 14 + np.round(6 * np.sin(xs / 37.0 + 1.0) + 4 * np.sin(xs / 13.0 + 2.0) + 3 * np.sin(xs / 5.3)).astype(int)
+    t[np.arange(h)[:, None] >= prof[None, :]] = 0
+    sq.incolla(M, t, 0, 0)
+    lum = t[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114])
+    guglie = (lum < 70) & (t[..., 3] > 0)
+    guglie[:S['panorama']] = False
+    cammina[:h][ndimage.binary_dilation(guglie, iterations=8)] = False
+
+
+def mura(M, cammina, S, rng):
+    """le mura della plaza con la porta grande (il foglio): curve verso chi guarda, la porta in fondo al centro"""
+    t = allarga(pz('mura_porta'), S['W'])
+    y0 = S['mura']
+    cielo = allarga(pz('orizzonte')[:, 2:-2], S['W'])[:120]
+    M[:120] = cielo[..., :3]
+    sq.incolla(M, t, 0, y0)
+    m = np.zeros(cammina.shape, bool)
+    a = t[..., 3] > 0
+    m[max(0, y0):y0 + t.shape[0]] = a[max(0, -y0):]
+    cammina[ndimage.binary_dilation(m, iterations=10)] = False
+
+
+def binari(M, cammina, S, rng):
+    """attorno alla giostra l'anello dei binari: dritti sui lati, le curve negli angoli (girate a quattro)"""
+    x0, y0, x1, y1 = S['binari']                            # in celle del pavimento
+    o, v = pz('binari_o')[:LATO, :LATO], pz('binari_v')[:LATO, :LATO]
+    c1, c2 = pz('binari_curva_1')[:LATO, :LATO], pz('binari_curva_2')[:LATO, :LATO]   # da sinistra in giu', da su a destra
+    ang = {'no': c1[:, ::-1], 'ne': c1, 'so': c2, 'se': c2[:, ::-1]}
+    for i in range(x0, x1 + 1):
+        for j in range(y0, y1 + 1):
+            if (i in (x0, x1)) and (j in (y0, y1)):
+                t = ang[('n' if j == y0 else 's') + ('o' if i == x0 else 'e')]
+            elif j in (y0, y1):
+                t = o
+            elif i in (x0, x1):
+                t = v
+            else:
+                continue
+            sq.incolla(M, t, i * LATO, j * LATO)
+
+
+def fiamma(x, y, r=150, tipo='fuoco'):
+    """la luce di una torcia accesa: sulla fiamma, in cima alla torcia"""
+    return (x, y - 52, r, tipo)
+
+
+# 'oggetti': i pezzi dei fogli (nome, x, y: in piedi il piede, per terra e sul muro il mezzo in basso, gli sfondi l'angolo
+# in alto a sinistra); 'segnaposto' quelli che mancano ancora
+TORCE = [('torcia_accesa' if (k % 2 == 0) == (x < 512) else 'torcia', x, y)
+         for k, y in enumerate(range(160, 940, 120)) for x in (400, 624)]
 STANZE = {
     'vuoto_inizio': {
         'titolo': 'Il deserto rosso', 'W': 1024, 'H': 704, 'seme': 1, 'pavimento': 'sabbia', 'aperto': True,
-        'panorama': 200,
-        'segnaposto': [(149, 0, 0), (158, 180, 420), (158, 860, 520)],
+        'panorama': 168, 'extra': orizzonte,
+        'oggetti': [('escrescenza', 180, 470), ('escrescenza', 860, 560)],
         'uscite': {'sinistra': ('sinistra', 380, 560), 'destra': ('destra', 380, 560)},
         'partenza': (512, 600), 'verso': (0, -1)},
     'vuoto_dune': {
         'titolo': 'Fra le dune', 'W': 1024, 'H': 640, 'seme': 2, 'pavimento': 'sabbia', 'aperto': True,
-        'segnaposto': [(150, 480, 380), (151, 560, 420), (151, 400, 450), (151, 620, 470), (152, 360, 400)],
+        'terreno': [('rombi', (420, 300, 660, 480))],
+        'oggetti': [('biglietteria', 520, 400), ('monete', 574, 434), ('monete', 414, 464), ('monete', 634, 484),
+                    ('razione', 380, 420)],
         'uscite': {'destra': ('destra', 380, 560), 'su': ('su', 440, 584)},
         'partenza': (940, 470), 'verso': (-1, 0)},
     'vuoto_arroyo': {
         'titolo': "L'arroyo secco", 'W': 1280, 'H': 640, 'seme': 3, 'pavimento': 'sabbia', 'aperto': True,
-        'terreno': [('crepata', (0, 250, 1280, 430))],
-        'segnaposto': [(153, 640, 360), (158, 300, 560), (158, 1000, 200)],
+        'terreno': [('carbone', (0, 240, 1280, 420))],
+        'oggetti': [('lanterna_cuore', 640, 360), ('escrescenza', 300, 560), ('escrescenza', 1000, 200)],
         'uscite': {'sinistra': ('sinistra', 440, 600), 'su': ('su', 1040, 1180)},
         'partenza': (60, 520), 'verso': (1, 0)},
     'vuoto_riva': {
         'titolo': 'Il carro ribaltato', 'W': 1024, 'H': 640, 'seme': 4, 'pavimento': 'sabbia', 'aperto': True,
-        'terreno': [('crepata', (700, 0, 1024, 640))],
-        'segnaposto': [(154, 460, 350), (155, 520, 400), (155, 380, 430), (155, 600, 470)],
+        'terreno': [('carbone', (720, 0, 1024, 640))],
+        'oggetti': [('carro', 460, 350), ('merci', 552, 426), ('merci', 412, 456), ('merci', 632, 496)],
         'uscite': {'giu': ('giu', 760, 900), 'sinistra': ('sinistra', 240, 400)},
         'partenza': (830, 580), 'verso': (0, -1)},
     'vuoto_lanterne': {
         'titolo': 'Il sentiero delle torce', 'W': 1024, 'H': 960, 'seme': 5, 'pavimento': 'sabbia', 'aperto': True,
-        'terreno': [('battuta', (420, 0, 604, 960))],
-        'segnaposto': [(156, 400, y) for y in range(160, 940, 120)] + [(156, 624, y) for y in range(160, 940, 120)],
+        'terreno': [('anelli', (420, 0, 600, 960))],
+        'oggetti': TORCE,
         'uscite': {'giu': ('giu', 440, 584), 'destra': ('destra', 600, 760), 'su': ('su', 440, 584)},
         'partenza': (512, 900), 'verso': (0, -1)},
     'vuoto_radura': {
         'titolo': 'Il piazzale della plaza', 'W': 1024, 'H': 704, 'seme': 6, 'pavimento': 'sabbia', 'aperto': True,
-        'facciata': 220,
-        'segnaposto': [(157, 0, 0), (158, 150, 420), (158, 880, 380), (158, 260, 610), (158, 800, 640),
-                       (159, 330, 330), (159, 700, 320), (159, 620, 560), (160, 512, 450)],
-        'uscite': {'giu': ('giu', 440, 584), 'porta': ('porta', 512, 226)},
+        'mura': -22, 'extra': mura, 'terreno': [('cerchi', (420, 300, 600, 420))],
+        'segnaposto': [(160, 512, 470)],
+        'oggetti': [('escrescenza', 150, 450), ('escrescenza', 880, 430), ('escrescenza', 260, 620),
+                    ('escrescenza', 800, 650), ('cappello_palo', 330, 440), ('cappello_palo', 700, 440),
+                    ('cappello_palo', 620, 580)],
+        'uscite': {'giu': ('giu', 440, 584), 'porta': ('porta', 512, 316)},
         'partenza': (512, 640), 'verso': (0, -1)},
     'vuoto_patio': {
-        'titolo': 'Il patio delle cuadrillas', 'W': 1280, 'H': 704, 'seme': 7, 'pavimento': 'pietra', 'parete': 200,
+        'titolo': 'Il patio delle cuadrillas', 'W': 1280, 'H': 704, 'seme': 7, 'pavimento': 'osso', 'parete': 200,
+        'muro': 'spine', 'porte_su': [(240, 360), (860, 980)],
         'lati': {'sinistra': [(300, 460)], 'giu': [(580, 700)], 'su': [(240, 360), (860, 980)]},
-        'segnaposto': [(161, 420, 40), (161, 1020, 40), (162, 240, 46), (163, 1100, 480), (156, 600, 240),
-                       (156, 820, 240)],
+        'segnaposto': [(163, 1100, 480)],
+        'oggetti': [('specchi_ingresso', 300, 204), ('arcate_nervi', 920, 204), ('torcia_accesa', 600, 240),
+                    ('torcia_accesa', 820, 240)],
         'uscite': {'giu': ('giu', 580, 700), 'sinistra': ('sinistra', 300, 460), 'specchi': ('su', 240, 360),
                    'giostra': ('su', 860, 980), 'carro': ('porta', 1100, 482)},
-        'luci': [(600, 270, 170, 'fuoco'), (820, 270, 170, 'fuoco'), (1100, 400, 150, 'lume'), (300, 250, 140, 'lume')],
+        'luci': [fiamma(600, 240, 170), fiamma(820, 240, 170), (1100, 400, 150, 'lume'), (300, 250, 140, 'lume')],
         'tinte': TINTE, 'ambiente': CALDO,
         'partenza': (640, 640), 'verso': (0, -1)},
     'vuoto_toril': {
-        'titolo': 'Il toril', 'W': 1024, 'H': 640, 'seme': 8, 'pavimento': 'battuta',
+        'titolo': 'Il toril', 'W': 1024, 'H': 640, 'seme': 8, 'pavimento': 'grata',
         'vuoti': [(0, 0, 160, 640), (360, 0, 1024, 280), (160, 480, 1024, 640)], 'tubi_lato': True,
         'lati': {'destra': [(300, 460)]},
-        'segnaposto': [(164, 640, 420), (165, 540, 340), (166, 260, 200)],
+        'oggetti': [('sbarre', 705, 460), ('astuccio', 540, 340), ('petardo', 260, 200)],
         'uscite': {'destra': ('destra', 300, 460), 'su': ('su', 180, 340)},
         'luci': [(700, 380, 150, 'fuoco'), (260, 140, 130, 'brace')], 'tinte': TINTE, 'ambiente': CALDO,
         'partenza': (960, 380), 'verso': (-1, 0)},
     'vuoto_specchi': {
-        'titolo': 'La sala degli specchi', 'W': 1024, 'H': 640, 'seme': 9, 'pavimento': 'assi', 'parete': 190,
-        'muro': 'legno', 'lati': {'giu': [(452, 572)]},
-        'segnaposto': [(167, 90, 44), (167, 300, 44), (167, 620, 44), (167, 830, 44), (168, 260, 360),
-                       (168, 440, 470), (168, 640, 340), (168, 780, 500), (168, 180, 560), (169, 520, 330)],
+        'titolo': 'La sala degli specchi', 'W': 1024, 'H': 640, 'seme': 9, 'pavimento': 'scacchi', 'parete': 190,
+        'muro': 'cuoio', 'lati': {'giu': [(452, 572)]},
+        'oggetti': [('specchio', 140, 196), ('specchio', 350, 196), ('specchio', 670, 196), ('specchio', 880, 196),
+                    ('specchio', 260, 360), ('specchio', 440, 470), ('specchio', 640, 340), ('specchio', 780, 500),
+                    ('specchio', 180, 560), ('scheggia', 520, 330)],
         'uscite': {'giu': ('giu', 452, 572)},
         'luci': [(200, 220, 160, 'lume'), (512, 220, 160, 'lume'), (820, 220, 160, 'lume')],
         'tinte': TINTE, 'ambiente': CALDO,
         'partenza': (512, 590), 'verso': (0, -1)},
     'vuoto_carovana': {
         'titolo': 'Il carro illuminato', 'W': 768, 'H': 544, 'seme': 10, 'pavimento': 'assi', 'parete': 170,
-        'muro': 'legno', 'lati': {'giu': [(324, 444)]},
-        'segnaposto': [(170, 300, 320), (171, 540, 50), (172, 420, 330)],
+        'muro': 'tende', 'lati': {'giu': [(324, 444)]},
+        'segnaposto': [(170, 300, 320)],
+        'oggetti': [('finestra_lume', 570, 120), ('tavolino', 420, 330)],
         'uscite': {'giu': ('giu', 324, 444)},
         'luci': [(570, 210, 200, 'lume'), (380, 360, 120, 'lume')], 'tinte': TINTE, 'ambiente': CALDO,
         'partenza': (384, 490), 'verso': (0, -1)},
     'vuoto_giostra': {
-        'titolo': 'La giostra dei cavalli', 'W': 1024, 'H': 704, 'seme': 11, 'pavimento': 'pietra', 'parete': 190,
+        'titolo': 'La giostra dei cavalli', 'W': 1024, 'H': 704, 'seme': 11, 'pavimento': 'sabbia', 'parete': 190,
+        'muro': 'spine', 'binari': (5, 4, 11, 9), 'extra': binari,
         'lati': {'giu': [(452, 572)], 'sinistra': [(300, 460)], 'destra': [(300, 460)]},
-        'segnaposto': [(161, 60, 36), (161, 804, 36), (173, 512, 500)],
+        'segnaposto': [(173, 512, 500)],
+        'oggetti': [('arcate_nervi', 232, 194), ('arcate_nervi', 792, 194)],
         'uscite': {'giu': ('giu', 452, 572), 'sinistra': ('sinistra', 300, 460), 'destra': ('destra', 300, 460)},
         'luci': [(512, 260, 140, 'brace')], 'tinte': TINTE, 'ambiente': [100, 62, 54],
         'partenza': (512, 640), 'verso': (0, -1)},
     'vuoto_baraccone': {
-        'titolo': 'Il banco di gioco', 'W': 1024, 'H': 640, 'seme': 12, 'pavimento': 'pietra', 'parete': 180,
-        'lati': {'sinistra': [(280, 440)], 'su': [(452, 572)]},
-        'segnaposto': [(174, 700, 340), (175, 680, 60), (176, 820, 400), (161, 60, 30)],
-        'uscite': {'sinistra': ('sinistra', 280, 440), 'su': ('su', 452, 572)},
+        'titolo': 'Il banco di gioco', 'W': 1024, 'H': 640, 'seme': 12, 'pavimento': 'spirale', 'parete': 180,
+        'muro': 'tende', 'lati': {'sinistra': [(280, 440)], 'su': [(432, 592)]},
+        'segnaposto': [(174, 700, 340), (175, 680, 60)],
+        'oggetti': [('toro', 820, 400)],
+        'uscite': {'sinistra': ('sinistra', 280, 440), 'su': ('su', 432, 592)},
         'luci': [(700, 260, 170, 'lume'), (300, 400, 130, 'fuoco')], 'tinte': TINTE, 'ambiente': CALDO,
         'partenza': (80, 360), 'verso': (1, 0)},
     'vuoto_proscenio': {
-        'titolo': "Sotto l'arco del ruedo", 'W': 1024, 'H': 640, 'seme': 13, 'pavimento': 'pietra', 'parete': 220,
+        'titolo': "Sotto l'arco del ruedo", 'W': 1024, 'H': 640, 'seme': 13, 'pavimento': 'osso', 'parete': 220,
+        'muro': 'spine', 'porte_su': [(452, 572)],
         'lati': {'giu': [(452, 572)], 'su': [(452, 572)]},
-        'segnaposto': [(177, 312, 0), (178, 300, 440)],
+        'oggetti': [('porta_membrana', 512, 224), ('pira', 300, 440)],
         'uscite': {'giu': ('giu', 452, 572), 'su': ('su', 452, 572)},
         'luci': [(300, 420, 220, 'fuoco'), (512, 250, 160, 'brace')], 'tinte': TINTE, 'ambiente': CALDO,
         'partenza': (512, 590), 'verso': (0, -1)},
     'vuoto_palco': {
-        'titolo': 'Il tablao', 'W': 1280, 'H': 704, 'seme': 14, 'pavimento': 'assi', 'parete': 180, 'muro': 'legno',
+        'titolo': 'Il tablao', 'W': 1280, 'H': 704, 'seme': 14, 'pavimento': 'assi', 'parete': 180, 'muro': 'tende',
+        'porte_su': [(580, 700)],
         'lati': {'giu': [(580, 700)], 'su': [(580, 700)]}, 'tablao': (200, 180, 1080, 400), 'extra': tablao,
-        'segnaposto': [(181, 360, 300), (179, 820, 330), (180, 680, 360)],
+        'segnaposto': [(180, 680, 360)],
+        'oggetti': [('arco_balcone', 640 + 144 - 170, 184), ('botola', 388, 336), ('rose', 820, 330)],
         'uscite': {'giu': ('giu', 580, 700), 'su': ('su', 580, 700), 'botola': ('dentro', 360, 300, 416, 336)},
         'luci': [(820, 300, 240, 'fuoco'), (400, 260, 150, 'brace'), (640, 560, 140, 'lume')],
         'tinte': TINTE, 'ambiente': CALDO,
         'partenza': (640, 640), 'verso': (0, -1)},
     'vuoto_callejon': {
-        'titolo': 'Il callejon', 'W': 1280, 'H': 544, 'seme': 15, 'pavimento': 'battuta',
+        'titolo': 'Il callejon', 'W': 1280, 'H': 544, 'seme': 15, 'pavimento': 'assi',
         'vuoti': [(0, 0, 60, 200), (180, 0, 900, 200), (1000, 0, 1280, 200), (0, 400, 1280, 544)],
         'tubi_lato': True, 'lati': {'destra': [(220, 380)]},
-        'segnaposto': [(182, 240, 40), (182, 620, 40), (186, 1100, 30), (183, 0, 410), (185, 100, 60),
-                       (185, 930, 60)],
+        'segnaposto': [(182, 240, 40), (182, 620, 40), (186, 1100, 30)],
+        'oggetti': [('scala_terra', 120, 270), ('scala_terra', 950, 270)],
         'uscite': {'botola': ('su', 60, 180), 'scala': ('su', 900, 1000), 'destra': ('destra', 220, 380)},
         'luci': [(400, 300, 150, 'fuoco'), (800, 300, 150, 'fuoco'), (1200, 300, 150, 'brace')],
         'tinte': TINTE, 'ambiente': CALDO,
@@ -393,14 +652,15 @@ STANZE = {
         'titolo': 'Fra le travi', 'W': 1024, 'H': 640, 'seme': 16, 'pavimento': 'vuoto', 'aperto': True,
         'travi': [(0, 300, 1024, 336), (100, 336, 180, 640), (200, 140, 1024, 176), (600, 176, 640, 300)],
         'extra': travi,
-        'segnaposto': [(187, 820, 166)],
+        'oggetti': [('medaglia', 820, 166)],
         'uscite': {'giu': ('giu', 100, 180), 'destra': ('destra', 300, 336)},
         'partenza': (140, 600), 'verso': (0, -1)},
     'vuoto_ruedo': {
         'titolo': 'Il ruedo', 'W': 1280, 'H': 960, 'seme': 17, 'pavimento': 'sabbia', 'aperto': True,
-        'ovale': (640, 560, 560, 360), 'extra': ruedo,
+        'ovale': (640, 560, 555, 356), 'extra': ruedo,
         'varchi': {'giu': ('giu', 580, 700), 'sinistra': ('sinistra', 520, 640), 'travi': ('su', 980, 1100)},
-        'segnaposto': [(188, 40, 0), (189, 640, 520), (190, 1040, 330)],
+        'segnaposto': [(188, 40, 0), (189, 640, 520)],
+        'oggetti': [('corda', 1040, 330)],
         'uscite': {'giu': ('giu', 580, 700), 'sinistra': ('sinistra', 520, 640), 'travi': ('su', 980, 1100)},
         'partenza': (640, 880), 'verso': (0, -1)},
 }
@@ -426,10 +686,14 @@ LEGAMI = [(('vuoto_inizio', 'sinistra'), ('vuoto_dune', 'destra')),
           (('vuoto_travi', 'destra'), ('vuoto_ruedo', 'travi'))]
 
 
+KIT = {'stipiti': stipiti_kit, 'lati': lati_kit, 'bordi': bordi_kit, 'pezzo': pz, 'tipo': tipo_pezzo,
+       'cartella': GV, 'materiali': MATERIALI, 'stipite': SP}
+
+
 def main():
     prove = sys.argv[1] if len(sys.argv) > 1 else None
     sq.costruisci(STANZE, LEGAMI, SEGNAPOSTO, MATERIALI, 'vuoto', NOTA, 'pezzi/vuoto/segnaposto/', prove,
-                  pareti=parete, colori=V)
+                  pareti=parete_kit, colori=V, kit=KIT)
 
 
 if __name__ == '__main__':

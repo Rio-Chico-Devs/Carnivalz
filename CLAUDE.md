@@ -47,7 +47,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v211).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v212).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -770,9 +770,26 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `notte` rooms (vicolo, quartieri, viale, piazza, jazz) get the darkness `NOTTE` (cold blue, `morbida`) with lights
   from the lamps, neon, wall lamps, lit windows and the landmarks (`luci_palazzo`: warm and neon clusters; a marquee's
   bulbs make one light in its middle, no lobes) and steam from the manholes and grates (`getti`). Placeholders left:
-  75 rift, 76 dead tree, 77 house, 80 fence, 81 road sign, 82 the Meridia sign, 91 holes, 92 rubble heap, 93 bench,
-  94 dried lake, 112 dumpsters, 114 flail, 115 nail gun. Exit cases: cunicoli from the old list plus
-  `casi_uscite.py meridia` (36).
+  75 rift, 76 dead tree, 77 house, 80 fence, 81 road sign, 82 the Meridia sign, 91 holes, 92 rubble heap, 112
+  dumpsters, 114 flail, 115 nail gun. Exit cases: cunicoli from the old list plus `casi_uscite.py meridia` (36).
+  v212 the park (Bru's image 128, not in the repo: "voglio che sia cosi' la scena con le statue e tutto uguale
+  all'immagine"): `/usr/bin/python3 -I strumenti/livelli/meridia_parco.py DRAWING [preview_dir]` (1 min; `RIUSA=1`
+  redoes only walking from the written map) traces it 1:1 (base.ricalca, 1344x756, already at Lei's scale): the
+  flooded square with four angel statues (pieces `pezzi/meridia/parco_statua_<n>.png` cut off the water, Lei passes
+  behind), the water wadeable (`_guado`), walkways, side stairs, the central stair up to the path between the gates;
+  balustrades and gates block. meridia.py leaves the room to it (`'disegno'` in STANZE: only its exits).
+- Il Vuoto Ardente from Bru's sheets (v212, sheets 123-127 and 129-135 from our prompts, not in the repo: "Ecco per il
+  vuoto ardente"): `/usr/bin/python3 -I strumenti/livelli/vuoto_pezzi.py F123 F124 F125 F126 F127 F129 F130 F131 F132
+  F133 F134 F135 [preview_dir]` (4 min; `VUOTO_CACHE=FILE.npz` keeps the trace) cuts 75 pieces into `pezzi/vuoto/`:
+  floor tiles at 0.64 (60 px cells: combed red sand, cracked coal with embers, cream slabs with brass inlays, black
+  studded boards, the sinking checkerboard, spirals, grates on embers, brass rings, tracks), the walls seen from above
+  (`bordo_v`/`bordo_o` 37/39 px, four corners) at 0.36, the back walls (spiked red blocks, padded leather, tied
+  velvet) at 0.75 (150 px), the doors by their opening, the ring quarter (0.605 x 0.39, mirrored four times), the
+  horizon 1024 wide, objects at their game height (the ash bed under coins, wares and bars removed). vuoto_ardente.py
+  builds with its `KIT` (tiles by `PAVIMENTI`, 'scacchiera' alternates two tiles; walls and strips repeated from their
+  best seam, `unita`/`fascia`; `porte_su` openings get a door piece instead of jambs; `orizzonte`, `mura`, `binari`
+  extras). Placeholders left: 160 Fomentado, 163 caravan, 170 Raphael, 173 carousel, 174 game booth, 175 prizes, 180
+  juggler, 182 drapes, 186 last drape, 188 stands, 189 Jerah.
 - Lo Squarcio Industriale and Il Vuoto Ardente (v206, Bru: "Cominciamo a creare anche il complesso industriale e il
   livello finale"): rooms composed by code like Meridia, placeholders numbered on (`casa_stanze.blocco`), the layout ours.
   `/usr/bin/python3 -I strumenti/livelli/squarcio.py [preview_dir]` (20 s): the 14 rooms of
@@ -1054,7 +1071,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and Il Vuoto Ardente (17 rooms, the final level) with placeholders 117-190; v207 Bru's new Jondoh objects (sheet
   104) in the tunnels; v208 the Squarcio rebuilt from Bru's sheets 105-110 (tiles, objects, Padiglione, sky); v209 Yhvina moves in the four
   directions with Bru's new floating strips; v210 the Squarcio without fog: boiler-room red, pulsing red lights, dust
-  and steam jets from the pipe joints; v211 Meridia rebuilt from Bru's 15 sheets, three inner-city rooms at night. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
+  and steam jets from the pipe joints; v211 Meridia rebuilt from Bru's 15 sheets, three inner-city rooms at night; v212 the Vuoto
+  Ardente rebuilt from Bru's 12 sheets and Meridia's park traced from their image 128. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
   bottom left is still flat.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.

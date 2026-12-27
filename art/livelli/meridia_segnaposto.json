@@ -156,7 +156,7 @@
   {
    "numero": 93,
    "nome": "panchina del parco",
-   "stanza": "Il parco",
+   "stanza": "",
    "larghezza": 96,
    "altezza": 40,
    "dove": "in_piedi"
@@ -164,7 +164,7 @@
   {
    "numero": 94,
    "nome": "il lago quasi prosciugato (per terra; al centro qualcosa luccica)",
-   "stanza": "Il parco",
+   "stanza": "",
    "larghezza": 360,
    "altezza": 180,
    "dove": "terra"
