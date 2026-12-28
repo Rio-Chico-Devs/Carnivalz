@@ -3905,85 +3905,100 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   }
 
   // ---------------------------------------------------------------- il vento fuori dalla finestra
-  // Bru: "se non e' troppo fai un effetto vento fuori sulle foglie" (la cucina della grande casa, casa_cucina.py). Il
-  // quadro di fuori e' uno solo; ogni pixel delle foglie prende il colore di un pixel accanto, spostato dal vento (tronchi
-  // e rami restano fermi: "solo sulle foglie non sui tronchi"; segno 4 = legno, nessuna foglia ne prende il colore): i
-  // mazzetti di foglie tremano ognuno col suo tempo, le chiome si piegano di 2-3 pixel quando passa la raffica (da
-  // sinistra a destra) e le foglie piu' chiare prendono la luna, un tono in su. Telaio, vetri rotti, ragnatele e tende
-  // sono nella mappa e restano fermi. Ogni tanto una foglia staccata attraversa la finestra.
-  const VENTO = { vel: 150, passo: 1 / 15, sin: new Float32Array(256) };
-  for (let i = 0; i < 256; i++) VENTO.sin[i] = Math.sin(i / 256 * 2 * Math.PI);
-  function raffica(t) {                                    // quanto tira il vento adesso (0-1): un filo sempre, poi raffiche
-    const s = 0.36 + 0.30 * Math.sin(0.47 * t) + 0.30 * Math.sin(1.13 * t + 1.3) + 0.12 * Math.sin(2.7 * t + 0.6);
-    return s <= 0 ? 0 : s >= 1 ? 1 : s;
+  // Bru: "se non e' troppo fai un effetto vento fuori sulle foglie" (la cucina della grande casa, casa_cucina.py). Quello
+  // di prima spostava ogni pixel per conto suo: "sembra tipo aria calda piu' che vento". Adesso le foglie sono ciuffi che
+  // si spostano interi, a pixel pieni, tutti dalla parte del vento: ogni ciuffo e' una molla (piu' e' lontano dal ramo, piu'
+  // si piega), la raffica corre da sinistra a destra e li prende uno dopo l'altro, loro tremano finche' tira, tornano
+  // indietro, passano un poco oltre e si fermano. Mentre si piega il ciuffo si schiarisce: per la chioma corre un'onda di
+  // luce. Fra una raffica e l'altra quasi tutto sta fermo. Tronchi, rami, telaio, vetri, ragnatele e tende non si muovono.
+  const VENTO = { vel: 210, dt: 1 / 30, T: 6.6, luce: 0 };
+  const raffica_i = (i) => [(i + 0.4 * casoB(i, 5)) * VENTO.T, 1.5 + 1.9 * casoB(i, 17), 0.68 + 0.32 * casoB(i, 29)];   // quando, quanto dura, forza
+  function raffica(t) {                                    // quanto tira adesso (0-1): la brezza, poi la raffica, di scatto
+    let v = 0.21 + 0.11 * Math.sin(1.05 * t) + 0.07 * Math.sin(2.3 * t + 1);
+    VENTO.luce = 0;                                        // le creste della raffica, dove le foglie si schiariscono
+    for (let i = Math.floor(t / VENTO.T), n = 0; n < 2; i--, n++) {
+      const [da, L, f] = raffica_i(i), s = t - da;
+      if (s <= 0 || s >= L + 0.8) continue;
+      const a = Math.min(1, s / 0.32), b = s < L ? 1 : 1 - (s - L) / 0.8, e = a * a * (3 - 2 * a) * b * b * (3 - 2 * b);
+      v += e * (f * (0.88 + 0.12 * Math.sin(5.2 * s + 5) + 0.05 * Math.sin(9.1 * s + f * 9)) - v);
+      VENTO.luce = Math.max(VENTO.luce, e * f * Math.sin(6.9 * s - 0.5));
+    }
+    return v;
   }
   function preparaVento(img, V) {
-    const W = img.width, H = img.height, p = pixelDi(img), n = W * H;
-    const q = { W, H, x: V.x, y: V.y, idx: new Uint8Array(n), peso: new Float32Array(n), segno: new Uint8Array(n),
-      fase: new Float32Array(n), fase2: new Float32Array(n), G: new Float32Array(W), pal: new Uint32Array(V.toni.length),
-      su: V.su, scia: [], tick: -1 };
-    // i mazzetti: un rumore morbido (nessuno strappo fra uno e l'altro)
-    const rumore = (x, y, c, s) => {
-      const u = x / c, v = y / c, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
-      const A = a * a * (3 - 2 * a), B = b * b * (3 - 2 * b), k = (m, o) => casoB(m * 131 + o * 17 + s, m + o * 29 + s);
-      return (k(i, j) * (1 - A) + k(i + 1, j) * A) * (1 - B) + (k(i, j + 1) * (1 - A) + k(i + 1, j + 1) * A) * B;
-    };
-    const lista = [];
+    const W = img.width, H = img.height / 2, n = W * H, p = pixelDi(img), rgba = (c) => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0;
+    const pal = V.toni.map(rgba), chiari = V.rovescio.map(rgba), q = { W, H, x: V.x, y: V.y, segno: new Uint8Array(n), fermo: new Uint32Array(n), tick: -1,
+      volo: V.volo.map((f) => f.map((c) => "rgb(" + c.join(",") + ")")) };
+    const px = V.ciuffi.map(() => []);
     for (let i = 0; i < n; i++) {
-      const x = i % W, y = (i / W) | 0;
-      q.idx[i] = p[i * 4]; q.peso[i] = p[i * 4 + 1] / 255; q.segno[i] = p[i * 4 + 2];
-      if ((q.segno[i] & 1) && q.peso[i] > 0.12) {
-        lista.push(i);
-        q.fase[i] = 256 * (1.7 * rumore(x, y, 10, 3) + x / 80);
-        q.fase2[i] = 256 * (1.7 * rumore(x, y, 7, 11) + y / 46);
-      }
+      const s = q.segno[i] = p[i * 4 + 2], k = p[i * 4 + 1];
+      if (s & 1) q.fermo[i] = pal[p[(n + i) * 4]];                       // quello che sta dietro ai ciuffi, e il legno
+      if (k && i % W < W - 9) px[k - 1].push(i);
     }
-    q.lista = Int32Array.from(lista);
-    V.toni.forEach((c, i) => { q.pal[i] = (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0; });
-    q.volo = V.volo.map((c) => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0);
+    q.ciuffi = V.ciuffi.map(([x, a, s], k) => {
+      const c = (m) => casoB(k * 13 + 5, m), w = 6.283 * (1.05 + 0.6 * c(1)), i = Int32Array.from(px[k]);
+      return { i, x, a, s, r: 0.12 * c(2), k: w * w, d: 2 * 0.2 * w, w1: 6.283 * (2.0 + 1.1 * c(3)), f1: 6.283 * c(4), w2: 6.283 * (3.3 + 1.2 * c(5)),
+        f2: 6.283 * c(6), p: 0, v: 0, n: 0, m: 0, luce: 0, l: 0,
+        c0: Uint32Array.from(i, (j) => pal[p[j * 4]]), c1: Uint32Array.from(i, (j) => ((q.segno[j] & 2) ? chiari : pal)[p[j * 4]]) };
+    });
     q.c = document.createElement("canvas"); q.c.width = W; q.c.height = H;
     q.g = q.c.getContext("2d");
     q.dati = q.g.createImageData(W, H);
     q.out = new Uint32Array(q.dati.data.buffer);
     return q;
   }
-  const FOGLIA_VOLO = [[[0, 0], [1, 0]], [[0, 0], [1, 1]], [[0, 0], [0, 1]], [[1, 0], [0, 1]]];
-  function vento(g, cx, cy) {
-    const q = IM.vento, tick = Math.floor(OROLOGIO / VENTO.passo);
-    if (tick !== q.tick) {
-      q.tick = tick;
-      const t = tick * VENTO.passo, { W, H, idx, peso, segno, fase, fase2, G, pal, su, out, lista } = q, S = VENTO.sin;
-      for (let x = 0; x < W; x++) G[x] = raffica(t - x / VENTO.vel);
-      for (const i of q.scia) out[i] = 0;                    // le foglie in volo di prima
-      q.scia.length = 0;
-      const k1 = 256 * 0.55 * t, k2 = 256 * 1.15 * t;
-      for (let n = 0; n < lista.length; n++) {
-        const i = lista[n], x = i % W, y = (i / W) | 0, w = peso[i], v = G[x];
-        const a = S[(fase[i] + k1) & 255], b = S[(fase2[i] + k2) & 255];
-        let sx = x - Math.round(w * (0.62 * a + v * (1.5 + 1.1 * b)));
-        let sy = y - Math.round(w * (0.40 * b + v * 0.55 * a));
-        sx = sx < 0 ? 0 : sx >= W ? W - 1 : sx; sy = sy < 0 ? 0 : sy >= H ? H - 1 : sy;
-        const j = sy * W + sx;
-        let k = segno[j] & 4 ? idx[i] : idx[j];
-        if ((segno[j] & 2) && v * (0.75 + 0.45 * b) > 0.62) k = su[k];
-        out[i] = pal[k];
-      }
-      for (let n = 0; n < 5; n++) {                          // le foglie staccate: ognuna col suo giro e la sua altezza
-        const P = 7.3 + 1.9 * n, f = t + casoB(n, 3) * P, giro = Math.floor(f / P), u = f - giro * P;
-        const a = casoB(giro * 7 + n, 11), b = casoB(giro * 3 + 1, n * 5 + 2);
-        if (a > 0.7) continue;
-        const x = Math.round(-6 + (64 + 60 * a) * u), y = Math.round(14 + 92 * b + 9 * Math.sin(2.3 * u + 9 * b) + 5 * u);
-        const forma = FOGLIA_VOLO[(Math.floor(7 * u + 4 * b)) & 3];
-        forma.forEach(([ox, oy], m) => {
-          const X = x + ox, Y = y + oy, i = Y * W + X;
-          if (X < 0 || Y < 0 || X >= W || Y >= H || !(segno[i] & 1)) return;
-          out[i] = q.volo[m];
-          if (peso[i] <= 0.12) q.scia.push(i);
-        });
-      }
-      q.g.putImageData(q.dati, 0, 0);
+  function soffia(q, tick) {                                // un trentesimo di secondo: true se qualche ciuffo si e' mosso
+    const t = tick * VENTO.dt, dt = VENTO.dt;
+    let mosso = false;
+    for (const c of q.ciuffi) {
+      const F = raffica(t - c.x / VENTO.vel - c.r);
+      c.v += dt * (c.k * (c.a * F * (1 + 0.22 * Math.sin(c.w1 * t + c.f1) + 0.12 * Math.sin(c.w2 * t + c.f2)) - c.p) - c.d * c.v);
+      c.p += dt * c.v;
+      c.luce = VENTO.luce > (c.luce ? 0.30 : 0.42) + 0.3 * c.r / 0.12 ? 1 : 0;      // la cresta gli passa sopra: mostra il chiaro
+      const n = Math.abs(c.p - c.n) > 0.62 ? Math.max(-2, Math.min(7, Math.round(c.p))) : c.n, m = Math.round(n * c.s), l = c.luce;
+      if (n !== c.n || m !== c.m || l !== c.l) { c.n = n; c.m = m; c.l = l; mosso = true; }
     }
-    g.drawImage(q.c, LX0 + q.x - cx, LY0 + q.y - cy);
+    return mosso;
+  }
+  // le foglie in volo: [x, y, 0 chiaro / 1 scuro], girano su se stesse
+  const FOGLIA_VOLO = [[[0, 0, 1], [1, 0, 0], [2, 0, 0], [3, 0, 1]], [[0, 0, 0], [1, 0, 0], [1, 1, 1], [2, 1, 1]], [[0, 0, 0], [0, 1, 1], [1, 2, 1]],
+    [[0, 0, 0], [1, 0, 1]], [[0, 2, 1], [0, 1, 0], [1, 0, 0]], [[0, 1, 1], [1, 1, 0], [1, 0, 0], [2, 0, 1]]];
+  function vento(g, cx, cy) {
+    const q = IM.vento, t = OROLOGIO, tick = Math.floor(t / VENTO.dt), { W, H, segno, fermo, out } = q;
+    if (tick !== q.tick) {
+      let mosso = q.tick < 0;
+      if (tick < q.tick || tick - q.tick > 40) q.tick = Math.max(0, tick - 100);      // si entra adesso: il vento tirava gia'
+      while (q.tick < tick) mosso = soffia(q, ++q.tick) || mosso;
+      if (mosso) {
+        out.set(fermo);
+        for (const c of q.ciuffi) {                          // dal piu' indietro al piu' avanti; il legno resta davanti
+          const d = c.n + c.m * W, col = c.l ? c.c1 : c.c0, i = c.i;
+          for (let k = 0; k < i.length; k++) { const j = i[k] + d; if ((segno[j] & 5) === 1) out[j] = col[k]; }
+        }
+        q.g.putImageData(q.dati, 0, 0);
+      }
+    }
+    const ox = LX0 + q.x - cx, oy = LY0 + q.y - cy;
+    g.drawImage(q.c, ox, oy);
+    const foglia = (x, y, forma, toni) => forma.forEach(([a, b, k]) => {
+      const X = x + a, Y = y + b;
+      if (X < 0 || Y < 0 || X >= W || Y >= H || !(segno[Y * W + X] & 1)) return;
+      g.fillStyle = toni[k]; g.fillRect(ox + X, oy + Y, 1, 1);
+    });
+    for (let i = Math.floor(t / VENTO.T), m = 0; m < 2; i--, m++) {     // con la raffica se ne staccano: filano via girando
+      const [da, L, f] = raffica_i(i);
+      for (let n = 0; n < 20; n++) {
+        const h = (k) => casoB(i * 31 + n * 7 + 3, k), u = t - da - 0.15 - L * h(1);
+        if (u <= 0) continue;
+        const vx = (110 + 110 * h(2)) * f, x = -30 + 300 * h(3) + vx * (u < 0.4 ? u * u / 0.8 : u - 0.2);
+        if (x > W) continue;
+        const y = 12 + 128 * h(4) + (3 + 15 * h(5)) * u + (2 + 4 * h(6)) * Math.sin((4 + 4 * h(7)) * u + 6.3 * h(8));
+        foglia(Math.round(x), Math.round(y), h(9) < 0.3 ? FOGLIA_VOLO[3] : FOGLIA_VOLO[Math.floor((9 + 5 * h(10)) * u + 6 * h(11)) % 6], q.volo[Math.floor(3 * h(12))]);
+      }
+    }
+    const P = 7.4, i = Math.floor(t / P), u = t - i * P, a = casoB(i, 41), b = casoB(i, 43);     // e una cade piano, a zig zag
+    if (a < 0.7) foglia(Math.round(60 + 440 * a + 5 * u + 6 * Math.sin(2.6 * u + 6 * b)), Math.round(18 + 50 * b + 15 * u - 2.5 * Math.cos(5.2 * u + 12 * b)),
+      FOGLIA_VOLO[[0, 1, 0, 5][Math.floor((2.6 * u + 6 * b) / 1.571) & 3]], q.volo[2]);
   }
 
   // la luce addosso a Lei (notte.py, per_le_figure): quella di dove ha i piedi, uguale su tutta la figura; se no i bordi
@@ -4062,11 +4077,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (Q.fronde) {                                              // le ombre delle fronde, mosse dallo stesso vento
       q.globalCompositeOperation = "multiply";
       q.imageSmoothingEnabled = true;
-      Q.fronde.forEach((f, i) => {
-        const v = raffica(t - (f.x + f.w / 2) / VENTO.vel);
-        const dx = 0.9 * Math.sin(3.1 * t + 2.1 * i) + v * (3.0 + 1.6 * Math.sin(6.3 * t + 1.7 * i));
-        const dy = 0.5 * Math.sin(2.3 * t + 1.1 * i) + v * 1.2 * Math.sin(4.9 * t + 0.6 * i);
-        q.drawImage(f.c, LX0 + f.x - cx + dx, LY0 + f.y - cy + dy);
+      Q.fronde.forEach((f) => {                                  // ognuna segue i ciuffi che ha sopra
+        const C = f.ciuffi || (f.ciuffi = IM.vento ? IM.vento.ciuffi.filter((c) => c.x + IM.vento.x >= f.da && c.x + IM.vento.x < f.a) : []);
+        let p = 0, d = 0, n = 1e-6;
+        for (const c of C) { const w = c.i.length; p += w * c.p; d += w * c.p * c.s; n += w; }
+        q.drawImage(f.c, LX0 + f.x - cx + 1.25 * p / n, LY0 + f.y - cy + d / n);
       });
       q.imageSmoothingEnabled = false;
     }

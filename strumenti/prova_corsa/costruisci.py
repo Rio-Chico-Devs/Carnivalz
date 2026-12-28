@@ -452,7 +452,7 @@ def notte_di(nome):
 def vento_di(pianta):
     """le foglie che si muovono fuori dalla finestra (casa_cucina.py)"""
     v = pianta.get('vento')
-    return dict({k: v[k] for k in ('x', 'y', 'toni', 'su', 'volo')},
+    return dict({k: v[k] for k in ('x', 'y', 'toni', 'rovescio', 'volo', 'ciuffi')},
                 img=uri_mappa(os.path.join(LIV, v['file']))) if v else None
 
 

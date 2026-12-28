@@ -287,6 +287,7 @@ def piante(zona, P, H, W):
     with open(os.path.join(ART, zona + '_vento.json'), encoding='utf-8') as f:
         V = json.load(f)
     q = np.asarray(Image.open(os.path.join(ART, V['file'])).convert('RGB'))
+    q = q[:len(q) // 2]                                    # sotto c'e' quello che si vede quando i ciuffi si scostano
     lum = np.array(V['toni'], float) @ np.array([0.3, 0.59, 0.11])
     verdi = lum[V['foglie_da']:]
     idx = q[..., 0].astype(int)
@@ -303,19 +304,19 @@ def piante(zona, P, H, W):
 
 def fronde(zona, base, luna, dove, P, LUNA, forza, H, W, muro):
     """le ombre delle foglie nella luna per terra: per ogni chioma quanto resta della luce (la pagina le moltiplica sopra
-    lo strato della notte e le muove col vento di fuori); quelle dei tronchi sono gia' nella luna, ferme"""
+    lo strato della notte e le muove coi ciuffi di fuori fra 'da' e 'a'); quelle dei tronchi sono gia' nella luna, ferme"""
     parti = piante(zona, P, H, W)[0]
     om = proietta(dove, muro, P, H, W, extra=parti)[1:]
     voci, tele, x = [], [], 0
     piena = base + (LUNA[None, None, :] - base) * luna[..., None]
-    for m in om:
+    for m, (da, a) in zip(om, P['fronde']):
         s = np.clip(m * P['forza_fronde'], 0, 0.95) * np.clip(luna / max(1e-6, forza) * 3, 0, 1)
         r = (base + (LUNA[None, None, :] - base) * (luna * (1 - s))[..., None]) / np.maximum(piena, 1e-6)
         r = np.round(np.clip(r, 0, 1) * 255).astype(np.uint8)
         yy_, xx_ = np.nonzero((r < 254).any(2))
         b = (max(0, xx_.min() - 6), max(0, yy_.min() - 6), min(W, xx_.max() + 7), min(H, yy_.max() + 7))
         t = r[b[1]:b[3], b[0]:b[2]]
-        voci.append({'x': int(b[0]), 'y': int(b[1]), 'w': t.shape[1], 'h': t.shape[0], 'ax': x, 'ay': 0}); tele.append(t)
+        voci.append({'x': int(b[0]), 'y': int(b[1]), 'w': t.shape[1], 'h': t.shape[0], 'ax': x, 'ay': 0, 'da': da, 'a': a}); tele.append(t)
         x += t.shape[1]
     tela = np.full((max(t.shape[0] for t in tele), x, 3), 255, np.uint8)
     for v, t in zip(voci, tele):
