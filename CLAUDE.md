@@ -50,7 +50,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   on a real Gemini drawing. Then base.ricalca as usual. Remake the two files with the script without arguments.
   To redo a scene that exists ("dammi intanto i disegni della palude"): `tela_gemini.py --rifare DIR` writes the four swamp
   scenes in the same frame, the old map in place of the grey, dark round it except at the exits, the two Lei on open ground
-  (`RIFARE`: add a scene there; the entrance is their whole drawing from commit 56d8a12, trees included). They attach that
+  (`RIFARE`: add a scene there; the entrance is their whole drawing from commit 56d8a12, trees included: its
+  CHANGES line takes out the small twisted trees and the round bushes, which Bru wanted gone in v101). They attach that
   file and `2_misure.png` and paste `guide/testo_rifare.txt` changing only CHANGES. On return: `tela_gemini.py --scena
   palude_2_ingresso DRAWING OUT.png`. Our maps have thick strokes of 40-41% there (the entrance 61%): the new ones must be
   35% or less.
