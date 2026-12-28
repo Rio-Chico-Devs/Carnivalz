@@ -55,6 +55,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   file and `2_misure.png` and paste `guide/testo_rifare.txt` changing only CHANGES. On return: `tela_gemini.py --scena
   palude_2_ingresso DRAWING OUT.png`. Our maps have thick strokes of 40-41% there (the entrance 61%): the new ones must be
   35% or less.
+- What comes out clean (same day, later: "come deve essere affinche' esca pulita in vera pixel art"). Never draw scenery by
+  code: a painter of rocks, trees and leaves tried that day was "piu' che schifo", and the plains' grass, also ours by code, reads
+  as "arte finta". Copy instead: (a) true pixel art on one grid (their example 1, a pool among rocks: 3x3 blocks, 320x180 real
+  pixels, Lei pasted in fits exactly; also their GIFs and armours at 3-8x) comes back pixel for pixel; (b) drawings like the
+  base (hard shapes, flat faces, clear outlines, right size). Painted ones (swamp, hills) don't. Target style: example 1, with
+  a dark 1-px outline, big flat masses, blue shadows and yellow lights; it overrides "no thin dark outline lines" above. Their
+  example 2 (a blue dungeon with red glitches) has no regular grid. The first Gemini texts asked for thin strokes and no
+  outlines, which was wrong: corrected (4x4 squares, 4K, example 1 attached as image 3). Not tried on Gemini yet.
 - Fixed size of the drawings (same day: "devi darmi grandezze fisse per i disegni in modo che si vedano puliti e non
   blurrosi"): twice the game; a person 148 px tall, a door 200, a back wall 300, a floor slab 160, a lamp post 300, a tree
   450-550, the thinnest stroke 2-4 px. The file size was never the cause: base and palude drawings were both 1344x756. What
