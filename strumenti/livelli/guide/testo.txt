@@ -1,0 +1,16 @@
+Image 1 is the empty canvas of a 2D game level. Image 2 is a size chart.
+
+Paint the scene described below over all the grey of image 1. Keep its framing, its black border (open only at the exits) and its two girls exactly as they are: same place, same size, same drawing. The girls are the ruler of the scene. They stand on plain open ground and nothing covers them.
+
+SCENE: [ingresso di una palude: in fondo un bosco fitto e buio di alberi dal tronco contorto, con rampicanti e fiori rosa; davanti il prato diventa fango, con pozze d'acqua scura verde-blu, ninfee, canne, radici ad arco e sassi con muschio]
+EXITS: [sentiero d'erba in basso, sentiero a destra, canale d'acqua bassa in alto al centro che entra nel bosco]
+
+SIZE: measure everything on the girls, as in image 2. A door is 1.3 girls tall, a back wall 2, a lamp post 2, a tall tree 3 to 4, a bush half a girl. Paths are at least 2 girls wide. From image 2 take only sizes and fineness, not its objects and not its grey.
+
+VIEW: from above at three quarters, like a classic top-down RPG map. No perspective: things at the back are as big as things at the front. No horizon.
+
+PIXELS: high-resolution pixel art with very small pixels. The whole picture is 1376 x 768 art pixels and each girl is 74 art pixels tall, so the pixels of the scene are as small as hers. A blade of grass, a twig, a crack are as thin as a strand of her hair; a leaf is no bigger than her eye. Crisp edges, 3 to 5 flat tones per material, light from the top left. No chunky pixels, no blur, no gradients, no noise, no dithering, no thick outlines.
+
+EDGES: the scene ends inside the black border with its own shape (dark trees, rocks, walls lost in the dark), never with a straight cut. Only at the exits the path goes on to the edge of the picture.
+
+No text, no interface, no other people. Output: 16:9, 2K.
