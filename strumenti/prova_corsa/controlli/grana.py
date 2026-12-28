@@ -3,8 +3,9 @@ troppo sminchiati ... devi darmi grandezze fisse per i disegni in modo che si ve
 
 Lungo ogni riga e colonna si misurano le macchie sottili, chiuse fra due salti di luce opposti: quante sono larghe 3 px o
 piu'. Le scene che per Bru funzionano stanno a 35% o meno (Squarcio 16, base 18, casa 25, il parco di Meridia 27, Meridia
-35); quelle che non vanno sopra (Vuoto v213 39, palude 41, salita e arena 48, pianura, valle e cima 52). La nitidezza e'
-quanto cambia l'immagine a 1 px rispetto a 4 px (Lei 0.70, base e Squarcio 0.62, palude 0.47, cima 0.37).
+35); il Vuoto v213 e' a 39, la palude a 41, salita e arena a 48, pianura, valle e cima a 52. E' un indizio, non un giudice:
+l'ultima parola e' di Bru. La nitidezza e' quanto cambia l'immagine a 1 px rispetto a 4 px (Lei 0.70, base e Squarcio 0.62,
+palude 0.47, cima 0.37).
 
   /usr/bin/python3 -I strumenti/prova_corsa/controlli/grana.py [--doppio] IMMAGINE...     (2 s l'una)
   --doppio: il disegno e' grande il doppio del gioco (2688x1512): si guarda dimezzato, com'e' nel gioco

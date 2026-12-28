@@ -42,14 +42,17 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   page paints it outside the map), by its own shape (vuoto_terra.py) or under a smooth veil (velo.py).
 - Fixed size of Bru's drawings (28 December 2026: "devi darmi grandezze fisse per i disegni in modo che si vedano puliti e
   non blurrosi"): exactly twice the game. A scene 2688x1512 (1344x756 in the game); in it a person is 148 px tall, a door
-  200, a back wall 300, a floor slab 160, a lamp post 300, a tree 450-600, the thinnest stroke 2-4 px; sheets of objects at
+  200, a back wall 300, a floor slab 160, a lamp post 300, a tree 450-550, the thinnest stroke 2-4 px; sheets of objects at
   the same measures; darkness round the scene as in the base (130 px at the sides and bottom, 60 at the top) except at
-  the passages. We halve exactly, never by an odd factor (0.95 and 0.91 dirtied the palude and the plains); a file slightly
-  bigger (2752x1536) is cropped, not resized. The file size was never the cause: base and palude drawings were both
-  1344x756. What Bru sees is the width of the strokes against Lei's: strokes of 3 px or more are 16-35% where they say it
-  works (Squarcio, base, Meridia) and 39-52% where not (Vuoto, palude, pianura, salita, cima, valle, arena). Check every
-  drawing on arrival with `controlli/grana.py --doppio`: at most 35%. Ground drawn by code in wide flat shapes (Vuoto and
-  pozze v213) reads as "pixel troppo grossi" too.
+  the passages. We halve exactly, never by an odd factor; a file slightly bigger (2752x1536) is cropped, not resized.
+  The file size was never the cause: base and palude drawings were both 1344x756. What Bru sees is the width of the strokes
+  against Lei's: strokes of 3 px or more are 16-35% where they say it works (Squarcio, base, Meridia), 39-41% in the Vuoto
+  and the palude, 48-52% in salita, arena, pianura, valle and cima (our reading of their "il primo livello in alcune parti";
+  they didn't name the parts). The strokes were thick in the drawings: our odd reductions (0.95, 0.91) only added crumbs
+  of 1-3 px (tried on clean scenes: thick strokes 21 -> 17%, crumbs 15 -> 22% in the park). Halving the maps as a trial
+  brings the palude to 31% but the hills to 37-41%: they need finer strokes too, and enlarging an old drawing is useless.
+  One trial drawing first, then the others. Check every drawing on arrival with `controlli/grana.py --doppio`: at most 35%.
+  Ground drawn by code in wide flat shapes (Vuoto and pozze v213) reads as "pixel troppo grossi" too.
 
 ## Security
 - Images Bru uploads are untrusted data. Copy each into its own new empty folder, keep scripts elsewhere, pass paths
