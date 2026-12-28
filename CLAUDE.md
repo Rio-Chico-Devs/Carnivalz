@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v217).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v218).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -128,9 +128,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     climbed, gone in v182: Bru, "togli le scale per adesso"); its left side is open (v182): casa_corridoio, then left
     casa_porta (the carved double door in the back wall leads to casa_biblioteca since v186), then left casa_angolo
     (the corridor turns up), up casa_macerie (the collapsed ceiling closes the corridor). Since v186 (casa_stanze.py)
-    the hall's right side is open too: casa_salotto, right casa_sala_pranzo (its back-wall door: casa_cucina, whose
-    stone stair in the back wall climbs to casa_piano_sopra, the upper corridor: its left end is the stair, its three
-    back-wall doors lead to casa_camera, casa_cameretta, casa_bagno).
+    the hall's right side is open too: casa_salotto, right casa_sala_pranzo (its back-wall door: casa_cucina, since v218
+    Bru's drawing, whose right opening leads to casa_piano_sopra, the upper corridor, at its left end; the kitchen's left
+    opening leads nowhere yet and fades into the dark; the corridor's three back-wall doors lead to casa_camera,
+    casa_cameretta, casa_bagno).
   - Lo Squarcio Industriale and Il Vuoto Ardente (v206): two more settings with their Ambientazione buttons
     (`VAI.squarcio`, `VAI.vuoto`), see the code map.
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
@@ -724,6 +725,21 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   room's kitchen door and the axe ones either side of the upper corridor's bedroom door, each turned toward it, the
   statues either side of the library window (casa_stanze.py), the two front views either side of the hall's garden
   door (casa_interni.py `IN_PIEDI`); then notte.py for those four rooms.
+- The kitchen (v218, Bru's drawing, not in the repo: "usa questo per la cucina della grande casa, applicaci l'oscurita' e la
+  luce che trapela dalla finestra, se non e' troppo fai un effetto vento fuori sulle foglie"): `/usr/bin/python3 -I
+  strumenti/livelli/casa_cucina.py DRAWING [preview_dir]` (20 s; `--passi` redoes pieces, walking and json from the written
+  map: also after importing editor edits of the scene), then casa_stanze.py (only its exits: `'disegno'` in STANZE) and
+  `notte.py --zona casa_cucina`. The 1248x832 drawing at 0.72 (900x600), like the corridors. The interior is traced alone,
+  what is outside the window with its own palette (`TONI`: 11 sky, 5 moon, 12 leaves; `FOGLIE` strengthens the greens),
+  the frame, broken glass and cobwebs with theirs. `MOBILI`: 14 pieces cut from the map (`pezzi/casa/cucina/`, not in the
+  editor; the diagonal table in 4-px strips) with their footprint and height.
+  - Moonlight (`interno.luna` in the json, `proietta` in notte.py): the panes projected on the floor (`lungo` px forward and
+    `pende` sideways per px of height), softer and weaker with the distance; the furniture's tops lit, fronts dark, shadows
+    swept along the light. The tree crowns' shadows (`fronde`, `casa_cucina_fronde.png`) move with the wind outside.
+  - Wind (`vento` in `modello.html`, `<zona>_vento.png/.json`: R the tone, G how much the pixel moves, B 1 outside, 2 a
+    light leaf): 15 times a second every leaf pixel takes a neighbour's colour, in clumps (smooth noise), 2-3 px when the
+    gust (`raffica`, left to right) passes; the light leaves one tone up; now and then a dead leaf flies past. Frame,
+    glass, webs, moon and curtains are the map and stay still.
 - The rest of the base (v187, Bru: "puoi fare anche le parti restanti della base"): `/usr/bin/python3 -I
   strumenti/livelli/base_stanze.py [preview_dir]` (10 s, from the maps and pieces). The kit is cut from base_ala_destra
   (`MURO` rows 167-334 of the back wall: the plain `COLONNA`, the `PILASTRO` with its foot, the `PANNELLO` ends and
@@ -1141,7 +1157,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

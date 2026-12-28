@@ -83,8 +83,8 @@
     ],
     "zona": "casa_cucina",
     "entrata": [
-     512,
-     596
+     450,
+     556
     ],
     "verso": [
      0,
@@ -95,10 +95,10 @@
   "casa_cucina": [
    {
     "rett": [
-     486,
-     628,
-     538,
-     640
+     411,
+     588,
+     490,
+     600
     ],
     "zona": "casa_sala_pranzo",
     "entrata": [
@@ -112,10 +112,10 @@
    },
    {
     "rett": [
-     864,
-     151,
-     896,
-     169
+     886,
+     408,
+     900,
+     498
     ],
     "zona": "casa_piano_sopra",
     "entrata": [
@@ -138,12 +138,12 @@
     ],
     "zona": "casa_cucina",
     "entrata": [
-     880,
-     278
+     866,
+     453
     ],
     "verso": [
-     0,
-     1
+     -1,
+     0
     ]
    },
    {

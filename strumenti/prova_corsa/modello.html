@@ -530,7 +530,16 @@ kbd {
           return c;
         };
         q.notte = { luce: taglia(0, 0, N.w, N.h), lumi: N.lumi.map((l) => Object.assign({}, l, { c: taglia(l.ax, l.ay, l.w, l.h) })) };
+        if (N.fronde) {                 // le ombre delle chiome nella luna per terra (la cucina della grande casa)
+          const fi = await immagine(N.fronde.img);
+          q.notte.fronde = N.fronde.voci.map((v) => {
+            const c = document.createElement("canvas"); c.width = v.w; c.height = v.h;
+            c.getContext("2d").drawImage(fi, v.ax, v.ay, v.w, v.h, 0, 0, v.w, v.h);
+            return Object.assign({}, v, { c });
+          });
+        }
       }
+      if (z.vento) q.vento = preparaVento(await immagine(z.vento.img), z.vento);   // le foglie fuori dalla finestra
       q.porte = (z.porte || []).map((d) => Object.assign({}, d, { atl: porteAtl, t: 0 }));   // le porte (porte.py)
       im.zone[n] = q;
     }
@@ -566,6 +575,7 @@ kbd {
     IM.porte = q.porte || [];
     IM.tele = q.tele || null;
     IM.notte = q.notte || null;
+    IM.vento = q.vento || null;
     VITA.zona = n; VITA.chiave = ""; vitaNuova();
     GUADO.m = q.guado; GUADO.W = q.GW; GUADO.cerchi = []; GUADO.gocce = []; GUADO.corone = []; GUADO.tonfi = [];
     GUADO.t = 0;
@@ -3889,6 +3899,87 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.restore();
   }
 
+  // ---------------------------------------------------------------- il vento fuori dalla finestra
+  // Bru: "se non e' troppo fai un effetto vento fuori sulle foglie" (la cucina della grande casa, casa_cucina.py). Il
+  // quadro di fuori e' uno solo; ogni pixel di foglie e rami prende il colore di un pixel accanto, spostato dal vento: i
+  // mazzetti di foglie tremano ognuno col suo tempo, le chiome si piegano di 2-3 pixel quando passa la raffica (da
+  // sinistra a destra) e le foglie piu' chiare prendono la luna, un tono in su. Telaio, vetri rotti, ragnatele e tende
+  // sono nella mappa e restano fermi. Ogni tanto una foglia staccata attraversa la finestra.
+  const VENTO = { vel: 150, passo: 1 / 15, sin: new Float32Array(256) };
+  for (let i = 0; i < 256; i++) VENTO.sin[i] = Math.sin(i / 256 * 2 * Math.PI);
+  function raffica(t) {                                    // quanto tira il vento adesso (0-1): un filo sempre, poi raffiche
+    const s = 0.36 + 0.30 * Math.sin(0.47 * t) + 0.30 * Math.sin(1.13 * t + 1.3) + 0.12 * Math.sin(2.7 * t + 0.6);
+    return s <= 0 ? 0 : s >= 1 ? 1 : s;
+  }
+  function preparaVento(img, V) {
+    const W = img.width, H = img.height, p = pixelDi(img), n = W * H;
+    const q = { W, H, x: V.x, y: V.y, idx: new Uint8Array(n), peso: new Float32Array(n), segno: new Uint8Array(n),
+      fase: new Float32Array(n), fase2: new Float32Array(n), G: new Float32Array(W), pal: new Uint32Array(V.toni.length),
+      su: V.su, scia: [], tick: -1 };
+    // i mazzetti: un rumore morbido (nessuno strappo fra uno e l'altro)
+    const rumore = (x, y, c, s) => {
+      const u = x / c, v = y / c, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+      const A = a * a * (3 - 2 * a), B = b * b * (3 - 2 * b), k = (m, o) => casoB(m * 131 + o * 17 + s, m + o * 29 + s);
+      return (k(i, j) * (1 - A) + k(i + 1, j) * A) * (1 - B) + (k(i, j + 1) * (1 - A) + k(i + 1, j + 1) * A) * B;
+    };
+    const lista = [];
+    for (let i = 0; i < n; i++) {
+      const x = i % W, y = (i / W) | 0;
+      q.idx[i] = p[i * 4]; q.peso[i] = p[i * 4 + 1] / 255; q.segno[i] = p[i * 4 + 2];
+      if ((q.segno[i] & 1) && q.peso[i] > 0.12) {
+        lista.push(i);
+        q.fase[i] = 256 * (1.7 * rumore(x, y, 10, 3) + x / 80);
+        q.fase2[i] = 256 * (1.7 * rumore(x, y, 7, 11) + y / 46);
+      }
+    }
+    q.lista = Int32Array.from(lista);
+    V.toni.forEach((c, i) => { q.pal[i] = (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0; });
+    q.volo = V.volo.map((c) => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0);
+    q.c = document.createElement("canvas"); q.c.width = W; q.c.height = H;
+    q.g = q.c.getContext("2d");
+    q.dati = q.g.createImageData(W, H);
+    q.out = new Uint32Array(q.dati.data.buffer);
+    return q;
+  }
+  const FOGLIA_VOLO = [[[0, 0], [1, 0]], [[0, 0], [1, 1]], [[0, 0], [0, 1]], [[1, 0], [0, 1]]];
+  function vento(g, cx, cy) {
+    const q = IM.vento, tick = Math.floor(OROLOGIO / VENTO.passo);
+    if (tick !== q.tick) {
+      q.tick = tick;
+      const t = tick * VENTO.passo, { W, H, idx, peso, segno, fase, fase2, G, pal, su, out, lista } = q, S = VENTO.sin;
+      for (let x = 0; x < W; x++) G[x] = raffica(t - x / VENTO.vel);
+      for (const i of q.scia) out[i] = 0;                    // le foglie in volo di prima
+      q.scia.length = 0;
+      const k1 = 256 * 0.55 * t, k2 = 256 * 1.15 * t;
+      for (let n = 0; n < lista.length; n++) {
+        const i = lista[n], x = i % W, y = (i / W) | 0, w = peso[i], v = G[x];
+        const a = S[(fase[i] + k1) & 255], b = S[(fase2[i] + k2) & 255];
+        let sx = x - Math.round(w * (0.62 * a + v * (1.5 + 1.1 * b)));
+        let sy = y - Math.round(w * (0.40 * b + v * 0.55 * a));
+        sx = sx < 0 ? 0 : sx >= W ? W - 1 : sx; sy = sy < 0 ? 0 : sy >= H ? H - 1 : sy;
+        const j = sy * W + sx;
+        let k = idx[j];
+        if ((segno[j] & 2) && v * (0.75 + 0.45 * b) > 0.62) k = su[k];
+        out[i] = pal[k];
+      }
+      for (let n = 0; n < 5; n++) {                          // le foglie staccate: ognuna col suo giro e la sua altezza
+        const P = 7.3 + 1.9 * n, f = t + casoB(n, 3) * P, giro = Math.floor(f / P), u = f - giro * P;
+        const a = casoB(giro * 7 + n, 11), b = casoB(giro * 3 + 1, n * 5 + 2);
+        if (a > 0.7) continue;
+        const x = Math.round(-6 + (64 + 60 * a) * u), y = Math.round(14 + 92 * b + 9 * Math.sin(2.3 * u + 9 * b) + 5 * u);
+        const forma = FOGLIA_VOLO[(Math.floor(7 * u + 4 * b)) & 3];
+        forma.forEach(([ox, oy], m) => {
+          const X = x + ox, Y = y + oy, i = Y * W + X;
+          if (X < 0 || Y < 0 || X >= W || Y >= H || !(segno[i] & 1)) return;
+          out[i] = q.volo[m];
+          if (peso[i] <= 0.12) q.scia.push(i);
+        });
+      }
+      q.g.putImageData(q.dati, 0, 0);
+    }
+    g.drawImage(q.c, LX0 + q.x - cx, LY0 + q.y - cy);
+  }
+
   const NOTTE_C = { c: null, g: null, n: null, ng: null, veli: null };
   function notte(g, cx, cy) {
     const Q = IM.notte, N = Z.notte;
@@ -3930,6 +4021,18 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       if (q.globalAlpha > 0) q.drawImage(l.c, LX0 + l.x - cx, LY0 + l.y - cy);
     });
     q.globalAlpha = 1;
+    if (Q.fronde) {                                              // le ombre delle fronde, mosse dallo stesso vento
+      q.globalCompositeOperation = "multiply";
+      q.imageSmoothingEnabled = true;
+      Q.fronde.forEach((f, i) => {
+        const v = raffica(t - (f.x + f.w / 2) / VENTO.vel);
+        const dx = 0.9 * Math.sin(3.1 * t + 2.1 * i) + v * (3.0 + 1.6 * Math.sin(6.3 * t + 1.7 * i));
+        const dy = 0.5 * Math.sin(2.3 * t + 1.1 * i) + v * 1.2 * Math.sin(4.9 * t + 0.6 * i);
+        q.drawImage(f.c, LX0 + f.x - cx + dx, LY0 + f.y - cy + dy);
+      });
+      q.imageSmoothingEnabled = false;
+      q.globalCompositeOperation = "source-over";
+    }
     g.save();
     g.globalCompositeOperation = "multiply";
     g.drawImage(NOTTE_C.c, 0, 0);
@@ -4044,6 +4147,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const [tx, ox] = telecamera(guarda ? guarda[0] : lx, gw, LW, LX0, TW), cx = tx + trema[0];
     const [ty, oy] = telecamera(guarda ? guarda[1] : ly, gh, LH, LY0, TH), cy = ty + trema[1];
     g.drawImage(IM.mappa, LX0 - cx, LY0 - cy);
+    if (IM.vento) vento(g, cx, cy);                              // la cucina: le foglie fuori dalla finestra
     const torto = apparizioneFot();               // l'apparizione: il prato che si torce sopra la mappa
     if (torto >= 0) {
       const A = Z.apparizione, [ax, ay, aw, ah] = A.rett, ac = torto % A.colonne, ar = Math.floor(torto / A.colonne);

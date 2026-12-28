@@ -215,6 +215,7 @@ def catalogo():
             if any(e in p[0] for e in EFFETTI): continue
             if p[0].startswith('pezzi/base/') and p[0].endswith('_specchio.png'): continue   # segue il suo pezzo
             if p[0].startswith('pezzi/base/') and p[0].count('/') > 2: continue   # ritagliati dalla mappa (hall.py)
+            if p[0].startswith('pezzi/casa/cucina/'): continue   # anche questi (casa_cucina.py)
             if p[0] in an:
                 chiavi.add(p[0])                       # il pezzo fermo che la pagina sostituisce coi fotogrammi
                 animati[an[p[0]]['file']] = an[p[0]]

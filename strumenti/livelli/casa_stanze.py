@@ -13,8 +13,9 @@
 # e la lista dei segnaposto (casa_segnaposto.json). Poi notte.py --zona per ognuna (la luna dalle finestre).
 #
 # La pianta (piano terra): l'atrio (casa_interni.py) a destra e' aperto sul salotto, il salotto sulla sala da pranzo; la
-# porta in fondo alla sala da pranzo porta in cucina; dalla cucina la scala di pietra sale al piano di sopra. A
-# sinistra dell'atrio i corridoi di Bru (casa_corridoi.py): la porta intagliata di casa_porta porta in biblioteca.
+# porta in fondo alla sala da pranzo porta in cucina (il disegno di Bru, casa_cucina.py), che dal lato destro va alla
+# scala per il piano di sopra. A sinistra dell'atrio i corridoi di Bru (casa_corridoi.py): la porta intagliata di
+# casa_porta porta in biblioteca.
 # Piano di sopra: il corridoio (a sinistra arriva la scala), con tre porte sulla parete di fondo: la camera, la
 # cameretta, il bagno.
 import json
@@ -28,6 +29,7 @@ from scipy import ndimage
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
+import casa_cucina as cu          # noqa: E402
 import casa_interni as ci         # noqa: E402
 
 ART = ci.ART
@@ -114,17 +116,8 @@ STANZE = {
         'segnaposto': [(5, 732, 270), (6, 70, 268)],
         'partenza': (100, 400), 'verso': (1, 0),
     },
-    'casa_cucina': {
-        'titolo': 'La cucina', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 51,
-        'pavimento': 'lastricato', 'carta': 'carta_cella_verde', 'strappi': 10,
-        'varchi': {'sotto': (480, 544)},
-        'sul_muro': [('finestra_viola', 300, 44)],
-        'scala': {'pezzo': 'scala_pietra', 'x': 880, 'sotto': 12,
-                  'gradini': [(14, 140), (66, 140), (58, 42), (22, 42)], 'uscita': (24, 40, 56, 58), 'chiave': 'su'},
-        'in_piedi': [('baule', 82, 576, (46, 10)), ('vaso', 950, 330, (30, 10))],
-        'segnaposto': [(7, 520, 268), (8, 120, 266), (9, 704, 266), (10, 470, 440), (11, 900, 560), (12, 470, 92)],
-        'partenza': (512, 590), 'verso': (0, -1),
-    },
+    # la cucina e' il disegno di Bru (casa_cucina.py): di qui solo le sue uscite
+    'casa_cucina': {'disegno': True},
     'casa_biblioteca': {
         'titolo': 'La biblioteca', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 101,
         'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 5,
@@ -475,7 +468,7 @@ def main():
     el = json.load(open(os.path.join(ART, CART, 'elementi.json')))['elementi']
     uscite = dict(FISSI)
     for nome, S in STANZE.items():
-        for chiave, u in stanza(nome, S, el, prove).items():
+        for chiave, u in (cu.VARCHI if S.get('disegno') else stanza(nome, S, el, prove)).items():
             uscite[(nome, chiave)] = u
     coll = {}
     for a, b in LEGAMI:

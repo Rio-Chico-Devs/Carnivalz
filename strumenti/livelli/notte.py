@@ -82,6 +82,96 @@ def vetri_finestra(p):
     return (p[..., 3] > 0) & (b >= r) & (b > 90) & (g > 80)
 
 
+def pianta(p, H, W, su=0, dx=0):
+    """un poligono per terra, alzato di 'su' pixel"""
+    import cv2
+    m = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(m, [np.round(np.array([(x + dx, y - su) for x, y in p], float)).astype(np.int32)], 1)
+    return m > 0
+
+
+def proietta(T, muro, P, H, W, extra=()):
+    """la luna attraverso una finestra grande (la cucina): quello che passa (T, grande come la mappa: 1 i vetri, 0 il
+    telaio e le tende) cade per terra coi suoi riquadri. Un punto a h pixel sopra il pavimento, sulla parete, arriva a
+    'lungo' x h davanti al muro, spostato di 'pende' per ogni pixel; i bordi si ammorbidiscono allontanandosi. I mobili
+    ('cose': la pianta per terra e l'altezza) prendono la luce sul piano, piu' in alto nella finestra, hanno il davanti
+    in ombra e fanno ombra per terra. Con extra: altre maschere proiettate allo stesso modo (le fronde)."""
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    k, p = P['lungo'], P['pende']
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    Z, G = np.zeros((H, W)), yy.copy()
+    facce, ombra, corpi = (np.zeros((H, W), bool) for _ in range(3))
+    for piede, alto in sorted(P['cose'], key=lambda c: max(y for _, y in c[0])):
+        corpo = np.any([pianta(piede, H, W, s) for s in range(0, alto + 1)], 0)
+        cima = pianta(piede, H, W, alto)
+        facce[corpo] = True; facce[cima] = False
+        Z[corpo] = 0; Z[cima] = alto
+        G[corpo] = yy[corpo]; G[cima] = yy[cima] + alto
+        corpi |= corpo
+        for s in np.arange(0, alto + 0.1, 0.5):                  # l'ombra: la pianta trascinata lungo la luce
+            ombra |= pianta([(x + p * k * s, y + k * s) for x, y in piede], H, W)
+    d = G - muro
+    h = Z + d / k
+    yw, xw = muro - h, xx - p * d
+    lib = np.clip(1 - 0.94 * gaussian_filter((ombra & ~corpi).astype(float), 1.3), 0, 1)
+    lib[corpi] = 1
+    out = []
+    for M in (T,) + tuple(extra):
+        sig = [0.7, 1.4, 2.4, 3.6]
+        lev = [map_coordinates(gaussian_filter(M.astype(float), s), [yw, xw], order=1, cval=0.0) for s in sig]
+        a = np.clip((0.7 + d * 0.0085 - sig[0]), 0, None)            # quanto e' sfocata, dalla distanza dal muro
+        v = lev[0].copy()
+        for i in range(3):
+            t = np.clip((a + sig[0] - sig[i]) / (sig[i + 1] - sig[i]), 0, 1)
+            v = v * (1 - t) + lev[i + 1] * t
+        v[d < 0] = 0
+        out.append(v)
+    ys = np.nonzero(T.any(1))[0]
+    h0, h1 = muro - ys.max(), muro - ys.min()
+    lontano = np.clip((h - h0) / (h1 - h0), 0, 1)
+    luce = out[0] * lib * (1 - P.get('cala', 0.45) * lontano * lontano * (3 - 2 * lontano))
+    luce[facce] = 0
+    return [gaussian_filter(luce, 0.5)] + out[1:]
+
+
+def fronde(zona, base, luna, dove, P, LUNA, forza, H, W, muro):
+    """le ombre delle chiome nella luna per terra: per ognuna quanto resta della luce (la pagina le moltiplica sopra
+    lo strato della notte e le muove col vento di fuori)"""
+    from scipy.ndimage import gaussian_filter
+    with open(os.path.join(ART, zona + '_vento.json'), encoding='utf-8') as f:
+        V = json.load(f)
+    q = np.asarray(Image.open(os.path.join(ART, V['file'])).convert('RGB'))
+    lum = np.array(V['toni'], float) @ np.array([0.3, 0.59, 0.11])
+    verdi = lum[V['foglie_da']:]
+    idx = q[..., 0].astype(int)
+    fitta = np.where(idx >= V['foglie_da'], 1 - 0.75 * np.clip((lum[idx] - verdi.min()) / (np.percentile(verdi, 80) - verdi.min()), 0, 1), 0)
+    M = np.zeros((H, W)); M[V['y']:V['y'] + q.shape[0], V['x']:V['x'] + q.shape[1]] = fitta
+    M = gaussian_filter(M, 1.1)
+    xx = np.mgrid[0:H, 0:W][1]
+    lati = P['fronde']                              # dove finisce ogni chioma lungo la finestra
+    parti = []
+    for x0, x1 in lati:
+        m = np.clip((xx - x0) / 14.0 + 0.5, 0, 1) * np.clip((x1 - xx) / 14.0 + 0.5, 0, 1)
+        parti.append(M * m)
+    om = proietta(dove, muro, P, H, W, extra=parti)[1:]
+    voci, tele, x = [], [], 0
+    piena = base + (LUNA[None, None, :] - base) * luna[..., None]
+    for m in om:
+        s = np.clip(m * P['forza_fronde'], 0, 0.95) * np.clip(luna / max(1e-6, forza) * 3, 0, 1)
+        r = (base + (LUNA[None, None, :] - base) * (luna * (1 - s))[..., None]) / np.maximum(piena, 1e-6)
+        r = np.round(np.clip(r, 0, 1) * 255).astype(np.uint8)
+        yy_, xx_ = np.nonzero((r < 254).any(2))
+        b = (max(0, xx_.min() - 6), max(0, yy_.min() - 6), min(W, xx_.max() + 7), min(H, yy_.max() + 7))
+        t = r[b[1]:b[3], b[0]:b[2]]
+        voci.append({'x': int(b[0]), 'y': int(b[1]), 'w': t.shape[1], 'h': t.shape[0], 'ax': x, 'ay': 0}); tele.append(t)
+        x += t.shape[1]
+    tela = np.full((max(t.shape[0] for t in tele), x, 3), 255, np.uint8)
+    for v, t in zip(voci, tele):
+        tela[:t.shape[0], v['ax']:v['ax'] + t.shape[1]] = t
+    Image.fromarray(tela).save(os.path.join(ART, zona + '_fronde.png'), optimize=True)
+    return {'file': zona + '_fronde.png', 'voci': voci}, om
+
+
 def notte_atrio(zona, prove):
     from scipy.ndimage import gaussian_filter
     sys.path.insert(0, QUI)
@@ -135,6 +225,12 @@ def notte_atrio(zona, prove):
         vetri[vy + y, vx + x0] = True
         gx0, gx1 = x0 + vx.min(), x0 + vx.max()
         # per terra: la finestra proiettata (inclinata a destra con la profondita'), piu' debole lontano dal muro
+        if interno and interno.get('luna'):         # la finestra grande: coi suoi riquadri, i mobili le fanno ombra
+            T = np.zeros((H, W)); T[vy + y, vx + x0] = 1
+            luna = np.maximum(luna, proietta(T, muro, interno['luna'], H, W)[0])
+            alone = gaussian_filter(T, 14)
+            luna = np.maximum(luna, interno['luna'].get('alone', 0.5) * alone / max(1e-6, alone.max()))
+            continue
         d = yy - muro
         dentro = (d >= 0) & (d < C['lungo']) & (xx >= gx0 + C['pende'] * d) & (xx <= gx1 + C['pende'] * d)
         m = np.where(dentro, (1 - np.clip(d / C['lungo'], 0, 1)) ** 1.5, 0.0)
@@ -145,12 +241,28 @@ def notte_atrio(zona, prove):
     luna = np.clip(luna * forza / max(1e-6, luna.max()) * 1.0, 0, 1)
     LUNA = np.array(C['luna'])
     luce = base + (LUNA[None, None, :] - base) * luna[..., None]
+    # i passaggi chiusi (per ora) si perdono nel buio verso il bordo della mappa, sfumati: [x del bordo, x dove finisce
+    # il buio, y0, y1 del vano]
+    for xb, xf, y0, y1 in (interno or {}).get('chiusi', []):
+        t = np.clip((xx - xb) / float(xf - xb), 0, 1); t = t * t * (3 - 2 * t)
+        v = np.clip((yy - y0) / 16.0 + 1, 0, 1) * np.clip((y1 - yy) / 16.0 + 1, 0, 1); v = v * v * (3 - 2 * v)
+        luce = luce * (1 - 0.93 * (1 - t) * v)[..., None]
     luce[vetri] = 1.0
     alto = np.round(np.clip(luce, 0, 1) * 255).astype(np.uint8)
     Image.fromarray(alto).save(os.path.join(ART, zona + '_notte.png'), optimize=True)
+    ramo = None
+    if interno and interno.get('luna', {}).get('fronde'):
+        T = np.zeros((H, W)); T[vetri] = 1
+        ramo, _ = fronde(zona, base, luna, T, interno['luna'], LUNA, forza, H, W, muro)
+        a = np.asarray(Image.open(os.path.join(ART, ramo['file'])).convert('RGB')).astype(float) / 255
+        for v in ramo['voci']:                      # per l'anteprima: le fronde ferme
+            z = luce[v['y']:v['y'] + v['h'], v['x']:v['x'] + v['w']]
+            z *= a[v['ay']:v['ay'] + v['h'], v['ax']:v['ax'] + v['w']]
     dati = {'_nota': 'Scritto da strumenti/livelli/notte.py: non toccare a mano.', 'file': zona + '_notte.png',
             'w': W, 'h': H, 'alzo': list(ALZO), 'lumi': [], 'nebbia': None,
             'fuori': [int(v) for v in np.round(NOTTE * lo * 255)]}
+    if ramo:
+        dati['fronde'] = ramo
     with open(os.path.join(ART, zona + '_notte.json'), 'w') as f:
         json.dump(dati, f)
     L = alto.astype(int)
@@ -158,7 +270,7 @@ def notte_atrio(zona, prove):
         (np.abs(np.diff(L, axis=1)).max(2) * ~(vetri[:, 1:] | vetri[:, :-1])).max()
     print('notte', zona, alto.shape, 'salto massimo fra pixel vicini (righe, colonne):', salti)
     if prove:
-        anteprima(alto.astype(float) / 255, prove, zona)
+        anteprima(np.clip(luce, 0, 1), prove, zona)
 
 
 def main():

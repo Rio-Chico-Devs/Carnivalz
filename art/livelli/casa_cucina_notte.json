@@ -1,1 +1,1 @@
-{"_nota": "Scritto da strumenti/livelli/notte.py: non toccare a mano.", "file": "casa_cucina_notte.png", "w": 1024, "h": 640, "alzo": [9, 12, 22], "lumi": [], "nebbia": null, "fuori": [29, 34, 49]}
+{"_nota": "Scritto da strumenti/livelli/notte.py: non toccare a mano.", "file": "casa_cucina_notte.png", "w": 900, "h": 600, "alzo": [9, 12, 22], "lumi": [], "nebbia": null, "fuori": [31, 37, 53], "fronde": {"file": "casa_cucina_fronde.png", "voci": [{"x": 208, "y": 294, "w": 167, "h": 208, "ax": 0, "ay": 0}, {"x": 523, "y": 294, "w": 133, "h": 198, "ax": 167, "ay": 0}]}}

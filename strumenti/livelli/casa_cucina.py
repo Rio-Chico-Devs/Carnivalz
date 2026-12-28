@@ -1,0 +1,441 @@
+# La cucina della grande casa (dicembre 2026, Bru, un disegno 1248x832, non nel repository: "usa questo per la cucina
+# della grande casa, applicaci l'oscurita' e la luce che trapela dalla finestra, se non e' troppo fai un effetto vento
+# fuori sulle foglie").
+#
+#   /usr/bin/python3 -I strumenti/livelli/casa_cucina.py DISEGNO [cartella_anteprime]      (25 s)
+#   /usr/bin/python3 -I strumenti/livelli/casa_cucina.py --passi [cartella_anteprime]      (dalla mappa gia' scritta)
+#
+# poi casa_stanze.py (le uscite della casa) e notte.py --zona casa_cucina (il buio e la luna dalla finestra).
+#
+# Il disegno e' alla scala dei corridoi (0,72: la parete viene alta 243 come nelle altre stanze, i piani di lavoro alla
+# cintura di Lei): 900x600, BOX. L'interno e' ricalcato da solo (base.ricalca, coi vetri riempiti di una tinta piatta,
+# cosi' la notte di fuori non gli ruba la tavolozza); quello che si vede fuori ha la sua: cielo a toni piatti, luna,
+# foglie. Fuori e' un quadro solo, continuato anche dietro il telaio, le schegge di vetro, le ragnatele e le tende
+# (che restano ferme): la pagina ne sposta i pixel di foglie e rami col vento (`vento` in modello.html).
+# <zona>_vento.png: R il tono (indice in `toni` del json), G quanto si muove il pixel, B 1 = e' fuori (si dipinge),
+# +2 = foglia che prende la luce quando passa la raffica.
+# I mobili in mezzo alla stanza sono pezzi ritagliati dalla mappa (Lei ci passa dietro); quelli contro il muro no.
+import json
+import os
+import sys
+
+import cv2
+import numpy as np
+from PIL import Image
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+import base as bs                 # noqa: E402
+import pozze as pz                # noqa: E402
+
+ART = bs.ART
+ZONA = 'casa_cucina'
+CART = 'pezzi/casa/cucina/'
+W, H = 900, 600
+MURO = 243                        # la riga dove la parete di fondo tocca il pavimento
+NOTA = 'Scritto da strumenti/livelli/casa_cucina.py: non toccare a mano.'
+
+# ---- la finestra (coordinate della mappa): i riquadri fra i listelli del telaio
+COLONNE = [(232, 254), (258, 285), (289, 316), (320, 347), (351, 378), (387, 414), (420, 448), (452, 481), (485, 512),
+           (522, 549), (553, 579), (584, 611), (616, 642), (646, 670)]
+RIGHE = [(41, 74), (83, 117), (121, 157), (161, 196)]
+QUADRO = (228, 38, 674, 200)      # il quadro di fuori: un poco piu' grande dei riquadri
+# le schegge di vetro rimaste e i rampicanti secchi: fermi
+SCHEGGE = [
+    [(257, 65), (260, 65), (266, 75), (257, 75)], [(279, 48), (287, 45), (287, 62), (283, 62), (282, 54)],
+    [(271, 75), (275, 66), (279, 62), (287, 59), (287, 75)], [(319, 40), (332, 40), (319, 57)],
+    [(319, 65), (329, 75), (319, 75)], [(332, 75), (340, 71), (346, 63), (348, 63), (348, 75)],
+    [(350, 40), (357, 40), (350, 48)], [(373, 40), (379, 40), (379, 48), (375, 43)], [(350, 65), (359, 75), (350, 75)],
+    [(363, 75), (371, 70), (376, 61), (379, 61), (379, 75)], [(319, 82), (329, 82), (319, 91)],
+    [(331, 82), (348, 82), (348, 94), (346, 102), (342, 95), (335, 90)], [(350, 82), (379, 82), (379, 118), (350, 118)],
+    [(319, 144), (331, 158), (319, 158)], [(350, 144), (355, 146), (360, 158), (350, 158)],
+    [(240, 192), (247, 191), (254, 185), (255, 197), (240, 197)], [(288, 189), (291, 190), (298, 197), (288, 197)],
+    [(319, 181), (326, 188), (335, 197), (319, 197)], [(338, 197), (342, 191), (346, 185), (348, 185), (348, 197)],
+    [(350, 183), (354, 185), (363, 197), (350, 197)], [(366, 197), (372, 191), (376, 180), (379, 180), (379, 197)],
+    [(386, 40), (416, 40), (416, 56), (409, 54), (407, 46), (400, 46), (393, 52), (390, 58), (390, 75), (386, 75)],
+    [(419, 57), (423, 62), (427, 69), (435, 73), (435, 75), (419, 75)],
+    [(490, 40), (513, 40), (513, 75), (510, 75), (510, 58), (507, 51), (498, 46)],
+    [(386, 166), (390, 181), (393, 188), (398, 195), (407, 194), (409, 181), (416, 181), (416, 197), (386, 197)],
+    [(410, 163), (416, 163), (416, 168), (413, 174), (411, 174)], [(419, 184), (424, 189), (422, 193), (419, 195)],
+    [(434, 193), (439, 193), (439, 197), (434, 197)],
+    [(484, 172), (490, 181), (494, 191), (494, 195), (502, 194), (504, 191), (510, 184), (513, 174), (513, 197), (484, 197)],
+    [(521, 40), (550, 40), (550, 75), (521, 75)], [(552, 40), (565, 40), (552, 52)], [(574, 40), (580, 40), (580, 52)],
+    [(552, 64), (565, 75), (552, 75)], [(569, 75), (575, 68), (578, 59), (580, 59), (580, 75)],
+    [(583, 40), (589, 40), (583, 52)], [(589, 63), (593, 66), (597, 75), (591, 75)],
+    [(615, 47), (623, 50), (617, 63), (615, 63)], [(630, 75), (637, 68), (640, 61), (643, 61), (643, 75)],
+    [(532, 82), (550, 82), (550, 104), (546, 98), (542, 91), (539, 90), (537, 99), (533, 91)],
+    [(566, 82), (580, 82), (580, 99), (576, 92), (570, 86)],
+    [(615, 82), (631, 82), (628, 88), (621, 92), (616, 90)], [(631, 82), (643, 82), (643, 89), (639, 97), (635, 96), (633, 88)],
+    [(552, 141), (555, 143), (558, 150), (561, 158), (552, 158)],
+    [(580, 135), (577, 136), (576, 145), (571, 149), (569, 153), (564, 158), (580, 158)],
+    [(521, 176), (528, 183), (532, 185), (533, 193), (538, 193), (540, 191), (544, 184), (548, 178), (550, 178), (550, 197),
+     (521, 197)],
+    [(552, 179), (556, 183), (560, 191), (564, 194), (566, 192), (569, 186), (573, 183), (576, 176), (580, 172), (580, 197),
+     (552, 197)],
+    [(583, 179), (586, 183), (589, 189), (593, 194), (593, 197), (583, 197)],
+    [(594, 197), (599, 193), (604, 187), (606, 183), (612, 181), (612, 197)],
+    [(615, 185), (620, 189), (625, 193), (628, 195), (633, 194), (635, 190), (640, 182), (643, 181), (643, 197), (615, 197)],
+    [(645, 184), (651, 189), (660, 190), (660, 197), (645, 197)],
+]
+LUNA = (481.5, 75.5, 19.6)        # centro e raggio
+RAGNATELA = (270, 184, 17)        # quella davanti alle foglie: solo i suoi fili sono fermi (centro e raggio)
+# dove le piante stanno ferme (il ceppo dei tre alberi): da li' in su si muovono sempre di piu'
+FOGLIE = (1.35, 1.7, 1.45)        # quanto si staccano le foglie dal loro tono medio (luce) e quanto sono verdi
+TONI = (11, 5, 12)                # quanti toni hanno il cielo, la luna e le foglie (in quest'ordine nella tavolozza)
+FOGLIE_DA = TONI[0] + TONI[1]
+SECCA = (572, 306, 592, 320)      # una foglia secca del pavimento: i suoi due toni per quelle in volo
+CEPPI = [(270, 158), (388, 156), (628, 158)]
+
+# ---- i mobili in mezzo alla stanza: il contorno del pezzo (piu' poligoni uniti), la riga del piede e, per la luna
+# (notte.py), la loro pianta per terra e quanto sono alti; 'strisce': il piede cambia lungo x (il tavolo di traverso)
+MOBILI = {
+    'tavolo_rotto': {'scuro': True,
+        'forma': [[(131, 312), (152, 312), (152, 315), (154, 315), (155, 313), (163, 311), (214, 311), (219, 313),
+                   (221, 316), (229, 316), (231, 312), (255, 312), (257, 315), (257, 330), (259, 341), (258, 344), (254, 345),
+                   (131, 345), (130, 343), (126, 342), (127, 333), (129, 322)],
+                  [(131, 344), (138, 344), (138, 349), (190, 349), (190, 344), (197, 344), (197, 349), (248, 349), (248, 344),
+                   (254, 344), (254, 368), (248, 368), (248, 355), (197, 355), (197, 368), (190, 368), (190, 355), (138, 355),
+                   (137, 368), (131, 368)]],
+        'piede': 368, 'pianta': [(126, 340), (259, 340), (259, 369), (126, 369)], 'alto': 28},
+    'tavolo_traverso': {'scuro': True,
+        'forma': [[(255, 371), (274, 361), (298, 350), (307, 346), (321, 340), (321, 333), (332, 332), (336, 331), (340, 329),
+                   (344, 330), (369, 350), (369, 353), (367, 357), (366, 382), (362, 385), (359, 384), (358, 382), (332, 395),
+                   (301, 412), (289, 417), (288, 421), (283, 423), (280, 420), (279, 413), (268, 405), (262, 402), (259, 402),
+                   (258, 376)]],
+        'piede': 421, 'pianta': [(256, 399), (341, 358), (369, 379), (284, 422)], 'alto': 28, 'strisce': 4},
+    'isola': {
+        'forma': [[(611, 307), (620, 307), (620, 302), (623, 298), (629, 297), (635, 297), (639, 300), (641, 307), (652, 307),
+                   (653, 304), (659, 302), (666, 303), (668, 300), (671, 299), (672, 302), (670, 307), (694, 307), (699, 305),
+                   (703, 303), (707, 303), (711, 305), (715, 307), (737, 307), (738, 303), (742, 302), (744, 305), (745, 302),
+                   (751, 302), (752, 307), (762, 307), (762, 362), (611, 362)]],
+        'piede': 362, 'pianta': [(611, 337), (762, 337), (762, 363), (611, 363)], 'alto': 30},
+    'vaso_isola': {
+        'forma': [[(767, 328), (770, 326), (780, 326), (783, 329), (782, 333), (784, 336), (784, 343), (780, 352), (781, 361),
+                   (770, 362), (770, 354), (766, 343), (765, 335), (768, 332)]],
+        'piede': 361, 'pianta': [(768, 352), (783, 352), (783, 362), (768, 362)], 'alto': 30},
+    'pentolone': {'scuro': True,
+        'forma': [[(822, 268), (826, 263), (832, 260), (841, 259), (850, 260), (856, 264), (859, 270), (861, 275), (863, 282),
+                   (862, 290), (860, 297), (860, 302), (861, 308), (859, 310), (856, 310), (854, 303), (851, 303), (852, 310),
+                   (854, 314), (852, 316), (847, 315), (845, 306), (838, 306), (829, 304), (828, 308), (825, 313), (821, 315),
+                   (820, 312), (823, 304), (821, 298), (819, 290), (818, 283), (820, 275)]],
+        'piede': 315, 'pianta': [(820, 298), (862, 298), (862, 316), (820, 316)], 'alto': 40},
+    'lavello': {
+        'forma': [[(868, 269), (878, 269), (877, 262), (879, 256), (881, 253), (888, 253), (890, 256), (892, 265), (892, 269),
+                   (900, 269), (900, 373), (868, 373)]],
+        'piede': 372, 'pianta': [(862, 292), (900, 292), (900, 374), (862, 374)], 'alto': 30},
+    'vaso_lavello': {
+        'forma': [[(877, 370), (878, 367), (884, 365), (889, 367), (890, 373), (892, 376), (894, 381), (892, 389), (888, 396),
+                   (889, 402), (878, 402), (877, 396), (874, 387), (873, 379), (877, 375)]],
+        'piede': 401, 'pianta': [(873, 390), (900, 390), (900, 403), (873, 403)], 'alto': 32},
+    'bancone': {
+        'forma': [[(622, 518), (709, 518), (709, 512), (714, 511), (717, 508), (720, 509), (722, 512), (727, 513), (729, 518),
+                   (734, 518), (734, 577), (623, 577), (622, 546)]],
+        'piede': 577, 'pianta': [(620, 549), (736, 549), (736, 580), (620, 580)], 'alto': 32},
+    'pentola_rovesciata': {'scuro': True,
+        'forma': [[(593, 546), (596, 541), (601, 537), (603, 533), (609, 530), (615, 532), (618, 538), (618, 546), (614, 551),
+                   (608, 556), (602, 558), (597, 554), (594, 550)]],
+        'piede': 557, 'pianta': [(595, 541), (618, 541), (618, 559), (595, 559)], 'alto': 16},
+    'vasetti': {'scuro': True,
+        'forma': [[(771, 561), (774, 553), (778, 549), (786, 548), (790, 553), (795, 560), (797, 565), (794, 572), (789, 575),
+                   (784, 572), (776, 570), (771, 566)]],
+        'piede': 574, 'pianta': [(771, 560), (797, 560), (797, 580), (771, 580)], 'alto': 16},
+    'vaso_rame': {'scuro': True,
+        'forma': [[(800, 541), (803, 535), (811, 533), (818, 534), (821, 539), (821, 544), (824, 549), (825, 555), (822, 560),
+                   (815, 564), (806, 563), (800, 559), (798, 552), (800, 546)]],
+        'piede': 563, 'pianta': [(798, 550), (825, 550), (825, 580), (798, 580)], 'alto': 24},
+    'pentolone_basso': {'scuro': True,
+        'forma': [[(828, 513), (831, 507), (838, 503), (846, 501), (854, 500), (861, 498), (863, 500), (859, 503), (863, 508),
+                   (865, 513), (867, 520), (869, 527), (869, 533), (867, 541), (864, 547), (865, 551), (869, 552), (868, 555),
+                   (862, 556), (860, 550), (856, 550), (856, 558), (852, 561), (849, 558), (849, 551), (843, 551), (836, 549),
+                   (835, 555), (829, 558), (826, 555), (830, 549), (828, 543), (825, 537), (824, 530), (825, 522), (828, 517)]],
+        'piede': 561, 'pianta': [(826, 541), (880, 541), (880, 580), (826, 580)], 'alto': 42},
+    'cassa': {'scuro': True,
+        'forma': [[(46, 515), (50, 516), (71, 526), (73, 530), (73, 559), (53, 573), (49, 574), (26, 561), (25, 531)]],
+        'piede': 573, 'pianta': [(19, 553), (46, 544), (74, 557), (74, 580), (19, 580)], 'alto': 28},
+    'cassetta': {'scuro': True,
+        'forma': [[(74, 554), (89, 541), (93, 541), (110, 546), (112, 550), (112, 569), (101, 580), (91, 580), (75, 573)]],
+        'piede': 580, 'pianta': [(74, 572), (90, 560), (113, 566), (113, 580), (74, 580)], 'alto': 20},
+}
+# ---- dove si cammina: il pavimento davanti ai mobili della parete (i loro piedi), i due lati aperti, il varco in basso
+PAVIMENTO = [
+    [(42, 268), (164, 268), (164, 274), (226, 274), (226, 269), (339, 269), (339, 251), (577, 251), (577, 269), (690, 269),
+     (690, 274), (757, 274), (757, 271), (796, 271), (796, 268), (862, 268), (862, 400), (900, 400), (900, 502), (877, 502),
+     (877, 577), (22, 577), (22, 502), (0, 502), (0, 368), (27, 366), (34, 350), (42, 330)],
+    [(411, 575), (490, 575), (490, 600), (411, 600)]]
+PARTENZA = (450, 540)
+# i varchi per casa_stanze.py: in basso la sala da pranzo, a destra la scala per il piano di sopra (fuori dal disegno);
+# il lato sinistro per ora non porta da nessuna parte
+CHIUSI = [[0, 104, 360, 505]]      # l'apertura a sinistra non porta ancora da nessuna parte: si perde nel buio
+VARCHI = {'sotto': {'rett': [411, 588, 490, 600], 'entrata': [450, 556], 'verso': [0, -1]},
+          'su': {'rett': [886, 408, 900, 498], 'entrata': [866, 453], 'verso': [-1, 0]}}
+
+
+def poligoni(forme):
+    """i pixel col centro dentro i poligoni (i bordi destro e basso esclusi: niente riga in piu' tutt'attorno)"""
+    k = 4
+    m = np.zeros((H * k, W * k), np.uint8)
+    for f in forme:
+        cv2.fillPoly(m, [np.round(np.array(f, float) * k - 0.5).astype(np.int32)], 1)
+    return m.reshape(H, k, W, k).mean((1, 3)) >= 0.5
+
+
+def sagoma(m, mappa):
+    """il ritaglio di un mobile: dentro il suo contorno, senza i pixel chiari del pavimento rimasti sull'orlo"""
+    f = poligoni(m['forma'])
+    if m.get('scuro'):
+        L = mappa.astype(int) @ np.array([3, 6, 1]) / 10
+        for _ in range(2):
+            orlo = f & ~(cv2.erode(f.astype(np.uint8), np.ones((3, 3), np.uint8), borderValue=0) > 0)
+            f = f & ~(orlo & (L > 96))
+    return f
+
+
+def finestra(a):
+    """(fuori, vetri, tende): i pixel di fuori (cielo e piante, senza telaio, tende, schegge, fili), tutto quello che
+    sta dentro i riquadri, tende escluse (passa la luce), e le tende"""
+    a = a.astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    L = (3 * r + 6 * g + b) / 10
+    riq = np.zeros((H, W), bool)
+    for y0, y1 in RIGHE:
+        for x0, x1 in COLONNE:
+            riq[y0:y1, x0:x1] = True
+    # le tende: il rosso e l'oro della frangia, dai due lati
+    tende = ((r - g >= 5) & (r - b >= -2)) | ((r - b >= 30) & (r >= 70))
+    lati = np.zeros((H, W), bool); lati[30:205, 214:300] = True; lati[30:205, 600:690] = True
+    t = cv2.morphologyEx((tende & lati).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(t, connectivity=4)
+    t = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 400])
+    t = cv2.dilate(t.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    vetri = riq & ~t
+    # i fili della ragnatela davanti alle foglie e i bordi chiari dei vetri sfuggiti ai poligoni
+    alto = L - cv2.morphologyEx(L.astype(np.float32), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    cx, cy, rr = RAGNATELA
+    yy, xx = np.mgrid[0:H, 0:W]
+    tela = ((xx - cx) ** 2 + (yy - cy) ** 2 <= rr * rr) & (L > 42)
+    luna = (xx - LUNA[0]) ** 2 + (yy - LUNA[1]) ** 2 <= (LUNA[2] + 2) ** 2
+    fuori = vetri & ~poligoni(SCHEGGE) & ~tela & ~((alto > 34) & (L > 84) & ~luna)
+    return fuori, vetri, t
+
+
+def colori_di_fuori(a, fuori):
+    """il quadro di fuori continuato dietro le cose ferme, a toni piatti: (indici, tavolozza, foglie, chiare)"""
+    x0, y0, x1, y1 = QUADRO
+    pieno = cv2.inpaint(a[:, :, ::-1].copy(), (~fuori).astype(np.uint8), 3, cv2.INPAINT_TELEA)[:, :, ::-1]
+    q = pieno[y0:y1, x0:x1].copy()
+    f = q.astype(int)
+    r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    L = (3 * r + 6 * g + b) / 10
+    luna = np.zeros(L.shape, bool)
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    luna[(xx - LUNA[0]) ** 2 + (yy - LUNA[1]) ** 2 <= LUNA[2] ** 2] = True
+    foglie = ((b - r < 11) & (L < 62) & ~luna) | ((yy >= 160) & (L < 58))
+    foglie = cv2.medianBlur(foglie.astype(np.uint8), 3) > 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats(foglie.astype(np.uint8), connectivity=8)
+    foglie = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 14])
+    n, lab, st, _ = cv2.connectedComponentsWithStats((~foglie).astype(np.uint8), connectivity=4)
+    foglie |= np.isin(lab, [i for i in range(1, n) if st[i, 4] < 5])
+    cielo = ~foglie & ~luna
+    dn = cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(q), None, 3, 5, 5, 15)
+    morb = cv2.ximgproc.dtFilter(dn, dn, 7, 18, mode=cv2.ximgproc.DTF_RF, numIters=3)
+    # le foglie: poco lisciate (le foglioline restano), il verde e lo stacco un poco piu' forti (FOGLIE)
+    fg = bs.lab(cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(q), None, 2, 4, 3, 9))
+    zero = np.array([0, 128, 128], np.float32) * bs.PESO
+    medio = np.array([np.median(fg[foglie][:, 0]), 0, 0], np.float32)
+    fg = (fg - zero - medio) * np.array(FOGLIE, np.float32) + zero + medio
+    idx = np.zeros(L.shape, int); tav = []
+    for m, sorg, k in ((cielo, bs.lab(morb), TONI[0]), (luna, bs.lab(dn), TONI[1]), (foglie, fg, TONI[2])):
+        t = pz.kmeans(sorg[m].astype(np.float32), k)
+        t = t[np.argsort(t[:, 0])]
+        idx[m] = bs.piu_vicino(sorg[m], t) + len(tav)
+        tav += list(t)
+    tav = np.array(tav, np.float32)
+    D = np.sqrt(((tav[:, None] - tav[None]) ** 2).sum(-1))
+    # la scena e' larga H x W per le funzioni della base: qui il quadro, coi suoi H e W
+    bh, bw = bs.H, bs.W
+    bs.H, bs.W = L.shape
+    idx = np.where(cielo, bs.moda_larga(idx, D, 1, 14, 2, cielo), idx)
+    idx = np.where(cielo, bs.moda_vicini(idx, D, 30, 3), idx)
+    j = bs.moda_vicini(idx, D, 30, 1)
+    idx = np.where(foglie & (j >= FOGLIE_DA), j, idx)            # le foglie restano nei loro toni (niente cielo)
+    bs.H, bs.W = bh, bw
+    pal = np.asarray(bs.rgb_di(tav)).reshape(-1, 3)
+    return idx, pal, foglie, luna
+
+
+def telaio(a, mappa, fuori, vetri, tende, pal):
+    """il telaio, le schegge e le ragnatele con la loro tavolozza (dal ricalco dell'interno i grigi venivano bruni)"""
+    z = np.zeros((H, W), bool); z[34:207, 222:682] = True
+    z &= ~fuori & ~tende
+    dn = bs.lab(cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(a), None, 2, 4, 3, 11))
+    t = pz.kmeans(dn[z].astype(np.float32), 18)
+    t = np.concatenate([t, bs.lab(pal.reshape(1, -1, 3).astype(np.uint8))[0]]).astype(np.float32)
+    idx = np.zeros((H, W), int)
+    idx[z] = bs.piu_vicino(dn[z], t[:18])
+    idx[z & vetri] = bs.piu_vicino(dn[z & vetri], t)
+    D = np.sqrt(((t[:, None] - t[None]) ** 2).sum(-1))
+    idx = bs.moda_vicini(idx, D, 10, 2, z & (cv2.erode(z.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0))
+    col = np.asarray(bs.rgb_di(t)).reshape(-1, 3); col[-len(pal):] = pal
+    mappa[z] = col[idx[z]]
+    # l'edera sul davanzale: i suoi verdi
+    q = cv2.GaussianBlur(np.ascontiguousarray(a), (0, 0), 0.6).astype(int)
+    e = np.zeros((H, W), bool); e[190:228, 240:660] = True
+    e &= (q[..., 1] - q[..., 2] >= 14) & (q[..., 1] >= q[..., 0] + 1) & ~fuori & ~tende
+    v = bs.lab(a)
+    t = pz.kmeans(v[e].astype(np.float32), 5)
+    mappa[e] = np.asarray(bs.rgb_di(t)).reshape(-1, 3)[bs.piu_vicino(v[e], t)]
+    return mappa
+
+
+def pesi(foglie):
+    """quanto si muove ogni pixel (0-1): le chiome di piu' lontano dal ceppo, i cespugli di piu' in cima; attorno alle
+    foglie il cielo segue e si ferma in pochi pixel (nessuno strappo)"""
+    x0, y0, x1, y1 = QUADRO
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(float)
+    d = np.min([np.hypot(xx - cx, yy - cy) for cx, cy in CEPPI], 0)
+    w = 0.18 + 0.82 * np.clip((d - 14) / 62.0, 0, 1)
+    basso = 0.40 + 0.60 * np.clip((198 - yy) / 34.0, 0, 1)
+    k = np.clip((yy - 150) / 14.0, 0, 1)
+    w = w * (1 - k) + basso * k
+    fuori = cv2.distanceTransform((~foglie).astype(np.uint8), cv2.DIST_L2, 5)
+    w = w * np.clip(1 - (fuori - 1.5) / 5.0, 0, 1)
+    return cv2.GaussianBlur(w.astype(np.float32), (0, 0), 1.2) * (fuori < 7)
+
+
+def secca(mappa):
+    """i due toni (chiaro, scuro) di una foglia secca del pavimento: quelle in volo fuori sono uguali"""
+    x0, y0, x1, y1 = SECCA
+    p = mappa[y0:y1, x0:x1].reshape(-1, 3).astype(int)
+    p = p[(p[:, 0] - p[:, 2] >= 40)]
+    c, n = np.unique(p, axis=0, return_counts=True)
+    c = c[np.argsort(-n)][:4]
+    c = c[np.argsort(-(c @ np.array([3, 6, 1])))]
+    return [[int(v) for v in c[0]], [int(v) for v in c[-1]]]
+
+
+def scrivi_passi(mappa, prove):
+    """i pezzi, dove si cammina e il json, dalla mappa"""
+    cart = os.path.join(ART, CART)
+    os.makedirs(cart, exist_ok=True)
+    ok = poligoni(PAVIMENTO)
+    for xb, xf, y0, y1 in CHIUSI:
+        ok[y0 - 20:y1 + 20, min(xb, xf):min(xb, xf) + 34] = False
+    pezzi, usati = [], set()
+    for nome, m in MOBILI.items():
+        f = sagoma(m, mappa)
+        ok &= ~poligoni([m['pianta']])
+        ys, xs = np.nonzero(f)
+        X0, X1, Y0, Y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        passo = m.get('strisce') or (X1 - X0)
+        for i, sx in enumerate(range(X0, X1, passo)):
+            ex = min(X1, sx + passo)
+            q = np.zeros((Y1 - Y0, ex - sx, 4), np.uint8)
+            q[..., :3] = mappa[Y0:Y1, sx:ex]; q[..., 3] = f[Y0:Y1, sx:ex] * 255
+            q[q[..., 3] == 0] = 0
+            if not q[..., 3].any():
+                continue
+            piede = m['piede']
+            if m.get('strisce'):                 # il davanti della pianta a questa x
+                col = poligoni([m['pianta']])[:, sx:ex].any(1)
+                piede = int(np.nonzero(col)[0].max()) if col.any() else piede
+            file = CART + nome + ('_%02d' % i if m.get('strisce') else '') + '.png'
+            Image.fromarray(q).save(os.path.join(ART, file)); usati.add(os.path.basename(file))
+            pezzi.append([file, int(sx + (ex - sx) // 2), piede, int((ex - sx) // 2), int(piede - Y0)])
+    for f in os.listdir(cart):                   # i ritagli di prima che non servono piu'
+        if f.endswith('.png') and f not in usati:
+            os.remove(os.path.join(cart, f))
+    n, lab = cv2.connectedComponents(ok.astype(np.uint8), connectivity=4)
+    ok = lab == lab[PARTENZA[1], PARTENZA[0]]
+    im = np.zeros((H, W, 4), np.uint8); im[ok] = 255
+    Image.fromarray(im).save(os.path.join(ART, ZONA + '_passi.png'))
+    Image.fromarray(np.zeros((H, W, 4), np.uint8)).save(os.path.join(ART, ZONA + '_prato.png'))
+    with open(os.path.join(ART, ZONA + '_fiori.json'), 'w') as f:
+        json.dump({'_nota': NOTA, 'fiori': []}, f)
+    with open(os.path.join(ART, ZONA + '_pezzi.json'), 'w') as f:
+        json.dump({'_nota': NOTA, 'pezzi': pezzi}, f)
+    # per notte.py: i vetri, la luna per terra (la finestra proiettata sul pavimento) e i mobili che le fanno ombra
+    xs = [x for c in COLONNE for x in c]; ys = [y for r in RIGHE for y in r]
+    luna = {'lungo': 1.25, 'pende': -0.16, 'cala': 0.4, 'alone': 0.42, 'fronde': [[200, 372], [560, 700]],
+            'forza_fronde': 0.5,
+            'cose': [[m['pianta'], m['alto']] for m in MOBILI.values()]}
+    vento = json.load(open(os.path.join(ART, ZONA + '_vento.json'), encoding='utf-8'))
+    meta = {'_nota': NOTA + ' Dal disegno di Bru a 0,72.', 'nome': 'La cucina', 'mappa': ZONA + '.png', 'scala': 1,
+            'pixel': 1, 'ingrandimento': 2, 'pezzi': ZONA + '_pezzi.json', 'passi': ZONA + '_passi.png',
+            'prato': ZONA + '_prato.png', 'fiori': ZONA + '_fiori.json', 'limiti': [0, 0, W, H],
+            'partenza': list(PARTENZA), 'verso': [0, -1], 'nuvole': False, 'grotta': True,
+            'interno': {'muro': MURO, 'finestre': [['mappa', min(xs), min(ys), max(xs), max(ys)]],
+                        'vetri': ZONA + '_vetri.png', 'chiaro': 1.08, 'forza': 0.88, 'luna': luna, 'chiusi': CHIUSI},
+            'vento': {k: v for k, v in vento.items() if k != '_nota'},
+            'stanze': [{'nome': 'La cucina', 'rett': [0, 0, W, H]}]}
+    with open(os.path.join(ART, ZONA + '.json'), 'w') as f:
+        json.dump(meta, f, indent=1, ensure_ascii=False)
+    print('pezzi', len(pezzi), 'passi', int(ok.sum()))
+    if prove:
+        os.makedirs(prove, exist_ok=True)
+        v = mappa.copy()
+        v[~ok] = (v[~ok] * 0.55 + np.array([200, 0, 0]) * 0.45).astype(np.uint8)
+        for u in VARCHI.values():
+            x0, y0, x1, y1 = u['rett']
+            v[y0:y1, x0:x1] = (v[y0:y1, x0:x1] * 0.4 + np.array([0, 220, 255]) * 0.6).astype(np.uint8)
+        Image.fromarray(v).save(os.path.join(prove, 'passi.png'))
+        v = (mappa * 0.35).astype(np.uint8)
+        for m in MOBILI.values():
+            f = sagoma(m, mappa); v[f] = mappa[f]
+        Image.fromarray(v).save(os.path.join(prove, 'pezzi.png'))
+
+
+def main():
+    if sys.argv[1] == '--passi':
+        mappa = np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB'))
+        return scrivi_passi(mappa, sys.argv[2] if len(sys.argv) > 2 else None)
+    prove = sys.argv[2] if len(sys.argv) > 2 else None
+    D = Image.open(sys.argv[1]).convert('RGB')
+    assert D.size == (1248, 832), D.size
+    a = np.asarray(D.resize((W, H), Image.BOX))
+    fuori, vetri, tende = finestra(a)
+    dentro = a.copy()
+    dentro[fuori] = np.median(a[fuori], 0).astype(np.uint8)          # la notte di fuori: una tinta sola
+    bs.W, bs.H = W, H
+    mappa, n = bs.ricalca(dentro, ZONA)
+    idx, pal, foglie, luna = colori_di_fuori(a, fuori)
+    x0, y0, x1, y1 = QUADRO
+    q = pal[idx]
+    f = fuori[y0:y1, x0:x1]
+    mappa = telaio(a, mappa.copy(), fuori, vetri, tende, pal)
+    mappa[y0:y1, x0:x1][f] = q[f]
+    colori = len(np.unique(mappa.reshape(-1, 3), axis=0))
+    print('colori: interno', n, 'fuori', len(pal), 'in tutto', colori)
+    assert colori <= 254, colori                 # l'editor tiene 254 colori per scena
+    Image.fromarray(mappa).save(os.path.join(ART, ZONA + '.png'))
+    v = np.zeros((H, W, 4), np.uint8); v[vetri] = 255
+    Image.fromarray(v).save(os.path.join(ART, ZONA + '_vetri.png'))
+    w = pesi(foglie)
+    # le foglie piu' chiare: quando passa la raffica prendono la luce (un tono in su)
+    lum = pal @ np.array([0.3, 0.59, 0.11])
+    verdi = np.arange(FOGLIE_DA, len(pal))
+    verdi = verdi[np.argsort(lum[verdi])]
+    su = list(range(len(pal)))
+    for i, j in zip(verdi, verdi[1:]):
+        su[int(i)] = int(j)
+    chiara = foglie & np.isin(idx, verdi[len(verdi) // 2:-1])
+    im = np.zeros(idx.shape + (3,), np.uint8)
+    im[..., 0] = idx; im[..., 1] = np.round(np.clip(w, 0, 1) * 255); im[..., 2] = f * 1 + chiara * 2
+    Image.fromarray(im).save(os.path.join(ART, ZONA + '_vento.png'), optimize=True)
+    with open(os.path.join(ART, ZONA + '_vento.json'), 'w') as g:
+        json.dump({'_nota': NOTA, 'file': ZONA + '_vento.png', 'x': x0, 'y': y0, 'toni': [[int(c) for c in p] for p in pal],
+                   'su': su, 'foglie_da': FOGLIE_DA, 'volo': secca(mappa)}, g)
+    if prove:
+        os.makedirs(prove, exist_ok=True)
+        Image.fromarray(q.astype(np.uint8)).resize((q.shape[1] * 3, q.shape[0] * 3), Image.NEAREST).save(
+            os.path.join(prove, 'fuori.png'))
+        o = mappa[y0:y1, x0:x1].copy(); o[~f] = (o[~f] * 0.4 + np.array([255, 0, 160]) * 0.6).astype(np.uint8)
+        g = np.repeat(np.round(np.clip(w, 0, 1) * 255).astype(np.uint8)[..., None], 3, 2)
+        g[foglie & (g[..., 0] < 20)] = (255, 0, 0)
+        t = np.concatenate([mappa[y0:y1, x0:x1], o, g], 0)
+        Image.fromarray(t).resize((t.shape[1] * 3, t.shape[0] * 3), Image.NEAREST).save(os.path.join(prove, 'finestra.png'))
+        Image.fromarray(mappa).save(os.path.join(prove, 'mappa.png'))
+    scrivi_passi(mappa, prove)
+
+
+if __name__ == '__main__':
+    main()

@@ -444,7 +444,16 @@ def notte_di(nome):
         n = json.load(g)
     n.pop('_nota', None)
     n['img'] = uri_mappa(os.path.join(LIV, n.pop('file')))       # WebP senza perdite: la pagina resta sotto i 16 MiB
+    if n.get('fronde'):                                          # la cucina: le ombre delle chiome nella luna per terra
+        n['fronde'] = {'voci': n['fronde']['voci'], 'img': uri_mappa(os.path.join(LIV, n['fronde']['file']))}
     return n
+
+
+def vento_di(pianta):
+    """le foglie che si muovono fuori dalla finestra (casa_cucina.py)"""
+    v = pianta.get('vento')
+    return dict({k: v[k] for k in ('x', 'y', 'toni', 'su', 'volo')},
+                img=uri_mappa(os.path.join(LIV, v['file']))) if v else None
 
 
 def fondo_di(pianta):
@@ -530,6 +539,7 @@ def zona(nome):
         # la notte (strumenti/livelli/notte.py, la grande casa fuori): la luce della notte e i tremolii dei lumi
         'notte': notte_di(nome),
         'vapore': vapore_di(nome),
+        'vento': vento_di(pianta),
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'lato_sx', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}

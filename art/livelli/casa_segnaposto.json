@@ -50,54 +50,6 @@
    "dove": "in_piedi"
   },
   {
-   "numero": 7,
-   "nome": "cucina a legna di ghisa con la cappa (contro il muro)",
-   "stanza": "cucina",
-   "larghezza": 132,
-   "altezza": 118,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 8,
-   "nome": "dispensa con barattoli, sacchi e bottiglie",
-   "stanza": "cucina",
-   "larghezza": 92,
-   "altezza": 106,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 9,
-   "nome": "lavello di pietra con la pompa a mano",
-   "stanza": "cucina",
-   "larghezza": 82,
-   "altezza": 62,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 10,
-   "nome": "tavolo da lavoro di legno grezzo",
-   "stanza": "cucina",
-   "larghezza": 122,
-   "altezza": 60,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 11,
-   "nome": "botti e casse impilate",
-   "stanza": "cucina",
-   "larghezza": 62,
-   "altezza": 52,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 12,
-   "nome": "pentole e mestoli appesi al muro",
-   "stanza": "cucina",
-   "larghezza": 100,
-   "altezza": 40,
-   "dove": "muro"
-  },
-  {
    "numero": 13,
    "nome": "scrivania con libri, carte e calamaio",
    "stanza": "biblioteca",
