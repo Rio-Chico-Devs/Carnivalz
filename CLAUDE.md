@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v215).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v216).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -89,16 +89,16 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - albero: the big tree, the lake and the cave mouth;
   - caverna: the goblin cave;
   - masso: the meteor crater and potions;
-  - pozze: the swamp entrance ("l'entrata della palude", v214, 672x378 shown at 2x), entered from the top of masso. The path
-    between the two big trees goes to palude_ingresso; the one on the right, behind the willow, to:
+  - pozze: the swamp entrance ("l'entrata della palude": the old one, back since v216), entered from the top of masso. The
+    pool at the back goes up to palude_ingresso; the meadow on the right to:
   - pianura (the swamp continues on its left, terraces on its right), then right again salita (the dirt path up
     the hill; since v117 Bru's redrawn salita: the path climbs with steps to the top edge), then up cima (the
     hilltop, 756x1134: narrower than the view, dark bands at the sides). From the swamp entrance up into the forest:
   - palude_ingresso, palude_rane (deep pools, frogs attack), palude_tartaruga (the cave exit, to be blocked by the
     giant turtle: Bru will send its drawing). Lei wades the shallow water there; deep pools, banks and cliffs block her.
     Wading into the cave hole (`BUCO` in palude.py, open until the turtle comes):
-  - valle: the valley after the hole (v129): the dirt path climbs from the bottom between meadows toward the mountains.
-    Up the path:
+  - valle: the valley after the hole (v129; what Bru calls "la prateria"; no trees since v216): the dirt path climbs from
+    the bottom between meadows toward the mountains. Up the path:
   - arena: the boss arena (v130; the boss drawing will come).
   - The base, "Edge III headquarters" (v137; v139, Bru: "e' un'ambientazione separata dalle pianure di Radenna"):
     a separate setting, reached only by the controls' "Ambientazione" buttons (`VAI` in `modello.html`: Pianure di
@@ -165,6 +165,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `errori []`.
 - `node vuoto.js PAGE` (Il Vuoto Ardente): every exit reachable on foot, the slabs give way and bring Lei back, the
   vents burn, the torches open the gate, the mirrors lead on: expect `chiuse []`, 5 `ok` and `errori []`.
+- `node uscite.js PAGE zone|prefix_ ...` (v216): every exit of those zones is reachable on foot, leads to its zone, and Lei
+  arrives on free floor, outside the exits, from where she can walk back: expect `male []` and `errori []` (`casa_`: 26
+  cases; the plains with palude, valle and arena: 29).
 - The artifact tool counts the distinct embedded images: above about 510 it warns that people outside the
   organization can't open the page (v175 hit it at 513). Since v176 costruisci.py writes each duplicate data URI once
   (the data are a JavaScript object: copies become `U[i]`) and packs every `pezzi/base/`, `pezzi/casa/` and Yhvina
@@ -208,18 +211,25 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Cave: `caverna.py` and `tessere_caverna.py`, built from Bru's tileset 152. Darkness and lights live in
   `strumenti/prova_corsa/modello.html`.
 - Cloud shadows: `luci.py` makes `terreni/nuvole_ombra.png`.
-- Pozze (v214, Bru's drawing of 28 December, not in the repo: "proviamo questa e rifacciamo i pannelli di sotto"):
-  `/usr/bin/python3 -I strumenti/livelli/palude_entrata.py DRAWING [preview_dir]` (30 s; `--mappa` redoes the rest from the
-  written map): pixel_vera's map, walking and wading from polygons on it (`TERRA`, `GUADO`, `OSTACOLI`), willows, ferns, log
-  and reeds as pieces cut from the map on the same spot (`PEZZI`), lilies rocked and water moving (vita_palude.fai with its
-  own masks), 9 live fireflies instead of the drawn ones, its own veil. The controls have a "La palude" button (`VAI.palude`).
+- Pozze (v216, Bru: "ripristina la vecchia entrata alla palude"): the v212 map (commit be9b5bd: the trace of v98-v103, our
+  trees removed, Bru's edits of v151), 1280x640, no veil. `/usr/bin/python3 -I strumenti/livelli/pozze_toppe.py
+  [preview_dir [patch ...] [--scrivi]]` (45 s): starts from that commit and redoes only the patches where the refill under
+  the removed trees had straight cuts, flat blocks or leftover leaves (`TOPPE`: polygons and wanted class), with whole
+  pieces of the real drawing (rattoppo.py), then the wading and grass masks and `vita_palude.fai('pozze')`. The controls
+  have a "La palude" button (`VAI.palude`). Bru rejected the entrance redrawn by code (v213) and the one from their drawing
+  of 28 December (v214, palude_entrata.py, in commit b6453f6).
+- Filling a hole in a traced map (v216): `rattoppo.py` (needs `PyMaxflow`): `candidati` finds shifts that continue the
+  drawing round the hole, `cuci` chooses one per pixel by graph cuts (seams where the pieces have the same colour; `guida` =
+  the wanted class per pixel, grass, wall...; `posati` = forced shifts; `pura` = a class that admits nothing else), `copia`.
+  Every new pixel is copied, nothing is painted. Sources: only real drawing (never old refills), same palette. Holes with
+  crooked borders, larger than the defect: a straight border leaves a straight seam. Much better than the older refills.
 - Veil of the swamp (v213): `/usr/bin/python3 -I strumenti/livelli/velo.py` (5 s, after any change to these maps) writes
   `<zona>_velo.png` (alpha at a quarter, one colour) for the three palude zones (the forest's dark grows inward from
   the canopy, following it, and closes at the map edge; open only where the channel goes on) and pianura (shade on the grass round its swamp), and sets the json's
   `velo`, `fondo` and `nuvole: false` (the flat cloud edges read as a cut band on closed water). The page draws it over
   the canopies and Lei.
 - `pozze.py` is only a library now (palette, refill with rammendo.py, walk-mask helpers) for palude.py, pianura_salita.py and
-  the others: never run it, it writes the old map. The refill needs
+  the others: never run it, it would write a map without Bru's edits. The refill needs
   `/usr/bin/python3 -m pip install --break-system-packages --no-deps opencv-contrib-python-headless`.
 - Palude: `/usr/bin/python3 -I strumenti/livelli/palude.py INGRESSO.jpg RANE.jpg TARTARUGA.jpg [preview_dir]` (2.5 min).
   Each drawing is area-averaged (BOX) to 1280x720 first, then a light unsharp, 1.12 saturation, one 56-colour palette
@@ -236,8 +246,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   v133: the path up to the arena, y 260 -> 100, Bru: "sempre lo stesso effetto di lontananza nella strada verso il
   boss") shrinks Lei linearly from 1 at y0 to s1 at y1, in steps of 1/40, and slows her walk to match (`scalaLei` in `modello.html`).
 - Speed slider in the controls goes up to 480 px/s (default 185).
-- Scene life (pianura and the three palude zones; pozze from palude_entrata.py): `/usr/bin/python3 strumenti/livelli/vita_palude.py [preview_dir]`
-  (30 s, rerun after palude.py or pianura_salita.py). The wavy water is `<zona>_onde.png` when present (palude_ingresso: Bru's
+- Scene life (pozze, pianura and the three palude zones): `/usr/bin/python3 strumenti/livelli/vita_palude.py [preview_dir]`
+  (30 s, rerun after palude.py, pozze_toppe.py or pianura_salita.py). The wavy water is `<zona>_onde.png` when present (palude_ingresso: Bru's
   own outline), else 8 px inside the wading mask minus the stone fords. From the maps it writes `<zona>_fondo.png` (map without the floating
   plants, used as the page map), `_acqua.png`, `_ninfee.png` (plant atlas), `_raggi.png` (light rays, hand-placed
   in `RAGGI`) and `_vita.json`. In `modello.html` (`VITA`): water rows shift by 1 px in slow bands, plants rocked
@@ -282,6 +292,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   the hole refilled by `collina.spostamenti` (OpenCV shift-map from the map around, then lone pixels take the
   commonest colour); excluding near-black sources mixed rock into the grass. The other plants' refill (one PatchMatch
   pass) changes a little with it: tiny walk pockets behind the bushes moved.
+  v216 (Bru: "nella prateria rimuovi gli alberi, devono esserci solo le cime di albero nella parte inferiore, sposta
+  l'arbusto che vedi a destra in modo che non vada in conflitto con il sasso"): `/usr/bin/python3 -I
+  strumenti/livelli/valle_prateria.py [preview_dir [patch ...]]` (40 s, from the valle of commit `BASE`: after valle.py
+  change it and rerun): the five trees gone, wall, mountain and grass behind them continued with pieces of the valle, arena
+  and salita (`PEZZE`, rattoppo.py), the bush on the grey rock and two others touching stones moved (`SPOSTA`), shadows,
+  walking, moving grass.
 - Arena (v130, Bru's drawing 20, not in the repo: "ed ecco l'arena del boss"): `/usr/bin/python3 -I
   strumenti/livelli/arena.py DRAWING [preview_dir]` (10 s), the same trace without pieces (stumps, logs and broken
   trees are the drawing's). Walking: dirt (cracks and claw marks too) and grass; `PARETI` (the stone faces), `LEGNI`
@@ -643,7 +659,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (`RACCORDO` 350 in casa_interni.py: the corridor runner's centre, row 362 at its right edge, through the exit's
   y mapping), where the corridor's runner goes on. v215 (Bru, an arrow to the right: "fai il tappeto che va verso sinistra
   qua"): the same runner to the right edge, turned the other way (the tears at the bottom), and its torn end 150 px into the
-  living room (`coda` in casa_stanze.py). Walking from polygons on the drawing (`SCENE`), furniture against the walls so Lei is
+  living room (`coda` in casa_stanze.py). v216 (Bru: "remove the two armors on the upper right side, every curtain same
+  color, repeat the wall pattern on the other walls"): the two silver armours gone from the hall, every curtain purple
+  (`finestra_viola`, also in the dining room), and `muri_carta` (casa_interni.py, used by casa_stanze.py too): the side and
+  front walls of the hall and the 8 rooms repeat the back wall seen small, as in Bru's rubble corridor (`MURI` 54 px from the
+  floor outward: low panels, moulding, that room's wallpaper, moulding, cornice, 45 degree corners); notte.py lights them
+  enough to read (`interno.varchi` in the json, `ATRIO['muri']`). Walking from polygons on the drawing (`SCENE`), furniture against the walls so Lei is
   always in front (no pieces); the clock and the candle table on the side walls are blocked boxes (`via`). Exits in
   costruisci.py: 16 px wide strips (Lei walks in 9 px steps and stops where the next one is out), the arrival spots
   outside them, the y ranges mapped (the corner's corridor is shallower). The porta's door and the rubble lead
@@ -1107,8 +1128,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   Ardente rebuilt from Bru's 12 sheets and Meridia's park traced from their image 128 (Bru rejected this Vuoto); v213 the Vuoto
   redone as silhouettes in the abyss with challenges, the ground of pozze redrawn, the swamp closed in the forest's dark (Bru: "non ci siamo": they
   wanted to know why the base's images work better); v214 the swamp entrance from Bru's new drawing, one pixel per square,
-  shown at 2x (rejected; it stays in the demo until the swamp is composed from the elements); v215 the view slider and a
-  window as big as the page allows, the hall's runner also to the right. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  shown at 2x (rejected); v215 the view slider and a
+  window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
+  pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

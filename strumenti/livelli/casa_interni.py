@@ -456,17 +456,18 @@ RACCORDO = 350
 # qualcosa?"), allo stesso modo
 DESTRA_APERTA = 540
 # sulla parete (nella mappa): nome, x del centro, y della cima (notte.py ci cerca le finestre); simmetriche sul camino
-SUL_MURO = [('finestra_oro', 108, 44), ('finestra_viola', 334, 44), ('finestra_viola', 690, 44),
-            ('finestra_oro', 916, 44)]
+# (v216, Bru: "every curtain same color": le tende della casa sono tutte viola, come la passatoia)
+SUL_MURO = [('finestra_viola', 108, 44), ('finestra_viola', 334, 44), ('finestra_viola', 690, 44),
+            ('finestra_viola', 916, 44)]
 # in piedi (pezzi): nome, x del piede, y del piede, (largo, fondo) dell'ostacolo ai piedi, specchiato
 IN_PIEDI = [('pendolo', 222, 246, (36, 8), False),
             ('vaso', 418, 292, (28, 10), False), ('vaso_2', 606, 292, (28, 10), False),
-            ('armatura', 803, 304, (44, 14), False), ('armatura_rotta', 960, 318, (40, 14), False),
-            ('baule', 74, 566, (50, 10), False), ('libri', 336, 470, (30, 10), False),
-            ('piedistallo_chiave', 768, 460, (40, 14), False), ('gabbia', 952, 560, (32, 10), False),
+            # (v216, Bru: "remove the two armors on the upper right side")
+            ('baule', 90, 566, (50, 10), False), ('libri', 336, 470, (30, 10), False),
+            ('piedistallo_chiave', 768, 460, (40, 14), False), ('gabbia', 944, 560, (32, 10), False),
             # all'ingresso dal giardino, ai lati della porta in basso, due armature di ferro nero di fronte con lo
             # spadone (Bru, casa_armature.py; "all'entrata due con spade")
-            ('armatura_ferro_spada', 452, 606, (24, 10), False), ('armatura_ferro_spada', 572, 606, (24, 10), False)]
+            ('armatura_ferro_spada', 452, 580, (24, 10), False), ('armatura_ferro_spada', 572, 580, (24, 10), False)]
 
 
 def _carica(el, nome):
@@ -495,6 +496,57 @@ def _tessera(M, t, x0, y0, x1, y1, specchia=True):
             if specchia and j % 2: q = q[::-1]
             q = q[:min(h, y1 - y), :min(w, x1 - x)]
             M[y:y + q.shape[0], x:x + q.shape[1]] = q[..., :3]
+
+
+# I muri ai lati e davanti (v216, Bru: "repeat the wall pattern on the other walls"): il disegno della parete di fondo
+# in piccolo attorno alla stanza, come nel disegno di Bru del corridoio delle macerie (casa_macerie): dal pavimento in
+# fuori la boiserie bassa coi suoi pannellini, il listello, la carta da parati, il listello alto, la cornice; gli angoli
+# a 45 gradi. Lo spessore in pixel:
+MURI = 54
+
+
+def dentro_muri(H, W, varchi):
+    """il pavimento con la parete di fondo: attorno corrono i muri. varchi: 'sinistra', 'destra' (righe aperte, dalla
+    parete di fondo a dove il muro riprende), 'sotto' (colonne aperte nel muro davanti). Lo usa anche notte.py"""
+    m = np.zeros((H, W), bool)
+    m[:H - MURI, MURI:W - MURI] = True
+    if 'sinistra' in varchi:
+        m[:varchi['sinistra'][1], :MURI] = True
+    if 'destra' in varchi:
+        m[:varchi['destra'][1], W - MURI:] = True
+    if 'sotto' in varchi:
+        m[H - MURI:, varchi['sotto'][0]:varchi['sotto'][1]] = True
+    return m
+
+
+def muri_carta(M, varchi, el, carta, toni):
+    """dipinge i muri attorno alla stanza; toni = (scuro, medio, chiaro) del legno"""
+    pavimento = dentro_muri(M.shape[0], M.shape[1], varchi)
+    scuro, medio, chiaro = toni
+    d = cv2.distanceTransform((~pavimento).astype(np.uint8), cv2.DIST_C, 3).astype(int)     # 1 = accanto al pavimento
+    P = np.pad(d, 1, mode='edge')
+    di_lato = np.abs(P[1:-1, 2:] - P[1:-1, :-2]) > np.abs(P[2:, 1:-1] - P[:-2, 1:-1])       # il muro corre in verticale
+    H, W = d.shape
+    Y, X = np.mgrid[:H, :W]
+    lungo = np.where(di_lato, Y, X)
+    bois = _carica(el, 'boiserie')[..., :3]
+    cella = _carica(el, carta)[..., :3]
+    la, lb = _carica(el, 'listello_alto')[..., :3], _carica(el, 'listello')[..., :3]
+    # gli strati, da 1 in fuori: 19 righe della boiserie (dallo zoccolo alla riga chiara sopra i pannellini), 4 del
+    # listello, 18 di carta, 4 del listello alto, 9 di cornice
+    strati = [(bois, 64 - k) for k in range(19)] + [(lb, r) for r in (5, 3, 1, 0)] + [None] * 18 + \
+        [(la, r) for r in (6, 4, 1, 0)] + [scuro, chiaro, chiaro] + [medio] * 4 + [scuro] * 2
+    assert len(strati) == MURI
+    for k, st in enumerate(strati, 1):
+        q = d == k
+        if st is None:
+            M[q] = cella[Y[q] % cella.shape[0], X[q] % cella.shape[1]]
+        elif isinstance(st, tuple):
+            M[q] = st[0][st[1], lungo[q] % st[0].shape[1]]
+        else:
+            M[q] = st
+    M[d > MURI] = scuro
+    M[d == 1] = scuro                                    # il filo scuro dove il muro tocca il pavimento
 
 
 def riduci_colori(M, massimo=250):
@@ -629,17 +681,10 @@ def atrio(el, prove=None):
             y -= hb
     if S_['usa']:
         _metti(M, _carica(el, S_['pezzo']), sx0, sy0)
-    # i muri ai lati e quello davanti, visti dall'alto: il legno scuro col filo chiaro verso la stanza
-    for x0, x1, filo in ((0, lato, lato - 2), (W - lato, W, W - lato)):
-        y0 = SINISTRA_APERTA if x0 == 0 else DESTRA_APERTA
-        M[y0:, x0:x1] = scuro
-        M[y0:, filo:filo + 2] = medio
-    M[SINISTRA_APERTA:SINISTRA_APERTA + 2, :lato] = medio      # il filo dove il muro di sinistra riprende
-    M[DESTRA_APERTA:DESTRA_APERTA + 2, W - lato:] = medio
+    # i muri ai lati (sotto i passaggi) e quello davanti, col disegno della parete di fondo
     p0, p1 = A['porta']
-    M[H - lato:, :p0] = scuro; M[H - lato:, p1:] = scuro
-    M[H - lato:H - lato + 2, :p0] = medio; M[H - lato:H - lato + 2, p1:] = medio
-    M[H - lato:, lato - 2:lato] = medio; M[H - lato:, W - lato:W - lato + 2] = medio
+    varchi = {'sinistra': (muro, SINISTRA_APERTA), 'destra': (muro, DESTRA_APERTA), 'sotto': (p0, p1)}
+    muri_carta(M, varchi, el, 'carta_cella', (scuro, medio, chiaro))
     # i pezzi in piedi: il camino, i pilastrini dello scalone, poi gli altri
     pezzi, ostacoli = [[cam['file'], CAMINO[1], cam_y, cam['w'] // 2, cam['h'] - 1]], []
     ostacoli.append((CAMINO[1] - 70, cam_y - 10, CAMINO[1] + 70, cam_y + 3))
@@ -664,10 +709,10 @@ def atrio(el, prove=None):
     # dove si cammina: il pavimento dentro i muri, fuori dalla porta in basso; non la scala (chiusa, per ora) ne' i
     # piedi delle cose
     ok = np.zeros((H, W), bool)
-    ok[muro + 8:H - lato - 2, lato + 4:W - lato - 4] = True
-    ok[muro + 8:SINISTRA_APERTA - 4, :lato + 4] = True        # verso il corridoio
-    ok[muro + 8:DESTRA_APERTA - 4, W - lato - 4:] = True      # verso il salotto
-    ok[H - lato - 4:, p0 + 6:p1 - 6] = True
+    ok[muro + 8:H - MURI - 2, MURI + 4:W - MURI - 4] = True
+    ok[muro + 8:SINISTRA_APERTA - 4, :MURI + 4] = True        # verso il corridoio
+    ok[muro + 8:DESTRA_APERTA - 4, W - MURI - 4:] = True      # verso il salotto
+    ok[H - MURI - 4:, p0 + 6:p1 - 6] = True
     # lo scalone: niente pavimento sotto il pianerottolo ne' accanto alla rampa (Lei non ci sta dietro), poi il
     # pianerottolo e la rampa
     if S_['usa']:
@@ -702,7 +747,7 @@ def atrio(el, prove=None):
             'prato': A['nome'] + '_prato.png', 'fiori': A['nome'] + '_fiori.json', 'limiti': [0, 0, W, H],
             'partenza': [512, 590], 'verso': [0, -1], 'nuvole': False, 'grotta': True,
             'interno': {'muro': muro, 'finestre': [[el[n]['file'], x - el[n]['w'] // 2, y] for n, x, y in SUL_MURO
-                                                   if n.startswith('finestra')]},
+                                                   if n.startswith('finestra')], 'varchi': varchi},
             'stanze': ([{'nome': 'Lo scalone', 'rett': [sx0, sy0, sx0 + sc['w'], sy0 + sc['h'] + 8]}] if S_['usa'] else []) +
                       [{'nome': 'Il camino', 'rett': [CAMINO[1] - 90, muro, CAMINO[1] + 90, muro + 70]},
                        {'nome': "L'atrio della grande casa", 'rett': [0, 0, W, H]}]}

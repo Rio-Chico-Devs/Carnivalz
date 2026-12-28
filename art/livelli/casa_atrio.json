@@ -29,8 +29,8 @@
   "muro": 240,
   "finestre": [
    [
-    "pezzi/casa/interni/finestra_oro.png",
-    69,
+    "pezzi/casa/interni/finestra_viola.png",
+    73,
     44
    ],
    [
@@ -44,11 +44,25 @@
     44
    ],
    [
-    "pezzi/casa/interni/finestra_oro.png",
-    877,
+    "pezzi/casa/interni/finestra_viola.png",
+    881,
     44
    ]
-  ]
+  ],
+  "varchi": {
+   "sinistra": [
+    240,
+    540
+   ],
+   "destra": [
+    240,
+    540
+   ],
+   "sotto": [
+    476,
+    548
+   ]
+  }
  },
  "stanze": [
   {

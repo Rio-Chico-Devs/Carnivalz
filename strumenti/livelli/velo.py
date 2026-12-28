@@ -49,7 +49,7 @@ for z in ZONE:
         json.dump(m, g, indent=1, ensure_ascii=False); g.write('\n')
     print(z, 'vivo', round(vivo.mean(), 2))
 
-# (l'entrata, 'pozze', il suo velo se lo fa palude_entrata.py)
+# (l'entrata, 'pozze', senza velo: Bru, "ripristina la vecchia entrata alla palude", v216)
 W, H = Image.open(os.path.join(ART, 'pianura.png')).size
 yy, xx = np.mgrid[0:H, 0:W].astype(float)
 r = np.random.default_rng(8)

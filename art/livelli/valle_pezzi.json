@@ -1,13 +1,6 @@
 {
- "_nota": "Scritto da strumenti/livelli/valle.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. Le nostre piante (piante138) dove il disegno le ha.",
+ "_nota": "Scritto da strumenti/livelli/valle_prateria.py: non toccare a mano. Ogni pezzo e' [file (da art/livelli/), x, y del piede nel mondo, x, y del piede nel disegno]. Gli arbusti (piante138); gli alberi non ci sono piu'.",
  "pezzi": [
-  [
-   "pezzi/piante138/albero_alto_138_specchio.png",
-   322,
-   129,
-   92,
-   225
-  ],
   [
    "pezzi/piante138/cespuglio_138_8.png",
    816,
@@ -23,37 +16,9 @@
    37
   ],
   [
-   "pezzi/piante138/albero_alto_138.png",
-   104,
-   161,
-   104,
-   225
-  ],
-  [
-   "pezzi/piante138/albero_alto_138.png",
-   954,
-   168,
-   104,
-   225
-  ],
-  [
-   "pezzi/piante138/albero_alto_138.png",
-   1182,
-   184,
-   104,
-   225
-  ],
-  [
    "pezzi/piante138/cespuglio_138_8.png",
-   400,
-   233,
-   26,
-   37
-  ],
-  [
-   "pezzi/piante138/cespuglio_138_8.png",
-   940,
-   295,
+   386,
+   241,
    26,
    37
   ],
@@ -65,6 +30,13 @@
    44
   ],
   [
+   "pezzi/piante138/cespuglio_138_8.png",
+   916,
+   299,
+   26,
+   37
+  ],
+  [
    "pezzi/piante138/cespuglio_138_6.png",
    1090,
    325,
@@ -72,16 +44,9 @@
    55
   ],
   [
-   "pezzi/piante138/albero_alto_138.png",
-   62,
-   374,
-   104,
-   225
-  ],
-  [
    "pezzi/piante138/cespuglio_138_3.png",
-   1060,
-   490,
+   968,
+   486,
    34,
    50
   ]

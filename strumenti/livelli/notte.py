@@ -70,7 +70,7 @@ def aperto(passi, sigma):
 # di fondo: i vetri restano chiari e per terra davanti a ognuna cade una macchia di luce fredda, inclinata (la luna e'
 # a sinistra), che sfuma senza bordi (sfocata, presa dalla forma della finestra, non un'ellisse); niente lumi, niente
 # nebbia
-ATRIO = {'luce': {'sigma': 70, 'f0': 0.12, 'f1': 0.85, 'lo': 0.26, 'hi': 0.56}, 'parete': 0.40,
+ATRIO = {'luce': {'sigma': 70, 'f0': 0.12, 'f1': 0.85, 'lo': 0.26, 'hi': 0.56}, 'parete': 0.40, 'muri': 0.52,
          'finestre': ['pezzi/casa/interni/finestra_viola.png', 'pezzi/casa/interni/finestra_oro.png',
                       'pezzi/casa/interni/finestra_arco.png'],
          'luna': [0.80, 0.88, 1.0], 'lungo': 300, 'pende': 0.36, 'forza': 0.9, 'sfuma': 12}
@@ -108,6 +108,12 @@ def notte_atrio(zona, prove):
     su = np.clip((muro + 40 - np.arange(H)) / 80.0, 0, 1)[:, None]
     su = su * su * (3 - 2 * su)
     livello = np.maximum(livello, C['parete'] * chiaro * su)
+    # i muri ai lati e davanti (v216, casa_interni.muri_carta): anche il loro disegno si legge; la luce cresce entrando
+    # nel muro, il pavimento resta com'era
+    if interno and 'varchi' in interno:
+        from scipy.ndimage import distance_transform_edt
+        m = np.clip(distance_transform_edt(~ci.dentro_muri(H, W, interno['varchi'])) / 18.0, 0, 1)
+        livello += (np.maximum(livello, C['muri']) - livello) * m * m * (3 - 2 * m)
     base = NOTTE[None, None, :] * livello[..., None]
     luna = np.zeros((H, W))
     vetri = np.zeros((H, W), bool)

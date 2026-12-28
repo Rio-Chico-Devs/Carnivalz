@@ -35,10 +35,16 @@
    ],
    [
     "pezzi/casa/interni/finestra_viola.png",
-    1165,
+    1151,
     40
    ]
-  ]
+  ],
+  "varchi": {
+   "sinistra": [
+    220,
+    396
+   ]
+  }
  },
  "stanze": [
   {

@@ -1,30 +1,29 @@
 {
- "_nota": "L'entrata della palude, dal disegno di Bru (strumenti/livelli/palude_entrata.py): pixel art coi pixel di Lei, meta' delle altre mappe: la pagina la mostra a 2x ('vista').",
- "nome": "L'entrata della palude",
+ "_nota": "Le pozze, ricalcate dal disegno di Bru da strumenti/livelli/pozze.py: dopo il masso; in fondo il bosco scuro e la pozza con le ninfee, a sinistra l'acqua fra la terra bagnata, a destra il prato (di la' la pianura vuota, poi la salita alla collina).",
+ "nome": "Le pozze",
  "mappa": "pozze.png",
  "scala": 1,
  "pixel": 1,
  "ingrandimento": 2,
- "vista": 2,
  "pezzi": "pozze_pezzi.json",
  "passi": "pozze_passi.png",
  "prato": "pozze_prato.png",
  "fiori": "pozze_fiori.json",
  "guado": "pozze_guado.png",
  "prospettiva": {
-  "y0": 150,
-  "y1": 96,
+  "y0": 215,
+  "y1": 100,
   "s1": 0.5
  },
  "limiti": [
   0,
   0,
-  672,
-  378
+  1280,
+  640
  ],
  "partenza": [
-  340,
-  364
+  503,
+  630
  ],
  "verso": [
   0,
@@ -32,21 +31,50 @@
  ],
  "stanze": [
   {
-   "nome": "L'entrata della palude",
+   "nome": "Dal masso",
+   "rett": [
+    400,
+    520,
+    640,
+    640
+   ]
+  },
+  {
+   "nome": "Verso la palude",
+   "rett": [
+    530,
+    60,
+    770,
+    272
+   ]
+  },
+  {
+   "nome": "L'acqua fra la terra",
+   "rett": [
+    0,
+    230,
+    560,
+    640
+   ]
+  },
+  {
+   "nome": "Verso la pianura",
+   "rett": [
+    1100,
+    360,
+    1280,
+    640
+   ]
+  },
+  {
+   "nome": "Le pozze",
    "rett": [
     0,
     0,
-    672,
-    378
+    1280,
+    640
    ]
   }
  ],
- "velo": "pozze_velo.png",
- "fondo": [
-  6,
-  17,
-  15
- ],
- "nuvole": false,
  "vita": "pozze_vita.json"
 }

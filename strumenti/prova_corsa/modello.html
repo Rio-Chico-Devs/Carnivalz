@@ -3117,7 +3117,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   // ---------------------------------------------------------------- disegno
   // La finestra prende il posto che c'e' nella pagina, ma non e' mai piu' grande della scena: il taglio della mappa non si
   // vede a nessuna vista. Vista 1 = un pixel del gioco e' un pixel dello schermo (due o piu' sugli schermi fitti). Le
-  // scene ridisegnate coi pixel di Lei sono meta' delle altre (palude_entrata.py): a 1 la pagina le mostra gia' a 2x.
+  // scene coi pixel di Lei a meta' misura (json 'vista': 2): a 1 la pagina le mostra gia' a 2x.
   function misura() {
     const dpr = window.devicePixelRatio || 1;
     sc = zoom * Math.max(1, Math.round(((Z && Z.vista) || 1) * dpr));

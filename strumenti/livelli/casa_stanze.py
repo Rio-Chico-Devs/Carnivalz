@@ -79,8 +79,8 @@ STANZE_SP = {1: 'salotto', 2: 'salotto', 3: 'salotto', 4: 'salotto', 5: 'sala da
 SP_DAVANTI, SP_SOPRA, SP_ORLO, SP_SCRITTA = (104, 96, 126), (134, 126, 156), (218, 212, 232), (255, 255, 255)
 SP_TERRA = (88, 82, 108)
 
-# Le stanze. Misure in px della mappa; 'muro' la riga dove la parete di fondo tocca il pavimento; 'lato' lo spessore
-# dei muri visti dall'alto. 'varchi': dove si passa ('sinistra'/'destra': righe aperte nel muro; 'sotto': colonne
+# Le stanze. Misure in px della mappa; 'muro' la riga dove la parete di fondo tocca il pavimento; 'lato' da
+# dove possono stare gli strappi della carta (i muri attorno: casa_interni.MURI, 54). 'varchi': dove si passa ('sinistra'/'destra': righe aperte nel muro; 'sotto': colonne
 # aperte nel muro davanti). 'porte': sulla parete di fondo (nome, centro, chiave per le uscite). 'sul_muro': nome,
 # centro, cima. 'in_piedi': nome, piede x, piede y, (largo, fondo) dell'ostacolo. 'appesi': lampadari: nome, x, y del
 # fondo sullo schermo, y del piede (per l'ordine). 'segnaposto': numero, piede x, piede y (in piedi), o il riquadro
@@ -102,14 +102,14 @@ STANZE = {
         'titolo': 'La sala da pranzo', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 41,
         'pavimento': 'lastre', 'carta': 'carta_cella', 'strappi': 8,
         'varchi': {'sinistra': (240, 540)},
-        'porte': [('porta_arco', 904, 'cucina')],
-        'sul_muro': [('finestra_oro', 150, 44), ('quadro_uomo', 300, 82), ('quadro_vecchia', 360, 82),
-                     ('quadro_ragazza', 420, 82), ('finestra_oro', 560, 44)],
+        'porte': [('porta_arco', 890, 'cucina')],
+        'sul_muro': [('finestra_viola', 150, 44), ('quadro_uomo', 300, 82), ('quadro_vecchia', 360, 82),
+                     ('quadro_ragazza', 420, 82), ('finestra_viola', 560, 44)],
         'in_piedi': [('tavola', 448, 474, (108, 40)), ('tavola', 566, 474, (108, 40)),
-                     ('vaso', 980, 330, (30, 10)),
+                     ('vaso', 950, 330, (30, 10)),
                      # l'armatura di ferro nero con lo spadone (casa_armature.py) ai lati della porta della cucina,
                      # girate verso la porta
-                     ('armatura_ferro_spada_dx', 848, 262, (26, 10)), ('armatura_ferro_spada_sx', 960, 262, (26, 10))],
+                     ('armatura_ferro_spada_dx', 834, 262, (26, 10)), ('armatura_ferro_spada_sx', 946, 262, (26, 10))],
         'appesi': [('lampadario', 448, 360, 475), ('lampadario', 566, 360, 475)],
         'segnaposto': [(5, 732, 270), (6, 70, 268)],
         'partenza': (100, 400), 'verso': (1, 0),
@@ -121,7 +121,7 @@ STANZE = {
         'sul_muro': [('finestra_viola', 300, 44)],
         'scala': {'pezzo': 'scala_pietra', 'x': 880, 'sotto': 12,
                   'gradini': [(14, 140), (66, 140), (58, 42), (22, 42)], 'uscita': (24, 40, 56, 58), 'chiave': 'su'},
-        'in_piedi': [('baule', 72, 590, (46, 10)), ('vaso', 980, 330, (30, 10))],
+        'in_piedi': [('baule', 82, 576, (46, 10)), ('vaso', 950, 330, (30, 10))],
         'segnaposto': [(7, 520, 268), (8, 120, 266), (9, 704, 266), (10, 470, 440), (11, 900, 560), (12, 470, 92)],
         'partenza': (512, 590), 'verso': (0, -1),
     },
@@ -131,17 +131,17 @@ STANZE = {
         'varchi': {'sotto': (480, 544)},
         'sul_muro': [('finestra_viola', 512, 44)],
         'passatoia': 'passatoia_2',
-        'in_piedi': [('libreria', 56, 250, (54, 12)), ('libreria_2', 114, 250, (54, 12)),
-                     ('libreria_vecchia', 176, 252, (60, 12)), ('libreria', 238, 250, (54, 12)),
-                     ('libreria_2', 296, 250, (54, 12)), ('libreria_2', 728, 250, (54, 12)),
-                     ('libreria', 786, 250, (54, 12)), ('libreria_vecchia', 848, 252, (60, 12)),
-                     ('libreria_2', 910, 250, (54, 12)), ('libreria', 968, 250, (54, 12)),
+        'in_piedi': [('libreria', 84, 250, (54, 12)), ('libreria_2', 142, 250, (54, 12)),
+                     ('libreria_vecchia', 204, 252, (60, 12)), ('libreria', 266, 250, (54, 12)),
+                     ('libreria_2', 324, 250, (54, 12)), ('libreria_2', 700, 250, (54, 12)),
+                     ('libreria', 758, 250, (54, 12)), ('libreria_vecchia', 820, 252, (60, 12)),
+                     ('libreria_2', 882, 250, (54, 12)), ('libreria', 940, 250, (54, 12)),
                      ('libri', 300, 540, (26, 8)), ('libri', 760, 520, (26, 8)), ('libri', 680, 300, (26, 8)),
                      ('dormeuse', 392, 440, (74, 14)), ('mappamondo', 640, 436, (34, 12)),
                      # le due statue di Bru (casa_armature.py) ai lati della finestra
-                     ('statua_stella', 410, 262, (40, 12)), ('statua_anelli', 614, 262, (38, 12))],
+                     ('statua_stella', 424, 262, (40, 12)), ('statua_anelli', 600, 262, (38, 12))],
         'appesi': [('lampadario_2', 512, 330, 421)],
-        'segnaposto': [(13, 512, 420), (16, 352, 262)],
+        'segnaposto': [(13, 512, 420), (16, 374, 262)],
         'partenza': (512, 590), 'verso': (0, -1),
     },
     'casa_piano_sopra': {
@@ -151,9 +151,9 @@ STANZE = {
         'porte': [('porta_doppia', 400, 'camera'), ('porta_arco', 720, 'cameretta'),
                   ('porta_ragnatele', 1040, 'bagno')],
         'sul_muro': [('finestra_viola', 220, 40), ('ritratto_vecchia', 560, 36), ('specchio', 880, 70),
-                     ('finestra_viola', 1200, 40)],
+                     ('finestra_viola', 1186, 40)],
         'buchi': [('buco_legno', 620, 400), ('buco_legno', 980, 452), ('buco_pietra', 280, 470)],
-        'in_piedi': [('vaso', 1236, 300, (30, 10)), ('armatura_rotta', 160, 470, (40, 14)),
+        'in_piedi': [('vaso', 1204, 300, (30, 10)), ('armatura_rotta', 160, 470, (40, 14)),
                      ('pianta_secca', 1140, 296, (26, 10)),
                      # l'armatura di ferro nero con l'ascia e lo scudo ai lati della porta della camera
                      ('armatura_ferro_ascia_dx', 330, 244, (28, 10)), ('armatura_ferro_ascia_sx', 468, 244, (28, 10))],
@@ -168,7 +168,7 @@ STANZE = {
                      ('finestra_viola', 756, 40)],
         'in_piedi': [('letto', 448, 300, (74, 82)), ('armadio', 96, 262, (64, 20)), ('baule', 448, 344, (46, 10)),
                      ('tavolino_lume', 390, 250, (22, 8)), ('tavolino_lume', 506, 250, (22, 8)),
-                     ('pianta_secca', 836, 292, (26, 10))],
+                     ('pianta_secca', 820, 292, (26, 10))],
         'segnaposto': [(20, 652, 266), (21, 780, 430)],
         'partenza': (448, 520), 'verso': (0, -1),
     },
@@ -186,7 +186,7 @@ STANZE = {
         'pavimento': 'caselle', 'carta': 'carta_cella_verde', 'strappi': 9,
         'varchi': {'sotto': (352, 416)},
         'sul_muro': [('finestra_arco', 130, 50), ('specchio', 520, 76)],
-        'in_piedi': [('vaso_2', 700, 470, (24, 10))],
+        'in_piedi': [('vaso_2', 698, 470, (24, 10))],
         'segnaposto': [(26, 300, 300), (27, 520, 262), (28, 640, 262), (29, 86, 262)],
         'partenza': (384, 480), 'verso': (0, -1),
     },
@@ -318,27 +318,8 @@ def parete(M, S, el, rng):
     return toni
 
 
-def muri(M, S, toni):
-    """i muri ai lati e quello davanti visti dall'alto (legno scuro, il filo chiaro verso la stanza), coi varchi"""
-    H, W, lato = M.shape[0], M.shape[1], S['lato']
-    scuro, medio = toni[0], toni[1]
-    v = S.get('varchi', {})
-    for chiave, x0, x1, filo in (('sinistra', 0, lato, lato - 2), ('destra', W - lato, W, W - lato)):
-        y0 = v[chiave][1] if chiave in v else 0
-        M[y0:, x0:x1] = scuro
-        M[y0:, filo:filo + 2] = medio
-        if chiave in v:
-            M[y0:y0 + 2, x0:x1] = medio
-    p0, p1 = v.get('sotto', (W, W))
-    M[H - lato:, :p0] = scuro; M[H - lato:, p1:] = scuro
-    M[H - lato:H - lato + 2, :p0] = medio; M[H - lato:H - lato + 2, p1:] = medio
-    M[H - lato:, lato - 2:lato] = medio; M[H - lato:, W - lato:W - lato + 2] = medio
-    if 'sotto' in v:
-        M[H - lato:, p0:p0 + 2] = medio; M[H - lato:, p1 - 2:p1] = medio
-
-
 def stanza(nome, S, el, prove=None):
-    W, H, muro, lato = S['W'], S['H'], S['muro'], S['lato']
+    W, H, muro, lato = S['W'], S['H'], S['muro'], ci.MURI
     rng = np.random.default_rng(S['seme'])
     M = np.zeros((H, W, 3), np.uint8)
     pavimento(M, S['pavimento'], el, rng, muro, S.get('rotte', 0.08))
@@ -442,7 +423,7 @@ def stanza(nome, S, el, prove=None):
     for nome_p, x, yb, ypiede in S.get('appesi', []):   # i lampadari: appesi, l'ordine dal punto per terra
         e = el[nome_p]
         pezzi.append([e['file'], x, ypiede, e['w'] // 2, ypiede - (yb - e['h'] + 1)])
-    muri(M, S, toni)
+    ci.muri_carta(M, S.get('varchi', {}), el, S['carta'], toni)
     for x0, y0, x1, y1 in ostacoli:
         ok[max(0, y0):y1, max(0, x0):x1] = False
     # solo il pavimento raggiungibile dal punto di partenza (niente tasche chiuse fra i mobili)
@@ -465,7 +446,7 @@ def stanza(nome, S, el, prove=None):
             'pezzi': nome + '_pezzi.json', 'passi': nome + '_passi.png', 'prato': nome + '_prato.png',
             'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'partenza': list(S['partenza']),
             'verso': list(S['verso']), 'nuvole': False, 'grotta': True,
-            'interno': {'muro': muro, 'finestre': finestre},
+            'interno': {'muro': muro, 'finestre': finestre, 'varchi': S.get('varchi', {})},
             'stanze': [{'nome': S['titolo'], 'rett': [0, 0, W, H]}]}
     with open(os.path.join(ART, nome + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
