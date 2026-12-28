@@ -124,22 +124,23 @@ COLLEGAMENTI = {
                {'rett': [470, 0, 540, 92], 'zona': 'masso', 'entrata': [None, 690], 'verso': [0, -1]}],
     'masso': [{'rett': [450, 710, 560, 720], 'zona': 'albero', 'entrata': [None, 100], 'verso': [0, 1]},
               # in cima la strada esce verso le pozze (strumenti/livelli/pozze.py)
-              {'rett': [470, 0, 560, 92], 'zona': 'pozze', 'entrata': [None, 628], 'verso': [0, -1]}],
-    # le pozze, ricalcate dal disegno di Bru: in fondo si torna in cima al masso; guadando la pozza in fondo si va
-    # nella palude (strumenti/livelli/palude.py): l'ingresso, le pozze delle rane, la pozza della tartaruga
-    'pozze': [{'rett': [470, 632, 560, 640], 'zona': 'masso', 'entrata': [None, 100], 'verso': [0, 1]},
-              {'rett': [590, 98, 700, 110], 'zona': 'palude_ingresso', 'entrata': [[540, 745], 690], 'verso': [0, -1]},
-              # a destra la pianura (strumenti/livelli/pianura_salita.py): Lei tiene la sua y
-              {'rett': [1266, 250, 1280, 640], 'zona': 'pianura', 'entrata': [34, [256, 628]], 'verso': [1, 0]}],
+              {'rett': [470, 0, 560, 92], 'zona': 'pozze', 'entrata': [[470, 560, 312, 370], 362], 'verso': [0, -1]}],
+    # l'entrata della palude (strumenti/livelli/palude_entrata.py, una mappa meta' delle altre: 672x378): in basso si
+    # torna in cima al masso; il sentiero fra i due grandi alberi entra nella palude (palude.py: l'ingresso, le pozze
+    # delle rane, la pozza della tartaruga); a destra, dietro il salice, la pianura (pianura_salita.py)
+    'pozze': [{'rett': [290, 371, 436, 378], 'zona': 'masso', 'entrata': [[300, 380, 476, 552], 100], 'verso': [0, 1]},
+              {'rett': [318, 90, 354, 106], 'zona': 'palude_ingresso', 'entrata': [[326, 346, 560, 730], 690],
+               'verso': [0, -1]},
+              {'rett': [661, 216, 672, 264], 'zona': 'pianura', 'entrata': [34, [236, 262, 480, 580]], 'verso': [1, 0]}],
     # la pianura: a sinistra si torna nelle pozze, a destra (sotto il terrazzo piu' basso) la salita
-    'pianura': [{'rett': [0, 240, 14, 640], 'zona': 'pozze', 'entrata': [1246, [262, 628]], 'verso': [-1, 0]},
+    'pianura': [{'rett': [0, 240, 14, 640], 'zona': 'pozze', 'entrata': [646, [240, 640, 238, 260]], 'verso': [-1, 0]},
                 {'rett': [1266, 455, 1280, 640], 'zona': 'salita', 'entrata': [34, [520, 628]], 'verso': [1, 0]}],
     # la salita (strumenti/livelli/collina.py): a sinistra in basso si torna nella pianura; il sentiero sale coi
     # gradini fino al bordo in alto: di la' la cima della collina (larga 756, il suo sentiero entra dal fondo)
     'salita': [{'rett': [0, 500, 14, 640], 'zona': 'pianura', 'entrata': [1246, [470, 628]], 'verso': [-1, 0]},
                {'rett': [735, 0, 885, 92], 'zona': 'cima', 'entrata': [[300, 470], 1100], 'verso': [0, -1]}],
     'cima': [{'rett': [288, 1108, 484, 1134], 'zona': 'salita', 'entrata': [[765, 860], 100], 'verso': [0, 1]}],
-    'palude_ingresso': [{'rett': [500, 700, 780, 720], 'zona': 'pozze', 'entrata': [[615, 665], 118], 'verso': [0, 1]},
+    'palude_ingresso': [{'rett': [500, 700, 780, 720], 'zona': 'pozze', 'entrata': [[500, 780, 328, 344], 114], 'verso': [0, 1]},
                         {'rett': [500, 0, 840, 30], 'zona': 'palude_rane', 'entrata': [[535, 745], 690],
                          'verso': [0, -1]}],
     'palude_rane': [{'rett': [500, 700, 780, 720], 'zona': 'palude_ingresso', 'entrata': [[592, 800], 84],
@@ -461,6 +462,7 @@ def zona(nome):
                 'piante': v['piante'], 'raggi': uri(os.path.join(LIV, v['raggi'])), 'lampi': v['lampi']}
         if v.get('nebbia'):                         # la nebbiolina sull'acqua
             vita['nebbia'] = uri(os.path.join(LIV, v['nebbia'])); vita['foschia'] = v['foschia']
+        vita['lucciole'] = v.get('lucciole')        # quante lucciole (se no, dalla misura della scena)
     z = {
         'nome': pianta['nome'],
         'mappa': uri_mappa(os.path.join(LIV, vita and v['fondo'] or pianta['mappa'])),
@@ -469,6 +471,7 @@ def zona(nome):
         'prato': prato_di(os.path.join(LIV, pianta['prato'])),
         'pezzi': [[p[0], int(p[1]), int(p[2]), int(p[3]), int(p[4])] for p in pezzi],
         'limiti': pianta['limiti'],
+        'vista': pianta.get('vista', 1),                 # le scene coi pixel di Lei, meta' delle altre: mostrate a 2x
         'partenza': pianta['partenza'],
         'verso': pianta['verso'],
         'stanze': [{'nome': s['nome'], 'rett': s['rett']} for s in pianta['stanze']],

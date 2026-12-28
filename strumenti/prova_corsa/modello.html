@@ -281,6 +281,7 @@ kbd {
       <div class="fila" role="group" aria-label="Ambientazione">
         <span class="nome">Ambientazione</span>
         <button type="button" data-vai="radenna" aria-pressed="true">Pianure di Radenna</button>
+        <button type="button" data-vai="palude" aria-pressed="false">La palude</button>
         <button type="button" data-vai="base" aria-pressed="false">Edge III headquarters</button>
         <button type="button" data-vai="casa" aria-pressed="false">La grande casa</button>
         <button type="button" data-vai="cunicoli" aria-pressed="false">Cunicoli di Jondoh</button>
@@ -572,6 +573,7 @@ kbd {
     if (TUBO.fase !== "buio") TUBO.fase = null;     // (la corsa nel tubo cambia zona solo al buio)
     ATTENDI.clear();
     usaZona(n);
+    if (((Z && Z.vista) || 1) !== vistaOra) misura();
     [lei.x, lei.y] = liberoVicino(x, y);
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
     lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1; ANIMA.a = null;
@@ -1315,8 +1317,9 @@ kbd {
   // ovviamente poi si deforma come per le pianure"): si arriva nel giardino e Lei appare come nelle pianure
   // i Cunicoli di Jondoh e Meridia (Bru: "Programmiamo gia anche i cunicoli di jondo e la grande citta"): si arriva al
   // varco di ciascuna (cunicoli.py, meridia.py)
-  const AMBIENTE = (n) => { n = n || ""; for (const p of ["base", "casa", "cunicoli", "meridia", "squarcio", "vuoto"]) if (n.startsWith(p + "_")) return p; return "radenna"; };
+  const AMBIENTE = (n) => { n = n || ""; if (n === "pozze") return "palude"; for (const p of ["palude", "base", "casa", "cunicoli", "meridia", "squarcio", "vuoto"]) if (n.startsWith(p + "_")) return p; return "radenna"; };
   const VAI = { base: { zona: "base_corridoi", entrata: [672, 224], verso: [0, -1] }, radenna: null,
+    palude: { zona: "pozze", entrata: null, verso: [0, -1] },
     casa: { zona: "casa_arrivo", entrata: null, verso: [0, 1], appare: true },
     cunicoli: { zona: "cunicoli_varco", entrata: null, verso: [0, -1], appare: true },
     meridia: { zona: "meridia_varco", entrata: null, verso: [0, -1], appare: true },
@@ -1337,7 +1340,7 @@ kbd {
         }
         const z0 = D.zone[D.inizio];
         let u = VAI[dove] || { zona: D.inizio, entrata: z0.partenza, verso: z0.verso };
-        if (u.appare && D.zone[u.zona]) u = Object.assign({}, u, { entrata: D.zone[u.zona].partenza });
+        if (!u.entrata && D.zone[u.zona]) u = Object.assign({}, u, { entrata: D.zone[u.zona].partenza });
         if (D.zone[u.zona]) { TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = u; }
       }
       b.blur(); campo.focus({ preventScroll: true });
@@ -3076,10 +3079,13 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   }
 
   // ---------------------------------------------------------------- disegno
+  let vistaOra = 1;
   function misura() {
     const r = campo.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    sc = Math.max(1, Math.round(zoom * dpr));
+    // le scene ridisegnate coi pixel di Lei sono meta' delle altre (palude_entrata.py): la pagina le mostra a 2x
+    sc = Math.max(1, Math.round(zoom * ((Z && Z.vista) || 1) * dpr));
+    vistaOra = (Z && Z.vista) || 1;
     gw = Math.max(1, Math.ceil(r.width * dpr / sc));
     gh = Math.max(1, Math.ceil(r.height * dpr / sc));
     tela.width = gw * sc;
@@ -3567,7 +3573,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
           vy: 2 + rnd(s, 4, 9) * 4, f: rnd(s, 5, 9) * 6.28, T: 2.5 + rnd(s, 6, 9) * 3 });
       }
     }
-    for (let k = 0; k < Math.round(W * H / 90000); k++) {
+    for (let k = 0; k < (v.lucciole || Math.round(W * H / 90000)); k++) {
       VITA.lucciole.push({ x: rnd(k, 1, 11) * W, y: H * 0.1 + rnd(k, 2, 11) * H * 0.85, a: rnd(k, 3, 11) * 6.28,
         acceso: rnd(k, 4, 11) * 4, ciclo: 3 + rnd(k, 5, 11) * 3 });
     }

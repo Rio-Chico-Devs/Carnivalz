@@ -49,26 +49,12 @@ for z in ZONE:
         json.dump(m, g, indent=1, ensure_ascii=False); g.write('\n')
     print(z, 'vivo', round(vivo.mean(), 2))
 
-# ---- le pozze (l'entrata): il bosco fa ombra sul terreno davanti, e a sinistra chiude lui la scena; a destra e in basso
-# si va in altre zone: li' niente
-z = 'pozze'
-W, H = Image.open(os.path.join(ART, z + '.png')).size
+# (l'entrata, 'pozze', il suo velo se lo fa palude_entrata.py)
+W, H = Image.open(os.path.join(ART, 'pianura.png')).size
 yy, xx = np.mgrid[0:H, 0:W].astype(float)
 r = np.random.default_rng(8)
 onda = ndimage.zoom(r.random((H // 80 + 3, W // 80 + 3)), 80, order=3)[:H, :W] - 0.5
-ombra = 0.42 * dolce((452 + 90 * onda - yy) / 200.0) * dolce((yy - 120) / 120.0)
-ombra *= 1 - 0.6 * np.exp(-((xx - 650) / 105.0) ** 2)                # sul varco resta la luce che scende dai raggi
-lato = dolce((112 + 80 * onda - xx) / 112.0)
-fondo = dolce((yy - 575 - 50 * onda) / 75.0) * dolce((372 - xx) / 150.0) * 0.92
-alfa = ndimage.gaussian_filter(1 - (1 - ombra) * (1 - lato) * (1 - fondo), 6, mode='nearest')
 q = np.zeros((H // 4, W // 4, 4), np.uint8); q[..., :3] = FONDO
-q[..., 3] = np.round(255 * np.clip(ndimage.uniform_filter(alfa, 4)[2::4, 2::4], 0, 1))
-Image.fromarray(q).save(os.path.join(ART, z + '_velo.png'))
-f = os.path.join(ART, z + '.json')
-m = json.load(open(f)); m['velo'] = z + '_velo.png'; m['fondo'] = list(FONDO); m['nuvole'] = False
-with open(f, 'w') as g:
-    json.dump(m, g, indent=1, ensure_ascii=False); g.write('\n')
-print(z, 'ombra', round(float(ombra.max()), 2))
 
 # ---- la pianura: la stessa palude continua a sinistra; il bosco fa ombra sull'erba attorno (il resto resta al sole)
 from PIL import ImageDraw  # noqa: E402

@@ -164,7 +164,7 @@ def piante(img, acqua, nome):
 # pixel in giu', a sinistra e a destra). Ingresso e rane hanno la stessa cima (gli stessi tre raggi); la pozza
 # della tartaruga, sotto la roccia, nessuno
 RAGGI_INGRESSO = [(0, 290, 512, 548, 0.27, 0.29), (0, 300, 560, 632, 0.40, 0.29), (0, 210, 660, 712, 0.40, 0.25)]
-RAGGI = {'pozze': [(60, 152, 603, 622, 0.45, 0.47), (55, 147, 628, 648, 0.47, 0.47)],
+RAGGI = {'pozze': [],
          'palude_ingresso': RAGGI_INGRESSO, 'palude_rane': RAGGI_INGRESSO, 'palude_tartaruga': [], 'pianura': []}
 LUCE = (255, 244, 205)                              # il colore della luce che scende
 FORZA = [0, 22, 38, 56]                             # quanto copre (su 255), a gradini: coda, meta', pieno

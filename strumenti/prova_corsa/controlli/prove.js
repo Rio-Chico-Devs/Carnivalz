@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
   const stato = () => p.evaluate(() => ({ zona: window.provaErba.zona(), x: Math.round(window.provaErba.lei.x), y: Math.round(window.provaErba.lei.y) }));
   for (const [z, x, y] of [['comparsa', 640, 600], ['guida', 640, 500], ['pasto', 640, 700], ['ruscello', 640, 650],
     ['albero', 640, 650], ['caverna', 512, 1096], ['masso', 500, 650],
-    ['pozze', 503, 600], ['palude_ingresso', 650, 700], ['palude_rane', 650, 700], ['palude_tartaruga', 650, 700]]) {
+    ['pozze', 340, 350], ['palude_ingresso', 650, 700], ['palude_rane', 650, 700], ['palude_tartaruga', 650, 700]]) {
     await p.evaluate(([z_, a, b_]) => window.provaErba.entra(z_, a, b_, [0, -1]), [z, x, y]);
     await p.waitForTimeout(400);
     await p.evaluate(() => window.provaErba.avanti(2000));
@@ -47,7 +47,7 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(900);
     return JSON.stringify(await stato());
   };
-  console.log('palude', await cammina('pozze', 645, 140, 'ArrowUp', 900));
+  console.log('palude', await cammina('pozze', 336, 150, 'ArrowUp', 1200));
   console.log('rane', await cammina('palude_ingresso', 640, 110, 'ArrowUp', 900));
   console.log('tartaruga', await cammina('palude_rane', 640, 110, 'ArrowUp', 900));
   console.log('indietro', await cammina('palude_tartaruga', 650, 690, 'ArrowDown', 900));
