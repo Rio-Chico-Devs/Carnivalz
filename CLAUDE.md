@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v218).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v219).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -126,12 +126,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     casa_atrio since v175; the gate in the bottom fence leads nowhere yet); casa_atrio (the entrance hall, v175, Bru's
     interior sheets: its bottom door leads back to the foot of the garden stairs; v181 had a grand staircase Lei
     climbed, gone in v182: Bru, "togli le scale per adesso"); its left side is open (v182): casa_corridoio, then left
-    casa_porta (the carved double door in the back wall leads to casa_biblioteca since v186), then left casa_angolo
+    casa_porta (the carved double door in the back wall leads to casa_sala_pranzo since v219), then left casa_angolo
     (the corridor turns up), up casa_macerie (the collapsed ceiling closes the corridor). Since v186 (casa_stanze.py)
-    the hall's right side is open too: casa_salotto, right casa_sala_pranzo (its back-wall door: casa_cucina, since v218
-    Bru's drawing, whose right opening leads to casa_piano_sopra, the upper corridor, at its left end; the kitchen's left
-    opening leads nowhere yet and fades into the dark; the corridor's three back-wall doors lead to casa_camera,
-    casa_cameretta, casa_bagno).
+    the hall's right side is open too: casa_salotto, right casa_biblioteca. Behind the corridor's carved door (v219,
+    Bru: "alla cucina si accede dalla grande porta di legno nel corridoio"): casa_sala_pranzo, the dining hall with the
+    long table; straight on under the stone arch casa_cucina (Bru's drawing, v218), whose right opening leads to
+    casa_piano_sopra, the upper corridor, at its left end; the kitchen's left opening leads nowhere yet and fades into the
+    dark; the upper corridor's three back-wall doors lead to casa_camera, casa_cameretta, casa_bagno.
   - Lo Squarcio Industriale and Il Vuoto Ardente (v206): two more settings with their Ambientazione buttons
     (`VAI.squarcio`, `VAI.vuoto`), see the code map.
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
@@ -740,6 +741,19 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     light leaf): 15 times a second every leaf pixel takes a neighbour's colour, in clumps (smooth noise), 2-3 px when the
     gust (`raffica`, left to right) passes; the light leaves one tone up; now and then a dead leaf flies past. Frame,
     glass, webs, moon and curtains are the map and stay still.
+- The dining hall (v219, Bru: "una stanza con un lungo e grosso tavolo da pranzo, una sala proprio dove si pranza e andando
+  avanti si accede alle cucine"): `/usr/bin/python3 -I strumenti/livelli/casa_pranzo.py [preview_dir]` (3 s, from the maps
+  of casa_cucina and casa_porta and the pieces), then casa_stanze.py, then `notte.py --zona casa_sala_pranzo`. Nothing is
+  painted: every pixel comes from Bru's drawings. `tavolata` (640 px, 11 planks: the kitchen's broken table stretched by
+  sewing plank pieces where they match, the runner, plates, tureens), the purple chairs of sheet 55's table cut apart
+  (`sedia_fondo_*` stand behind the table: `giu` in elementi.json is how far below their last row the feet are), the
+  kitchen's two cupboards, casa_porta's sideboard in the kitchen's woods, the kitchen's damask as one wall
+  (`carta_muro`; it repeats every 80 px, so the room is 1030 wide). `arco` in STANZE: an arch to walk under with the
+  kitchen's own runner going through it; beyond, its floor fades into the dark (`fondi` in notte.py).
+  - `candele` (notte.py): the lit candelabra (as in Bru's corridors) computed on the room: table top, far chairs and wall
+    lit, table front and near chairs dark, the table's shadow on the floor blurred wide. Their flicker = `lumi`.
+  - `per_le_figure` + `luceAddosso` in `modello.html`: in rooms with `interno.luna` (this and the kitchen) Lei takes one
+    light, that of where her feet are; else the edges of the light on the tables cut across her head.
 - The rest of the base (v187, Bru: "puoi fare anche le parti restanti della base"): `/usr/bin/python3 -I
   strumenti/livelli/base_stanze.py [preview_dir]` (10 s, from the maps and pieces). The kit is cut from base_ala_destra
   (`MURO` rows 167-334 of the back wall: the plain `COLONNA`, the `PILASTRO` with its foot, the `PANNELLO` ends and
@@ -1157,7 +1171,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

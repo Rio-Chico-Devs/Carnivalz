@@ -370,7 +370,12 @@ def scrivi_pezzi(pezzi):
 ALTRI = ['sedia_dondolo', 'dormeuse', 'tavolino_lume', 'pianta_secca', 'mappamondo',
          # casa_armature.py (Bru, immagini 97-103): l'armatura di ferro nero in sei pose e le due statue
          'armatura_ferro_spada_sx', 'armatura_ferro_spada_dx', 'armatura_ferro_spada', 'armatura_ferro_ascia_sx',
-         'armatura_ferro_ascia_dx', 'armatura_ferro_ascia', 'statua_stella', 'statua_anelli']
+         'armatura_ferro_ascia_dx', 'armatura_ferro_ascia', 'statua_stella', 'statua_anelli',
+         # casa_pranzo.py: la sala da pranzo, coi disegni di Bru rimontati
+         'tavolata', 'sedia_fondo_1', 'sedia_fondo_2', 'sedia_fondo_3', 'sedia_spalle_1', 'sedia_spalle_2',
+         'sedia_fondo_1_specchio', 'sedia_fondo_2_specchio', 'sedia_fondo_3_specchio', 'sedia_spalle_1_specchio',
+         'sedia_spalle_2_specchio', 'vetrina_piatti', 'vetrina_piatti_2', 'credenza', 'lampadario_catena',
+         'carta_damasco', 'carta_damasco_muro', 'passatoia_cucina']
 
 
 def scrivi_elenco(elenco):

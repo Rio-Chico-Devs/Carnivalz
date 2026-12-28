@@ -251,7 +251,7 @@ COLLEGAMENTI = {
 
 # le stanze della grande casa composte coi pezzi e i segnaposto (strumenti/livelli/casa_stanze.py, Bru: "Puoi creare
 # il tutto e mettere dei placeholder nei punti dove ti serve qualcosa?"): le loro uscite, e quelle nuove dell'atrio (a
-# destra il salotto) e di casa_porta (la porta intagliata: la biblioteca), scritte da casa_stanze.py
+# destra il salotto) e di casa_porta (la porta intagliata: la sala da pranzo), scritte da casa_stanze.py
 # e allo stesso modo le stanze nuove della base (strumenti/livelli/base_stanze.py, Bru: "puoi fare anche le parti
 # restanti della base"): dietro le porte d'acciaio dei corridoi e in fondo al corridoio a sinistra
 for _nome in ('casa_collegamenti.json', 'base_collegamenti.json', 'cunicoli_collegamenti.json',

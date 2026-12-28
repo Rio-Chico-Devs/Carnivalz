@@ -870,6 +870,192 @@
     63
    ],
    "tipo": "in_piedi"
+  },
+  "tavolata": {
+   "file": "pezzi/casa/interni/tavolata.png",
+   "w": 640,
+   "h": 125,
+   "piede": [
+    320,
+    124
+   ],
+   "tipo": "in_piedi"
+  },
+  "sedia_fondo_1": {
+   "file": "pezzi/casa/interni/sedia_fondo_1.png",
+   "w": 17,
+   "h": 25,
+   "piede": [
+    8,
+    24
+   ],
+   "tipo": "in_piedi",
+   "giu": 25
+  },
+  "sedia_fondo_1_specchio": {
+   "file": "pezzi/casa/interni/sedia_fondo_1_specchio.png",
+   "w": 17,
+   "h": 25,
+   "piede": [
+    8,
+    24
+   ],
+   "tipo": "in_piedi",
+   "giu": 25
+  },
+  "sedia_fondo_2": {
+   "file": "pezzi/casa/interni/sedia_fondo_2.png",
+   "w": 18,
+   "h": 24,
+   "piede": [
+    9,
+    23
+   ],
+   "tipo": "in_piedi",
+   "giu": 26
+  },
+  "sedia_fondo_2_specchio": {
+   "file": "pezzi/casa/interni/sedia_fondo_2_specchio.png",
+   "w": 18,
+   "h": 24,
+   "piede": [
+    9,
+    23
+   ],
+   "tipo": "in_piedi",
+   "giu": 26
+  },
+  "sedia_fondo_3": {
+   "file": "pezzi/casa/interni/sedia_fondo_3.png",
+   "w": 17,
+   "h": 23,
+   "piede": [
+    8,
+    22
+   ],
+   "tipo": "in_piedi",
+   "giu": 27
+  },
+  "sedia_fondo_3_specchio": {
+   "file": "pezzi/casa/interni/sedia_fondo_3_specchio.png",
+   "w": 17,
+   "h": 23,
+   "piede": [
+    8,
+    22
+   ],
+   "tipo": "in_piedi",
+   "giu": 27
+  },
+  "sedia_spalle_1": {
+   "file": "pezzi/casa/interni/sedia_spalle_1.png",
+   "w": 27,
+   "h": 40,
+   "piede": [
+    13,
+    39
+   ],
+   "tipo": "in_piedi"
+  },
+  "sedia_spalle_1_specchio": {
+   "file": "pezzi/casa/interni/sedia_spalle_1_specchio.png",
+   "w": 27,
+   "h": 40,
+   "piede": [
+    13,
+    39
+   ],
+   "tipo": "in_piedi"
+  },
+  "sedia_spalle_2": {
+   "file": "pezzi/casa/interni/sedia_spalle_2.png",
+   "w": 26,
+   "h": 40,
+   "piede": [
+    13,
+    39
+   ],
+   "tipo": "in_piedi"
+  },
+  "sedia_spalle_2_specchio": {
+   "file": "pezzi/casa/interni/sedia_spalle_2_specchio.png",
+   "w": 26,
+   "h": 40,
+   "piede": [
+    13,
+    39
+   ],
+   "tipo": "in_piedi"
+  },
+  "vetrina_piatti": {
+   "file": "pezzi/casa/interni/vetrina_piatti.png",
+   "w": 67,
+   "h": 106,
+   "piede": [
+    33,
+    105
+   ],
+   "tipo": "in_piedi"
+  },
+  "vetrina_piatti_2": {
+   "file": "pezzi/casa/interni/vetrina_piatti_2.png",
+   "w": 61,
+   "h": 116,
+   "piede": [
+    30,
+    115
+   ],
+   "tipo": "in_piedi"
+  },
+  "credenza": {
+   "file": "pezzi/casa/interni/credenza.png",
+   "w": 61,
+   "h": 86,
+   "piede": [
+    30,
+    85
+   ],
+   "tipo": "in_piedi"
+  },
+  "lampadario_catena": {
+   "file": "pezzi/casa/interni/lampadario_catena.png",
+   "w": 47,
+   "h": 220,
+   "piede": [
+    23,
+    219
+   ],
+   "tipo": "in_piedi"
+  },
+  "carta_damasco": {
+   "file": "pezzi/casa/interni/carta_damasco.png",
+   "w": 80,
+   "h": 59,
+   "piede": [
+    40,
+    58
+   ],
+   "tipo": "parete"
+  },
+  "carta_damasco_muro": {
+   "file": "pezzi/casa/interni/carta_damasco_muro.png",
+   "w": 1030,
+   "h": 147,
+   "piede": [
+    515,
+    146
+   ],
+   "tipo": "parete"
+  },
+  "passatoia_cucina": {
+   "file": "pezzi/casa/interni/passatoia_cucina.png",
+   "w": 74,
+   "h": 120,
+   "piede": [
+    37,
+    119
+   ],
+   "tipo": "tappeto"
   }
  }
 }

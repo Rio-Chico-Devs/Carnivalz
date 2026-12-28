@@ -530,6 +530,10 @@ kbd {
           return c;
         };
         q.notte = { luce: taglia(0, 0, N.w, N.h), lumi: N.lumi.map((l) => Object.assign({}, l, { c: taglia(l.ax, l.ay, l.w, l.h) })) };
+        if (N.figure) {                 // la luce addosso a chi cammina, per dove ha i piedi
+          const F = N.figure, c = taglia(0, F.ay, F.w * F.n, F.h);
+          q.notte.figure = Object.assign({}, F, { a: c.getContext("2d").getImageData(0, 0, F.w * F.n, F.h).data });
+        }
         if (N.fronde) {                 // le ombre delle chiome nella luna per terra (la cucina della grande casa)
           const fi = await immagine(N.fronde.img);
           q.notte.fronde = N.fronde.voci.map((v) => {
@@ -3980,6 +3984,36 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.drawImage(q.c, LX0 + q.x - cx, LY0 + q.y - cy);
   }
 
+  // la luce addosso a Lei (notte.py, per_le_figure): quella di dove ha i piedi, uguale su tutta la figura; se no i bordi
+  // della luce sui tavoli (il piano acceso, il davanti in ombra) le taglierebbero la testa. Chi le sta davanti tiene la sua
+  const ADDOSSO = document.createElement("canvas");
+  ADDOSSO.width = 128; ADDOSSO.height = 144;
+  const ADDOSSO_G = ADDOSSO.getContext("2d");
+  function luceAddosso(q, cx, cy, F, vive) {
+    const h = ADDOSSO_G, lx = Math.round(lei.x), ly = Math.round(lei.y), PX = 64, PY = 118;
+    const u = Math.max(0, Math.min(F.w - 1.001, (lei.x - LX0) / F.passo - 0.5)), u0 = Math.floor(u), a = u - u0;
+    const v = Math.max(0, Math.min(F.h - 1.001, (lei.y - LY0) / F.passo - 0.5)), v0 = Math.floor(v), b = v - v0;
+    const c = [0, 0, 0], R = F.w * F.n;
+    for (let k = 0; k < F.n; k++) for (let j = 0; j < 3; j++) {
+      const p = (x, y) => F.a[((v0 + y) * R + k * F.w + u0 + x) * 4 + j];
+      c[j] += vive[k] * ((p(0, 0) * (1 - a) + p(1, 0) * a) * (1 - b) + (p(0, 1) * (1 - a) + p(1, 1) * a) * b);
+    }
+    h.imageSmoothingEnabled = false;
+    h.globalCompositeOperation = "source-over";
+    h.clearRect(0, 0, 128, 144);
+    disegnaLeiTutta(h, PX, PY);
+    h.globalCompositeOperation = "destination-out";
+    for (const p of Z.pezzi) {
+      const im = p[2] > ly && IM.pezzi[p[0]];
+      if (!im) continue;
+      const x = p[1] - p[3] - lx + PX, y = p[2] - p[4] - ly + PY;
+      if (x < 128 && y < 144 && x + im.width > 0 && y + im.height > 0) h.drawImage(im, x, y);
+    }
+    h.globalCompositeOperation = "source-in";
+    h.fillStyle = "rgb(" + c.map((n) => Math.min(255, Math.round(n))).join(",") + ")";
+    h.fillRect(0, 0, 128, 144);
+    q.drawImage(ADDOSSO, lx - cx - PX, ly - cy - PY);
+  }
   const NOTTE_C = { c: null, g: null, n: null, ng: null, veli: null };
   function notte(g, cx, cy) {
     const Q = IM.notte, N = Z.notte;
@@ -4014,10 +4048,12 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     q.fillRect(0, 0, gw, gh);
     q.drawImage(Q.luce, LX0 - cx, LY0 - cy);
     q.globalCompositeOperation = "lighter";
+    const vive = [1];
     Q.lumi.forEach((l, i) => {                                   // la luce calda che trema, a quattro gradini
       const f = 0.5 + 0.5 * (0.5 * Math.sin(6.283 * (0.43 * t + 0.37 * i)) + 0.3 * Math.sin(6.283 * (1.13 * t + 1.9 * i))
         + 0.2 * Math.sin(6.283 * (2.71 * t + 3.3 * i)));
       q.globalAlpha = Math.round(f * 3) / 3;
+      vive.push(q.globalAlpha);
       if (q.globalAlpha > 0) q.drawImage(l.c, LX0 + l.x - cx, LY0 + l.y - cy);
     });
     q.globalAlpha = 1;
@@ -4031,8 +4067,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         q.drawImage(f.c, LX0 + f.x - cx + dx, LY0 + f.y - cy + dy);
       });
       q.imageSmoothingEnabled = false;
-      q.globalCompositeOperation = "source-over";
     }
+    q.globalCompositeOperation = "source-over";
+    if (Q.figure && !leiNascosta()) luceAddosso(q, cx, cy, Q.figure, vive);
     g.save();
     g.globalCompositeOperation = "multiply";
     g.drawImage(NOTTE_C.c, 0, 0);

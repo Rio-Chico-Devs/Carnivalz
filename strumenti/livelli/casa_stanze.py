@@ -12,10 +12,10 @@
 # Scrive le mappe, i passi, i pezzi e i json delle stanze, le uscite (casa_collegamenti.json, lette da costruisci.py)
 # e la lista dei segnaposto (casa_segnaposto.json). Poi notte.py --zona per ognuna (la luna dalle finestre).
 #
-# La pianta (piano terra): l'atrio (casa_interni.py) a destra e' aperto sul salotto, il salotto sulla sala da pranzo; la
-# porta in fondo alla sala da pranzo porta in cucina (il disegno di Bru, casa_cucina.py), che dal lato destro va alla
-# scala per il piano di sopra. A sinistra dell'atrio i corridoi di Bru (casa_corridoi.py): la porta intagliata di
-# casa_porta porta in biblioteca.
+# La pianta (piano terra): l'atrio (casa_interni.py) a destra e' aperto sul salotto, il salotto sulla biblioteca. A
+# sinistra dell'atrio i corridoi di Bru (casa_corridoi.py): la porta intagliata di casa_porta porta nella sala da
+# pranzo e, oltre l'arco in fondo, in cucina (il disegno di Bru, casa_cucina.py), che dal lato destro va al piano di
+# sopra (Bru, 28 dicembre 2026: "alla cucina si accede dalla grande porta di legno nel corridoio").
 # Piano di sopra: il corridoio (a sinistra arriva la scala), con tre porte sulla parete di fondo: la camera, la
 # cameretta, il bagno.
 import json
@@ -100,30 +100,45 @@ STANZE = {
         'segnaposto': [(3, 860, 400), (2, 372, 452), (2, 652, 452), (4, 512, 420), (1, 512, 520)],
         'partenza': (100, 400), 'verso': (1, 0),
     },
+    # dalla porta intagliata di casa_porta; in fondo, oltre l'arco, la cucina. I pezzi sono di casa_pranzo.py
     'casa_sala_pranzo': {
-        'titolo': 'La sala da pranzo', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 41,
-        'pavimento': 'lastre', 'carta': 'carta_cella', 'strappi': 8,
-        'varchi': {'sinistra': (240, 540)},
-        'porte': [('porta_arco', 890, 'cucina')],
-        'sul_muro': [('finestra_viola', 150, 44), ('quadro_uomo', 300, 82), ('quadro_vecchia', 360, 82),
-                     ('quadro_ragazza', 420, 82), ('finestra_viola', 560, 44)],
-        'in_piedi': [('tavola', 448, 474, (108, 40)), ('tavola', 566, 474, (108, 40)),
-                     ('vaso', 950, 330, (30, 10)),
-                     # l'armatura di ferro nero con lo spadone (casa_armature.py) ai lati della porta della cucina,
-                     # girate verso la porta
-                     ('armatura_ferro_spada_dx', 834, 262, (26, 10)), ('armatura_ferro_spada_sx', 946, 262, (26, 10))],
-        'appesi': [('lampadario', 448, 360, 475), ('lampadario', 566, 360, 475)],
-        'segnaposto': [(5, 732, 270), (6, 70, 268)],
-        'partenza': (100, 400), 'verso': (1, 0),
+        'titolo': 'La sala da pranzo', 'W': 1030, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 41,
+        'pavimento': 'lastre', 'carta': 'carta_damasco', 'carta_muro': 'carta_damasco_muro', 'strappi': 0,
+        'varchi': {'sotto': (479, 551)},
+        # l'arco (piede, x, dove porta) e la passatoia che ci passa sotto: quella che entra nella cucina
+        'arco': ('arco', 515, 'cucina', 'passatoia_cucina'),
+        'sul_muro': [('finestra_viola', 132, 44), ('quadro_uomo', 212, 82), ('finestra_viola', 292, 44),
+                     ('quadro_vecchia', 372, 82), ('quadro_ragazza', 658, 82), ('finestra_viola', 738, 44),
+                     ('quadro_famiglia', 818, 82), ('finestra_viola', 898, 44)],
+        'in_piedi': [('tavolata', 515, 474, (640, 78)),
+                     *[('sedia_fondo_%s' % n, x, 396, (20, 14)) for n, x in (
+                         ('1', 235), ('2', 315), ('1', 395), ('3', 475), ('3_specchio', 555), ('1_specchio', 635),
+                         ('1_specchio', 795))],
+                     *[('sedia_spalle_%s' % n, x, y, (26, 12)) for n, x, y in (
+                         ('1_specchio', 236, 488), ('2_specchio', 316, 490), ('1_specchio', 395, 487),
+                         ('1_specchio', 476, 489), ('1', 555, 488), ('2', 634, 490), ('1', 722, 506), ('1', 794, 488))],
+                     ('vetrina_piatti', 212, 262, (62, 18)), ('vetrina_piatti_2', 818, 262, (58, 18)),
+                     ('credenza', 292, 262, (58, 16)), ('vaso', 738, 262, (30, 10)), ('pendolo', 664, 262, (34, 14)),
+                     ('pianta_secca', 82, 274, (26, 10)), ('vaso_2', 944, 266, (24, 10)),
+                     ('pianta_secca', 946, 566, (26, 10)), ('vaso_2', 84, 566, (24, 10)),
+                     # l'armatura di ferro nero con lo spadone (casa_armature.py) ai lati dell'arco, girate verso il varco
+                     ('armatura_ferro_spada_dx', 428, 262, (26, 10)), ('armatura_ferro_spada_sx', 602, 262, (26, 10))],
+        'appesi': [('lampadario_catena', 340, 196, 446), ('lampadario_catena', 690, 196, 446)],
+        'ombre': [(202, 398, 828, 476)],
+        # la luna dalle quattro finestre, coi riquadri; la tavolata la prende sul piano e le fa ombra (notte.proietta)
+        'luna': {'lungo': 1.62, 'pende': 0.2, 'cala': 0.3, 'alone': 0.4, 'chiaro': 1.25, 'forza': 0.8,
+                 'cose': [([(203, 397), (827, 397), (835, 474), (195, 474)], 31)]},
+        # i candelabri accesi, come le candele dei corridoi di Bru: x, y per terra, altezza della fiamma, forza
+        'candele': [(355, 441, 66, 1.0), (515, 441, 66, 1.0), (675, 441, 66, 1.0), (308, 256, 78, 0.5)],
+        'partenza': (515, 590), 'verso': (0, -1),
     },
     # la cucina e' il disegno di Bru (casa_cucina.py): di qui solo le sue uscite
     'casa_cucina': {'disegno': True},
     'casa_biblioteca': {
         'titolo': 'La biblioteca', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 101,
         'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 5,
-        'varchi': {'sotto': (480, 544)},
+        'varchi': {'sinistra': (240, 540)},
         'sul_muro': [('finestra_viola', 512, 44)],
-        'passatoia': 'passatoia_2',
         'in_piedi': [('libreria', 84, 250, (54, 12)), ('libreria_2', 142, 250, (54, 12)),
                      ('libreria_vecchia', 204, 252, (60, 12)), ('libreria', 266, 250, (54, 12)),
                      ('libreria_2', 324, 250, (54, 12)), ('libreria_2', 700, 250, (54, 12)),
@@ -135,7 +150,7 @@ STANZE = {
                      ('statua_stella', 424, 262, (40, 12)), ('statua_anelli', 600, 262, (38, 12))],
         'appesi': [('lampadario_2', 512, 330, 421)],
         'segnaposto': [(13, 512, 420), (16, 374, 262)],
-        'partenza': (512, 590), 'verso': (0, -1),
+        'partenza': (100, 400), 'verso': (1, 0),
     },
     'casa_piano_sopra': {
         'titolo': 'Il corridoio di sopra', 'W': 1280, 'H': 544, 'muro': 220, 'lato': 22, 'seme': 61,
@@ -188,13 +203,13 @@ STANZE = {
 # Le uscite fra le stanze: (zona, varco o porta) <-> (zona, varco o porta). Le porte per chiave ('cucina', 'camera'),
 # la scala della cucina 'su'; casa_porta e' un disegno di Bru (casa_corridoi.py): la sua porta intagliata e' a mano
 LEGAMI = [(('casa_atrio', 'destra'), ('casa_salotto', 'sinistra')),
-          (('casa_salotto', 'destra'), ('casa_sala_pranzo', 'sinistra')),
+          (('casa_salotto', 'destra'), ('casa_biblioteca', 'sinistra')),
+          (('casa_porta', 'porta'), ('casa_sala_pranzo', 'sotto')),
           (('casa_sala_pranzo', 'cucina'), ('casa_cucina', 'sotto')),
           (('casa_cucina', 'su'), ('casa_piano_sopra', 'sinistra')),
           (('casa_piano_sopra', 'camera'), ('casa_camera', 'sotto')),
           (('casa_piano_sopra', 'cameretta'), ('casa_cameretta', 'sotto')),
-          (('casa_piano_sopra', 'bagno'), ('casa_bagno', 'sotto')),
-          (('casa_porta', 'porta'), ('casa_biblioteca', 'sotto'))]
+          (('casa_piano_sopra', 'bagno'), ('casa_bagno', 'sotto'))]
 # la porta intagliata di casa_porta (nel disegno a 0,72: il rientro davanti alla porta, righe 250-266) e il varco a
 # destra dell'atrio (casa_interni.DESTRA_APERTA)
 FISSI = {('casa_porta', 'porta'): {'rett': [430, 249, 540, 262], 'entrata': [484, 292], 'verso': [0, 1]},
@@ -290,6 +305,10 @@ def parete(M, S, el, rng):
     for y in range(y0c, y_lb, ch):
         for x in range(0, W, cw):
             M[y:min(y_lb, y + ch), x:x + cw] = cella[:min(ch, y_lb - y), :W - x]
+    if S.get('carta_muro'):
+        c = ci._carica(el, S['carta_muro'])[..., :3]
+        assert c.shape[:2] == (y_lb - y0c, W), (c.shape, y_lb - y0c, W)
+        M[y0c:y_lb] = c
     for x in range(0, W, bois.shape[1]):
         t = bois_v if rng.random() < 0.3 else bois
         M[muro - hb:muro, x:x + t.shape[1]] = t[:, :W - x]
@@ -355,6 +374,25 @@ def stanza(nome, S, el, prove=None):
         ci._metti(M, t, x - t.shape[1] // 2, muro - t.shape[0])
         ok[muro:muro + 8, x - 20:x + 20] = True
         uscite[chiave] = {'rett': [x - 18, muro, x + 18, muro + 10], 'entrata': [x, muro + 34], 'verso': [0, 1]}
+    if S.get('arco'):                            # un arco nella parete di fondo, sopra la passatoia: di la' si vede il
+        na, xa, chiave, guida = S['arco']        # pavimento dell'altra stanza, poi il buio (notte.py, 'fondi')
+        a = el[na]
+        x0, xs0, xs1 = xa - a['w'] // 2, xa - 37, xa + 37
+        g = ci._carica(el, guida)
+        n = g.shape[0]
+        ci._metti(M, g, xs0, muro - n)
+        # di qua solo la passatoia, senza le piastrelle: tratti di 75 righe (i capi senza strappi: combaciano anche
+        # specchiati), chi con gli strappi del disegno e chi col viola sano
+        g = g[::-1, 5:-4][:75, :, :]
+        sana = g.copy(); sana[:, 14:-14, :3] = g[66, 24, :3]
+        meta = g.copy(); meta[30:, 14:-14] = sana[30:, 14:-14]
+        for k, y in enumerate(range(muro, H, 75)):
+            q = (g, meta, sana, g, sana, meta)[k % 6][::-1 if k % 2 else 1]
+            ci._metti(M, q, xs0 + 5, y)
+        pezzi.append([a['file'], xa, muro + 7, a['w'] // 2, a['h'] - 1])
+        ok[muro + 8:muro + 12, x0:x0 + a['w']] = False
+        ok[muro - 26:muro + 12, xs0 + 8:xs1 - 8] = True
+        uscite[chiave] = {'rett': [xs0 + 8, muro - 26, xs1 - 8, muro - 12], 'entrata': [xa, muro + 26], 'verso': [0, 1]}
     if S.get('camino'):                          # il camino al centro, il ritratto sopra la cappa
         cn, cx, sporge, rit = S['camino']
         cam = el[cn]
@@ -409,13 +447,15 @@ def stanza(nome, S, el, prove=None):
             ci._metti(M, b, x, y)
     for nome_p, x, y, osta in S.get('in_piedi', []):
         e = el[nome_p]
-        pezzi.append([e['file'], x, y, e['w'] // 2, e['h'] - 1])
+        pezzi.append([e['file'], x, y, e['w'] // 2, e['h'] - 1 + e.get('giu', 0)])
         if osta:
             w_, d_ = osta
             ostacoli.append((x - w_ // 2, y - d_, x + w_ // 2, y + 3))
     for nome_p, x, yb, ypiede in S.get('appesi', []):   # i lampadari: appesi, l'ordine dal punto per terra
         e = el[nome_p]
         pezzi.append([e['file'], x, ypiede, e['w'] // 2, ypiede - (yb - e['h'] + 1)])
+    for x0, y0, x1, y1 in S.get('ombre', []):    # sotto i mobili grandi il pavimento e' in ombra (netta, come nei disegni)
+        M[y0:y1, x0:x1] = (M[y0:y1, x0:x1] * 0.42).astype(np.uint8)
     ci.muri_carta(M, S.get('varchi', {}), el, S['carta'], toni)
     for x0, y0, x1, y1 in ostacoli:
         ok[max(0, y0):y1, max(0, x0):x1] = False
@@ -433,13 +473,23 @@ def stanza(nome, S, el, prove=None):
         json.dump({'_nota': NOTA, 'fiori': []}, f)
     with open(os.path.join(ART, nome + '_pezzi.json'), 'w') as f:
         json.dump({'_nota': NOTA, 'pezzi': pezzi}, f)
+    luce = {}
+    if S.get('luna'):                            # la luna coi riquadri delle finestre e le ombre dei mobili (notte.py)
+        L = dict(S['luna'])
+        luce = {'chiaro': L.pop('chiaro'), 'forza': L.pop('forza'), 'luna': L}
+    if S.get('candele'):
+        luce['candele'] = S['candele']
+    if S.get('arco'):                            # oltre l'arco si perde nel buio
+        a = el[S['arco'][0]]
+        luce['fondi'] = [{'pezzo': [a['file'], S['arco'][1] - a['w'] // 2, muro + 7 - a['h'] + 1],
+                          'rett': [S['arco'][1] - 37, muro - 118, S['arco'][1] + 37, muro + 8]}]
     meta = {'_nota': S['titolo'] + ' della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli '
                                    'di Bru e i segnaposto degli elementi che mancano.',
             'nome': S['titolo'], 'mappa': nome + '.png', 'scala': 1, 'pixel': 1, 'ingrandimento': 2,
             'pezzi': nome + '_pezzi.json', 'passi': nome + '_passi.png', 'prato': nome + '_prato.png',
             'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'partenza': list(S['partenza']),
             'verso': list(S['verso']), 'nuvole': False, 'grotta': True,
-            'interno': {'muro': muro, 'finestre': finestre, 'varchi': S.get('varchi', {})},
+            'interno': dict({'muro': muro, 'finestre': finestre, 'varchi': S.get('varchi', {})}, **luce),
             'stanze': [{'nome': S['titolo'], 'rett': [0, 0, W, H]}]}
     with open(os.path.join(ART, nome + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)

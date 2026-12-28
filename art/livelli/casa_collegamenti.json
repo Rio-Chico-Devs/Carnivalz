@@ -45,7 +45,7 @@
      1024,
      536
     ],
-    "zona": "casa_sala_pranzo",
+    "zona": "casa_biblioteca",
     "entrata": [
      28,
      null
@@ -56,7 +56,7 @@
     ]
    }
   ],
-  "casa_sala_pranzo": [
+  "casa_biblioteca": [
    {
     "rett": [
      0,
@@ -73,13 +73,51 @@
      -1,
      0
     ]
+   }
+  ],
+  "casa_porta": [
+   {
+    "rett": [
+     430,
+     249,
+     540,
+     262
+    ],
+    "zona": "casa_sala_pranzo",
+    "entrata": [
+     515,
+     596
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "casa_sala_pranzo": [
+   {
+    "rett": [
+     485,
+     628,
+     545,
+     640
+    ],
+    "zona": "casa_porta",
+    "entrata": [
+     484,
+     292
+    ],
+    "verso": [
+     0,
+     1
+    ]
    },
    {
     "rett": [
-     872,
-     240,
-     908,
-     250
+     486,
+     214,
+     544,
+     228
     ],
     "zona": "casa_cucina",
     "entrata": [
@@ -102,8 +140,8 @@
     ],
     "zona": "casa_sala_pranzo",
     "entrata": [
-     890,
-     274
+     515,
+     266
     ],
     "verso": [
      0,
@@ -248,44 +286,6 @@
     "entrata": [
      1040,
      254
-    ],
-    "verso": [
-     0,
-     1
-    ]
-   }
-  ],
-  "casa_porta": [
-   {
-    "rett": [
-     430,
-     249,
-     540,
-     262
-    ],
-    "zona": "casa_biblioteca",
-    "entrata": [
-     512,
-     596
-    ],
-    "verso": [
-     0,
-     -1
-    ]
-   }
-  ],
-  "casa_biblioteca": [
-   {
-    "rett": [
-     486,
-     628,
-     538,
-     640
-    ],
-    "zona": "casa_porta",
-    "entrata": [
-     484,
-     292
     ],
     "verso": [
      0,

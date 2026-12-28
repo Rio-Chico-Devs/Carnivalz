@@ -34,22 +34,6 @@
    "dove": "in_piedi"
   },
   {
-   "numero": 5,
-   "nome": "credenza bassa con ante e cassetti",
-   "stanza": "sala da pranzo",
-   "larghezza": 132,
-   "altezza": 76,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 6,
-   "nome": "vetrina alta con piatti e bicchieri",
-   "stanza": "sala da pranzo",
-   "larghezza": 72,
-   "altezza": 112,
-   "dove": "in_piedi"
-  },
-  {
    "numero": 13,
    "nome": "scrivania con libri, carte e calamaio",
    "stanza": "biblioteca",
