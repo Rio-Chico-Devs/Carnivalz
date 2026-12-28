@@ -1,0 +1,11 @@
+Image 1 is an old version of a 2D game level, drawn too coarse. Image 2 is a size chart.
+
+Redraw the whole scene of image 1 from scratch, much finer. Keep the same framing, view, places, shapes, objects and colours. Keep the dark border, open only where image 1 opens it. Keep the two girls exactly as they are: same place, same size, same drawing. They are the ruler of the scene and nothing covers them.
+
+CHANGES: [nessuno]
+
+PIXELS: high-resolution pixel art with very small pixels. The whole picture is 1376 x 768 art pixels and each girl is 74 art pixels tall, so the pixels of the scene are as small as hers. Things keep the size they have in image 1, but are drawn with many more and thinner strokes: a blade of grass, a twig, a crack are as thin as a strand of her hair; a single leaf is no bigger than her eye. Crisp edges, 3 to 5 flat tones per material, light from the top left. No chunky pixels, no blur, no gradients, no noise, no dithering, no thick outlines.
+
+EDGES: the scene ends inside the dark border with its own shape (dark trees, roots, rocks lost in the dark), never with a straight cut. Only at the openings the water or the grass goes on to the edge of the picture.
+
+From image 2 take only sizes and fineness, not its objects and not its grey. No text, no interface, no other people. Output: 16:9, 2K.

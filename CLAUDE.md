@@ -43,11 +43,17 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Bru's scenes come from Gemini (Nano Banana; 28 December 2026: "mi serve un modo per generare scene sempre perfette per la
   dimensione del personaggio"). They attach `strumenti/livelli/guide/1_tela.png` (the empty scene, 2752x1536, twice the game,
   dark border as in the base, two Lei at the right size) and `guide/2_misure.png` (Lei beside our pieces), and paste
-  `guide/testo.txt` changing only SCENE and EXITS; an old drawing to redo goes in as image 3. The two Lei stay in the drawing
+  `guide/testo.txt` changing only SCENE and EXITS; a scene to redo has its own canvas, below. The two Lei stay in the drawing
   and are the ruler: `/usr/bin/python3 -I strumenti/livelli/tela_gemini.py DRAWING OUT.png` (6 s) finds them, brings the
   drawing to the game's scale whatever size came out (fakes of 1376-5504 px, Lei at 88-125%: under 1 px off), removes them
   (clean on open ground; elsewhere ask Gemini for the same picture without the girls) and checks the strokes. Not tried yet
   on a real Gemini drawing. Then base.ricalca as usual. Remake the two files with the script without arguments.
+  To redo a scene that exists ("dammi intanto i disegni della palude"): `tela_gemini.py --rifare DIR` writes the four swamp
+  scenes in the same frame, the old map in place of the grey, dark round it except at the exits, the two Lei on open ground
+  (`RIFARE`: add a scene there; the entrance is their whole drawing from commit 56d8a12, trees included). They attach that
+  file and `2_misure.png` and paste `guide/testo_rifare.txt` changing only CHANGES. On return: `tela_gemini.py --scena
+  palude_2_ingresso DRAWING OUT.png`. Our maps have thick strokes of 40-41% there (the entrance 61%): the new ones must be
+  35% or less.
 - Fixed size of the drawings (same day: "devi darmi grandezze fisse per i disegni in modo che si vedano puliti e non
   blurrosi"): twice the game; a person 148 px tall, a door 200, a back wall 300, a floor slab 160, a lamp post 300, a tree
   450-550, the thinnest stroke 2-4 px. The file size was never the cause: base and palude drawings were both 1344x756. What

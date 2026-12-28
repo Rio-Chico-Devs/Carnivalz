@@ -8,11 +8,16 @@ Due file da allegare sempre, col testo di guide/testo.txt:
 Gemini a volte ignora la misura chiesta: non importa, le due Lei restano nel disegno e fanno da metro. Su terreno libero si
 tolgono pulite; se finiscono su cose complicate, chiedere a Gemini lo stesso disegno senza le due ragazze.
 
+Per rifare una scena che c'e' gia' ("dammi intanto i disegni della palude"): la scena di prima sta al posto del grigio, col buio
+attorno aperto solo sulle uscite e le due Lei su terreno libero (`RIFARE`); il testo e' guide/testo_rifare.txt.
+
   /usr/bin/python3 strumenti/livelli/tela_gemini.py                              rifa' i due file
-  /usr/bin/python3 -I strumenti/livelli/tela_gemini.py DISEGNO [USCITA.png]      trova le due Lei, dice quanto sono alte, porta il
+  /usr/bin/python3 strumenti/livelli/tela_gemini.py --rifare CARTELLA            scrive li' le scene da rifare (non nel repo)
+  /usr/bin/python3 -I strumenti/livelli/tela_gemini.py [--scena NOME] DISEGNO [USCITA.png]      trova le due Lei, dice quanto sono alte, porta il
       disegno alla misura del gioco (Lei 74 px; dimezzato esatto se la scala e' giusta), le toglie rifacendo il terreno
       sotto (rammendo.py) e controlla i tratti (controlli/grana.py)
 """
+import io
 import os
 import sys
 
@@ -41,6 +46,14 @@ FILE = (                                         # il foglio delle misure: due f
            'squarcio/cassa_legno', 'squarcio/armadietto', 'LEI', 'squarcio/scrivania', 'meridia/taxi', 'base/capsula_crio')),
 )
 
+# nome: (zona, commit o None = quella di adesso, uscite nel buio [lato, da, a] in pixel della mappa, piedi delle due Lei nella mappa)
+RIFARE = {
+    'palude_1_entrata': ('pozze', '56d8a12', (('giu', 420, 640), ('destra', 515, 632)), ((640, 545), (830, 405))),
+    'palude_2_ingresso': ('palude_ingresso', None, (('giu', 520, 760),), ((600, 560), (700, 300))),
+    'palude_3_rane': ('palude_rane', None, (('giu', 520, 760),), ((600, 560), (700, 300))),
+    'palude_4_tartaruga': ('palude_tartaruga', None, (('giu', 520, 760),), ((640, 560), (620, 330))),
+}
+
 
 def doppio(im):
     return im.resize((im.width * 2, im.height * 2), Image.NEAREST)
@@ -68,14 +81,55 @@ def misure():
     return doppio(im).convert('RGB')
 
 
-def cerca(dis):
+def mappa(zona, commit):
+    nome = 'art/livelli/%s.png' % zona
+    if commit is None:
+        return Image.open(os.path.join(QUI, '..', '..', nome)).convert('RGB')
+    import subprocess
+    im = Image.open(io.BytesIO(subprocess.run(['git', '-C', QUI, 'show', commit + ':' + nome], capture_output=True, check=True).stdout))
+    a = np.asarray(im.convert('RGB')).copy()
+    from erba_collina import NUOVI, VECCHI       # l'erba di allora nei toni di adesso
+    for v, n in zip(VECCHI, NUOVI):
+        a[(a == v).all(-1)] = n
+    return Image.fromarray(a)
+
+
+def posto(nome):
+    """dove comincia la mappa nella tela, e i piedi delle due Lei nella tela"""
+    m = mappa(*RIFARE[nome][:2])
+    dx, dy = (W - m.width) // 2, 0              # in alto la mappa tocca il bordo: canali e chiome continuano, il buio sta sotto e ai lati
+    return m, dx, dy, tuple((x + dx, y + dy) for x, y in RIFARE[nome][3])
+
+
+def rifare(nome):
+    m, dx, dy, piedi = posto(nome)
+    a = np.asarray(m)
+    giro = np.concatenate([a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)])
+    toni, n = np.unique(giro, axis=0, return_counts=True)
+    buio = toni[n.argmax()] if n.max() > .5 * n.sum() else np.array([6, 17, 15])      # il buio della scena, o quello del bosco
+    t = np.pad(a, ((dy, H - m.height - dy), (dx, W - m.width - dx), (0, 0)), mode='reflect')
+    chiuso = np.ones((H, W), bool)
+    chiuso[dy:dy + m.height, dx:dx + m.width] = False
+    for lato, da, al in RIFARE[nome][2]:
+        if lato in ('su', 'giu'):
+            chiuso[(slice(0, dy) if lato == 'su' else slice(dy + m.height, H)), dx + da:dx + al] = False
+        else:
+            chiuso[dy + da:dy + al, (slice(0, dx) if lato == 'sinistra' else slice(dx + m.width, W))] = False
+    t[chiuso] = buio
+    im = Image.fromarray(t).convert('RGBA')
+    for x, y in piedi:
+        im.alpha_composite(LEI, (x - LEI.width // 2, y - 72))
+    return doppio(im).convert('RGB')
+
+
+def cerca(dis, piedi=PIEDI):
     """per ogni Lei: quanto e' grande rispetto all'attesa (1 = giusta), quanto somiglia, dov'e' (in pixel del gioco)"""
     a = cv2.resize(np.asarray(dis.convert('RGB')), (W * 2, round(dis.height * W * 2 / dis.width)),
                    interpolation=cv2.INTER_AREA if dis.width > W * 2 else cv2.INTER_CUBIC)
     lei = np.asarray(doppio(LEI)).astype(np.float32)
     alto = a.shape[0] / (H * 2)
     trovate = []
-    for x, y in PIEDI:
+    for x, y in piedi:
         cx, cy = x * 2, int((y - 36) * 2 * alto)
         x0, y0 = max(0, cx - 260), max(0, cy - 260)
         zona = a[y0:cy + 260, x0:cx + 260].astype(np.float32)
@@ -128,8 +182,17 @@ if __name__ == '__main__':
             im.save(os.path.join(GUIDE, nome + '.png'), optimize=True)
             print(nome, im.size, os.path.getsize(os.path.join(GUIDE, nome + '.png')) // 1024, 'KB')
         sys.exit()
+    if sys.argv[1] == '--rifare':
+        for nome in RIFARE:
+            rifare(nome).save(os.path.join(sys.argv[2], nome + '.png'), optimize=True)
+            print(nome, os.path.getsize(os.path.join(sys.argv[2], nome + '.png')) // 1024, 'KB')
+        sys.exit()
+    piedi = PIEDI
+    if sys.argv[1] == '--scena':
+        piedi = posto(sys.argv[2])[3]
+        del sys.argv[1:3]
     d = Image.open(sys.argv[1])
-    T = cerca(d)
+    T = cerca(d, piedi)
     for (voto, r, x, y), dove in zip(T, ('davanti', 'in fondo')):
         print('Lei %s: %.0f%% della misura giusta (somiglianza %.2f) in %d,%d' % (dove, 100 * r, voto, x, y))
     buone = [t for t in T if t[0] > SOMIGLIA]
