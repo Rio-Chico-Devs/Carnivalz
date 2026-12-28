@@ -1023,12 +1023,14 @@ kbd {
   // fotogrammi; i suoi piedi sono un ostacolo per Lei (come i personaggi fermi). In fondo al tratto si ferma (la posa
   // ferma) e poi si gira; se Lei le sbarra la strada si ferma e dopo un attimo torna indietro
   // Yhvina di lato (Bru: "implementiamo la camminata verso sinistra di yhvina"): un camminatore 'lato' va e viene in
-  // orizzontale fra x0 e x1; ai capi resta in attesa (il foglio dell'attesa, di fronte) per 'sosta' secondi, poi
-  // cammina; il disegno la mostra verso destra, verso sinistra si specchia. Con Lei davanti resta in attesa e dopo
+  // orizzontale fra x0 e x1; ai capi resta in attesa (il foglio dell'attesa, di fronte) per 'giri' giri, fa una posa e
+  // riparte, senza tagliare niente a meta' (sostaLato); il disegno la mostra verso destra, verso sinistra si specchia. Con Lei davanti resta in attesa e dopo
   // 0.8 s torna indietro. Un camminatore 'fermo' (Veronica) non cammina: la posa ferma per 'sosta' secondi, poi la
   // posa di quando resta ferma un po' (pgiri volte), da capo
   let PG = "lei";                          // il personaggio con cui si gioca (il tasto Personaggio): lei, veronica, yhvina
-  const PGS = { posa: -1, da: 0 };          // la posa di quando resta ferma un po' (gli altri personaggi)
+  // gli altri personaggi (avanzaPG): la posa di quando resta ferma un po' e da quanto la fa, quella che aspetta il
+  // suo turno, l'ultima, e a che punto e' dell'onda chi fluttua (in su e giu', di due in due)
+  const PGS = { posa: -1, lista: null, t: 0, prossima: -1, ultima: -1, onda: 0 };
   const CAMM = [];
   function camminatori() {
     CAMM.length = 0;
@@ -1039,8 +1041,7 @@ kbd {
       }
       if (c.tipo === "lato") {
         const w = { c, x: c.x1, y: c.y, dir: -1, t: 0, st: 0, ferma: 0, posa: -1 };
-        w.posa = sceltaPosa(w); w.sosta = w.sostaTot = c.sosta + durataPosa(w);
-        CAMM.push(w);
+        w.posa = sceltaPosa(w); sostaLato(w, 0); CAMM.push(w);
       } else if (c.tipo === "fermo") {
         const w = { c, x: c.x, y: c.y, dir: 1, t: 0, st: 0, posa: -1 };
         w.posa = sceltaPosa(w); CAMM.push(w);
@@ -1058,7 +1059,7 @@ kbd {
     for (const w of CAMM) if (piediDi(w, w.y, x, y)) return true;
     return false;
   }
-  // ai capi: l'attesa per c.sosta secondi, poi una delle pose di quando resta ferma un po' (c.pose: a caso, mai la
+  // ferma: l'attesa per c.sosta secondi, poi una delle pose di quando resta ferma un po' (c.pose: a caso, mai la
   // stessa due volte di fila), ognuna una sequenza [fotogramma, ms] coi tempi di Bru
   function posaDi(w) { return w.c.pose && w.c.pose.length ? w.c.pose[Math.max(0, w.posa)] : null; }
   function durataPosa(w) { const p = posaDi(w); return p ? p.dur : 0; }
@@ -1075,25 +1076,38 @@ kbd {
     while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] > ms) hi = m; else lo = m + 1; }
     return p.seq[lo][0];
   }
+  // la posa che si ripete: arrivata in fondo al tratto p.giro ricomincia da li' (gli ms dentro la sequenza)
+  function tempoPosa(p, ms) {
+    const a = p.giro[0] ? p.cum[p.giro[0] - 1] : 0, b = p.cum[p.giro[1] - 1];
+    return ms < b ? ms : a + (ms - a) % (b - a);
+  }
+  // la sosta di Yhvina a un capo (dicembre 2026, Bru: "le animazioni di yhvina non vanno in loop continuo si
+  // interrompono come mai?": 3 s di attesa tagliavano il giro da 2,88): c.giri giri interi della idle, dal fotogramma
+  // f0 fino a quello da cui parte la posa (p.da), la posa tutta, la idle da dove la posa la lascia (p.a) alla fine del
+  // giro. Il volo fra i due capi e' di giri interi (c.vel)
+  function sostaLato(w, f0) {
+    const c = w.c, p = posaDi(w);
+    w.f0 = f0; w.st = 0; w.t = 0; w.ferma = 0;
+    w.prima = (c.giri * c.an + (p ? p.da : 0) - f0) * c.ams;
+    w.fine = w.prima + (p ? p.dur * 1000 + (p.a ? (c.an - p.a) * c.ams : 0) : 0);
+  }
+  function ondaLato(w) {                                 // quanti su e giu' ha fatto da quando vola (anche ferma davanti a Lei)
+    return w.t / (w.c.n * w.c.ms) + w.ferma * 1000 / (w.c.onda * w.c.ams);
+  }
   function avanzaLato(w, dt) {
-    const c = w.c;
-    w.st += dt * 1000;                                   // l'orologio dell'attesa
-    if (w.sosta > 0) {
-      w.sosta -= dt;
-      if (w.sosta <= 0) { w.t = 0; w.ferma = 0; }
-      return;
-    }
+    const c = w.c, giro = c.n * c.ms;
+    if (w.st < w.fine) { w.st += dt * 1000; return; }
     const nx = w.x + w.dir * c.vel * dt;
     const blocca = (x) => !leiNascosta() && ANGOLI.some(([ax, ay]) => piediDi({ x }, w.y, lei.x + ax, lei.y + ay));
     if (blocca(nx)) {                                    // Lei davanti: si ferma, poi torna indietro
       w.ferma += dt;
-      if (w.ferma > 0.8 && !blocca(w.x - w.dir * 16)) { w.dir = -w.dir; w.ferma = 0; w.t = 0; }
+      if (w.ferma > 0.8 && !blocca(w.x - w.dir * 16)) { w.dir = -w.dir; w.t = ondaLato(w) % 1 * giro; w.ferma = 0; }
       return;
     }
-    w.ferma = 0;
-    if (nx <= c.x0 || nx >= c.x1) {                      // al capo: resta in attesa, poi torna
+    if (w.ferma) { w.t = ondaLato(w) % 1 * giro; w.ferma = 0; }
+    if (nx <= c.x0 || nx >= c.x1) {                      // al capo: la sosta, poi torna
       w.x = Math.max(c.x0, Math.min(c.x1, nx)); w.dir = -w.dir;
-      w.posa = sceltaPosa(w); w.sosta = w.sostaTot = c.sosta + durataPosa(w); w.st = 0; return;
+      w.posa = sceltaPosa(w); sostaLato(w, Math.round(ondaLato(w) * c.onda) % c.onda); return;
     }
     w.x = nx; w.t += dt * 1000;
   }
@@ -1165,15 +1179,14 @@ kbd {
       return [IM.pezzi[c[v]], k * c.cfw, 0, c.cfw, c.cfh, px, py, false, X, Y];
     }
     if (c.tipo === "lato") {
-      if (w.sosta > 0 || w.ferma > 0) {
-        const fermo = w.sostaTot - w.sosta, p = posaDi(w);   // da quanto e' ferma al capo
-        if (w.ferma <= 0 && p && fermo >= c.sosta) {        // ferma da un po': la posa scelta
-          const k = fotogrammaPosa(p, (fermo - c.sosta) * 1000);
-          return [IM.pezzi[p.file], k * p.fw, 0, p.fw, p.fh, p.px, p.py, false, X, Y];
-        }
-        const k = Math.floor(w.st / c.ams) % c.an;
-        return [IM.pezzi[c.attesa], k * c.afw, 0, c.afw, c.afh, c.apx, c.apy, false, X, Y];
+      const idle = (k) => [IM.pezzi[c.attesa], (k % c.an) * c.afw, 0, c.afw, c.afh, c.apx, c.apy, false, X, Y];
+      if (w.st < w.fine) {                               // al capo: la idle, la posa scelta, la idle
+        const p = posaDi(w), t = w.st - w.prima;
+        if (t < 0 || !p) return idle(w.f0 + Math.floor(w.st / c.ams));
+        if (t >= p.dur * 1000) return idle(p.a + Math.floor((t - p.dur * 1000) / c.ams));
+        return [IM.pezzi[p.file], fotogrammaPosa(p, t) * p.fw, 0, p.fw, p.fh, p.px, p.py, false, X, Y];
       }
+      if (w.ferma > 0) return idle(Math.floor(ondaLato(w) * c.onda));
       const k = Math.floor(w.t / c.ms) % c.n;
       // verso sinistra il suo disegno, se c'e' (Yhvina, v201); se no quello verso destra specchiato
       if (w.dir < 0 && c.lato_sx) return [IM.pezzi[c.lato_sx], k * c.fw, 0, c.fw, c.fh, c.pxs, c.py, false, X, Y];
@@ -1449,16 +1462,16 @@ kbd {
     const [dx, dy] = direzione();
     if (!dx && !dy) {
       lei.corre = false; lei.tempo = 0; lei.quieta += dt * 1000; lei.posaPrima = -1;
-      if (lei.quieta < dopoNoia) lei.speciale = null;            // il cursore e' stato spostato piu' avanti
+      if (PG !== "lei" || lei.quieta < dopoNoia) lei.speciale = null;       // il cursore e' stato spostato piu' avanti
       else if (!lei.speciale && SPECIALI.length) { lei.speciale = pesca(); lei.verso = "giu"; }
       return;
     }
     lei.quieta = 0; lei.speciale = null;
     const verso = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "destra" : "sinistra") : (dy > 0 ? "giu" : "su");
     if (verso !== lei.verso) {
-      // girandosi resta nello stesso punto del passo
+      // girandosi resta nello stesso punto del passo (gli altri personaggi hanno i quattro versi allo stesso tempo)
       const a = ciclo(VISTE[lei.verso]), b = ciclo(VISTE[verso]);
-      lei.tempo = ((lei.tempo % a) / a) * b;
+      if (PG === "lei") lei.tempo = ((lei.tempo % a) / a) * b;
       lei.verso = verso;
       lei.posaPrima = -1;
     }
@@ -3433,7 +3446,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   }
   // i personaggi da provare (Bru: "puoi mettere un pulsante con il quale cambio personaggio cosi provo anche gli altri
   // due"): Veronica e Yhvina coi loro fogli (D.pg, costruisci.py PG) al posto di Lei: la corsa nel verso; ferma, il
-  // fotogramma del verso (Yhvina di fronte fluttua); ferma da un po', le sue pose, a caso, mai la stessa due volte
+  // fotogramma del verso (Yhvina fluttua); ferma da un po', le sue pose, a caso, mai la stessa due volte di fila
   function velPG() { return PG === "lei" ? 1 : D.pg[PG].vel; }
   function posePG() {          // ferma di spalle, le pose di spalle se ci sono (Yhvina: la levitazione di spalle)
     const P = D.pg[PG];
@@ -3446,26 +3459,49 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const k = Math.floor(Math.random() * (n - 1));
     return k >= prima ? k + 1 : k;
   }
-  function disegnaPG(g, x, y) {
-    const P = D.pg[PG];
-    let v, k;
-    if (lei.corre) { v = P.corsa[lei.verso]; k = Math.floor(lei.tempo / v.ms) % v.n; PGS.posa = -1; }
-    else {
-      const t = lei.quieta / 1000;
-      const L = posePG();
-      if (L.length && t >= P.sosta) {
-        if (PGS.posa < 0 || PGS.lista !== L) { PGS.posa = sceltaPosaPG(-1); PGS.da = P.sosta; PGS.lista = L; }
-        let p = L[PGS.posa];
-        while (t - PGS.da >= p.dur) { PGS.da += p.dur; PGS.posa = sceltaPosaPG(PGS.posa); p = L[PGS.posa]; }
-        const f = fotogrammaPosa(p, (t - PGS.da) * 1000);
-        g.drawImage(IM.pezzi[p.file], f * p.fw, 0, p.fw, p.fh, x - p.px, y - p.py, p.fw, p.fh);
-        return;
-      }
-      PGS.posa = -1;
-      v = P.ferma[lei.verso] || P.ferma.giu;
-      k = v.n > 1 ? Math.floor(lei.quieta / v.ms) % v.n : v.k;
+  // L'orologio di chi fluttua (P.onda) non riparte mai: ferma, in volo, girandosi o contro un muro continua lo stesso su
+  // e giu', e passando da una striscia all'altra la testa resta alla sua altezza. Da ferma da un po' (dopoNoia, come Lei)
+  // la posa scelta aspetta che la idle arrivi al fotogramma da cui parte (p.da), poi si ripete finche' non si muove
+  // (P.continua) o lascia il posto a un'altra quando e' finita
+  function avanzaPG(dt) {
+    if (PG === "lei") return;
+    const P = D.pg[PG], o = P.onda, ms = dt * 1000;
+    if (lei.corre) {
+      PGS.posa = PGS.prossima = -1;
+      if (o) PGS.onda = (PGS.onda + ms * ritmo / (o[0] * P.corsa[lei.verso].ms)) % 2;
+      return;
     }
-    const im = IM.pezzi[v.file];
+    if (lei.quieta < dopoNoia) PGS.posa = PGS.prossima = -1;
+    if (PGS.posa >= 0) {
+      const p = PGS.lista[PGS.posa];
+      PGS.t += ms;
+      if (!P.continua && PGS.t >= p.dur * 1000) { PGS.t -= p.dur * 1000; PGS.posa = PGS.ultima = sceltaPosaPG(PGS.posa); }
+      return;
+    }
+    const prima = PGS.onda, dopo = o ? prima + ms / (o[1] * P.ferma[lei.verso].ms) : 0, L = posePG();
+    if (o) PGS.onda = dopo % 2;
+    if (!L.length || lei.quieta < dopoNoia) return;
+    if (PGS.prossima < 0) {
+      if (PGS.lista !== L) { PGS.lista = L; PGS.ultima = -1; }
+      PGS.prossima = sceltaPosaPG(PGS.ultima);
+    }
+    const da = o ? L[PGS.prossima].da / o[1] : 0;
+    if (o && Math.floor((dopo - da) / 2) === Math.floor((prima - da) / 2)) return;       // la idle non ci e' ancora
+    PGS.posa = PGS.ultima = PGS.prossima; PGS.prossima = -1; PGS.t = PGS.onda = 0;
+    if (L === P.pose) lei.verso = "giu";                   // le pose di fronte: si gira, come Lei
+  }
+  function figuraPG() {                    // la striscia (o la posa) di adesso e il suo fotogramma
+    const P = D.pg[PG];
+    if (!lei.corre && PGS.posa >= 0) {
+      const p = PGS.lista[PGS.posa];
+      return [p, fotogrammaPosa(p, P.continua ? tempoPosa(p, PGS.t) : PGS.t)];
+    }
+    const v = lei.corre ? P.corsa[lei.verso] : P.ferma[lei.verso] || P.ferma.giu;
+    if (v.n < 2) return [v, v.k];
+    return [v, Math.floor(P.onda ? PGS.onda * P.onda[lei.corre ? 0 : 1] : (lei.corre ? lei.tempo : lei.quieta) / v.ms) % v.n];
+  }
+  function disegnaPG(g, x, y) {
+    const [v, k] = figuraPG(), im = IM.pezzi[v.file];
     if (!v.specchio) { g.drawImage(im, k * v.fw, 0, v.fw, v.fh, x - v.px, y - v.py, v.fw, v.fh); return; }
     g.save(); g.translate(x, y); g.scale(-1, 1);
     g.drawImage(im, k * v.fw, 0, v.fw, v.fh, -v.px, -v.py, v.fw, v.fh);
@@ -3473,7 +3509,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   }
   function scegliPG(chi) {
     if (!D.pg[chi] && chi !== "lei") return;
-    PG = chi; PGS.posa = -1; lei.quieta = 0; lei.speciale = null;
+    PG = chi; PGS.posa = PGS.prossima = PGS.ultima = -1; PGS.lista = null; PGS.onda = 0; lei.quieta = 0; lei.speciale = null;
     for (const p of chi === "lei" ? [] : D.pg[chi].pose.concat(D.pg[chi].pose_su || [])) if (!p.cum) {
       let s = 0; p.cum = p.seq.map(([, ms]) => (s += ms)); p.dur = s / 1000;
     }
@@ -4711,6 +4747,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       avanzaAnima(dt);
       if (!leiFerma()) aggiorna(dt);
       avanzaTubo(dt);
+      avanzaPG(dt);
       avanzaCamminatori(dt);
       avanzaPorte(dt);
       avanzaTele(dt);
@@ -4748,6 +4785,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         // la figura di un camminatore: il file del foglio, x del fotogramma, specchiata
         figura: (w) => { const f = figuraCamm(w); if (!f) return null;
           const file = Object.keys(IM.pezzi).find((k) => IM.pezzi[k] === f[0]); return [file, f[1], f[7]]; },
+        figuraPG: () => { const [v, k] = figuraPG(); return [v.file, k]; },
         apparizione: () => { avviaApparizione(); return APPARE.on; }, APPARE,
         livelloFinito, speciale: avviaSpeciale, rialzo: () => avviaAnima("rialzo", "si rialza"), ANIMA,
         accesi: () => PRATERIA.accesi, CAMM,
@@ -4756,7 +4794,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         tubo: () => ({ fase: TUBO.fase, t: TUBO.t, dentro: dentroTubo(), porta: portaTubo() && portaTubo().t }),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaPG(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

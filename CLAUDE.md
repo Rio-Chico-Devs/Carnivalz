@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v216).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v217).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -168,6 +168,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - `node uscite.js PAGE zone|prefix_ ...` (v216): every exit of those zones is reachable on foot, leads to its zone, and Lei
   arrives on free floor, outside the exits, from where she can walk back: expect `male []` and `errori []` (`casa_`: 26
   cases; the plains with palude, valle and arena: 29).
+- `node yhvina.js PAGE` (v217): her animations never get cut: played (still in the four directions, gliding and turning,
+  against a wall) and in the infirmary for 140 s: expect all `ok`, `tutto ok`, `errori []`.
 - The artifact tool counts the distinct embedded images: above about 510 it warns that people outside the
   organization can't open the page (v175 hit it at 513). Since v176 costruisci.py writes each duplicate data URI once
   (the data are a JavaScript object: copies become `U[i]`) and packs every `pezzi/base/`, `pezzi/casa/` and Yhvina
@@ -399,6 +401,14 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `disegnaLeiTutta`, so wading, floor reflections and the tube work for them; the walker whose `chi` is the played
   character is left out of its room (`camminatori`); the get-up wait and the panel animations hold only Lei
   (`leiFerma`); footsteps and splashes keep Lei's contact frames.
+- Yhvina's animations in a continuous loop (v217, Bru: "le animazioni di yhvina non vanno in loop continuo si interrompono
+  come mai?"; the idle's 2.88 s loop was cut at 4 s, or 3 s in the infirmary, poses followed one another, and from behind
+  Lei's boredom turned her at 5 s). Played (`avanzaPG`, `figuraPG` in `modello.html`): one clock for her hover (`onda` in
+  `PG`: frames of one up and down gliding and still) that never restarts, whether still, gliding, turning or against a
+  wall; after `dopoNoia` (Lei's slider, all characters) the pose waits for the idle frame its drawing continues (`da` in
+  `_posa`), then repeats until she moves (`continua`, `giro`: the reading goes round seated, frame 133 = 75). In the
+  infirmary (`sostaLato`): whole loops of idle, the whole pose, the idle from where the pose leaves it (`a`), whole loops of
+  glide. A new strip needs its joints: compare frames pixel by pixel (0 px different = the same drawing).
 - Yhvina walks (v147, Bru: "non va bene non rende come la protagonista ... aggiustare con i frame mancanti?"; v145-146
   were their sheets 30 back and 31 front traced 1:1, 4 frames): `/usr/bin/python3 strumenti/protagonisti/yhvina_cammino.py
   [preview_dir]` (1 s, no drawing input) builds the walk from the still `pezzi/personaggi/yhvina.png` (head, torso,
@@ -1130,7 +1140,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   wanted to know why the base's images work better); v214 the swamp entrance from Bru's new drawing, one pixel per square,
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
-  pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
+  continuous loop, never cut. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

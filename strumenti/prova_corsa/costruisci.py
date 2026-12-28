@@ -276,9 +276,12 @@ def _anim(nome):
         return json.load(f)
 
 
-def _posa(file, fw, fh, px, py, seq):
-    """una posa di quando resta ferma un po': la striscia, il fotogramma, il piede e la sequenza [fotogramma, ms]"""
-    return {'file': file, 'fw': fw, 'fh': fh, 'px': px, 'py': py, 'seq': seq}
+def _posa(file, fw, fh, px, py, seq, da=0, a=0, giro=None):
+    """una posa di quando resta ferma un po': la striscia, il fotogramma, il piede e la sequenza [fotogramma, ms]; da =
+    il fotogramma della idle da cui parte, a = quello da cui la idle riprende quando finisce, giro = il tratto della
+    sequenza che si ripete quando la posa gira di continuo (tutta)"""
+    return {'file': file, 'fw': fw, 'fh': fh, 'px': px, 'py': py, 'seq': seq, 'da': da, 'a': a,
+            'giro': giro or [0, len(seq)]}
 
 
 _YA2, _YA3, _VGA = _anim('yhvina_attesa_2'), _anim('yhvina_attesa_3'), _anim('veronica_guardia_alta')
@@ -289,26 +292,34 @@ _YA2, _YA3, _VGA = _anim('yhvina_attesa_2'), _anim('yhvina_attesa_3'), _anim('ve
 # guantoni davanti al viso, due colpi), due giri. v200 (Bru: "ho corretto le animazioni di yhvina che sbadiglia e che
 # legge", le loro GIF 89 e 90 a 3x): partono dalla sua nuova idle di fronte (yhvina_ferma_davanti, il piede 24,78):
 # lo sbadiglio (85 fotogrammi) dal suo fotogramma 1 al 32, la lettura (133) dal 17, poi la idle per 17 fotogrammi,
-# lo sgabello e il libro fino al 63, le pagine
-_SEDUTA_DA, _INIZIO_LETTURA = 17, 63       # dove finisce la idle e dove cominciano le pagine
+# lo sgabello e il libro fino al 63, le pagine. v217 (Bru: "le animazioni di yhvina non vanno in loop continuo si
+# interrompono come mai?"): niente si taglia piu' a meta' giro. Ogni posa parte quando la idle arriva al fotogramma da
+# cui il disegno la continua ('da') e la idle riprende da quello dopo ('a'); giocando con lei la posa si ripete finche'
+# non si muove, come quelle di Lei: la lettura da seduta (il fotogramma 133 e' uguale al 75: gira dal 76 al 133, 9 s,
+# una pagina a giro)
+_SEDUTA_DA, _INIZIO_LETTURA, _GIRO_LETTURA = 17, 63, 75    # la fine della idle, le pagine, il giro da seduta
 POSE_YHVINA = [
-    _posa('pezzi/personaggi/yhvina_posa_aura.png', 44, 86, 21, 82, [[k, 80] for k in range(16)] * 2),
+    _posa('pezzi/personaggi/yhvina_posa_aura.png', 44, 86, 21, 82, [[k, 80] for k in range(16)] * 4),
     _posa('pezzi/personaggi/yhvina_attesa_3.png', 48, 91, 24, 78, [[k, _YA3['tempi'][k]] for k in range(_YA3['n'])]),
     _posa('pezzi/personaggi/yhvina_attesa_2.png', 48, 91, 24, 78,
           [[k, _YA2['tempi'][k]] for k in range(_YA2['n'])]
-          + [[k, _YA2['tempi'][k]] for k in range(_INIZIO_LETTURA - 1, _SEDUTA_DA - 1, -1)]),
+          + [[k, _YA2['tempi'][k]] for k in range(_INIZIO_LETTURA - 1, _SEDUTA_DA - 1, -1)],
+          da=16, a=2, giro=[_GIRO_LETTURA, _YA2['n']]),
     # la levitazione di fronte (la sua vecchia attesa) non c'e' piu': Bru l'ha eliminata dall'editor (v202)
 ]
 # ferma di spalle da un po': la levitazione di spalle (Bru, la striscia 78, 24 fotogrammi)
 POSE_YHVINA_SU = [_posa('pezzi/personaggi/yhvina_levita_dietro.png', 48, 91, 24, 80, [[k, 50] for k in range(24)] * 3)]
-PATTUGLIA_YHVINA = {'tipo': 'lato', 'chi': 'yhvina', 'y': 455, 'x0': 540, 'x1': 745, 'vel': 40, 'sosta': 3.0,
+PATTUGLIA_YHVINA = {'tipo': 'lato', 'chi': 'yhvina', 'y': 455, 'x0': 540, 'x1': 745,
+                    'vel': (745 - 540) / (6 * 12 * 0.07),    # sei giri interi da un capo all'altro
+                    # ai capi: due giri interi della idle, poi una posa; onda = i fotogrammi della idle in un su e giu'
+                    'giri': 2, 'onda': 16,
                     'lato': 'pezzi/personaggi/yhvina_vola_destra.png', 'n': 12, 'ms': 70, 'fw': 64, 'fh': 91,
                     'px': 40, 'py': 78, 'lato_sx': 'pezzi/personaggi/yhvina_vola_sinistra.png', 'pxs': 23,
                     'attesa': 'pezzi/personaggi/yhvina_ferma_davanti.png', 'an': 32, 'ams': 90,
                     'afw': 48, 'afh': 91, 'apx': 24, 'apy': 78,
                     # la posa quando resta ferma un po' (Bru: "implementiamo la posa di yhvina quando rimane ferma per
                     # un po come abbiamo fatto per la protagonista", il loro GIF 46, yhvina_lato.py --posa): a ogni capo
-                    # del giro, dopo l'attesa, due giri della posa (16 fotogrammi, 80 ms), poi riparte. Con l'aura
+                    # del giro, dopo l'attesa, quattro giri della posa (16 fotogrammi, 80 ms), poi riparte. Con l'aura
                     # arancio come quella di Lei nella posa JoJo (Bru: "puoi metterle l'aura come quella del
                     # protagonista ma arancione?"): la tela 44x86, la posa a x 5, y 10
                     'pose': POSE_YHVINA}
@@ -340,7 +351,9 @@ CAMMINATORI = {'base_infermeria': [PATTUGLIA_YHVINA], 'base_combattimento': [GIR
 
 # I personaggi da provare (Bru: "puoi mettere un pulsante con il quale cambio personaggio cosi provo anche gli altri
 # due"): oltre a Lei, Veronica e Yhvina coi loro fogli. Per verso la corsa e la posa ferma (n > 1: un'attesa animata;
-# k il fotogramma coi piedi piu' vicini), le pose di quando resta ferma un po' (dopo 'sosta' secondi), 'vel' rispetto
+# k il fotogramma coi piedi piu' vicini), le pose di quando resta ferma un po' (dopo quanto si annoia Lei, il cursore),
+# 'continua': la posa scelta si ripete finche' non si muove (se no una dopo l'altra), 'onda': chi fluttua, i fotogrammi
+# di un su e giu' in volo e da ferma (un orologio solo, che non riparte mai: avanzaPG in modello.html), 'vel' rispetto
 # alla velocita' di Lei: 1 (Bru: "Veloci come Lei"). Il passo dei loro disegni sarebbe 0.38 per Veronica (circa 62
 # px/s, misurato sul piede a terra nei fotogrammi di lato, per 1,15 il ritmo delle gambe) e 0.25 per Yhvina (40 come
 # nel suo giro): alla velocita' di Lei i fotogrammi restano coi loro tempi e i piedi scivolano. Nella sala dove sta, il suo doppione ('chi') non si vede.
@@ -348,7 +361,7 @@ def _pg(file, n, ms, fw, fh, px, py, k=0, specchio=False):
     return {'file': 'pezzi/personaggi/' + file, 'n': n, 'ms': ms, 'fw': fw, 'fh': fh, 'px': px, 'py': py, 'k': k,
             'specchio': specchio}
 PG = {
-    'veronica': {'nome': 'Veronica', 'vel': 1.0, 'sosta': 5.0, 'pose': GUARDIA_VERONICA['pose'],
+    'veronica': {'nome': 'Veronica', 'vel': 1.0, 'pose': GUARDIA_VERONICA['pose'],
                  'corsa': {'giu': _pg('veronica_giu.png', 12, 50, 48, 80, 23, 78),
                            'su': _pg('veronica_su.png', 12, 50, 48, 80, 23, 78),
                            'destra': _pg('veronica_destra.png', 12, 50, 48, 80, 22, 78),
@@ -357,7 +370,7 @@ PG = {
                            'su': _pg('veronica_su.png', 1, 0, 48, 80, 23, 78, k=3),
                            'destra': _pg('veronica_destra.png', 1, 0, 48, 80, 22, 78),
                            'sinistra': _pg('veronica_sinistra.png', 1, 0, 48, 80, 25, 78)}},
-    'yhvina': {'nome': 'Yhvina', 'vel': 1.0, 'sosta': 4.0, 'pose': POSE_YHVINA,
+    'yhvina': {'nome': 'Yhvina', 'vel': 1.0, 'continua': True, 'onda': [12, 16], 'pose': POSE_YHVINA,
                'pose_su': POSE_YHVINA_SU,
                # come si muove (dicembre 2026, Bru: "Implementiamo le modifiche a yhvina che si muova a destra
                # sinistra sotto e sopra", la loro GIF coi quattro versi, strisce_yhvina.py --vola): 12 fotogrammi 64x91
