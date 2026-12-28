@@ -10,14 +10,6 @@
    "dove": "in_piedi"
   },
   {
-   "numero": 163,
-   "nome": "il carro con la lampada alla finestra (la porta davanti)",
-   "stanza": "Il patio delle cuadrillas",
-   "larghezza": 220,
-   "altezza": 130,
-   "dove": "in_piedi"
-  },
-  {
    "numero": 170,
    "nome": "il vecchio proprietario del teatro (Raphael, il genio del teatro)",
    "stanza": "Il carro illuminato",
@@ -42,44 +34,12 @@
    "dove": "in_piedi"
   },
   {
-   "numero": 175,
-   "nome": "i premi che nessuno ha mai vinto",
-   "stanza": "Il banco di gioco",
-   "larghezza": 240,
-   "altezza": 90,
-   "dove": "muro"
-  },
-  {
    "numero": 180,
    "nome": "il giocoliere che si alza dalle fiamme (il nemico)",
    "stanza": "Il tablao",
    "larghezza": 40,
    "altezza": 78,
    "dove": "in_piedi"
-  },
-  {
-   "numero": 182,
-   "nome": "corde e drappi bruciacchiati",
-   "stanza": "Il callejon",
-   "larghezza": 220,
-   "altezza": 140,
-   "dove": "muro"
-  },
-  {
-   "numero": 186,
-   "nome": "l'ultimo drappo, verso il ruedo",
-   "stanza": "Il callejon",
-   "larghezza": 80,
-   "altezza": 150,
-   "dove": "muro"
-  },
-  {
-   "numero": 188,
-   "nome": "le gradinate in fiamme tutto attorno al ruedo",
-   "stanza": "Il ruedo",
-   "larghezza": 900,
-   "altezza": 180,
-   "dove": "muro"
   },
   {
    "numero": 189,

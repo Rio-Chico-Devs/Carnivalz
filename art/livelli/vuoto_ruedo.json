@@ -1,5 +1,5 @@
 {
- "_nota": "Il ruedo: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "Scritto da strumenti/livelli/vuoto_ardente.py: non toccare a mano.",
  "nome": "Il ruedo",
  "mappa": "vuoto_ruedo.png",
  "scala": 1,
@@ -12,27 +12,212 @@
  "limiti": [
   0,
   0,
-  1280,
-  960
+  1640,
+  1360
  ],
  "partenza": [
-  640,
-  880
+  820,
+  1290
  ],
  "verso": [
   0,
   -1
  ],
  "nuvole": false,
+ "fondo": [
+  13,
+  8,
+  11
+ ],
  "stanze": [
   {
    "nome": "Il ruedo",
    "rett": [
     0,
     0,
-    1280,
-    960
+    1640,
+    1360
    ]
   }
- ]
+ ],
+ "aria": {
+  "densita": 1.5,
+  "vento": [
+   3,
+   -15
+  ],
+  "colore": [
+   255,
+   146,
+   70
+  ],
+  "base": 0.6,
+  "luce": 0.2,
+  "massimo": 0.85,
+  "seme": 11,
+  "grandi": true
+ },
+ "prove": {
+  "vampe": [
+   [
+    560,
+    640,
+    2.8,
+    0
+   ],
+   [
+    1080,
+    640,
+    2.8,
+    0.7
+   ],
+   [
+    1080,
+    900,
+    2.8,
+    1.4
+   ],
+   [
+    560,
+    900,
+    2.8,
+    2.1
+   ],
+   [
+    820,
+    540,
+    2.8,
+    1.05
+   ],
+   [
+    820,
+    980,
+    2.8,
+    2.45
+   ],
+   [
+    420,
+    770,
+    2.8,
+    1.75
+   ],
+   [
+    1220,
+    770,
+    2.8,
+    0.35
+   ]
+  ]
+ },
+ "luce": "vuoto_ruedo_luce.png",
+ "grotta": true,
+ "buio": {
+  "ambiente": [
+   170,
+   124,
+   112
+  ],
+  "schiaccia": 0.75,
+  "tinta": 0.5,
+  "anelli": [
+   [
+    0.6,
+    0.7
+   ],
+   [
+    1.0,
+    0.36
+   ]
+  ],
+  "tremolio": {
+   "forza": 0.16,
+   "freq": [
+    1.1,
+    2.6,
+    4.9
+   ]
+  },
+  "cristallo": [
+   0.15,
+   0.45
+  ],
+  "lei": {
+   "r": 80,
+   "schiaccia": 0.6,
+   "anelli": [
+    [
+     0.47,
+     0.4
+    ],
+    [
+     0.7,
+     0.2
+    ]
+   ],
+   "corpo": 0.5,
+   "colore": [
+    255,
+    236,
+    206
+   ]
+  },
+  "morbida": true,
+  "luci": [
+   {
+    "x": 440,
+    "y": 528,
+    "r": 230,
+    "colore": [
+     255,
+     140,
+     70
+    ],
+    "fase": 0.0
+   },
+   {
+    "x": 1200,
+    "y": 528,
+    "r": 230,
+    "colore": [
+     255,
+     140,
+     70
+    ],
+    "fase": 0.381
+   },
+   {
+    "x": 480,
+    "y": 948,
+    "r": 230,
+    "colore": [
+     255,
+     140,
+     70
+    ],
+    "fase": 0.762
+   },
+   {
+    "x": 1160,
+    "y": 948,
+    "r": 230,
+    "colore": [
+     255,
+     140,
+     70
+    ],
+    "fase": 0.143
+   },
+   {
+    "x": 820,
+    "y": 740,
+    "r": 330,
+    "colore": [
+     255,
+     92,
+     56
+    ],
+    "fase": 0.524
+   }
+  ]
+ }
 }

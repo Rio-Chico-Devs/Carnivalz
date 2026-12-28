@@ -1,5 +1,5 @@
 {
- "_nota": "Fra le travi: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "Scritto da strumenti/livelli/vuoto_ardente.py: non toccare a mano.",
  "nome": "Fra le travi",
  "mappa": "vuoto_travi.png",
  "scala": 1,
@@ -12,27 +12,94 @@
  "limiti": [
   0,
   0,
-  1024,
-  640
+  1500,
+  1160
  ],
  "partenza": [
-  140,
-  600
+  192,
+  1100
  ],
  "verso": [
   0,
   -1
  ],
  "nuvole": false,
+ "fondo": [
+  13,
+  8,
+  11
+ ],
  "stanze": [
   {
    "nome": "Fra le travi",
    "rett": [
     0,
     0,
-    1024,
-    640
+    1500,
+    1160
    ]
   }
- ]
+ ],
+ "aria": {
+  "densita": 1.5,
+  "vento": [
+   3,
+   -15
+  ],
+  "colore": [
+   255,
+   146,
+   70
+  ],
+  "base": 0.6,
+  "luce": 0.2,
+  "massimo": 0.85,
+  "seme": 11,
+  "grandi": true
+ },
+ "prove": {
+  "crolli": [
+   [
+    579,
+    760
+   ],
+   [
+    621,
+    741
+   ],
+   [
+    926,
+    897
+   ],
+   [
+    984,
+    868
+   ],
+   [
+    440,
+    742
+   ],
+   [
+    441,
+    699
+   ],
+   [
+    442,
+    657
+   ],
+   [
+    491,
+    540
+   ],
+   [
+    551,
+    540
+   ],
+   [
+    613,
+    540
+   ]
+  ],
+  "solido": "vuoto_travi_solido.png"
+ }
 }

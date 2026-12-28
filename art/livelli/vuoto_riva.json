@@ -1,5 +1,5 @@
 {
- "_nota": "Il carro ribaltato: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "Scritto da strumenti/livelli/vuoto_ardente.py: non toccare a mano.",
  "nome": "Il carro ribaltato",
  "mappa": "vuoto_riva.png",
  "scala": 1,
@@ -12,27 +12,96 @@
  "limiti": [
   0,
   0,
-  1024,
-  640
+  1300,
+  1000
  ],
  "partenza": [
-  830,
-  580
+  970,
+  930
  ],
  "verso": [
   0,
   -1
  ],
  "nuvole": false,
+ "fondo": [
+  13,
+  8,
+  11
+ ],
  "stanze": [
   {
    "nome": "Il carro ribaltato",
    "rett": [
     0,
     0,
-    1024,
-    640
+    1300,
+    1000
    ]
   }
- ]
+ ],
+ "aria": {
+  "densita": 1.5,
+  "vento": [
+   3,
+   -15
+  ],
+  "colore": [
+   255,
+   146,
+   70
+  ],
+  "base": 0.6,
+  "luce": 0.2,
+  "massimo": 0.85,
+  "seme": 11,
+  "grandi": true
+ },
+ "prove": {
+  "crolli": [
+   [
+    767,
+    765
+   ],
+   [
+    704,
+    760
+   ],
+   [
+    642,
+    756
+   ],
+   [
+    520,
+    682
+   ],
+   [
+    520,
+    640
+   ],
+   [
+    520,
+    598
+   ],
+   [
+    520,
+    556
+   ]
+  ],
+  "solido": "vuoto_riva_solido.png",
+  "vampe": [
+   [
+    420,
+    400,
+    3.0,
+    0
+   ],
+   [
+    560,
+    440,
+    3.0,
+    1.5
+   ]
+  ]
+ }
 }

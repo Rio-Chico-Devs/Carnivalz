@@ -454,7 +454,13 @@ kbd {
         luce: z.luce ? await immagine(z.luce) : null, guado: null, GW: 0,
         specchio: z.specchio ? await immagine(z.specchio) : null,
         vapore: z.vapore ? await immagine(z.vapore.img) : null,
+        velo: z.velo ? await immagine(z.velo) : null, prove: null,
         apparizione: z.apparizione ? await immagine(z.apparizione.img) : null };
+      if (z.prove) {                // le prove del Vuoto: la lastra, la vampa, la torcia, il cancello
+        q.prove = {};
+        for (const k of Object.keys(z.prove.img)) q.prove[k] = await immagine(z.prove.img[k]);
+        if (z.prove.solido) q.prove.solido = maschera(await immagine(z.prove.solido));
+      }
       if (z.vita) {                 // la vita della palude: l'acqua, le piante sopra, i raggi
         q.vita = { acquaImg: await immagine(z.vita.acqua), ninfeeImg: await immagine(z.vita.ninfee),
           raggiImg: await immagine(z.vita.raggi), piante: z.vita.piante, lampi: z.vita.lampi,
@@ -525,7 +531,8 @@ kbd {
     const q = IM.zone[n];
     IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx; IM.luce = q.luce;
     IM.specchio = q.specchio;
-    IM.vapore = q.vapore;
+    IM.vapore = q.vapore; IM.velo = q.velo; IM.prove = q.prove;
+    provePronte();
     IM.apparizione = q.apparizione;
     IM.porte = q.porte || [];
     IM.tele = q.tele || null;
@@ -938,7 +945,7 @@ kbd {
   function leiNascosta() { return APPARE.on && apLampoT() < 0; }
   function leiFerma() {
     const lei_ = PG === "lei";                           // il rialzo e le animazioni del pannello sono solo di Lei
-    return (lei_ && !!ANIMA.a) || !!TUBO.fase ||
+    return (lei_ && !!ANIMA.a) || !!TUBO.fase || !!PROVE.fine ||
       (APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, lei_ ? rialzoDurata() : 0));
   }
   function apparizioneLampo() {
@@ -972,7 +979,7 @@ kbd {
   }
   function libero(x, y) {
     for (const [ax, ay] of ANGOLI) if (!calpestabile(x + ax, y + ay) || suiPiedi(x + ax, y + ay)) return false;
-    if (vetroChiuso(x, y)) return false;
+    if (vetroChiuso(x, y) || cancelloChiuso(x, y)) return false;
     return true;
   }
   function vetroChiuso(x, y) {          // le ante del tubo non ancora aperte: non ci si passa attraverso
@@ -2543,7 +2550,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const a = Math.min(A.massimo, b) * (0.55 + 0.45 * Math.sin(t * 1.7 + m.f * 3));
       if (a < 0.02) continue;
       g.globalAlpha = a;
-      g.fillRect(sx, sy, 1, 1);
+      g.fillRect(sx, sy, A.grandi && m.v > 0.95 ? 2 : 1, A.grandi && m.v > 0.7 ? 2 : 1);
     }
     g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
@@ -2589,6 +2596,159 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     g.globalAlpha = 1;
     g.imageSmoothingEnabled = liscio;
+  }
+
+  // ---------------------------------------------------------------- le prove del Vuoto Ardente
+  // Bru (dicembre 2026): "il livello risulta banale, senza sfida". Quattro cose, coi numeri nella zona (Z.prove, da
+  // vuoto_scene.py): 'crolli' [x, y] le lastre che tremano sotto i piedi, cedono e dopo un poco risalgono; 'vampe'
+  // [x, y, periodo, fase] le bocche che prima borbottano e poi buttano fuoco; 'torce' [x, y] che si accendono quando Lei
+  // passa vicino; 'cancello' che resta chiuso finche' non ardono tutte. Chi cade o si scotta torna all'ultimo punto
+  // sicuro. Le torce accese restano accese finche' la pagina e' aperta
+  const PROVE = { lastre: [], sicuro: null, fine: null, torna: 0, accese: {}, apre: 0, scossa: 0, alone: null };
+  const REGGE = 0.75, GIU = 2.2, AVVISO = 0.7, ARDE = 1.0;     // secondi
+  function coloreFuori() { return Z.fondo ? "rgb(" + Z.fondo.join(",") + ")" : "#0b0e14"; }
+  function nomeZona() { return Object.keys(D.zone).find((k) => D.zone[k] === Z); }
+  function accese() { const n = nomeZona(); return PROVE.accese[n] || (PROVE.accese[n] = {}); }
+  function provePronte() {
+    const P = Z.prove;
+    PROVE.lastre = ((P && P.crolli) || []).map(([x, y]) => ({ x, y, fase: "su", t: 0 }));
+    PROVE.sicuro = null; PROVE.fine = null; PROVE.torna = 0;
+    PROVE.apre = P && P.cancello && tutteAccese() ? 1 : 0;
+  }
+  function tutteAccese() { const a = accese(); return !(Z.prove.torce || []).some((q, i) => !a[i]); }
+  function cancelloChiuso(x, y) {
+    const C = Z.prove && Z.prove.cancello;
+    return !!C && PROVE.apre < 1 && x >= C.rett[0] && x < C.rett[2] && y >= C.rett[1] && y < C.rett[3];
+  }
+  const sulla = (l, x, y) => Math.abs(x - l.x) <= 33 && Math.abs(y - l.y) <= 23;
+  function vampa(v) {                      // 0..1 mentre borbotta (meno di 1), poi 1..2 mentre arde; -1 spenta
+    const s = (((OROLOGIO + v[3]) % v[2]) + v[2]) % v[2];
+    return s < AVVISO ? s / AVVISO : s < AVVISO + ARDE ? 1 + (s - AVVISO) / ARDE : -1;
+  }
+  function avanzaProve(dt) {
+    if (PROVE.torna > 0) PROVE.torna = Math.max(0, PROVE.torna - dt);
+    const P = Z.prove;
+    if (!P) return;
+    const F = PROVE.fine;
+    if (F) {
+      F.t += dt;
+      if (F.t >= F.dura) {
+        const [x, y] = PROVE.sicuro || Z.partenza;
+        PROVE.fine = null; PROVE.torna = 0.35;
+        for (const l of PROVE.lastre) { l.fase = "su"; l.t = 0; }
+        [lei.x, lei.y] = liberoVicino(x, y);
+        lei.corre = false; lei.quieta = 0; lei.verso = "giu";
+      }
+      return;
+    }
+    // le lastre
+    let sopra = null;
+    for (const l of PROVE.lastre) if (sulla(l, lei.x, lei.y) && (!sopra || Math.hypot(lei.x - l.x, lei.y - l.y) <
+      Math.hypot(lei.x - sopra.x, lei.y - sopra.y))) sopra = l;
+    const terra = sopra && suTerra(lei.x, lei.y);
+    for (const l of PROVE.lastre) {
+      l.t += dt;
+      if (l.fase === "su" && l === sopra && !terra) { l.fase = "trema"; l.t = 0; }
+      else if (l.fase === "trema" && l.t >= REGGE) { l.fase = "giu"; l.t = 0; }
+      else if (l.fase === "giu" && l.t >= GIU) { l.fase = "sale"; l.t = 0; }
+      else if (l.fase === "sale" && l.t >= 0.45) { l.fase = "su"; l.t = 0; }
+    }
+    if (TRANS.fase || leiFerma()) return;
+    if (sopra && !terra && sopra.fase === "giu") { PROVE.fine = { tipo: "cade", t: 0, dura: 0.8 }; lei.corre = false; return; }
+    // le vampe
+    let vicina = false;
+    for (const v of P.vampe || []) {
+      const dx = lei.x - v[0], dy = lei.y - v[1], a = vampa(v);
+      if (Math.abs(dx) < 46 && Math.abs(dy) < 34) vicina = true;
+      if (a >= 1.12 && a < 1.85 && (dx * dx) / 484 + (dy * dy) / 169 < 1) {
+        PROVE.fine = { tipo: "brucia", t: 0, dura: 0.7 }; lei.corre = false; return;
+      }
+    }
+    if (!sopra && !vicina) PROVE.sicuro = [lei.x, lei.y];
+    // le torce e il cancello
+    const ac = accese();
+    (P.torce || []).forEach(([x, y], i) => {
+      if (!ac[i] && Math.hypot(lei.x - x, (lei.y - y) * 1.3) < 52) ac[i] = OROLOGIO + 0.001;
+    });
+    if (P.cancello && tutteAccese() && PROVE.apre < 1) PROVE.apre = Math.min(1, PROVE.apre + dt / 1.1);
+  }
+  function suTerra(x, y) {                  // sul bordo la lastra tocca la terra ferma: li' non cede sotto i piedi
+    const m = IM.prove && IM.prove.solido;
+    return !!m && m[Math.floor(y - LY0) * PW + Math.floor(x - LX0)] === 1;
+  }
+  function buioProve() {
+    const F = PROVE.fine;
+    return F ? Math.max(0, Math.min(1, (F.t - F.dura + 0.3) / 0.3)) : Math.min(1, PROVE.torna / 0.35);
+  }
+  function leiCade(g, x, y) {
+    const F = PROVE.fine;
+    if (F.tipo === "cade") {
+      g.globalAlpha = Math.max(0, 1 - F.t * 1.5);
+      disegnaLei(g, x, y + Math.round(420 * F.t * F.t));
+      g.globalAlpha = 1;
+      return;
+    }
+    const k = Math.floor(F.t / 0.05) % 2;                      // scottata: trema e lampeggia
+    disegnaLei(g, x + (k ? 2 : -2), y);
+    if (k) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.55; disegnaLei(g, x + 2, y);
+      g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+  }
+  function disegnaProve(g, cx, cy, lista) {
+    const P = Z.prove, Q = IM.prove, ac = accese();
+    for (const l of PROVE.lastre) {
+      let dy = 0, dx = 0, a = 1;
+      if (l.fase === "trema") { dx = Math.floor(l.t / 0.05) % 2 ? 1 : -1; dy = l.t > REGGE * 0.5 ? 2 : 1; }
+      else if (l.fase === "giu") { dy = Math.round(2 + 520 * l.t * l.t); a = Math.max(0, 1 - l.t * 1.7); }
+      else if (l.fase === "sale") { dy = Math.round(26 * Math.pow(1 - l.t / 0.45, 2)); a = Math.min(1, l.t / 0.35); }
+      if (a <= 0) continue;
+      g.globalAlpha = a;
+      g.drawImage(Q.lastra, l.x - 32 + dx - cx, l.y - 22 + dy - cy);
+      g.globalAlpha = 1;
+    }
+    for (const v of P.vampe || []) {
+      const a = vampa(v);
+      if (a < 0) continue;
+      if (a < 1) {                          // borbotta: la fiammella nella bocca, sempre piu' alta
+        if (a > 0.25) lista.push([v[1] - 3, 0, 0, () => g.drawImage(Q.fiammella, (Math.floor(OROLOGIO * 12) % 6) * 18, 0, 18, 26,
+          v[0] - 9 - cx, v[1] - Math.round(26 * a) - cy, 18, Math.round(26 * a))]);
+      } else {
+        const k = Math.min(9, Math.floor((a - 1) * 10));
+        lista.push([v[1] + 2, 0, 0, () => g.drawImage(Q.vampa, k * 44, 0, 44, 108, v[0] - 22 - cx, v[1] - 104 - cy, 44, 108)]);
+      }
+    }
+    (P.torce || []).forEach(([x, y], i) => lista.push([y, 0, 0, () => {
+      g.drawImage(Q.torcia, x - (Q.torcia.width >> 1) - cx, y - Q.torcia.height + 1 - cy);
+      if (ac[i]) g.drawImage(Q.fiammella, ((Math.floor(OROLOGIO * 10) + i) % 6) * 18, 0, 18, 26, x - 9 - cx,
+        y - Q.torcia.height - 10 - cy, 18, 26);
+    }]));
+    const C = P.cancello;
+    if (C && PROVE.apre < 1) lista.push([C.y, 0, 0, () => {     // le sbarre d'osso scendono nella sabbia
+      const w = Q.sbarre.width, h = Q.sbarre.height, q = Math.round(h * (1 - PROVE.apre)), t = PROVE.apre > 0 ? (Math.floor(OROLOGIO * 20) % 2) : 0;
+      if (q > 0) g.drawImage(Q.sbarre, 0, 0, w, q, C.x - (w >> 1) + t - cx, C.y - q - cy, w, q);
+    }]);
+  }
+  function luciProve(g, cx, cy) {             // il chiarore delle vampe e delle torce, sfumato, sommato a tutto
+    const P = Z.prove, ac = accese();
+    if (!PROVE.alone) {
+      const c = PROVE.alone = document.createElement("canvas"); c.width = 256; c.height = 192;
+      const x = c.getContext("2d"), im = x.createImageData(256, 192);
+      for (let i = 0; i < 256 * 192; i++) {
+        const u = Math.min(1, Math.hypot((i % 256) - 127.5, (Math.floor(i / 256) - 95.5) * 1.333) / 127), q = (1 - u * u) * (1 - u * u);
+        im.data[4 * i] = 255; im.data[4 * i + 1] = 118; im.data[4 * i + 2] = 48; im.data[4 * i + 3] = Math.round(255 * q);
+      }
+      x.putImageData(im, 0, 0);
+    }
+    const alone = (x, y, k) => {
+      if (x + 128 < cx || y + 96 < cy || x - 128 > cx + gw || y - 96 > cy + gh) return;
+      g.globalAlpha = k * (0.88 + 0.12 * Math.sin(OROLOGIO * 9 + x)); g.drawImage(PROVE.alone, x - 128 - cx, y - 96 - cy);
+    };
+    g.globalCompositeOperation = "lighter";
+    for (const v of P.vampe || []) {
+      const a = vampa(v);
+      if (a >= 0) alone(v[0], v[1] - (a < 1 ? 4 : 30), a < 1 ? 0.22 * a : 0.5 * Math.min(1, (a - 1) * 6, (2 - a) * 4));
+    }
+    (P.torce || []).forEach(([x, y], i) => { if (ac[i]) alone(x, y - 40, 0.34 * Math.min(1, (OROLOGIO - ac[i]) * 2)); });
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
   }
 
   // ---------------------------------------------------------------- l'erba ai passi
@@ -3759,7 +3919,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   function disegna() {
     const g = mctx;
     g.imageSmoothingEnabled = false;
-    g.fillStyle = "#0b0e14";
+    g.fillStyle = coloreFuori();
     g.fillRect(0, 0, gw, gh);
     const lx = Math.round(lei.x), ly = Math.round(lei.y);
     const trema = apparizioneTrema();
@@ -3839,7 +3999,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     fiori(g, lista, cx, cy);
     if (IM.tele) ologrammaTele(g, cx, cy, lista);                 // la mappa olografica sul cilindro
     if (IM.tele) artigliTele(g, cx, cy, lista);                   // gli artigli della pedana (Lei sul disco)
-    if (!leiNascosta()) lista.push([ly, 1, 0, () => dentroTubo() ? leiNelTubo(g, cx, cy, lx - cx, ly - cy)
+    if (Z.prove) disegnaProve(g, cx, cy, lista);
+    if (!leiNascosta()) lista.push([ly, 1, 0, () => PROVE.fine ? leiCade(g, lx - cx, ly - cy) : dentroTubo() ? leiNelTubo(g, cx, cy, lx - cx, ly - cy)
       : disegnaLei(g, lx - cx, ly - cy)]);
     if (ERBA.on) {
       for (const c of ERBA.ciuffi) lista.push([c.y, 2, 0, () => ciuffo(g, c, cx, cy)]);
@@ -3850,16 +4011,22 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (IM.tele) luceTele(g, cx, cy);
     if (IM.vapore && Z.vapore) vapore(g, cx, cy);                  // il vapore freddo ai piedi dei tubi criogenici                             // il cono di luce sopra la piattaforma, sopra Lei
     if (Z.vita) vitaSopra(g, cx, cy);
+    if (IM.velo) {                       // la palude: il bosco che si perde nel buio fino al bordo del disegno
+      g.imageSmoothingEnabled = true;
+      g.drawImage(IM.velo, LX0 - cx, LY0 - cy, LW, LH);
+      g.imageSmoothingEnabled = false;
+    }
     if (IM.notte) notte(g, cx, cy);                              // la grande casa di notte, sopra tutto
     if (luci) nuvole(g, cx, cy);
     if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
+    if (Z.prove) luciProve(g, cx, cy);
     if (Z.getti) getti(g, cx, cy);                               // lo Squarcio: il vapore che esce dalle giunture
     if (Z.aria) polvereAria(g, cx, cy);                          // e la polvere sottile che galleggia, accesa dalle luci
     // una zona piu' stretta o piu' bassa della vista (la cima e' larga 756): fuori dalla mappa il fondo, senza le
     // chiome che sporgono nelle bande
     if (!Z.buio) {
       const bx0 = LX0 - cx, bx1 = LX0 + LW - cx, by0 = LY0 - cy, by1 = LY0 + LH - cy;
-      g.fillStyle = "#0b0e14";
+      g.fillStyle = coloreFuori();
       if (bx0 > 0) g.fillRect(0, 0, bx0, gh);
       if (bx1 < gw) g.fillRect(bx1, 0, gw - bx1, gh);
       if (by0 > 0) g.fillRect(0, 0, gw, by0);
@@ -3946,6 +4113,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
   }
   function buio() {
+    if (PROVE.fine || PROVE.torna > 0) return buioProve();
     if (!TRANS.fase) return 0;
     const f = Math.min(1, TRANS.t / BUIO);
     return TRANS.fase === "esce" ? f : 1 - f;
@@ -4467,6 +4635,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       avanzaTele(dt);
       tastoUsa.classList.toggle("attivo", davantiCilindro());
       avanzaTransizione(dt);
+      avanzaProve(dt);
       avanzaGuado(dt);
       avanzaVita(dt);
       OROLOGIO += dt;
@@ -4490,7 +4659,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (!QS.has("prova")) avviaApparizione();         // all'inizio Lei appare (nelle prove solo se chiesto)
     if (QS.has("prova")) {
       // per le prove: il tempo fermo (pausa) e che va avanti a passi esatti (avanti, in millisecondi)
-      window.provaErba = { ERBA, LUCI, FIORI, lei, erbaQui, inNuvola, pausa: (b) => { inPausa = b; }, pg: (c) => scegliPG(c),
+      window.provaErba = { ERBA, LUCI, FIORI, lei, PROVE, libero, zone: () => D.zone, erbaQui, inNuvola, pausa: (b) => { inPausa = b; }, pg: (c) => scegliPG(c),
         menu: Object.assign({ avanti: (ms) => { for (let i = Math.round(ms * 0.06); i > 0; i--) PAUSA.avanza(1 / 60); } }, PAUSA), camera: () => [camera[0], camera[1], sc],
         guarda: (q) => { guarda = q; },
         zona: () => Object.keys(D.zone).find((k) => D.zone[k] === Z), TRANS, entra: entraZona, PRATERIA,
@@ -4506,7 +4675,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         tubo: () => ({ fase: TUBO.fase, t: TUBO.t, dentro: dentroTubo(), porta: portaTubo() && portaTubo().t }),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTransizione(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

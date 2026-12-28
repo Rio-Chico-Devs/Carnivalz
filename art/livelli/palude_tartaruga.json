@@ -44,5 +44,12 @@
    ]
   }
  ],
- "vita": "palude_tartaruga_vita.json"
+ "vita": "palude_tartaruga_vita.json",
+ "velo": "palude_tartaruga_velo.png",
+ "fondo": [
+  6,
+  17,
+  15
+ ],
+ "nuvole": false
 }

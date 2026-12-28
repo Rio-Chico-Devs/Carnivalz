@@ -420,6 +420,28 @@ def notte_di(nome):
     return n
 
 
+def fondo_di(pianta):
+    """il colore di fuori mappa: quello della zona, o quello che riempie il bordo del disegno (la base, le caverne)"""
+    if pianta.get('fondo'):
+        return pianta['fondo']
+    a = np.asarray(Image.open(os.path.join(LIV, pianta['mappa'])).convert('RGB')).astype(int)
+    b = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    c, n = np.unique(b, axis=0, return_counts=True)
+    m = c[n.argmax()]
+    return [int(v) for v in m] if (np.abs(b - m).max(1) <= 4).mean() > 0.55 and m.max() < 40 else None
+
+
+def prove_di(pianta):
+    p = pianta.get('prove')
+    if not p:
+        return None
+    img = {'crolli': ('lastra',), 'vampe': ('vampa', 'fiammella'), 'torce': ('torcia', 'fiammella'), 'cancello': ('sbarre',)}
+    nomi = sorted({n for k in p if k in img for n in img[k]})
+    if p.get('solido'):
+        p = dict(p, solido=uri(os.path.join(LIV, p['solido'])))
+    return dict(p, img={n: uri(os.path.join(LIV, 'pezzi', 'vuoto', n + '.png')) for n in nomi})
+
+
 def zona(nome):
     """i dati di una zona per la pagina; e le immagini dei suoi pezzi (file -> data URI)"""
     with open(os.path.join(LIV, nome + '.json'), encoding='utf-8') as f:
@@ -466,6 +488,10 @@ def zona(nome):
         'apparizione': (dict({k: pianta['apparizione'][k] for k in ('n', 'rett', 'colonne', 't', 'durata')},
                              img=uri(os.path.join(LIV, pianta['apparizione']['file'])))
                         if pianta.get('apparizione') else None),
+        # fuori dalla mappa lo stesso colore del bordo: il bordo dell'immagine non si vede (Bru, dicembre 2026)
+        'fondo': fondo_di(pianta),
+        'velo': uri(os.path.join(LIV, pianta['velo'])) if pianta.get('velo') else None,     # la palude (velo.py)
+        'prove': prove_di(pianta),                       # le prove del Vuoto (vuoto_ardente.py)
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},
         'uscite': [u for u in COLLEGAMENTI.get(nome, []) if u['zona'] in ZONE],

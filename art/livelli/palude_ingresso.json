@@ -53,5 +53,12 @@
    ]
   }
  ],
- "vita": "palude_ingresso_vita.json"
+ "vita": "palude_ingresso_vita.json",
+ "velo": "palude_ingresso_velo.png",
+ "fondo": [
+  6,
+  17,
+  15
+ ],
+ "nuvole": false
 }

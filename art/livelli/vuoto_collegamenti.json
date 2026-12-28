@@ -5,14 +5,14 @@
    {
     "rett": [
      0,
-     388,
+     568,
      12,
-     552
+     682
     ],
     "zona": "vuoto_dune",
     "entrata": [
-     994,
-     470
+     1270,
+     825
     ],
     "verso": [
      -1,
@@ -21,15 +21,15 @@
    },
    {
     "rett": [
-     1012,
-     388,
-     1024,
-     552
+     1388,
+     568,
+     1400,
+     682
     ],
     "zona": "vuoto_arroyo",
     "entrata": [
      30,
-     520
+     635
     ],
     "verso": [
      1,
@@ -40,15 +40,15 @@
   "vuoto_dune": [
    {
     "rett": [
-     1012,
-     388,
-     1024,
-     552
+     1288,
+     768,
+     1300,
+     882
     ],
     "zona": "vuoto_inizio",
     "entrata": [
      30,
-     470
+     625
     ],
     "verso": [
      1,
@@ -57,15 +57,15 @@
    },
    {
     "rett": [
-     448,
+     578,
      0,
-     576,
+     702,
      12
     ],
     "zona": "vuoto_lanterne",
     "entrata": [
-     512,
-     920
+     600,
+     1460
     ],
     "verso": [
      0,
@@ -77,14 +77,14 @@
    {
     "rett": [
      0,
-     448,
+     578,
      12,
-     592
+     692
     ],
     "zona": "vuoto_inizio",
     "entrata": [
-     994,
-     470
+     1370,
+     625
     ],
     "verso": [
      -1,
@@ -93,15 +93,15 @@
    },
    {
     "rett": [
-     1048,
+     1238,
      0,
-     1172,
+     1362,
      12
     ],
     "zona": "vuoto_riva",
     "entrata": [
-     830,
-     600
+     970,
+     960
     ],
     "verso": [
      0,
@@ -112,14 +112,14 @@
   "vuoto_riva": [
    {
     "rett": [
-     768,
-     628,
-     892,
-     640
+     908,
+     988,
+     1032,
+     1000
     ],
     "zona": "vuoto_arroyo",
     "entrata": [
-     1110,
+     1300,
      44
     ],
     "verso": [
@@ -130,14 +130,14 @@
    {
     "rett": [
      0,
-     248,
+     348,
      12,
-     392
+     462
     ],
     "zona": "vuoto_lanterne",
     "entrata": [
-     994,
-     680
+     1170,
+     1025
     ],
     "verso": [
      -1,
@@ -148,15 +148,15 @@
   "vuoto_lanterne": [
    {
     "rett": [
-     1012,
-     608,
-     1024,
-     752
+     1188,
+     968,
+     1200,
+     1082
     ],
     "zona": "vuoto_riva",
     "entrata": [
      30,
-     320
+     405
     ],
     "verso": [
      1,
@@ -165,14 +165,14 @@
    },
    {
     "rett": [
-     448,
-     948,
-     576,
-     960
+     538,
+     1488,
+     662,
+     1500
     ],
     "zona": "vuoto_dune",
     "entrata": [
-     512,
+     640,
      44
     ],
     "verso": [
@@ -182,15 +182,15 @@
    },
    {
     "rett": [
-     448,
+     538,
      0,
-     576,
+     662,
      12
     ],
     "zona": "vuoto_radura",
     "entrata": [
-     512,
-     664
+     700,
+     1060
     ],
     "verso": [
      0,
@@ -201,14 +201,14 @@
   "vuoto_radura": [
    {
     "rett": [
-     448,
-     692,
-     576,
-     704
+     638,
+     1088,
+     762,
+     1100
     ],
     "zona": "vuoto_lanterne",
     "entrata": [
-     512,
+     600,
      44
     ],
     "verso": [
@@ -218,15 +218,15 @@
    },
    {
     "rett": [
-     492,
-     312,
-     532,
-     324
+     680,
+     398,
+     720,
+     410
     ],
     "zona": "vuoto_patio",
     "entrata": [
-     640,
-     664
+     750,
+     1120
     ],
     "verso": [
      0,
@@ -237,354 +237,15 @@
   "vuoto_patio": [
    {
     "rett": [
-     588,
-     692,
-     692,
-     704
+     688,
+     1148,
+     812,
+     1160
     ],
     "zona": "vuoto_radura",
     "entrata": [
-     512,
-     352
-    ],
-    "verso": [
-     0,
-     1
-    ]
-   },
-   {
-    "rett": [
-     0,
-     308,
-     12,
-     452
-    ],
-    "zona": "vuoto_toril",
-    "entrata": [
-     994,
-     380
-    ],
-    "verso": [
-     -1,
-     0
-    ]
-   },
-   {
-    "rett": [
-     248,
-     0,
-     352,
-     12
-    ],
-    "zona": "vuoto_specchi",
-    "entrata": [
-     512,
-     600
-    ],
-    "verso": [
-     0,
-     -1
-    ]
-   },
-   {
-    "rett": [
-     1080,
-     478,
-     1120,
-     490
-    ],
-    "zona": "vuoto_carovana",
-    "entrata": [
-     384,
-     504
-    ],
-    "verso": [
-     0,
-     -1
-    ]
-   },
-   {
-    "rett": [
-     868,
-     0,
-     972,
-     12
-    ],
-    "zona": "vuoto_giostra",
-    "entrata": [
-     512,
-     664
-    ],
-    "verso": [
-     0,
-     -1
-    ]
-   }
-  ],
-  "vuoto_toril": [
-   {
-    "rett": [
-     1012,
-     308,
-     1024,
-     452
-    ],
-    "zona": "vuoto_patio",
-    "entrata": [
-     30,
-     380
-    ],
-    "verso": [
-     1,
-     0
-    ]
-   },
-   {
-    "rett": [
-     188,
-     0,
-     332,
-     12
-    ],
-    "zona": "vuoto_giostra",
-    "entrata": [
-     30,
-     380
-    ],
-    "verso": [
-     1,
-     0
-    ]
-   }
-  ],
-  "vuoto_specchi": [
-   {
-    "rett": [
-     460,
-     628,
-     564,
-     640
-    ],
-    "zona": "vuoto_patio",
-    "entrata": [
-     300,
-     44
-    ],
-    "verso": [
-     0,
-     1
-    ]
-   }
-  ],
-  "vuoto_carovana": [
-   {
-    "rett": [
-     332,
-     532,
-     436,
-     544
-    ],
-    "zona": "vuoto_patio",
-    "entrata": [
-     1100,
-     518
-    ],
-    "verso": [
-     0,
-     1
-    ]
-   }
-  ],
-  "vuoto_giostra": [
-   {
-    "rett": [
-     460,
-     692,
-     564,
-     704
-    ],
-    "zona": "vuoto_patio",
-    "entrata": [
-     920,
-     44
-    ],
-    "verso": [
-     0,
-     1
-    ]
-   },
-   {
-    "rett": [
-     0,
-     308,
-     12,
-     452
-    ],
-    "zona": "vuoto_toril",
-    "entrata": [
-     260,
-     44
-    ],
-    "verso": [
-     0,
-     1
-    ]
-   },
-   {
-    "rett": [
-     1012,
-     308,
-     1024,
-     452
-    ],
-    "zona": "vuoto_baraccone",
-    "entrata": [
-     30,
-     360
-    ],
-    "verso": [
-     1,
-     0
-    ]
-   }
-  ],
-  "vuoto_baraccone": [
-   {
-    "rett": [
-     0,
-     288,
-     12,
-     432
-    ],
-    "zona": "vuoto_giostra",
-    "entrata": [
-     994,
-     380
-    ],
-    "verso": [
-     -1,
-     0
-    ]
-   },
-   {
-    "rett": [
-     440,
-     0,
-     584,
-     12
-    ],
-    "zona": "vuoto_proscenio",
-    "entrata": [
-     512,
-     600
-    ],
-    "verso": [
-     0,
-     -1
-    ]
-   }
-  ],
-  "vuoto_proscenio": [
-   {
-    "rett": [
-     460,
-     628,
-     564,
-     640
-    ],
-    "zona": "vuoto_baraccone",
-    "entrata": [
-     512,
-     44
-    ],
-    "verso": [
-     0,
-     1
-    ]
-   },
-   {
-    "rett": [
-     460,
-     0,
-     564,
-     12
-    ],
-    "zona": "vuoto_palco",
-    "entrata": [
-     640,
-     664
-    ],
-    "verso": [
-     0,
-     -1
-    ]
-   }
-  ],
-  "vuoto_palco": [
-   {
-    "rett": [
-     588,
-     692,
-     692,
-     704
-    ],
-    "zona": "vuoto_proscenio",
-    "entrata": [
-     512,
-     44
-    ],
-    "verso": [
-     0,
-     1
-    ]
-   },
-   {
-    "rett": [
-     588,
-     0,
-     692,
-     12
-    ],
-    "zona": "vuoto_ruedo",
-    "entrata": [
-     640,
-     920
-    ],
-    "verso": [
-     0,
-     -1
-    ]
-   },
-   {
-    "rett": [
-     360,
-     300,
-     416,
-     336
-    ],
-    "zona": "vuoto_callejon",
-    "entrata": [
-     120,
-     44
-    ],
-    "verso": [
-     0,
-     1
-    ]
-   }
-  ],
-  "vuoto_ruedo": [
-   {
-    "rett": [
-     588,
-     948,
-     692,
-     960
-    ],
-    "zona": "vuoto_palco",
-    "entrata": [
-     640,
-     44
+     700,
+     438
     ],
     "verso": [
      0,
@@ -596,12 +257,12 @@
      0,
      528,
      12,
-     632
+     642
     ],
-    "zona": "vuoto_callejon",
+    "zona": "vuoto_toril",
     "entrata": [
-     1250,
-     300
+     1370,
+     840
     ],
     "verso": [
      -1,
@@ -610,15 +271,524 @@
    },
    {
     "rett": [
-     988,
+     480,
+     264,
+     520,
+     276
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     750,
+     1120
+    ],
+    "verso": [
      0,
-     1092,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     1280,
+     542,
+     1320,
+     554
+    ],
+    "zona": "vuoto_carovana",
+    "entrata": [
+     500,
+     760
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     940,
+     264,
+     980,
+     276
+    ],
+    "zona": "vuoto_giostra",
+    "entrata": [
+     750,
+     1120
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_toril": [
+   {
+    "rett": [
+     1388,
+     788,
+     1400,
+     892
+    ],
+    "zona": "vuoto_patio",
+    "entrata": [
+     30,
+     585
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     188,
+     0,
+     292,
+     12
+    ],
+    "zona": "vuoto_giostra",
+    "entrata": [
+     30,
+     605
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "vuoto_specchi": [
+   {
+    "rett": [
+     698,
+     1148,
+     802,
+     1160
+    ],
+    "zona": "vuoto_patio",
+    "entrata": [
+     500,
+     304
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     540,
+     706,
+     580,
+     722
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     220,
+     312
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     730,
+     706,
+     770,
+     722
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     350,
+     312
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     920,
+     706,
+     960,
+     722
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     1280,
+     312
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     200,
+     266,
+     240,
+     282
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     560,
+     752
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     330,
+     266,
+     370,
+     282
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     1150,
+     312
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     460,
+     266,
+     500,
+     282
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     940,
+     752
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     1000,
+     266,
+     1040,
+     282
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     750,
+     312
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     1130,
+     266,
+     1170,
+     282
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     560,
+     752
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     1260,
+     266,
+     1300,
+     282
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     940,
+     752
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     730,
+     266,
+     770,
+     282
+    ],
+    "zona": "vuoto_specchi",
+    "entrata": [
+     750,
+     752
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "vuoto_carovana": [
+   {
+    "rett": [
+     448,
+     788,
+     552,
+     800
+    ],
+    "zona": "vuoto_patio",
+    "entrata": [
+     1300,
+     582
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "vuoto_giostra": [
+   {
+    "rett": [
+     698,
+     1148,
+     802,
+     1160
+    ],
+    "zona": "vuoto_patio",
+    "entrata": [
+     960,
+     304
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     548,
+     12,
+     662
+    ],
+    "zona": "vuoto_toril",
+    "entrata": [
+     240,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     1488,
+     548,
+     1500,
+     662
+    ],
+    "zona": "vuoto_baraccone",
+    "entrata": [
+     30,
+     485
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "vuoto_baraccone": [
+   {
+    "rett": [
+     0,
+     428,
+     12,
+     542
+    ],
+    "zona": "vuoto_giostra",
+    "entrata": [
+     1470,
+     605
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     370,
+     286,
+     410,
+     298
+    ],
+    "zona": "vuoto_proscenio",
+    "entrata": [
+     750,
+     1120
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_proscenio": [
+   {
+    "rett": [
+     698,
+     1148,
+     802,
+     1160
+    ],
+    "zona": "vuoto_baraccone",
+    "entrata": [
+     390,
+     326
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     730,
+     386,
+     770,
+     398
+    ],
+    "zona": "vuoto_palco",
+    "entrata": [
+     750,
+     1160
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "vuoto_palco": [
+   {
+    "rett": [
+     698,
+     1188,
+     802,
+     1200
+    ],
+    "zona": "vuoto_proscenio",
+    "entrata": [
+     750,
+     426
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     730,
+     296,
+     770,
+     308
+    ],
+    "zona": "vuoto_ruedo",
+    "entrata": [
+     820,
+     1320
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     418,
+     420,
+     462,
+     452
+    ],
+    "zona": "vuoto_callejon",
+    "entrata": [
+     160,
+     44
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "vuoto_ruedo": [
+   {
+    "rett": [
+     758,
+     1348,
+     882,
+     1360
+    ],
+    "zona": "vuoto_palco",
+    "entrata": [
+     750,
+     336
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     0,
+     708,
+     12,
+     822
+    ],
+    "zona": "vuoto_callejon",
+    "entrata": [
+     1670,
+     365
+    ],
+    "verso": [
+     -1,
+     0
+    ]
+   },
+   {
+    "rett": [
+     1248,
+     0,
+     1352,
      12
     ],
     "zona": "vuoto_travi",
     "entrata": [
-     994,
-     318
+     1470,
+     642
     ],
     "verso": [
      -1,
@@ -629,15 +799,15 @@
   "vuoto_callejon": [
    {
     "rett": [
-     68,
+     108,
      0,
-     172,
+     212,
      12
     ],
     "zona": "vuoto_palco",
     "entrata": [
-     388,
-     396
+     440,
+     512
     ],
     "verso": [
      0,
@@ -646,15 +816,15 @@
    },
    {
     "rett": [
-     908,
+     1368,
      0,
-     992,
+     1472,
      12
     ],
     "zona": "vuoto_travi",
     "entrata": [
-     140,
-     600
+     192,
+     1120
     ],
     "verso": [
      0,
@@ -663,15 +833,15 @@
    },
    {
     "rett": [
-     1268,
-     228,
-     1280,
-     372
+     1688,
+     308,
+     1700,
+     422
     ],
     "zona": "vuoto_ruedo",
     "entrata": [
      30,
-     580
+     765
     ],
     "verso": [
      1,
@@ -682,14 +852,14 @@
   "vuoto_travi": [
    {
     "rett": [
-     108,
-     628,
-     172,
-     640
+     174,
+     1148,
+     210,
+     1160
     ],
     "zona": "vuoto_callejon",
     "entrata": [
-     950,
+     1420,
      44
     ],
     "verso": [
@@ -699,14 +869,14 @@
    },
    {
     "rett": [
-     1012,
-     308,
-     1024,
-     328
+     1488,
+     628,
+     1500,
+     656
     ],
     "zona": "vuoto_ruedo",
     "entrata": [
-     1040,
+     1300,
      44
     ],
     "verso": [

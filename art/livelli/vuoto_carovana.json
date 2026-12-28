@@ -1,5 +1,5 @@
 {
- "_nota": "Il carro illuminato: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "Scritto da strumenti/livelli/vuoto_ardente.py: non toccare a mano.",
  "nome": "Il carro illuminato",
  "mappa": "vuoto_carovana.png",
  "scala": 1,
@@ -12,55 +12,77 @@
  "limiti": [
   0,
   0,
-  768,
-  544
+  1000,
+  800
  ],
  "partenza": [
-  384,
-  490
+  500,
+  740
  ],
  "verso": [
   0,
   -1
  ],
  "nuvole": false,
+ "fondo": [
+  13,
+  8,
+  11
+ ],
  "stanze": [
   {
    "nome": "Il carro illuminato",
    "rett": [
     0,
     0,
-    768,
-    544
+    1000,
+    800
    ]
   }
  ],
+ "aria": {
+  "densita": 1.5,
+  "vento": [
+   3,
+   -15
+  ],
+  "colore": [
+   255,
+   146,
+   70
+  ],
+  "base": 0.6,
+  "luce": 0.2,
+  "massimo": 0.85,
+  "seme": 11,
+  "grandi": true
+ },
  "luce": "vuoto_carovana_luce.png",
  "grotta": true,
  "buio": {
   "ambiente": [
-   120,
-   74,
-   62
+   150,
+   112,
+   104
   ],
   "schiaccia": 0.75,
   "tinta": 0.5,
   "anelli": [
    [
-    0.53,
-    0.4
+    0.6,
+    0.7
    ],
    [
-    0.74,
-    0.2
+    1.0,
+    0.36
    ]
   ],
   "tremolio": {
-   "forza": 0.2,
+   "forza": 0.16,
    "freq": [
-    1.3,
-    2.9,
-    5.3
+    1.1,
+    2.6,
+    4.9
    ]
   },
   "cristallo": [
@@ -87,47 +109,12 @@
     206
    ]
   },
-  "nebbia": {
-   "lato": 256,
-   "semi": [
-    777,
-    4242
-   ],
-   "quanto": [
-    0.5,
-    0.32,
-    0.18,
-    0.08
-   ],
-   "veli": [
-    0.025,
-    0.05,
-    0.075,
-    0.1
-   ],
-   "colore": [
-    176,
-    192,
-    218
-   ],
-   "vento": [
-    [
-     5.0,
-     1.0
-    ],
-    [
-     -3.0,
-     0.6
-    ]
-   ],
-   "nelbuio": 0.4
-  },
   "morbida": true,
   "luci": [
    {
-    "x": 570,
-    "y": 210,
-    "r": 200,
+    "x": 600,
+    "y": 300,
+    "r": 210,
     "colore": [
      255,
      206,
@@ -136,15 +123,26 @@
     "fase": 0.0
    },
    {
-    "x": 380,
-    "y": 360,
-    "r": 120,
+    "x": 520,
+    "y": 420,
+    "r": 170,
     "colore": [
      255,
      206,
      150
     ],
     "fase": 0.381
+   },
+   {
+    "x": 300,
+    "y": 430,
+    "r": 110,
+    "colore": [
+     255,
+     140,
+     70
+    ],
+    "fase": 0.762
    }
   ]
  }

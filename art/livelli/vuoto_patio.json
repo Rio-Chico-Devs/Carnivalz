@@ -1,5 +1,5 @@
 {
- "_nota": "Il patio delle cuadrillas: fatto da strumenti/livelli/vuoto_ardente.py a toni piatti, coi segnaposto degli elementi che mancano.",
+ "_nota": "Scritto da strumenti/livelli/vuoto_ardente.py: non toccare a mano.",
  "nome": "Il patio delle cuadrillas",
  "mappa": "vuoto_patio.png",
  "scala": 1,
@@ -12,55 +12,77 @@
  "limiti": [
   0,
   0,
-  1280,
-  704
+  1500,
+  1160
  ],
  "partenza": [
-  640,
-  640
+  750,
+  1090
  ],
  "verso": [
   0,
   -1
  ],
  "nuvole": false,
+ "fondo": [
+  13,
+  8,
+  11
+ ],
  "stanze": [
   {
    "nome": "Il patio delle cuadrillas",
    "rett": [
     0,
     0,
-    1280,
-    704
+    1500,
+    1160
    ]
   }
  ],
+ "aria": {
+  "densita": 1.5,
+  "vento": [
+   3,
+   -15
+  ],
+  "colore": [
+   255,
+   146,
+   70
+  ],
+  "base": 0.6,
+  "luce": 0.2,
+  "massimo": 0.85,
+  "seme": 11,
+  "grandi": true
+ },
  "luce": "vuoto_patio_luce.png",
  "grotta": true,
  "buio": {
   "ambiente": [
-   120,
-   74,
-   62
+   150,
+   112,
+   104
   ],
   "schiaccia": 0.75,
   "tinta": 0.5,
   "anelli": [
    [
-    0.53,
-    0.4
+    0.6,
+    0.7
    ],
    [
-    0.74,
-    0.2
+    1.0,
+    0.36
    ]
   ],
   "tremolio": {
-   "forza": 0.2,
+   "forza": 0.16,
    "freq": [
-    1.3,
-    2.9,
-    5.3
+    1.1,
+    2.6,
+    4.9
    ]
   },
   "cristallo": [
@@ -87,47 +109,12 @@
     206
    ]
   },
-  "nebbia": {
-   "lato": 256,
-   "semi": [
-    777,
-    4242
-   ],
-   "quanto": [
-    0.5,
-    0.32,
-    0.18,
-    0.08
-   ],
-   "veli": [
-    0.025,
-    0.05,
-    0.075,
-    0.1
-   ],
-   "colore": [
-    176,
-    192,
-    218
-   ],
-   "vento": [
-    [
-     5.0,
-     1.0
-    ],
-    [
-     -3.0,
-     0.6
-    ]
-   ],
-   "nelbuio": 0.4
-  },
   "morbida": true,
   "luci": [
    {
-    "x": 600,
-    "y": 188,
-    "r": 170,
+    "x": 640,
+    "y": 448,
+    "r": 180,
     "colore": [
      255,
      140,
@@ -136,9 +123,9 @@
     "fase": 0.0
    },
    {
-    "x": 820,
-    "y": 188,
-    "r": 170,
+    "x": 860,
+    "y": 448,
+    "r": 180,
     "colore": [
      255,
      140,
@@ -147,26 +134,70 @@
     "fase": 0.381
    },
    {
-    "x": 1100,
-    "y": 400,
+    "x": 640,
+    "y": 708,
+    "r": 180,
+    "colore": [
+     255,
+     140,
+     70
+    ],
+    "fase": 0.762
+   },
+   {
+    "x": 860,
+    "y": 708,
+    "r": 180,
+    "colore": [
+     255,
+     140,
+     70
+    ],
+    "fase": 0.143
+   },
+   {
+    "x": 1300,
+    "y": 500,
+    "r": 170,
+    "colore": [
+     255,
+     206,
+     150
+    ],
+    "fase": 0.524
+   },
+   {
+    "x": 500,
+    "y": 280,
     "r": 150,
     "colore": [
      255,
      206,
      150
     ],
-    "fase": 0.762
+    "fase": 0.905
    },
    {
-    "x": 300,
-    "y": 250,
-    "r": 140,
+    "x": 750,
+    "y": 620,
+    "r": 190,
     "colore": [
      255,
-     206,
-     150
+     92,
+     56
     ],
-    "fase": 0.143
+    "fase": 0.286
+   },
+   {
+    "x": 140,
+    "y": 585,
+    "r": 130,
+    "colore": [
+     255,
+     92,
+     56
+    ],
+    "fase": 0.667
    }
   ]
  }
