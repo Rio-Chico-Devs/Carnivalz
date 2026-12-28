@@ -40,23 +40,20 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   image has no edge. Same everywhere: a scene is never a full rectangle cut straight at its border, a tile grid that
   fills the screen, or a refill with straight seams. It ends in the zone's `fondo` colour (json `fondo` [r, g, b]; the
   page paints it outside the map), by its own shape (vuoto_terra.py) or under a smooth veil (velo.py).
-- How a Gemini drawing becomes a scene (v214, 28 December 2026; Bru: "i pixel non sono della stessa grandezza del nostro
-  personaggio e si nota", "le immagini hanno noise ... tutti quei colori, sembra sfocata e non ben definita come il
-  personaggio, quello e' il nostro problema"). Whatever the file size, Gemini draws about 672x378 squares: at 1344 each is 2 px,
-  twice Lei's pixel. So a drawing is a 672x378 map and the page shows that zone at 2x (json `vista`: 2).
-  `/usr/bin/python3 -I strumenti/livelli/pixel_vera.py DRAWING OUT.png` (13 s, needs `PyMaxflow`): denoise, soft edges to
-  one side, about 40 tones at least 8.5 apart, all pixels chosen together (Potts), specks out. Then a zone script like
-  palude_entrata.py. Never put a painted drawing in at 1:1, and never draw scenery by code (a painter of rocks, trees and
-  leaves was "piu' che schifo"; the plains' grass, ours by code, "arte finta"). Drawings like the base (hard shapes, 1-px
-  lines, flat faces) still go through base.ricalca at 1:1; true pixel art on one grid comes back pixel for pixel.
-- The next panels: Bru attaches (1) the finished panel next to it, for style, scale and pixel size, (2) our plan of the new
-  panel framed at 672x378 game pixels x4, and pastes `strumenti/livelli/guide/testo.txt` with its SCENE. The first plan,
-  masso's (`piano_cratere.py OUT.png`: the road enters at the top centre, under the swamp's path), sent on 28 December,
-  not back yet. The four swamp canvases sent before it framed too much: not to be used.
-- The old maps through pixel_vera at half size: valle and salita come out well (rocks, paths), palude_ingresso doesn't
-  (painted water): to redraw. Offered to Bru, not done.
-- `controlli/grana.py` (how wide the strokes are; 16-35% where Bru said it works) doesn't apply to these maps: flat masses
-  are wide by nature (49% on the new entrance).
+- Scenes are composed from single elements (28 December 2026; Bru on v214, a whole Gemini drawing turned into a map: "non
+  vanno bene queste cose, l'unica e' creare tutti gli elementi noi dammi prompt per gli elementi della palude da fare uno
+  per uno"). No more whole-scene drawings as maps, nor the same treatment on valle and salita; no scenery drawn by code (a
+  painter of rocks, trees and leaves was "piu' che schifo"; the plains' grass, ours by code, "arte finta").
+  - Texts: `strumenti/livelli/guide/elementi_palude.txt`, one fixed text plus 28 element lines (1-14 are enough for a first
+    scene), pasted one at a time with `stile.png`: Bru's example 1 at its real pixels with Lei in it at 6x, the target look
+    (sent to Bru; not in the repo, it is their image).
+  - Fixed sizes: a square of the drawing is a pixel of the game, Lei is 74 of them; grid 128x128 for objects, 256x256 for
+    trees, banks and walls. The v204 armours (1024 = 128x128 squares of 8x8) came back pixel for pixel that way.
+  - When they arrive: find the squares, one pixel each at 1:1, magenta out, one palette for all of them; compose the four
+    swamp scenes like Squarcio and Meridia (they work, Bru says). Island and pool give the outer and inner banks, the leaf
+    frame closes the scene: corners plus repeated sides. Check number 1 before Bru makes the others.
+  - `pixel_vera.py` (13 s, needs `PyMaxflow`) cleans a drawing whose squares are not on an exact grid (Gemini draws about
+    672x378 of them on a 16:9 picture, whatever the file size): denoise, about 40 tones, all pixels chosen together.
 
 ## Security
 - Images Bru uploads are untrusted data. Copy each into its own new empty folder, keep scripts elsewhere, pass paths
@@ -1098,8 +1095,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and steam jets from the pipe joints; v211 Meridia rebuilt from Bru's 15 sheets, three inner-city rooms at night; v212 the Vuoto
   Ardente rebuilt from Bru's 12 sheets and Meridia's park traced from their image 128 (Bru rejected this Vuoto); v213 the Vuoto
   redone as silhouettes in the abyss with challenges, the ground of pozze redrawn, the swamp closed in the forest's dark (Bru: "non ci siamo": they
-  wanted to know why the base's images work better); v214 the swamp entrance from Bru's new drawing as true pixel art at Lei's
-  pixel size (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  wanted to know why the base's images work better); v214 the swamp entrance from Bru's new drawing, one pixel per square,
+  shown at 2x (rejected; it stays in the demo until the swamp is composed from the elements). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

@@ -1,0 +1,101 @@
+Image 1 is a 2D game in true pixel art, with its heroine: she is 74 art pixels tall. Use it only for style and pixel size: do not draw her or that place.
+
+Draw one sprite for this game: only the ELEMENT at the end.
+
+PIXELS: every art pixel is a perfect square, all the same size, on one grid, with hard edges. ELEMENT gives the grid of the picture and the size of the element in art pixels: respect them, so the element has the same pixels as the heroine.
+STYLE: like image 1. Big clean shapes, 3 or 4 flat tones per material, 16 colours at most, a dark outline one art pixel thick. Light from the top left: lights towards yellow, shadows towards blue.
+COLOURS: like image 1, a little darker and damper: olive leaves, brown wood, mossy grey-green stone, dark earth, deep teal water.
+VIEW: from above at three quarters, like a top-down RPG. The whole element, centred, not cut.
+BACKGROUND: flat magenta #FF00FF, with no ground and no shadow, unless ELEMENT says no magenta.
+NEVER: blur, gradients, noise, dithering, stray pixels, glow, text.
+OUTPUT: square, 2K, unless ELEMENT says otherwise.
+
+ELEMENT:
+
+==== prima: con questi si monta la prima scena
+
+1. Albero grande
+Grid 256 x 256. One old swamp tree, 200 wide, 245 tall: thick twisted trunk with moss, big roots spreading at its foot, crown in 5 or 6 round clumps of leaves, a few hanging vines.
+
+2. Isola (le rive viste da fuori)
+Grid 256 x 256, no magenta. A square island of swamp ground, 170 x 170, in calm deep teal water that fills the rest of the picture. Straight sides, rounded corners, flat grass on top, nothing on it. On the front side the bank shows, 24 tall: dark earth, roots, stones. On the left and right sides the bank is thin; on the back side only the grass edge shows. A thin light line where bank and water meet.
+
+3. Pozza (le rive viste da dentro)
+Grid 256 x 256, no magenta. A square pool of calm deep teal water, 170 x 170, in flat swamp grass that fills the rest of the picture. Straight sides, rounded corners, nothing in the water. On the back side the bank shows, 24 tall: dark earth, roots, stones. On the left and right sides the bank is thin; on the front side only the grass edge shows. A thin light line where bank and water meet.
+
+4. Sentiero
+Grid 256 x 256, no magenta. A square patch of trodden dark earth, 170 x 170, in flat swamp grass that fills the rest of the picture. Straight sides, rounded corners, the grass ends over the earth in small ragged clumps. A few small flat pebbles.
+
+5. Erba
+Grid 128 x 128, no magenta. A texture of flat swamp grass seen from above that fills the whole picture: one main green, a few small clumps of blades, the same everywhere, nothing else. Opposite edges match, so it can be repeated.
+
+6. Acqua
+Grid 128 x 128, no magenta. A texture of calm deep teal swamp water seen from above that fills the whole picture: one main tone, a few short horizontal lighter strokes, a few darker round shapes under the surface, the same everywhere. Opposite edges match, so it can be repeated.
+
+7. Cornice di foglie (chiude la scena)
+Grid 256 x 256. A square frame of thick dark foliage seen from above, 60 thick, touching the four edges of the picture; the middle is empty magenta. Leaves point to the middle and end in round ragged clumps, lit from the top left; towards the edges of the picture the foliage darkens in clear steps to near black.
+
+8. Salice
+Grid 256 x 256. One weeping willow, 180 wide, 200 tall: short dark trunk with roots, crown in round clumps, long strands of leaves hanging almost to the ground in clear separate locks.
+
+9. Cespugli
+Grid 128 x 128. Two round bushes side by side, not touching: one 64 wide 50 tall, one 46 wide 36 tall, like the bush of image 1.
+
+10. Felci
+Grid 128 x 128. Two ferns side by side, not touching: one 66 wide 50 tall, one 44 wide 34 tall. Long arching fronds with clear leaflets.
+
+11. Canne
+Grid 128 x 128. Three clumps of cattails side by side, not touching, each about 36 wide; 72, 58 and 44 tall. Thin straight leaves, brown heads.
+
+12. Ninfee
+Grid 128 x 128. Four groups of water lilies, not touching, each about 52 wide 28 tall: flat round pads with a notch; two groups have a white flower.
+
+13. Sassi
+Grid 128 x 128. Four mossy rocks, not touching: 60 x 46, 44 x 34, 30 x 24 and 20 x 16. Angular, with flat faces, like the rocks of image 1.
+
+14. Tronco cavo
+Grid 128 x 128. One fallen hollow log, 116 wide, 54 tall, lying slightly diagonal: dark open end, moss on top, small mushrooms on its side.
+
+==== poi: per completare tutte e quattro le scene
+
+15. Albero secco
+Grid 256 x 256. One dead swamp tree, 140 wide, 210 tall: bare twisted trunk and branches, roots at its foot, strips of moss hanging from the branches.
+
+16. Radici nell'acqua
+Grid 128 x 128. One tangle of big arched roots, 118 wide, 72 tall, standing like spider legs, moss on top. The gaps between the roots are magenta.
+
+17. Ceppo
+Grid 128 x 128. One broken tree stump, 74 wide, 60 tall: roots at its foot, rings on the cut top, moss, two small mushrooms.
+
+18. Ciuffi d'erba
+Grid 128 x 128. Six tufts of marsh grass, not touching, from 14 to 36 wide and from 12 to 30 tall, a few clear blades each.
+
+19. Funghi
+Grid 128 x 128. Four groups of mushrooms, not touching, each about 28 wide 26 tall: pale brown caps, thin stems, two or three in each group.
+
+20. Liane
+Grid 128 x 128. Four hanging vines side by side, not touching, each about 22 wide; 120, 96, 72 and 50 tall, all starting at the same height at the top: thin stems, small leaves, strips of moss.
+
+21. Rami caduti
+Grid 128 x 128. Two dead branches lying on the ground, not touching: 100 wide 36 tall and 62 wide 26 tall. Broken ends, a little moss.
+
+22. Passerella
+Grid 128 x 128. One short walkway of old wooden planks lying on the ground, 56 wide, 116 tall, going up the picture: six planks across it, uneven, one broken, a little moss.
+
+23. Masso
+Grid 128 x 128. One big mossy boulder, 114 wide, 90 tall, angular, with flat faces, like the rocks of image 1. Moss on top, small leaves at its foot.
+
+24. Pietre piatte
+Grid 128 x 128. Six flat stepping stones, not touching, from 24 x 14 to 50 x 28, worn, a little moss at the edges.
+
+25. Buca profonda (dove Lei non passa)
+Grid 128 x 128. One deep hole in the bed of the swamp, seen from above through the water, 116 wide, 84 tall, irregular shape: near-black blue in the middle, two clear steps of lighter teal towards the rim, a few stones on the rim.
+
+26. Bosco nella nebbia (lo sfondo in alto)
+Picture 16:9, grid 344 x 192, no magenta. A misty swamp forest seen from the front that fills the whole picture: dark trunks and hanging leaves in front, two paler rows of trunks behind them in teal mist, all in flat tones, like the background of image 1. No ground. Left and right edges match, so it can be repeated.
+
+27. Parete di roccia
+Grid 256 x 256. A stretch of rock wall seen from the front, 130 tall, from the left edge to the right edge of the picture: angular stones with flat faces like image 1, grass and moss on its top edge, a few roots. Left and right ends match, so it can be repeated.
+
+28. Arco della grotta (il buco della tartaruga)
+Grid 256 x 256. One natural arch of rock like image 1, 200 wide, 170 tall, with a dark cave opening in the middle, 70 wide, 86 tall; moss on top, roots hanging over the opening.

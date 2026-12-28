@@ -1,9 +1,0 @@
-Image 1 is a finished panel of a 2D game, in pixel art. Image 2 is a rough plan of the panel just below it.
-
-Draw the panel just below image 1, as if the same picture went on downwards: same style, same pixel size, same view from above, same scale. Trees, stones, ferns and paths are as big as in image 1. From image 2 take only what is there and where it is.
-
-SCENE: the edge of the swamp, where it turns into a meadow: a bit brighter and greener than image 1, damp and dark near the top. The dirt path of image 1 comes in at the top centre, becomes an ancient carved stone road, broken and half covered by grass, and leaves at the bottom left. On the right a crater in a clearing of bare reddish earth, with the meteor split in two inside it. Big trees, bushes and ferns close the sides. No water.
-
-PIXELS: every art pixel is a square of the same size, on one grid, exactly as big as in image 1. Big flat shapes, 3 to 5 flat tones per material, a dark outline one art pixel thick around every object. No blur, no gradients, no noise, no dithering.
-
-No people, no animals, no text, no interface. Output: 16:9, the largest size.
