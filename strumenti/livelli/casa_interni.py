@@ -562,6 +562,14 @@ def atrio(el, prove=None):
         q = oriz if k % 2 == 0 else oriz[:, ::-1]
         _metti(M, q, x - q.shape[1], RACCORDO - q.shape[0] // 2)
         x -= q.shape[1]; k += 1
+    # v215 (Bru: "fai il tappeto che va verso sinistra qua", con la freccia verso destra): lo stesso fino al salotto,
+    # girato dall'altra parte (gli strappi in basso: non e' la copia allo specchio di quello di sinistra)
+    oriz = np.rot90(mezzo, -1)
+    x, k = W // 2, 0
+    while x < W:
+        q = oriz if k % 2 == 0 else oriz[:, ::-1]
+        _metti(M, q, x, RACCORDO - q.shape[0] // 2)
+        x += q.shape[1]; k += 1
     y = muro
     k = 0
     while y < H:

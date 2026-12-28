@@ -726,8 +726,8 @@ if ZONA in TESTI:
     T = {k: html.escape(v, quote=True) for k, v in TESTI[ZONA].items()}
     pagina = cambia(pagina, '<title>Prova corsa Lei</title>', '<title>%s</title>' % T['titolo'])
     pagina = cambia(pagina, '<h1>Prova corsa</h1>', '<h1>%s</h1>' % T['titolo'])
-    i = pagina.index('<p class="sotto">') + len('<p class="sotto">')
-    pagina = pagina[:i] + T['sotto'] + pagina[pagina.index('<br>', i):]
+    i = pagina.index('<p class="sotto lungo">') + len('<p class="sotto lungo">')
+    pagina = pagina[:i] + T['sotto'] + pagina[pagina.index('</p>', i):]
     pagina = cambia(pagina, 'aria-label="Il ruscello di Radenna: clicca e usa le frecce per far correre Lei"',
                     'aria-label="%s"' % T['aria'])
     pagina = cambia(pagina, 'Carico il ruscello…', T['carico'])

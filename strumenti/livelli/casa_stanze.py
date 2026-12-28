@@ -89,7 +89,7 @@ STANZE = {
     'casa_salotto': {
         'titolo': 'Il salotto', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 31,
         'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 6,
-        'varchi': {'sinistra': (240, 540), 'destra': (240, 540)},
+        'varchi': {'sinistra': (240, 540), 'destra': (240, 540)}, 'coda': 150,
         'sul_muro': [('finestra_arco', 132, 52), ('specchio', 300, 74), ('quadro_famiglia', 724, 80),
                      ('finestra_arco', 892, 52)],
         'camino': ('camino', 512, 22, 'ritratto_signore'),
@@ -350,6 +350,9 @@ def stanza(nome, S, el, prove=None):
             q = mezzo if k % 2 == 0 else mezzo[::-1]
             ci._metti(M, q, W // 2 - q.shape[1] // 2, y)
             y += q.shape[0]; k += 1
+    if S.get('coda'):                            # la coda della passatoia dell'atrio, col suo capo strappato
+        q = np.rot90(ci._carica(el, 'passatoia'), -1)[:, ::-1][:, -S['coda']:]
+        ci._metti(M, q, 0, ci.RACCORDO - q.shape[0] // 2)
     toni = parete(M, S, el, rng)
     finestre, pezzi, ostacoli, uscite = [], [], [], {}
     ok = np.zeros((H, W), bool)

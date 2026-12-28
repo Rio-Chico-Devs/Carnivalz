@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v214).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v215).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -138,6 +138,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
 
   Buttons: `[data-z="1"]` sets zoom 1, `[data-luci="0"]` turns lights off.
+- The view (v215, Bru: "vorrei poter scegliere con piu' liberta' la view, tipo con una barra"): the "Vista" slider under
+  the window, 0.5 to 4 in steps of 0.05 (`scegliZoom`, `misura`, hook `provaErba.vista(z)`); it starts at 1 and "Dall'inizio"
+  goes back to 1. Whole scales are square pixels as before; in between `sulloSchermo` enlarges by squares to the next whole
+  scale and reduces with smoothing, and `telecamera` moves by screen pixels, so all pixels stay equal and the map doesn't
+  shimmer (nearest: uneven pixels; Scale2x: straight lines still uneven). The window (`campo`) takes the room of the page
+  (`.vano`) but is never larger than the scene, so no map edge shows at any view; it is measured again at every zone.
+  The buttons below bring the page back to the game (`alGioco`).
 
 ## Checks (`strumenti/prova_corsa/controlli/`)
 - `node prove.js PAGE` opens every zone, then walks into the cave and back out.
@@ -145,7 +152,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   v102 Lei slides round the trunk; the exact spot varies with frame timing) and `errori []`.
 - `node vista.js PAGE DIR zona x y cx cy n ms [scale]` saves n frames at zoom 1, with the camera on (cx, cy) and time
   advancing ms per frame. Set `SPENTE=1` for lights off.
-  With Lei at 560,420 and the camera at 1040,430, a frame covers scene x 332–1280, y 140–720.
+  With Lei at 560,420 and the camera at 1040,430, a frame covers scene x 212–1280, y 0–720 (since v215).
+- `node stanza.js PAGE zona OUT.png` gives a whole room as seen in the game, lights and night included, without Lei, 1:1
+  (Bru asked for the hall "come immagine intera"; without the night: `scena.py`).
 - With that camera:
   - `gif_vista.py DIR out.gif x0,y0,x1,y1 k ms` makes a zoomed GIF of one box;
   - `affianca.py DIR_BEFORE DIR_AFTER out.gif x0,y0,x1,y1 k ms` makes a before|after GIF.
@@ -632,7 +641,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   windows. v203 also (Bru: "dalla sala principale devi collegare il tappeto con la stanza a sinistra che ha il
   tappeto"): in the hall a stretch of the same runner, turned, runs under the middle runner to the left edge
   (`RACCORDO` 350 in casa_interni.py: the corridor runner's centre, row 362 at its right edge, through the exit's
-  y mapping), where the corridor's runner goes on. Walking from polygons on the drawing (`SCENE`), furniture against the walls so Lei is
+  y mapping), where the corridor's runner goes on. v215 (Bru, an arrow to the right: "fai il tappeto che va verso sinistra
+  qua"): the same runner to the right edge, turned the other way (the tears at the bottom), and its torn end 150 px into the
+  living room (`coda` in casa_stanze.py). Walking from polygons on the drawing (`SCENE`), furniture against the walls so Lei is
   always in front (no pieces); the clock and the candle table on the side walls are blocked boxes (`via`). Exits in
   costruisci.py: 16 px wide strips (Lei walks in 9 px steps and stops where the next one is out), the arrival spots
   outside them, the y ranges mapped (the corner's corridor is shallower). The porta's door and the rubble lead
@@ -1096,7 +1107,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   Ardente rebuilt from Bru's 12 sheets and Meridia's park traced from their image 128 (Bru rejected this Vuoto); v213 the Vuoto
   redone as silhouettes in the abyss with challenges, the ground of pozze redrawn, the swamp closed in the forest's dark (Bru: "non ci siamo": they
   wanted to know why the base's images work better); v214 the swamp entrance from Bru's new drawing, one pixel per square,
-  shown at 2x (rejected; it stays in the demo until the swamp is composed from the elements). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  shown at 2x (rejected; it stays in the demo until the swamp is composed from the elements); v215 the view slider and a
+  window as big as the page allows, the hall's runner also to the right. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

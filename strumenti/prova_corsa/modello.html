@@ -66,12 +66,32 @@ body {
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 .pagina {
-  max-width: 980px;
+  max-width: 1900px;
   margin: 0 auto;
-  padding: 20px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
+  padding: 14px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
 }
 h1 { font-size: 22px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
-.sotto { margin: 0 0 14px; color: var(--tenue); max-width: 60ch; }
+.sotto { margin: 0 0 12px; color: var(--tenue); max-width: 60ch; }
+.sotto.lungo { margin: 24px 0 0; }
+/* il posto della finestra: alto quanto resta della pagina, cosi' la barra della vista si vede sempre; la finestra
+   (campo) la misura lo script, mai piu' grande della scena */
+.vano {
+  height: clamp(240px, calc(100vh - 168px), 1200px);
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 700px) { .vano { height: clamp(240px, 58vh, 580px); } }
+.barra-vista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 10px 2px 0;
+  font-size: 14px;
+}
+.barra-vista label { display: flex; align-items: center; gap: 10px; flex: 1 1 240px; max-width: 460px; }
+.barra-vista input { flex: 1 1 auto; min-width: 0; margin: 0; accent-color: var(--accento); }
+.barra-vista output { min-width: 5ch; color: var(--tenue); font-variant-numeric: tabular-nums; }
 kbd {
   font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
   padding: 2px 5px;
@@ -83,7 +103,8 @@ kbd {
 }
 .campo {
   position: relative;
-  height: clamp(240px, 58vh, 580px);
+  width: 100%;
+  height: 100%;
   background: var(--campo);
   border-radius: 10px;
   overflow: hidden;
@@ -251,16 +272,15 @@ kbd {
   border-color: transparent;
   color: var(--accento-testo);
 }
-.fila .inizio { margin-left: auto; }
 </style>
 </head>
 <body>
 <main class="pagina">
   <h1>Prova corsa</h1>
-  <p class="sotto">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, o si mette in posa JoJo con l'aura. Quando finisci un livello salta di gioia tre volte. Le animazioni si provano col pannello qui sotto. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: il sole ci luccica sopra e i luccichii vanno piano a valle, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.<br>
-    <span class="solo-tastiera"><kbd>frecce</kbd> o <kbd>WASD</kbd> per correre, <kbd>Esc</kbd> per la pausa.</span>
+  <p class="sotto"><span class="solo-tastiera"><kbd>frecce</kbd> o <kbd>WASD</kbd> per correre, <kbd>Esc</kbd> per la pausa.</span>
     <span class="solo-tocco">Tieni premuti i tasti sul prato per correre; il tasto in alto a destra mette in pausa.</span></p>
 
+  <div class="vano" id="vano">
   <div class="campo" id="campo" tabindex="0" aria-label="Il ruscello di Radenna: clicca e usa le frecce per far correre Lei">
     <canvas id="tela"></canvas>
     <div class="carico" id="carico">Carico il ruscello…</div>
@@ -273,6 +293,16 @@ kbd {
     </div>
     <button type="button" class="tasto-usa" id="tastoUsa">Usa</button>
     <button type="button" class="tasto-pausa" id="tastoPausa" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  </div>
+  </div>
+  <div class="barra-vista" role="group" aria-label="Vista">
+    <label>Vista <input type="range" id="vista" min="0.5" max="4" step="0.05" value="1"> <output id="vVista">1×</output></label>
+    <span class="fila">
+      <button type="button" data-z="1" aria-pressed="true">1×</button>
+      <button type="button" data-z="2" aria-pressed="false">2×</button>
+      <button type="button" data-z="3" aria-pressed="false">3×</button>
+      <button type="button" data-z="4" aria-pressed="false">4×</button>
+    </span>
   </div>
   <div class="stato" id="stato" aria-live="off"></div>
 
@@ -341,16 +371,12 @@ kbd {
         <button type="button" data-erba="1" aria-pressed="true">Si muove</button>
         <button type="button" data-erba="0" aria-pressed="false">Ferma</button>
       </div>
-      <div class="fila" role="group" aria-label="Ingrandimento">
-        <span class="nome">Ingrandimento</span>
-        <button type="button" data-z="1" aria-pressed="true">1×</button>
-        <button type="button" data-z="2" aria-pressed="false">2×</button>
-        <button type="button" data-z="3" aria-pressed="false">3×</button>
-        <button type="button" data-z="4" aria-pressed="false">4×</button>
-        <button type="button" class="inizio" id="inizio">Dall'inizio</button>
+      <div class="fila">
+        <button type="button" id="inizio">Dall'inizio</button>
       </div>
     </div>
   </section>
+  <p class="sotto lungo">Lei sul ruscello di Radenna, con le corse di fronte, di spalle e di lato. Quando si ferma respira, guardando dove andava; se resta ferma per un po' si gira verso di te e fa una cosa a caso: salta la corda, si addormenta in piedi con la bolla al naso, o si mette in posa JoJo con l'aura. Quando finisci un livello salta di gioia tre volte. Le animazioni si provano col pannello qui sotto. Passano le nuvole: le loro ombre scorrono col vento, e sotto gli alberi il sole fa macchioline che si accendono e ondeggiano (quando passa una nuvola si spengono). I fiori si piegano col vento, che passa a ondate, e si scostano dai suoi piedi quando ci passa in mezzo. Correndo sul prato l'erba si muove a ogni passo: i ciuffetti scattano, le foglioline saltano, l'impronta resta un momento e si rialza; sulla strada di mattoni, sulle lastre e sul ponte no. L'acqua scorre: il sole ci luccica sopra e i luccichii vanno piano a valle, le ninfee si cullano, nello stagno cadono gocce e ogni tanto un pesciolino salta fuori e ci ricade.</p>
 </main>
 <script>
 (() => {
@@ -391,7 +417,7 @@ kbd {
   }
   limiti();
 
-  const campo = document.getElementById("campo");
+  const campo = document.getElementById("campo"), vano = document.getElementById("vano");
   const tela = document.getElementById("tela");
   const ctx = tela.getContext("2d");
   const mondo = document.createElement("canvas");
@@ -413,7 +439,9 @@ kbd {
   let velocita = 185, ritmo = 1.15, zoom = 1, dopoNoia = 5000;     // all'inizio sempre 1x (Bru)
   let IM = null, passi = null, PW = 0, pronto = false;
   let prato = null, mappaPx = null, nuvolaPx = null;     // dove e' prato; i colori della mappa; dove fa ombra la nuvola
-  let gw = 1, gh = 1, sc = 1;
+  // la vista del gioco (gw x gh pixel del gioco) e quanti pixel dello schermo fa un pixel del gioco (sc); la finestra in
+  // pixel dello schermo (TW x TH)
+  let gw = 1, gh = 1, sc = 1, intera = true, TW = 1, TH = 1;
 
   // ---------------------------------------------------------------- immagini
   function immagine(src) {
@@ -573,12 +601,12 @@ kbd {
     if (TUBO.fase !== "buio") TUBO.fase = null;     // (la corsa nel tubo cambia zona solo al buio)
     ATTENDI.clear();
     usaZona(n);
-    if (((Z && Z.vista) || 1) !== vistaOra) misura();
     [lei.x, lei.y] = liberoVicino(x, y);
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
     lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1; ANIMA.a = null;
     for (const d of IM.porte) { d.t = !d.tubo && davantiPorta(d) ? 1 : 0; d.forza = null; }
     segnaAmbiente();
+    misura();                                      // la finestra segue la misura della scena
   }
 
   // ---------------------------------------------------------------- le porte che si aprono
@@ -1280,14 +1308,20 @@ kbd {
       b.blur();
     });
   }
+  // la vista a piacere (v215, Bru: "vorrei poter scegliere con piu' liberta' la view, tipo con una barra")
+  const barraVista = document.getElementById("vista"), vVista = document.getElementById("vVista");
   function scegliZoom(z) {
     zoom = z;
+    barraVista.value = z;
+    vVista.textContent = String(z).replace(".", ",") + "×";
     for (const o of document.querySelectorAll("[data-z]")) o.setAttribute("aria-pressed", String(+o.dataset.z === z));
     misura();
   }
   for (const b of document.querySelectorAll("[data-z]")) {
     b.addEventListener("click", () => { scegliZoom(+b.dataset.z); b.blur(); });
   }
+  barraVista.addEventListener("input", () => scegliZoom(+barraVista.value));
+  for (const t of ["pointerup", "change"]) barraVista.addEventListener(t, () => barraVista.blur());
   function ricomincia() {
     const z0 = D.zone[D.inizio];
     TRANS.fase = null; ANIMA.a = null;
@@ -1296,7 +1330,9 @@ kbd {
     if (IM) avviaApparizione();                      // e Lei appare di nuovo
     scegliZoom(1);                                   // Bru: "mantieni sempre il 1x all'inizio come view"
   }
-  document.getElementById("inizio").addEventListener("click", (e) => { ricomincia(); e.currentTarget.blur(); });
+  // i pulsanti stanno sotto la finestra: chi ne preme uno torna a vedere il gioco
+  function alGioco() { vano.scrollIntoView({ block: "nearest" }); campo.focus({ preventScroll: true }); }
+  document.getElementById("inizio").addEventListener("click", (e) => { ricomincia(); e.currentTarget.blur(); alGioco(); });
   // il pannello delle animazioni (Bru: "metti un pannellino che faccia partire le animazioni, cosi' da testarle")
   for (const b of document.querySelectorAll("[data-anima]")) {
     b.addEventListener("click", () => {
@@ -1307,7 +1343,7 @@ kbd {
         else if (k === "salto") livelloFinito();
         else avviaSpeciale(k);
       }
-      b.blur(); campo.focus({ preventScroll: true });
+      b.blur(); alGioco();
     });
   }
   // due ambientazioni separate (Bru: "e' un'ambientazione separata dalle pianure di Radenna, la base la chiameremo
@@ -1343,7 +1379,7 @@ kbd {
         if (!u.entrata && D.zone[u.zona]) u = Object.assign({}, u, { entrata: D.zone[u.zona].partenza });
         if (D.zone[u.zona]) { TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = u; }
       }
-      b.blur(); campo.focus({ preventScroll: true });
+      b.blur(); alGioco();
     });
   }
   campo.addEventListener("pointerdown", () => campo.focus());
@@ -3079,26 +3115,54 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   }
 
   // ---------------------------------------------------------------- disegno
-  let vistaOra = 1;
+  // La finestra prende il posto che c'e' nella pagina, ma non e' mai piu' grande della scena: il taglio della mappa non si
+  // vede a nessuna vista. Vista 1 = un pixel del gioco e' un pixel dello schermo (due o piu' sugli schermi fitti). Le
+  // scene ridisegnate coi pixel di Lei sono meta' delle altre (palude_entrata.py): a 1 la pagina le mostra gia' a 2x.
   function misura() {
-    const r = campo.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    // le scene ridisegnate coi pixel di Lei sono meta' delle altre (palude_entrata.py): la pagina le mostra a 2x
-    sc = Math.max(1, Math.round(zoom * ((Z && Z.vista) || 1) * dpr));
-    vistaOra = (Z && Z.vista) || 1;
-    gw = Math.max(1, Math.ceil(r.width * dpr / sc));
-    gh = Math.max(1, Math.ceil(r.height * dpr / sc));
-    tela.width = gw * sc;
-    tela.height = gh * sc;
-    tela.style.width = (gw * sc / dpr) + "px";
-    tela.style.height = (gh * sc / dpr) + "px";
+    sc = zoom * Math.max(1, Math.round(((Z && Z.vista) || 1) * dpr));
+    intera = Math.abs(sc - Math.round(sc)) < 1e-6;
+    if (intera) sc = Math.max(1, Math.round(sc));
+    TW = Math.max(1, Math.min(Math.floor(vano.clientWidth * dpr), Math.floor(LW * sc + 1e-6)));
+    TH = Math.max(1, Math.min(Math.floor(vano.clientHeight * dpr), Math.floor(LH * sc + 1e-6)));
+    gw = Math.ceil(TW / sc - 1e-6) + (intera ? 0 : 1);
+    gh = Math.ceil(TH / sc - 1e-6) + (intera ? 0 : 1);
+    tela.width = TW;
+    tela.height = TH;
+    for (const e of [campo, tela]) { e.style.width = (TW / dpr) + "px"; e.style.height = (TH / dpr) + "px"; }
     mondo.width = gw;
     mondo.height = gh;
     if (pronto) disegna();
   }
-  function telecamera(p, vista, lato, inizio) {
-    if (vista >= lato) return inizio - Math.floor((vista - lato) / 2);
-    return Math.max(inizio, Math.min(inizio + lato - vista, p - Math.floor(vista / 2)));
+  // il primo pixel del gioco nella vista, e di quanti pixel dello schermo sta fuori dal bordo (0 alle viste intere). Alle
+  // viste di mezzo la telecamera va a pixel dello schermo e la trama resta attaccata al mondo: la mappa non sfarfalla
+  function telecamera(p, vista, lato, inizio, finestra) {
+    if (intera) {
+      if (vista >= lato) return [inizio - Math.floor((vista - lato) / 2), 0];
+      return [Math.max(inizio, Math.min(inizio + lato - vista, p - Math.floor(vista / 2))), 0];
+    }
+    const a = Math.ceil(inizio * sc - 1e-6), b = Math.floor((inizio + lato) * sc + 1e-6) - finestra;
+    const X = b <= a ? Math.floor((a + b) / 2) : Math.max(a, Math.min(b, Math.round(p * sc - finestra / 2)));
+    const c = Math.floor(X / sc + 1e-6);
+    return [c, Math.max(0, X - c * sc)];
+  }
+  // il mondo sullo schermo. Viste intere: quadretti perfetti. In mezzo prima si ingrandisce a quadretti fino all'intero
+  // sopra, poi si riduce: i pixel restano tutti della stessa grandezza e si ammorbidisce solo il loro bordo
+  const GRANDE = document.createElement("canvas"), GRANDE_G = GRANDE.getContext("2d");
+  function sulloSchermo(ox, oy) {
+    if (intera) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(mondo, 0, 0, gw * sc, gh * sc);
+      return;
+    }
+    const k = Math.ceil(sc);
+    if (k > 1) {
+      if (GRANDE.width !== gw * k || GRANDE.height !== gh * k) { GRANDE.width = gw * k; GRANDE.height = gh * k; }
+      GRANDE_G.imageSmoothingEnabled = false;
+      GRANDE_G.drawImage(mondo, 0, 0, gw * k, gh * k);
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(k > 1 ? GRANDE : mondo, -ox, -oy, gw * sc, gh * sc);
   }
   // ---------------------------------------------------------------- il guado (la palude)
   // Dove la zona ha l'acqua da guadare (<zona>_guado.png) Lei ci cammina dentro (Bru: "miglioriamo l'effetto
@@ -3417,7 +3481,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (Z) camminatori();
   }
   for (const b of document.querySelectorAll("[data-pg]")) {
-    b.addEventListener("click", () => { scegliPG(b.dataset.pg); b.blur(); campo.focus({ preventScroll: true }); });
+    b.addEventListener("click", () => { scegliPG(b.dataset.pg); b.blur(); alGioco(); });
   }
   function disegnaLeiTutta(g, x, y) {
     if (PG !== "lei") { disegnaPG(g, x, y); return; }
@@ -3941,8 +4005,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.fillRect(0, 0, gw, gh);
     const lx = Math.round(lei.x), ly = Math.round(lei.y);
     const trema = apparizioneTrema();
-    const cx = telecamera(guarda ? guarda[0] : lx, gw, LW, LX0) + trema[0];
-    const cy = telecamera(guarda ? guarda[1] : ly, gh, LH, LY0) + trema[1];
+    const [tx, ox] = telecamera(guarda ? guarda[0] : lx, gw, LW, LX0, TW), cx = tx + trema[0];
+    const [ty, oy] = telecamera(guarda ? guarda[1] : ly, gh, LH, LY0, TH), cy = ty + trema[1];
     g.drawImage(IM.mappa, LX0 - cx, LY0 - cy);
     const torto = apparizioneFot();               // l'apparizione: il prato che si torce sopra la mappa
     if (torto >= 0) {
@@ -4055,12 +4119,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       g.fillStyle = "rgba(255, 255, 255, " + lampo + ")";
       g.fillRect(0, 0, gw, gh);
     }
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(mondo, 0, 0, gw * sc, gh * sc);
+    sulloSchermo(ox, oy);
     const b = buio();
     if (b > 0) {
       ctx.fillStyle = "rgba(11, 14, 20, " + b.toFixed(3) + ")";
-      ctx.fillRect(0, 0, gw * sc, gh * sc);
+      ctx.fillRect(0, 0, TW, TH);
     }
   }
   function stanza(x, y) {
@@ -4669,7 +4732,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     requestAnimationFrame(giro);
   }
 
-  new ResizeObserver(misura).observe(campo);
+  new ResizeObserver(misura).observe(vano);
   misura();
   caricaTutto().then((im) => {
     IM = im;
@@ -4678,7 +4741,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (QS.has("prova")) {
       // per le prove: il tempo fermo (pausa) e che va avanti a passi esatti (avanti, in millisecondi)
       window.provaErba = { ERBA, LUCI, FIORI, lei, PROVE, libero, zone: () => D.zone, erbaQui, inNuvola, pausa: (b) => { inPausa = b; }, pg: (c) => scegliPG(c),
-        menu: Object.assign({ avanti: (ms) => { for (let i = Math.round(ms * 0.06); i > 0; i--) PAUSA.avanza(1 / 60); } }, PAUSA), camera: () => [camera[0], camera[1], sc],
+        menu: Object.assign({ avanti: (ms) => { for (let i = Math.round(ms * 0.06); i > 0; i--) PAUSA.avanza(1 / 60); } }, PAUSA), camera: () => [camera[0], camera[1], sc], vista: (z) => { if (z) scegliZoom(z); return { zoom, sc, gw, gh, TW, TH }; },
         guarda: (q) => { guarda = q; },
         zona: () => Object.keys(D.zone).find((k) => D.zone[k] === Z), TRANS, entra: entraZona, PRATERIA,
         fili: () => (FILI ? FILI.n : 0),
