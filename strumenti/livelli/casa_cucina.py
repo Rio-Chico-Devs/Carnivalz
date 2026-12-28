@@ -11,9 +11,9 @@
 # cintura di Lei): 900x600, BOX. L'interno e' ricalcato da solo (base.ricalca, coi vetri riempiti di una tinta piatta,
 # cosi' la notte di fuori non gli ruba la tavolozza); quello che si vede fuori ha la sua: cielo a toni piatti, luna,
 # foglie. Fuori e' un quadro solo, continuato anche dietro il telaio, le schegge di vetro, le ragnatele e le tende
-# (che restano ferme): la pagina ne sposta i pixel di foglie e rami col vento (`vento` in modello.html).
+# (che restano ferme): la pagina ne sposta i pixel delle foglie (tronchi e rami no: LEGNO) col vento (`vento` in modello.html).
 # <zona>_vento.png: R il tono (indice in `toni` del json), G quanto si muove il pixel, B 1 = e' fuori (si dipinge),
-# +2 = foglia che prende la luce quando passa la raffica.
+# +2 = foglia che prende la luce quando passa la raffica, +4 = legno (fermo).
 # I mobili in mezzo alla stanza sono pezzi ritagliati dalla mappa (Lei ci passa dietro); quelli contro il muro no.
 import json
 import os
@@ -85,6 +85,41 @@ TONI = (11, 5, 12)                # quanti toni hanno il cielo, la luna e le fog
 FOGLIE_DA = TONI[0] + TONI[1]
 SECCA = (572, 306, 592, 320)      # una foglia secca del pavimento: i suoi due toni per quelle in volo
 CEPPI = [(270, 158), (388, 156), (628, 158)]
+# i tronchi e i rami dei tre alberi, che il vento non muove (Bru, v221: "l'effetto vento deve essere solo sulle foglie non
+# sui tronchi"): seguiti a mano sul disegno, (x, y, mezza larghezza) dentro QUADRO
+LEGNO = [
+    # l'albero a sinistra: il tronco con le radici, i rami
+    [(33, 119, 5), (35, 108, 4.5), (39, 98, 4), (41, 88, 4), (44, 80, 4.5), (48, 72, 4), (48, 62, 3), (50, 54, 3)],
+    [(41, 118, 2), (43, 108, 2), (45, 97, 1.5), (48, 88, 1.5), (53, 84, 1.5), (58, 83, 1.5)],
+    [(50, 54, 3), (46, 50, 2), (41, 46, 2), (40, 38, 3), (41, 28, 4), (42, 20, 2)], [(50, 54, 2.5), (55, 51, 2.5), (60, 48, 2)],
+    [(43, 80, 2), (38, 77, 2.5), (34, 71, 2), (31, 64, 2), (31, 56, 1.8), (31, 48, 1.8)],
+    [(49, 78, 2.5), (55, 75, 2), (62, 73, 2.2), (69, 71, 2), (73, 67, 2.2), (77, 63, 2), (83, 59, 1.8), (90, 56, 1.8)],
+    [(73, 67, 1.6), (80, 67, 1.6), (87, 68, 1.8), (94, 71, 1.8), (101, 73, 2)],
+    [(60, 101, 1.5), (66, 96, 1.3), (72, 93, 1.3), (78, 91, 1.6), (80, 87, 1.3), (80, 82, 1.2)],
+    [(78, 91, 1.3), (83, 93, 1.2), (90, 97, 1.2)], [(80, 88, 1.2), (85, 86, 1.2), (91, 83, 1.2)],
+    [(20, 83, 1.2), (24, 91, 1.4), (28, 99, 1.4)], [(17, 91, 1), (23, 95, 1.2), (28, 101, 1.2)],
+    # quello in mezzo: il tronco, il braccio verso destra, le punte nude
+    [(161, 121, 4), (163, 113, 4), (165, 106, 3.5), (163, 99, 3), (161, 92, 3), (161, 86, 2.5)],
+    [(163, 90, 2), (166, 85, 2), (169, 81, 2), (170, 77, 1.8)], [(170, 77, 1.3), (167, 74, 1.3), (164, 71, 1.3)],
+    [(166, 73, 1), (166.5, 69, 1)], [(170, 77, 1.3), (174, 75, 1.5), (178, 72.5, 1.3)], [(170, 76, 1), (170.5, 70, 1)],
+    [(166, 104, 2.5), (170, 100, 2.5), (174, 96.5, 3), (179, 95.5, 3.3), (186, 96, 3), (192, 98, 1.8), (198, 100.5, 1.5),
+     (203, 103, 1.4), (209, 106.5, 1.2)],
+    [(202, 102, 1), (206, 99, 1.2), (208, 96, 1)], [(203, 103, 1), (204, 107, 1), (207, 109.5, 1)],
+    [(164, 115, 1.3), (168, 110, 1.2), (177, 109, 1.2), (181, 105, 1.2), (184, 101.5, 1.2), (190, 100.5, 1)],
+    [(184, 80, 1), (185, 76, 1), (188, 74, 1)],
+    # quello a destra: il tronco largo, la forcella in alto, i rami verso sinistra e il tronco piu' lontano
+    [(404, 121, 6), (403, 110, 5.5), (401, 100, 5), (398, 91, 4.5), (395, 83, 4.5), (393, 78, 3)],
+    [(404, 99, 2.5), (407, 91, 2), (411, 84, 1.8), (414, 79, 1.5)], [(399, 84, 2.5), (400, 77, 1.8), (400, 70, 1.8)],
+    [(400, 70, 1.8), (396, 64, 1.6), (392, 58, 1.5), (389, 52, 1.3)], [(400, 70, 1.8), (404, 65, 1.8), (406, 58, 1.8), (406, 50, 1.5)],
+    [(405, 64, 1.3), (410, 61, 1.2), (415, 58, 1.2)],
+    [(400, 118, 2), (394, 109, 2), (389, 104, 2), (384, 100, 1.8), (377, 100, 2), (371, 99, 1.8), (364, 96, 1.6), (355, 94, 1.5)],
+    [(400, 105, 1.8), (395, 96, 1.8), (391, 88, 1.8), (386, 82, 1.8)], [(372, 99, 1.3), (380, 96, 1.2)],
+    [(376, 46, 1.6), (376, 54, 1.8), (377, 62, 1.8), (380, 69, 1.6), (384, 75, 1.5)],
+    [(377, 66, 1.2), (371, 70, 1.3), (365, 70, 1.2)], [(377, 66, 1.4), (371, 62, 1.3), (366, 57, 1.3), (362, 54, 1.3), (355, 54, 1.2)],
+    [(366, 61, 1.2), (357, 63, 1.2)], [(370, 71, 1.2), (376, 78, 1.2)], [(355, 103, 1.2), (362, 101, 1.2), (370, 102, 1.2)],
+    [(324, 89, 1.5), (328, 95, 1.6), (332, 101, 1.8), (335, 108, 2), (336, 117, 2.5)],
+    [(330, 77, 1.2), (338, 75, 1.2), (345, 73, 1.3), (350, 77, 1.2)],
+]
 
 # ---- i mobili in mezzo alla stanza: il contorno del pezzo (piu' poligoni uniti), la riga del piede e, per la luna
 # (notte.py), la loro pianta per terra e quanto sono alti; 'strisce': il piede cambia lungo x (il tavolo di traverso)
@@ -287,6 +322,21 @@ def telaio(a, mappa, fuori, vetri, tende, pal):
     return mappa
 
 
+def legno(a, foglie):
+    """tronchi e rami (LEGNO) e gli steli bruni dei cespugli: quello che il vento non muove"""
+    x0, y0, x1, y1 = QUADRO
+    f = a[y0:y1, x0:x1].astype(int)
+    yy, xx = np.mgrid[0:f.shape[0], 0:f.shape[1]].astype(float)
+    m = np.zeros(f.shape[:2], bool)
+    for ramo in LEGNO:
+        for (ax, ay, ra), (bx, by, rb) in zip(ramo, ramo[1:]):
+            t = np.clip(((xx - ax) * (bx - ax) + (yy - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)
+            m |= np.hypot(xx - ax - t * (bx - ax), yy - ay - t * (by - ay)) <= ra + (rb - ra) * t
+    bruni = foglie & (f[..., 0] >= f[..., 1]) & (f[..., 0] >= f[..., 2] - 2)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(bruni.astype(np.uint8), connectivity=8)
+    return m | np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 4])
+
+
 def pesi(foglie):
     """quanto si muove ogni pixel (0-1): le chiome di piu' lontano dal ceppo, i cespugli di piu' in cima; attorno alle
     foglie il cielo segue e si ferma in pochi pixel (nessuno strappo)"""
@@ -409,7 +459,9 @@ def main():
     Image.fromarray(mappa).save(os.path.join(ART, ZONA + '.png'))
     v = np.zeros((H, W, 4), np.uint8); v[vetri] = 255
     Image.fromarray(v).save(os.path.join(ART, ZONA + '_vetri.png'))
-    w = pesi(foglie)
+    # si muovono solo le foglie: il legno resta dov'e' (4 in B: nessuna foglia ne prende il colore spostandosi)
+    leg = legno(a, foglie)
+    w = pesi(foglie & ~leg) * ~leg
     # le foglie piu' chiare: quando passa la raffica prendono la luce (un tono in su)
     lum = pal @ np.array([0.3, 0.59, 0.11])
     verdi = np.arange(FOGLIE_DA, len(pal))
@@ -419,7 +471,7 @@ def main():
         su[int(i)] = int(j)
     chiara = foglie & np.isin(idx, verdi[len(verdi) // 2:-1])
     im = np.zeros(idx.shape + (3,), np.uint8)
-    im[..., 0] = idx; im[..., 1] = np.round(np.clip(w, 0, 1) * 255); im[..., 2] = f * 1 + chiara * 2
+    im[..., 0] = idx; im[..., 1] = np.round(np.clip(w, 0, 1) * 255); im[..., 2] = f * 1 + (chiara & ~leg) * 2 + leg * 4
     Image.fromarray(im).save(os.path.join(ART, ZONA + '_vento.png'), optimize=True)
     with open(os.path.join(ART, ZONA + '_vento.json'), 'w') as g:
         json.dump({'_nota': NOTA, 'file': ZONA + '_vento.png', 'x': x0, 'y': y0, 'toni': [[int(c) for c in p] for p in pal],

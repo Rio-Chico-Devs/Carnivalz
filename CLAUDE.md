@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v220).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v221).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -738,9 +738,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     `pende` sideways per px of height), softer and weaker with the distance; the furniture's tops lit, fronts dark, shadows
     swept along the light. The tree crowns' shadows (`fronde`, `casa_cucina_fronde.png`) move with the wind outside.
   - Wind (`vento` in `modello.html`, `<zona>_vento.png/.json`: R the tone, G how much the pixel moves, B 1 outside, 2 a
-    light leaf): 15 times a second every leaf pixel takes a neighbour's colour, in clumps (smooth noise), 2-3 px when the
-    gust (`raffica`, left to right) passes; the light leaves one tone up; now and then a dead leaf flies past. Frame,
-    glass, webs, moon and curtains are the map and stay still.
+    light leaf, 4 wood): 15 times a second every leaf pixel takes a neighbour's colour, in clumps (smooth noise), 2-3 px when
+    the gust (`raffica`, left to right) passes; the light leaves one tone up; now and then a dead leaf flies past. Frame,
+    glass, webs, moon and curtains are the map and stay still. Trunks and branches too (v221, Bru: "l'effetto vento deve
+    essere solo sulle foglie non sui tronchi"): `LEGNO`, traced by hand on the drawing; no leaf takes their colour, and their
+    shadows on the floor are in the moonlight itself (`piante` in notte.py), only the leaves' ones move.
 - The dining hall (v219, Bru: "una stanza con un lungo e grosso tavolo da pranzo, una sala proprio dove si pranza e andando
   avanti si accede alle cucine"): `/usr/bin/python3 -I strumenti/livelli/casa_pranzo.py [preview_dir]` (3 s, from the maps
   of casa_cucina and casa_porta and the pieces), then casa_stanze.py, then `notte.py --zona casa_sala_pranzo`. Nothing is
@@ -762,7 +764,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   chandeliers, table, sideboards) and `MAPPE` (sconces and candelabra drawn in the corridor maps), with strength and reach.
   After changing them, or a piece with candles, rerun `notte.py --zona` for the 8 rooms (atrio, salotto, biblioteca,
   sala_pranzo, corridoio, porta, angolo, macerie): `SPETTRO` is the light's colour, `spettri` in the json the flames.
-  `spettri()` in `modello.html`, over the night: a smooth glow breathing with the room's light (`respiro`), the flames each on
+  Their light is thin and close to the flame (v221, Bru on v220: "la luce dei candelabri e' troppo forte e soffusa", "e
+  densa"): no blue veil on rooms, no wide glow in the air. The dining hall is as dark as the kitchen (`chiaro` 0.72: same
+  median brightness on screen); whoever walks never gets darker than `figura`.
+  `spettri()` in `modello.html`, over the night: a small glow breathing with the room's light (`respiro`), the flames each on
   its own clock and hidden behind the character standing in front of them, now and then a wisp that rises and fades. The
   garden's lamps keep their warm light; the bedroom's oil lamps are off.
 - The rest of the base (v187, Bru: "puoi fare anche le parti restanti della base"): `/usr/bin/python3 -I
@@ -1182,7 +1187,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

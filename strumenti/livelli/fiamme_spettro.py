@@ -90,37 +90,35 @@ def striscia():
 
 # ------------------------------------------------------------------------------------------- dove sono le candele
 # ogni candelabro: le cime delle candele [x, y] (la riga piu' alta della cera), la forma della fiammella, 'avanti' (la
-# riga del pavimento sotto le fiamme, dal piede del pezzo), quanta luce fa ('forza') e fin dove ('raggio' a meta'); 'aria':
-# quanto e' largo l'alone (px)
+# riga del pavimento sotto le fiamme, dal piede del pezzo), quanta luce fa ('forza') e fin dove ('raggio' a meta')
 CASA = 'pezzi/casa/interni/'
 PEZZI = {
-    CASA + 'camino.png': [{'cime': [(18, 26), (25, 21), (33, 25)], 'k': 'piccola', 'avanti': 10, 'forza': 1.7, 'raggio': 90}],
-    CASA + 'lampadario_2.png': [{'cime': [(3, 26), (35, 26)], 'k': 'piccola', 'avanti': 0, 'forza': 2.4, 'raggio': 120,
-                                  'aria': 84}],
+    CASA + 'camino.png': [{'cime': [(18, 26), (25, 21), (33, 25)], 'k': 'piccola', 'avanti': 10, 'forza': 0.8, 'raggio': 60}],
+    CASA + 'lampadario_2.png': [{'cime': [(3, 26), (35, 26)], 'k': 'piccola', 'avanti': 0, 'forza': 1.0, 'raggio': 110}],
     CASA + 'lampadario_catena.png': [{'cime': [(11, 185), (36, 185), (3, 189), (42, 189), (12, 194), (34, 194)],
-                                      'k': 'piccola', 'avanti': 0, 'forza': 1.25, 'raggio': 130, 'aria': 84}],
+                                      'k': 'piccola', 'avanti': 0, 'forza': 0.8, 'raggio': 120}],
     CASA + 'tavolata.png': [{'cime': [(148 + a, 28 + b) for a, b in ((3, 6), (11, 0), (20, 7))], 'k': 'grande', 'avanti': -33,
-                             'forza': 1.9, 'raggio': 96, 'aria': 74},
+                             'forza': 1.15, 'raggio': 52},
                             {'cime': [(308 + a, 28 + b) for a, b in ((3, 6), (11, 0), (20, 7))], 'k': 'grande', 'avanti': -33,
-                             'forza': 1.9, 'raggio': 96, 'aria': 74},
+                             'forza': 1.15, 'raggio': 52},
                             {'cime': [(468 + a, 28 + b) for a, b in ((3, 7), (12, 0), (20, 6))], 'k': 'grande', 'avanti': -33,
-                             'forza': 1.9, 'raggio': 96, 'aria': 74}],
-    CASA + 'credenza.png': [{'cime': [(37, 6), (45, 0), (54, 7)], 'k': 'grande', 'avanti': 0, 'forza': 1.1, 'raggio': 84}],
-    CASA + 'credenza_specchio.png': [{'cime': [(6, 7), (15, 0), (23, 6)], 'k': 'grande', 'avanti': 0, 'forza': 1.1,
-                                      'raggio': 84}],
+                             'forza': 1.15, 'raggio': 52}],
+    CASA + 'credenza.png': [{'cime': [(37, 6), (45, 0), (54, 7)], 'k': 'grande', 'avanti': 0, 'forza': 0.7, 'raggio': 56}],
+    CASA + 'credenza_specchio.png': [{'cime': [(6, 7), (15, 0), (23, 6)], 'k': 'grande', 'avanti': 0, 'forza': 0.7,
+                                      'raggio': 56}],
 }
 # le candele disegnate nelle mappe: qui 'terra' e' la riga del pavimento sotto le fiamme e 'piede' chi sta davanti
 MAPPE = {
-    'casa_corridoio': [{'cime': [(381, 117), (392, 112), (403, 118)], 'k': 'piccola', 'terra': 264, 'forza': 1.3, 'raggio': 80},
-                       {'cime': [(564, 117), (574, 112), (586, 118)], 'k': 'piccola', 'terra': 264, 'forza': 1.3, 'raggio': 80}],
-    'casa_porta': [{'cime': [(859, 112), (869, 107), (880, 113)], 'k': 'piccola', 'terra': 264, 'forza': 1.3, 'raggio': 80},
-                   {'cime': [(226, 193), (234, 186), (240, 193)], 'k': 'piccola', 'terra': 258, 'piede': 256, 'forza': 1.2,
-                    'raggio': 80}],
-    'casa_angolo': [{'cime': [(597, 112), (607, 107), (618, 113)], 'k': 'piccola', 'terra': 258, 'forza': 1.3, 'raggio': 80},
-                    {'cime': [(446, 148), (454, 141), (461, 148)], 'k': 'piccola', 'terra': 214, 'piede': 214, 'forza': 1.2,
-                     'raggio': 80}],
-    'casa_macerie': [{'cime': [(326, 296), (333, 296)], 'k': 'piccola', 'terra': 366, 'x': 352, 'forza': 1.2, 'raggio': 80},
-                     {'cime': [(613, 296), (621, 296)], 'k': 'piccola', 'terra': 366, 'x': 596, 'forza': 1.2, 'raggio': 80}],
+    'casa_corridoio': [{'cime': [(381, 117), (392, 112), (403, 118)], 'k': 'piccola', 'terra': 264, 'forza': 0.45, 'raggio': 50},
+                       {'cime': [(564, 117), (574, 112), (586, 118)], 'k': 'piccola', 'terra': 264, 'forza': 0.45, 'raggio': 50}],
+    'casa_porta': [{'cime': [(859, 112), (869, 107), (880, 113)], 'k': 'piccola', 'terra': 264, 'forza': 0.45, 'raggio': 50},
+                   {'cime': [(226, 193), (234, 186), (240, 193)], 'k': 'piccola', 'terra': 258, 'piede': 256, 'forza': 0.7,
+                    'raggio': 60}],
+    'casa_angolo': [{'cime': [(597, 112), (607, 107), (618, 113)], 'k': 'piccola', 'terra': 258, 'forza': 0.45, 'raggio': 50},
+                    {'cime': [(446, 148), (454, 141), (461, 148)], 'k': 'piccola', 'terra': 214, 'piede': 214, 'forza': 0.7,
+                     'raggio': 60}],
+    'casa_macerie': [{'cime': [(326, 296), (333, 296)], 'k': 'piccola', 'terra': 366, 'x': 352, 'forza': 0.7, 'raggio': 60},
+                     {'cime': [(613, 296), (621, 296)], 'k': 'piccola', 'terra': 366, 'x': 596, 'forza': 0.7, 'raggio': 60}],
 }
 
 

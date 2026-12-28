@@ -128,7 +128,7 @@ STANZE = {
         'ombre': [(202, 398, 828, 476)],
         # la tavolata (la pianta per terra e l'altezza): le candele accese (fiamme_spettro.py, notte.py) le illuminano il
         # piano, il davanti resta in ombra e per terra fa ombra
-        'cose': [([(203, 397), (827, 397), (835, 474), (195, 474)], 31)], 'chiaro': 1.0,
+        'cose': [([(203, 397), (827, 397), (835, 474), (195, 474)], 31)], 'chiaro': 0.72,
         'partenza': (515, 590), 'verso': (0, -1),
     },
     # la cucina e' il disegno di Bru (casa_cucina.py): di qui solo le sue uscite

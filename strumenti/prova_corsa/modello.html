@@ -3906,7 +3906,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
 
   // ---------------------------------------------------------------- il vento fuori dalla finestra
   // Bru: "se non e' troppo fai un effetto vento fuori sulle foglie" (la cucina della grande casa, casa_cucina.py). Il
-  // quadro di fuori e' uno solo; ogni pixel di foglie e rami prende il colore di un pixel accanto, spostato dal vento: i
+  // quadro di fuori e' uno solo; ogni pixel delle foglie prende il colore di un pixel accanto, spostato dal vento (tronchi
+  // e rami restano fermi: "solo sulle foglie non sui tronchi"; segno 4 = legno, nessuna foglia ne prende il colore): i
   // mazzetti di foglie tremano ognuno col suo tempo, le chiome si piegano di 2-3 pixel quando passa la raffica (da
   // sinistra a destra) e le foglie piu' chiare prendono la luna, un tono in su. Telaio, vetri rotti, ragnatele e tende
   // sono nella mappa e restano fermi. Ogni tanto una foglia staccata attraversa la finestra.
@@ -3963,7 +3964,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         let sy = y - Math.round(w * (0.40 * b + v * 0.55 * a));
         sx = sx < 0 ? 0 : sx >= W ? W - 1 : sx; sy = sy < 0 ? 0 : sy >= H ? H - 1 : sy;
         const j = sy * W + sx;
-        let k = idx[j];
+        let k = segno[j] & 4 ? idx[i] : idx[j];
         if ((segno[j] & 2) && v * (0.75 + 0.45 * b) > 0.62) k = su[k];
         out[i] = pal[k];
       }
@@ -4090,9 +4091,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       + 0.12 * Math.sin(6.283 * (0.97 * t + 0.23 * i)));
   }
   const SPETTRI = { specchio: null, c: document.createElement("canvas") };
-  SPETTRI.c.width = 128; SPETTRI.c.height = 144;
+  SPETTRI.c.width = 128; SPETTRI.c.height = 180;
   function aloneSpettro(q) {                    // la somma delle campane delle sue fiammelle: segue il candelabro, senza bordo
-    const A = q.aria, R = Math.round(A * 1.65), xs = q.cime.map((c) => c[0]), ys = q.cime.map((c) => c[1]);
+    const R = 30, xs = q.cime.map((c) => c[0]), ys = q.cime.map((c) => c[1]);
     const x0 = Math.min(...xs) - R, y0 = Math.min(...ys) - R - 8, w = Math.max(...xs) + R - x0, h = Math.max(...ys) + R - y0;
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const k = c.getContext("2d"), d = k.createImageData(w, h), n = q.cime.length;
@@ -4100,11 +4101,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       let a = 0;
       for (const [fx, fy, forma] of q.cime) {
         const v = Math.hypot(x0 + x - fx, (y0 + y - fy + (forma === "grande" ? 5 : 3)) * 0.94), b = Math.max(0, 1 - (v / R) * (v / R));
-        a += (0.42 * Math.exp(-(v / 9) * (v / 9)) + (0.5 * Math.exp(-(v / 26) * (v / 26)) + 0.3 * Math.exp(-(v / A) * (v / A))) / n) * b * b;
+        a += (0.34 * Math.exp(-(v / 4.5) * (v / 4.5)) + 0.26 * Math.exp(-(v / 13) * (v / 13)) / n) * b * b;
       }
       a = 1 - Math.exp(-a);
       const j = (y * w + x) * 4;
-      d.data[j] = 20 * a; d.data[j + 1] = 92 * a; d.data[j + 2] = 236 * a; d.data[j + 3] = 255;
+      d.data[j] = 34 * a; d.data[j + 1] = 104 * a; d.data[j + 2] = 222 * a; d.data[j + 3] = 255;
     }
     k.putImageData(d, 0, 0);
     return { c, x: x0, y: y0 };
@@ -4131,34 +4132,35 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         const f = F.forme[forma], h = casoB(x, y + 31 * j), n = Math.floor(t * 1000 / F.ms * (0.9 + 0.2 * h) + 97 * h) % F.n;
         k.drawImage(casoB(y, x) < 0.5 ? im : SPETTRI.specchio, n * f[0], f[2], f[0], f[1], x - (f[0] >> 1) + dx, y - f[1] + 1 + dy, f[0], f[1]);
       });
+      // ogni tanto l'anima: un filo chiaro, la testa piu' viva e la coda che si perde
+      const anima = (k, dx, dy) => {
+        const h = casoB(q.x, q.y), T = 5 + 4 * h, giro = Math.floor(t / T + h), e = (t / T + h - giro) * T, L = 2.8;
+        if (e > L) return;
+        const [ax, ay, forma] = q.cime[Math.floor(casoB(giro, q.x) * q.cime.length)], s = casoB(q.y, giro) * 6.283, su = forma === "grande" ? 15 : 10;
+        const viva = Math.pow(Math.sin(Math.PI * Math.min(1, (e + 0.2) / (L + 0.2))), 0.7);
+        let vx = null, vy = null, n = 0;
+        for (let j = 0; j < 40 && n < 16; j++) {
+          const v = e - 0.04 * j;
+          if (v < 0) break;
+          const x = Math.round(ax + (0.6 + 2.2 * v) * Math.sin(3.6 * v + s) - 0.6 * Math.sin(s)), y = Math.round(ay - su - 13 * v);
+          if (x === vx && y === vy) continue;
+          vx = x; vy = y; n++;
+          k.globalAlpha = viva * (n < 3 ? 0.7 : 0.62 * (1 - (n - 2) / 15));
+          k.fillStyle = n < 3 ? "#a8d4ff" : n < 8 ? "#63a8ff" : "#3f78ea";
+          k.fillRect(x + dx, y + dy, 1, 1);
+        }
+        k.globalAlpha = 1;
+      };
       g.globalCompositeOperation = "lighten"; g.globalAlpha = 1;            // mai piu' scure di quello che hanno dietro
       const x0 = q.cime[0][0], y0 = q.cime[0][1];
-      if (q.piede < ly && !leiNascosta() && Math.abs(q.x - lx) < 62 && y0 > ly - 96 && y0 - 30 < ly) {   // Lei le sta davanti: le copre
+      if (q.piede < ly && !leiNascosta() && Math.abs(q.x - lx) < 62 && y0 > ly - 96 && y0 - 60 < ly) {   // Lei le sta davanti: le copre
         const k = SPETTRI.c.getContext("2d");
-        k.imageSmoothingEnabled = false; k.globalCompositeOperation = "source-over"; k.clearRect(0, 0, 128, 144);
-        fiammelle(k, 64 - lx, 118 - ly);
+        k.imageSmoothingEnabled = false; k.globalCompositeOperation = "source-over"; k.clearRect(0, 0, 128, 180);
+        fiammelle(k, 64 - lx, 154 - ly); anima(k, 64 - lx, 154 - ly);
         k.globalCompositeOperation = "destination-out";
-        disegnaLeiTutta(k, 64, 118);
-        g.drawImage(SPETTRI.c, lx - 64 + ox, ly - 118 + oy);
-      } else if (x0 + ox > -60 && x0 + ox < gw + 60 && y0 + oy > -30 && y0 + oy < gh + 40) fiammelle(g, ox, oy);
-      // l'anima
-      const h = casoB(q.x, q.y), T = 5 + 4 * h, giro = Math.floor(t / T + h), e = (t / T + h - giro) * T, L = 2.8;
-      if (e > L) return;
-      const [ax, ay, forma] = q.cime[Math.floor(casoB(giro, q.x) * q.cime.length)], s = casoB(q.y, giro) * 6.283, su = forma === "grande" ? 15 : 10;
-      const dove = (v) => [Math.round(ax + (0.6 + 2.2 * v) * Math.sin(3.6 * v + s) - 0.6 * Math.sin(s)), Math.round(ay - su - 13 * v)];
-      g.globalCompositeOperation = "lighter";
-      const viva = Math.pow(Math.sin(Math.PI * Math.min(1, (e + 0.2) / (L + 0.2))), 0.7);
-      let vx = null, vy = null, n = 0;
-      for (let j = 0; j < 40 && n < 16; j++) {        // il filo: la testa piu' chiara, la coda che si perde
-        const v = e - 0.04 * j;
-        if (v < 0) break;
-        const [x, y] = dove(v);
-        if (x === vx && y === vy) continue;
-        vx = x; vy = y; n++;
-        g.globalAlpha = viva * (n < 3 ? 0.7 : 0.62 * (1 - (n - 2) / 15));
-        g.fillStyle = n < 3 ? "#8cc8ff" : n < 8 ? "#4f9cff" : "#2f6ce8";
-        g.fillRect(x + ox, y + oy, 1, 1);
-      }
+        disegnaLeiTutta(k, 64, 154);
+        g.drawImage(SPETTRI.c, lx - 64 + ox, ly - 154 + oy);
+      } else if (x0 + ox > -60 && x0 + ox < gw + 60 && y0 + oy > -30 && y0 + oy < gh + 70) { fiammelle(g, ox, oy); anima(g, ox, oy); }
     });
     g.restore();
   }

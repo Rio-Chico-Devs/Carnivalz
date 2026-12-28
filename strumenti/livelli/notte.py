@@ -70,7 +70,7 @@ def aperto(passi, sigma):
 # di fondo: i vetri restano chiari e per terra davanti a ognuna cade una macchia di luce fredda, inclinata (la luna e'
 # a sinistra), che sfuma senza bordi (sfocata, presa dalla forma della finestra, non un'ellisse); niente lumi, niente
 # nebbia
-ATRIO = {'luce': {'sigma': 70, 'f0': 0.12, 'f1': 0.85, 'lo': 0.26, 'hi': 0.56}, 'parete': 0.40, 'muri': 0.52,
+ATRIO = {'luce': {'sigma': 70, 'f0': 0.12, 'f1': 0.85, 'lo': 0.26, 'hi': 0.56}, 'parete': 0.40, 'muri': 0.52, 'figura': 0.56,
          'finestre': ['pezzi/casa/interni/finestra_viola.png', 'pezzi/casa/interni/finestra_oro.png',
                       'pezzi/casa/interni/finestra_arco.png'],
          'luna': [0.80, 0.88, 1.0], 'lungo': 300, 'pende': 0.36, 'forza': 0.9, 'sfuma': 12}
@@ -153,11 +153,13 @@ def proietta(T, muro, P, H, W, extra=()):
     return [gaussian_filter(luce, 0.5)] + out[1:]
 
 
-# le candele accese della casa (fiamme_spettro.py: dove sono, 'forza' e 'raggio', i px a cui la luce e' la meta'), blu
-# come fantasmi (Bru: "le fiamme delle candele sono blu in tutta la casa effetto spettro"): il colore della loro luce,
-# quanto respirano, l'alone attorno alla fiamma (raggio, forza), quanto sfuma per terra (px), fin dove arriva il respiro
-SPETTRO = np.array([0.42, 0.60, 1.0])
-CANDELE = {'trema': 0.24, 'alone': (15, 0.55), 'terra': 17, 'trema_fin': 230}
+# le candele accese della casa (fiamme_spettro.py: dove sono, 'forza' e 'raggio', i px a cui la luce e' meno della meta'),
+# blu come fantasmi (Bru: "le fiamme delle candele sono blu in tutta la casa effetto spettro"; poi, v221: "la luce dei
+# candelabri e' troppo forte e soffusa", "e densa": poca, vicino alla fiamma, niente velo blu sulla stanza). Il colore
+# della loro luce, quanto respira, l'alone sul muro dietro la fiamma (raggio, forza), quanto sfuma per terra (px), fin
+# dove arriva il respiro
+SPETTRO = np.array([0.46, 0.64, 1.0])
+CANDELE = {'trema': 0.22, 'alone': (9, 0.22), 'terra': 9, 'trema_fin': 130}
 # dove il pavimento c'e' anche sopra la riga della parete (x0, y0, x1, y1): l'angolo dei corridoi
 TERRE = {'casa_angolo': [(0, 0, 475, 240)]}
 
@@ -206,7 +208,7 @@ def candele(fonti, cose, pezzi, fondi, terre, muro, H, W):
             X, Y, Q = xc + dx, yc + dy, zc + dz
             d = np.sqrt((xx - X) ** 2 + (G - Y) ** 2 + (Q - Z) ** 2)
             cos = np.where(su, Q - Z, Y - G) / np.maximum(d, 1)
-            v = np.clip(cos, 0, 1) / (1 + (d / R) ** 2)
+            v = np.clip(cos, 0, 1) / (1 + (d / R) ** 2) ** 2
             chiuso = np.zeros((H, W), bool)
             for piede, alto in piani:                # il tavolo fra la fiamma e il punto
                 sotto = (Z < alto) & (Q > alto)
@@ -247,6 +249,7 @@ def per_le_figure(base, finestre, P, scala_luna, luna, fonti, fondi, muro, H, W)
         lu = np.maximum(lu, np.mean([map_coordinates(t, [muro - (z + d / P['lungo']), xx - P['pende'] * d], order=1, cval=0.0)
                                      for z in (4, 16, 30, 44, 58)], 0))
     lu = np.clip(gaussian_filter(lu, 5) * scala_luna, 0, 1)
+    dietro = np.maximum(dietro, NOTTE[None, None, :] * ATRIO['figura'])         # anche nel buio chi cammina si legge
     luce = dietro + (np.array(ATRIO['luna'])[None, None, :] - dietro) * lu[..., None]
     lumi = []
     for q in fonti:
@@ -254,7 +257,7 @@ def per_le_figure(base, finestre, P, scala_luna, luna, fonti, fondi, muro, H, W)
         v = 0
         for z in (12, 34, 56):
             dd = np.sqrt((xx - xc) ** 2 + (yy - yc) ** 2 + (zc - z) ** 2)
-            v = v + np.clip(0.5 + 0.5 * (yc - yy) / np.maximum(dd, 1), 0.12, 1) / (1 + (dd / R) ** 2)
+            v = v + np.clip(0.5 + 0.5 * (yc - yy) / np.maximum(dd, 1), 0.12, 1) / (1 + (dd / R) ** 2) ** 2
         lumi.append(v / 3 * forza * 0.8)
     strati = []
     if lumi:
@@ -277,9 +280,9 @@ def per_le_figure(base, finestre, P, scala_luna, luna, fonti, fondi, muro, H, W)
     return out
 
 
-def fronde(zona, base, luna, dove, P, LUNA, forza, H, W, muro):
-    """le ombre delle chiome nella luna per terra: per ognuna quanto resta della luce (la pagina le moltiplica sopra
-    lo strato della notte e le muove col vento di fuori)"""
+def piante(zona, P, H, W):
+    """(foglie, legno): quanto le piante fuori dalla finestra (`<zona>_vento.png`) fermano la luna, 0-1, una maschera per
+    chioma ('fronde': dove finiscono lungo la finestra) per le foglie, una sola per tronchi e rami"""
     from scipy.ndimage import gaussian_filter
     with open(os.path.join(ART, zona + '_vento.json'), encoding='utf-8') as f:
         V = json.load(f)
@@ -288,14 +291,20 @@ def fronde(zona, base, luna, dove, P, LUNA, forza, H, W, muro):
     verdi = lum[V['foglie_da']:]
     idx = q[..., 0].astype(int)
     fitta = np.where(idx >= V['foglie_da'], 1 - 0.75 * np.clip((lum[idx] - verdi.min()) / (np.percentile(verdi, 80) - verdi.min()), 0, 1), 0)
-    M = np.zeros((H, W)); M[V['y']:V['y'] + q.shape[0], V['x']:V['x'] + q.shape[1]] = fitta
-    M = gaussian_filter(M, 1.1)
+    legno = (q[..., 2] & 4) > 0
     xx = np.mgrid[0:H, 0:W][1]
-    lati = P['fronde']                              # dove finisce ogni chioma lungo la finestra
-    parti = []
-    for x0, x1 in lati:
-        m = np.clip((xx - x0) / 14.0 + 0.5, 0, 1) * np.clip((x1 - xx) / 14.0 + 0.5, 0, 1)
-        parti.append(M * m)
+    lati = [np.clip((xx - x0) / 14.0 + 0.5, 0, 1) * np.clip((x1 - xx) / 14.0 + 0.5, 0, 1) for x0, x1 in P['fronde']]
+    out = []
+    for m in (fitta * ~legno, fitta * legno):
+        M = np.zeros((H, W)); M[V['y']:V['y'] + q.shape[0], V['x']:V['x'] + q.shape[1]] = m
+        out.append(gaussian_filter(M, 1.1))
+    return [out[0] * m for m in lati], np.clip(out[1] * sum(lati), 0, 1)
+
+
+def fronde(zona, base, luna, dove, P, LUNA, forza, H, W, muro):
+    """le ombre delle foglie nella luna per terra: per ogni chioma quanto resta della luce (la pagina le moltiplica sopra
+    lo strato della notte e le muove col vento di fuori); quelle dei tronchi sono gia' nella luna, ferme"""
+    parti = piante(zona, P, H, W)[0]
     om = proietta(dove, muro, P, H, W, extra=parti)[1:]
     voci, tele, x = [], [], 0
     piena = base + (LUNA[None, None, :] - base) * luna[..., None]
@@ -346,7 +355,7 @@ def notte_atrio(zona, prove):
     if interno and 'varchi' in interno:
         from scipy.ndimage import distance_transform_edt
         m = np.clip(distance_transform_edt(~ci.dentro_muri(H, W, interno['varchi'])) / 18.0, 0, 1)
-        livello += (np.maximum(livello, C['muri']) - livello) * m * m * (3 - 2 * m)
+        livello += (np.maximum(livello, C['muri'] * min(1.0, chiaro)) - livello) * m * m * (3 - 2 * m)
     base = NOTTE[None, None, :] * livello[..., None]
     luna = np.zeros((H, W))
     vetri = np.zeros((H, W), bool)
@@ -374,7 +383,10 @@ def notte_atrio(zona, prove):
             if T is None:
                 T = np.zeros((H, W)); T[vy + y, vx + x0] = 1
             aperte.append(T)
-            luna = np.maximum(luna, proietta(T, muro, interno['luna'], H, W)[0])
+            P = interno['luna']
+            if P.get('fronde'):                     # i tronchi fuori fanno ombra anche loro, e non si muovono
+                T = T * (1 - np.clip(piante(zona, P, H, W)[1] * P['forza_fronde'] * 1.5, 0, 0.95))
+            luna = np.maximum(luna, proietta(T, muro, P, H, W)[0])
             alone = gaussian_filter(T, 14)
             luna = np.maximum(luna, interno['luna'].get('alone', 0.5) * alone / max(1e-6, alone.max()))
             continue
@@ -468,8 +480,7 @@ def notte_atrio(zona, prove):
     if figure:
         dati['figure'] = figure
     if fonti:                                        # le fiammelle, candelabro per candelabro (uno per ogni voce di lumi)
-        dati['spettri'] = [{'x': q['x'], 'y': int(round(q['terra'] - q['alto'])), 'piede': q['piede'], 'cime': q['cime'],
-                            'aria': q.get('aria', 56)}
+        dati['spettri'] = [{'x': q['x'], 'y': int(round(q['terra'] - q['alto'])), 'piede': q['piede'], 'cime': q['cime']}
                            for q in fonti]
     with open(os.path.join(ART, zona + '_notte.json'), 'w') as f:
         json.dump(dati, f)
