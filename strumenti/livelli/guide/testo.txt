@@ -1,18 +1,9 @@
-Image 1 is the empty canvas of a 2D game level. Image 2 is a size chart. Image 3 is the style to copy.
+Image 1 is a finished panel of a 2D game, in pixel art. Image 2 is a rough plan of the panel just below it.
 
-Paint the scene described below over all the grey of image 1. Keep its framing, its black border (open only at the exits) and its two girls exactly as they are: same place, same size, same drawing. The girls are the ruler of the scene. They stand on plain open ground and nothing covers them.
+Draw the panel just below image 1, as if the same picture went on downwards: same style, same pixel size, same view from above, same scale. Trees, stones, ferns and paths are as big as in image 1. From image 2 take only what is there and where it is.
 
-SCENE: [ingresso di una palude: in fondo un bosco fitto e buio di alberi dal tronco contorto, con rampicanti e fiori rosa; davanti il prato diventa fango, con pozze d'acqua scura verde-blu, ninfee, canne, radici ad arco e sassi con muschio]
-EXITS: [sentiero d'erba in basso, sentiero a destra, canale d'acqua bassa in alto al centro che entra nel bosco]
+SCENE: the edge of the swamp, where it turns into a meadow: a bit brighter and greener than image 1, damp and dark near the top. The dirt path of image 1 comes in at the top centre, becomes an ancient carved stone road, broken and half covered by grass, and leaves at the bottom left. On the right a crater in a clearing of bare reddish earth, with the meteor split in two inside it. Big trees, bushes and ferns close the sides. No water.
 
-SIZE: measure everything on the girls, as in image 2. A door is 1.3 girls tall, a back wall 2, a lamp post 2, a tall tree 3 to 4, a bush half a girl. Paths are at least 2 girls wide. From image 2 take only sizes, not its objects and not its grey.
+PIXELS: every art pixel is a square of the same size, on one grid, exactly as big as in image 1. Big flat shapes, 3 to 5 flat tones per material, a dark outline one art pixel thick around every object. No blur, no gradients, no noise, no dithering.
 
-VIEW: from above at three quarters, like a classic top-down RPG map. No perspective: things at the back are as big as things at the front. No horizon.
-
-PIXELS: every art pixel is a perfect square of 4 x 4 image pixels, all the same size, on one grid, with sharp edges. The scene is 1376 x 768 art pixels and each girl is 74 art pixels tall.
-
-STYLE: big flat shapes, 3 to 5 flat tones per material, a dark outline one art pixel thick around every object. Shadows shift to blue, lights shift to yellow. Leaves and grass in large clumps, never blade by blade. No brush strokes, no blur, no gradients, no noise, no dithering.
-
-EDGES: the scene ends inside the black border with its own shape (dark trees, rocks, walls lost in the dark), never with a straight cut. Only at the exits the path goes on to the edge of the picture.
-
-No text, no interface, no other people. Output: 16:9, 4K.
+No people, no animals, no text, no interface. Output: 16:9, the largest size.

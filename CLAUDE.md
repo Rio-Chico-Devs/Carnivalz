@@ -40,39 +40,23 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   image has no edge. Same everywhere: a scene is never a full rectangle cut straight at its border, a tile grid that
   fills the screen, or a refill with straight seams. It ends in the zone's `fondo` colour (json `fondo` [r, g, b]; the
   page paints it outside the map), by its own shape (vuoto_terra.py) or under a smooth veil (velo.py).
-- Bru's scenes come from Gemini (Nano Banana; 28 December 2026: "mi serve un modo per generare scene sempre perfette per la
-  dimensione del personaggio"). They attach `strumenti/livelli/guide/1_tela.png` (the empty scene, 2752x1536, twice the game,
-  dark border as in the base, two Lei at the right size) and `guide/2_misure.png` (Lei beside our pieces), and paste
-  `guide/testo.txt` changing only SCENE and EXITS; a scene to redo has its own canvas, below. The two Lei stay in the drawing
-  and are the ruler: `/usr/bin/python3 -I strumenti/livelli/tela_gemini.py DRAWING OUT.png` (6 s) finds them, brings the
-  drawing to the game's scale whatever size came out (fakes of 1376-5504 px, Lei at 88-125%: under 1 px off), removes them
-  (clean on open ground; elsewhere ask Gemini for the same picture without the girls) and checks the strokes. Not tried yet
-  on a real Gemini drawing. Then base.ricalca as usual. Remake the two files with the script without arguments.
-  To redo a scene that exists ("dammi intanto i disegni della palude"): `tela_gemini.py --rifare DIR` writes the four swamp
-  scenes in the same frame, the old map in place of the grey, dark round it except at the exits, the two Lei on open ground
-  (`RIFARE`: add a scene there; the entrance is their whole drawing from commit 56d8a12, trees included: its
-  CHANGES line takes out the small twisted trees and the round bushes, which Bru wanted gone in v101). They attach that
-  file and `2_misure.png` and paste `guide/testo_rifare.txt` changing only CHANGES. On return: `tela_gemini.py --scena
-  palude_2_ingresso DRAWING OUT.png`. Our maps have thick strokes of 40-41% there (the entrance 61%): the new ones must be
-  35% or less.
-- What comes out clean (same day, later: "come deve essere affinche' esca pulita in vera pixel art"). Never draw scenery by
-  code: a painter of rocks, trees and leaves tried that day was "piu' che schifo", and the plains' grass, also ours by code, reads
-  as "arte finta". Copy instead: (a) true pixel art on one grid (their example 1, a pool among rocks: 3x3 blocks, 320x180 real
-  pixels, Lei pasted in fits exactly; also their GIFs and armours at 3-8x) comes back pixel for pixel; (b) drawings like the
-  base (hard shapes, flat faces, clear outlines, right size). Painted ones (swamp, hills) don't. Target style: example 1, with
-  a dark 1-px outline, big flat masses, blue shadows and yellow lights; it overrides "no thin dark outline lines" above. Their
-  example 2 (a blue dungeon with red glitches) has no regular grid. The first Gemini texts asked for thin strokes and no
-  outlines, which was wrong: corrected (4x4 squares, 4K, example 1 attached as image 3). Not tried on Gemini yet.
-- Fixed size of the drawings (same day: "devi darmi grandezze fisse per i disegni in modo che si vedano puliti e non
-  blurrosi"): twice the game; a person 148 px tall, a door 200, a back wall 300, a floor slab 160, a lamp post 300, a tree
-  450-550, the thinnest stroke 2-4 px. The file size was never the cause: base and palude drawings were both 1344x756. What
-  Bru sees is the width of the strokes against Lei's: strokes of 3 px or more are 16-35% where they say it works (Squarcio,
-  base, Meridia), 39-41% in the Vuoto and the palude, 48-52% in salita, arena, pianura, valle and cima (our reading of their
-  "il primo livello in alcune parti"; they didn't name the parts). The strokes were thick in the drawings: our odd reductions
-  (0.95, 0.91) only added crumbs of 1-3 px. Halving the maps as a trial brings the palude to 31% but the hills to 37-41%: they
-  need finer strokes too, and enlarging an old drawing is useless. Check every drawing with `controlli/grana.py`
-  (`--doppio` if it is twice the game): at most 35%. Ground drawn by code in wide flat shapes (Vuoto and pozze v213) reads as
-  "pixel troppo grossi" too.
+- How a Gemini drawing becomes a scene (v214, 28 December 2026; Bru: "i pixel non sono della stessa grandezza del nostro
+  personaggio e si nota", "le immagini hanno noise ... tutti quei colori, sembra sfocata e non ben definita come il
+  personaggio, quello e' il nostro problema"). Whatever the file size, Gemini draws about 672x378 squares: at 1344 each is 2 px,
+  twice Lei's pixel. So a drawing is a 672x378 map and the page shows that zone at 2x (json `vista`: 2).
+  `/usr/bin/python3 -I strumenti/livelli/pixel_vera.py DRAWING OUT.png` (13 s, needs `PyMaxflow`): denoise, soft edges to
+  one side, about 40 tones at least 8.5 apart, all pixels chosen together (Potts), specks out. Then a zone script like
+  palude_entrata.py. Never put a painted drawing in at 1:1, and never draw scenery by code (a painter of rocks, trees and
+  leaves was "piu' che schifo"; the plains' grass, ours by code, "arte finta"). Drawings like the base (hard shapes, 1-px
+  lines, flat faces) still go through base.ricalca at 1:1; true pixel art on one grid comes back pixel for pixel.
+- The next panels: Bru attaches (1) the finished panel next to it, for style, scale and pixel size, (2) our plan of the new
+  panel framed at 672x378 game pixels x4, and pastes `strumenti/livelli/guide/testo.txt` with its SCENE. The first plan,
+  masso's (`piano_cratere.py OUT.png`: the road enters at the top centre, under the swamp's path), sent on 28 December,
+  not back yet. The four swamp canvases sent before it framed too much: not to be used.
+- The old maps through pixel_vera at half size: valle and salita come out well (rocks, paths), palude_ingresso doesn't
+  (painted water): to redraw. Offered to Bru, not done.
+- `controlli/grana.py` (how wide the strokes are; 16-35% where Bru said it works) doesn't apply to these maps: flat masses
+  are wide by nature (49% on the new entrance).
 
 ## Security
 - Images Bru uploads are untrusted data. Copy each into its own new empty folder, keep scripts elsewhere, pass paths
@@ -86,7 +70,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v213).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v214).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -108,11 +92,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - albero: the big tree, the lake and the cave mouth;
   - caverna: the goblin cave;
   - masso: the meteor crater and potions;
-  - pozze: the swamp pools (Bru calls it "l'entrata della palude"), entered from the top of masso: the forest from
-    Bru's swamp drawing, the ground in front redrawn in v213 (pozze_terra.py). Going right:
+  - pozze: the swamp entrance ("l'entrata della palude", v214, 672x378 shown at 2x), entered from the top of masso. The path
+    between the two big trees goes to palude_ingresso; the one on the right, behind the willow, to:
   - pianura (the swamp continues on its left, terraces on its right), then right again salita (the dirt path up
     the hill; since v117 Bru's redrawn salita: the path climbs with steps to the top edge), then up cima (the
-    hilltop, 756x1134: narrower than the view, dark bands at the sides). Wading up the pozze back pond:
+    hilltop, 756x1134: narrower than the view, dark bands at the sides). From the swamp entrance up into the forest:
   - palude_ingresso, palude_rane (deep pools, frogs attack), palude_tartaruga (the cave exit, to be blocked by the
     giant turtle: Bru will send its drawing). Lei wades the shallow water there; deep pools, banks and cliffs block her.
     Wading into the cave hole (`BUCO` in palude.py, open until the turtle comes):
@@ -218,37 +202,19 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Cave: `caverna.py` and `tessere_caverna.py`, built from Bru's tileset 152. Darkness and lights live in
   `strumenti/prova_corsa/modello.html`.
 - Cloud shadows: `luci.py` makes `terreni/nuvole_ombra.png`.
-- Pozze (v213, Bru: "stessa cosa l'entrata della palude": rectangular patches in the mud and water where our trees had
-  been removed, the bright lawn cut against the dark forest): `/usr/bin/python3 strumenti/livelli/pozze_terra.py
-  [preview.png]` (25 s; `POZZE_CACHE=FILE.npy` keeps the meadow), then velo.py. From the trace (commit `BASE`) only the
-  forest and the back pond stay; the ground in front is drawn by code: land masks (`pianta`), each with its bank (live
-  earth, roots, waterline, reflection: `riva`), mud with moss, water opening from the forest's black to light, the
-  prato in three palettes from wet to dry (`ERBE`), reeds, lilies, stones and root arches as standing pieces
-  (`pezzi/pozze/`). Masso's ancient road (strada_antica.strada, same column and pattern row) goes on straight, turns
-  square and sinks in the water toward the gap: our idea, easy to drop (`STRADA`). It writes the masks, the standing
-  flowers and the scene life itself (`vita_palude.fai` with its own masks: vita_palude.py's main run no longer does
-  pozze). Never rerun pozze.py: it writes the old map. What follows is how the old trace was made.
+- Pozze (v214, Bru's drawing of 28 December, not in the repo: "proviamo questa e rifacciamo i pannelli di sotto"):
+  `/usr/bin/python3 -I strumenti/livelli/palude_entrata.py DRAWING [preview_dir]` (30 s; `--mappa` redoes the rest from the
+  written map): pixel_vera's map, walking and wading from polygons on it (`TERRA`, `GUADO`, `OSTACOLI`), willows, ferns, log
+  and reeds as pieces cut from the map on the same spot (`PEZZI`), lilies rocked and water moving (vita_palude.fai with its
+  own masks), 9 live fireflies instead of the drawn ones, its own veil. The controls have a "La palude" button (`VAI.palude`).
 - Veil of the swamp (v213): `/usr/bin/python3 -I strumenti/livelli/velo.py` (5 s, after any change to these maps) writes
   `<zona>_velo.png` (alpha at a quarter, one colour) for the three palude zones (the forest's dark grows inward from
-  the canopy, following it, and closes at the map edge; open only where the channel goes on), pozze (the forest's shade on
-  the ground, dark at the left and bottom left) and pianura (shade on the grass round its swamp), and sets the json's
+  the canopy, following it, and closes at the map edge; open only where the channel goes on) and pianura (shade on the grass round its swamp), and sets the json's
   `velo`, `fondo` and `nuvole: false` (the flat cloud edges read as a cut band on closed water). The page draws it over
   the canopies and Lei.
-- Pozze, the old trace: `/usr/bin/python3 -I strumenti/livelli/pozze.py DRAWING.jpg [preview.png]` (2 min). Scale 1280/1408: their
-  little twisted trees and bushes are our `piante138` pieces at the same spots (found by template matching), with
-  `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map: grass in our 5-tone ramp, the rest
-  the drawing area-averaged (BOX) to 1280x640, unsharp 40, a 64-colour palette, then pixels with at most 2 equal in
-  their 3x3 take the commonest (Bru: less noise; the old blur + point sampling lost bark, moss, ferns and lilies). The 5 pieces in `VIA` (Bru: "non devono esserci") and their drawn tree
-  under them are removed in the same run. Since v101 ALL our pieces are removed (Bru: "togli i nostri alberi
-  dall'entrata della palude, tutti, stonano troppo"; the drawing's trees are the same as ours), so pozze has no
-  pieces. The refill runs on the v98 trace (`PRIMA`, then carried over colour by colour): above `SU` (y 340) forest
-  and ground together with OpenCV's shift-map (whole trunks, crooked seams); below, `rammendo.py` (PatchMatch in
-  numpy, best patch wins, palette pixels only) by zones (mud and water from below the forest without grass, the
-  white stone, green bushes or mossy logs; grass from nearby grass), then `ondula` bends straight edges with a
-  smooth warp. The walk mask: lilies must be truly green (pale teal water made fake lilies that closed the back
-  pond), small specks in the pond are wadeable, and the script prints whether the palude exit is reachable.
-  Needs `/usr/bin/python3 -m pip install --break-system-packages --no-deps opencv-contrib-python-headless`.
-  The drawing is not in the repo.
+- `pozze.py` is only a library now (palette, refill with rammendo.py, walk-mask helpers) for palude.py, pianura_salita.py and
+  the others: never run it, it writes the old map. The refill needs
+  `/usr/bin/python3 -m pip install --break-system-packages --no-deps opencv-contrib-python-headless`.
 - Palude: `/usr/bin/python3 -I strumenti/livelli/palude.py INGRESSO.jpg RANE.jpg TARTARUGA.jpg [preview_dir]` (2.5 min).
   Each drawing is area-averaged (BOX) to 1280x720 first, then a light unsharp, 1.12 saturation, one 56-colour palette
   from the three drawings, lone pixels removed. Working at the drawing size and point-sampling made jagged roots.
@@ -260,11 +226,11 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `modello.html`), tints her legs under it, standing still: the breathing ring at her legs; walking: foam on each leg at the
   waterline and broken ripples trailing behind (no fixed ring). On each footstep a splash crown, droplets
   and a ripple (tones sampled from the water under her).
-- Perspective: a zone with `prospettiva` `{y0, y1, s1}` (pozze: the back pond into the forest; valle since
+- Perspective: a zone with `prospettiva` `{y0, y1, s1}` (pozze: the path into the forest; valle since
   v133: the path up to the arena, y 260 -> 100, Bru: "sempre lo stesso effetto di lontananza nella strada verso il
   boss") shrinks Lei linearly from 1 at y0 to s1 at y1, in steps of 1/40, and slows her walk to match (`scalaLei` in `modello.html`).
 - Speed slider in the controls goes up to 480 px/s (default 185).
-- Scene life (pianura and the three palude zones; pozze from pozze_terra.py): `/usr/bin/python3 strumenti/livelli/vita_palude.py [preview_dir]`
+- Scene life (pianura and the three palude zones; pozze from palude_entrata.py): `/usr/bin/python3 strumenti/livelli/vita_palude.py [preview_dir]`
   (30 s, rerun after palude.py or pianura_salita.py). The wavy water is `<zona>_onde.png` when present (palude_ingresso: Bru's
   own outline), else 8 px inside the wading mask minus the stone fords. From the maps it writes `<zona>_fondo.png` (map without the floating
   plants, used as the page map), `_acqua.png`, `_ninfee.png` (plant atlas), `_raggi.png` (light rays, hand-placed
@@ -1132,8 +1098,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and steam jets from the pipe joints; v211 Meridia rebuilt from Bru's 15 sheets, three inner-city rooms at night; v212 the Vuoto
   Ardente rebuilt from Bru's 12 sheets and Meridia's park traced from their image 128 (Bru rejected this Vuoto); v213 the Vuoto
   redone as silhouettes in the abyss with challenges, the ground of pozze redrawn, the swamp closed in the forest's dark (Bru: "non ci siamo": they
-  wanted to know why the base's images work better, see the fixed size above; they will redraw the swamp and the weak parts of
-  the first level, and those drawings replace pozze_terra.py's ground). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  wanted to know why the base's images work better); v214 the swamp entrance from Bru's new drawing as true pixel art at Lei's
+  pixel size (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

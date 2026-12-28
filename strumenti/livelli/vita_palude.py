@@ -32,7 +32,7 @@ import pianura_salita as ps  # noqa: E402
 
 LIV = pz.LIV
 LUM = pz.LUM
-# le pozze le fa pozze_terra.py, che chiama fai() con le sue maschere
+# le pozze le fa palude_entrata.py, che chiama fai() con le sue maschere
 ZONE = ['pianura', 'palude_ingresso', 'palude_rane', 'palude_tartaruga']
 BOSCHI = ('pozze', 'pianura')       # col bosco scuro sopra l'acqua (la pianura: la palude a sinistra, pianura_salita.py)
 
