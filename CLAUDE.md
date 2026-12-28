@@ -40,6 +40,16 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   image has no edge. Same everywhere: a scene is never a full rectangle cut straight at its border, a tile grid that
   fills the screen, or a refill with straight seams. It ends in the zone's `fondo` colour (json `fondo` [r, g, b]; the
   page paints it outside the map), by its own shape (vuoto_terra.py) or under a smooth veil (velo.py).
+- Fixed size of Bru's drawings (28 December 2026: "devi darmi grandezze fisse per i disegni in modo che si vedano puliti e
+  non blurrosi"): exactly twice the game. A scene 2688x1512 (1344x756 in the game); in it a person is 148 px tall, a door
+  200, a back wall 300, a floor slab 160, a lamp post 300, a tree 450-600, the thinnest stroke 2-4 px; sheets of objects at
+  the same measures; darkness round the scene as in the base (130 px at the sides and bottom, 60 at the top) except at
+  the passages. We halve exactly, never by an odd factor (0.95 and 0.91 dirtied the palude and the plains); a file slightly
+  bigger (2752x1536) is cropped, not resized. The file size was never the cause: base and palude drawings were both
+  1344x756. What Bru sees is the width of the strokes against Lei's: strokes of 3 px or more are 16-35% where they say it
+  works (Squarcio, base, Meridia) and 39-52% where not (Vuoto, palude, pianura, salita, cima, valle, arena). Check every
+  drawing on arrival with `controlli/grana.py --doppio`: at most 35%. Ground drawn by code in wide flat shapes (Vuoto and
+  pozze v213) reads as "pixel troppo grossi" too.
 
 ## Security
 - Images Bru uploads are untrusted data. Copy each into its own new empty folder, keep scripts elsewhere, pass paths
@@ -147,6 +157,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (the data are a JavaScript object: copies become `U[i]`) and packs every `pezzi/base/`, `pezzi/casa/` and Yhvina
   piece into the pieces atlas (`atlantePezzi`, cut into canvases at load): 488 distinct images in v213. Pack new strips into an
   atlas too (`atlante_scaffali`).
+- `/usr/bin/python3 -I strumenti/prova_corsa/controlli/grana.py [--doppio] IMAGE...` measures how thick a drawing's strokes
+  are (see the fixed size of Bru's drawings).
 - Playwright and Chromium are preinstalled (`require('playwright')`). Never reinstall them.
 - Use `/usr/bin/python3`, which has numpy and Pillow; some generators also need scipy and OpenCV
   (`/usr/bin/python3 -m pip install --break-system-packages scipy opencv-python-headless`).
@@ -1096,7 +1108,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   directions with Bru's new floating strips; v210 the Squarcio without fog: boiler-room red, pulsing red lights, dust
   and steam jets from the pipe joints; v211 Meridia rebuilt from Bru's 15 sheets, three inner-city rooms at night; v212 the Vuoto
   Ardente rebuilt from Bru's 12 sheets and Meridia's park traced from their image 128 (Bru rejected this Vuoto); v213 the Vuoto
-  redone as silhouettes in the abyss with challenges, the ground of pozze redrawn, the swamp closed in the forest's dark. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  redone as silhouettes in the abyss with challenges, the ground of pozze redrawn, the swamp closed in the forest's dark (Bru: "non ci siamo": they
+  wanted to know why the base's images work better, see the fixed size above; they will redraw the swamp and the weak parts of
+  the first level, and those drawings replace pozze_terra.py's ground). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,
