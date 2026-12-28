@@ -14,7 +14,7 @@ e mette "vita" nel json della zona.
 
   /usr/bin/python3 strumenti/livelli/vita_palude.py [anteprime]
 
-Da rifare dopo pozze.py o palude.py (riscrivono le mappe).
+Da rifare dopo palude.py o pianura_salita.py (riscrivono le mappe).
 """
 import json
 import os
@@ -32,7 +32,8 @@ import pianura_salita as ps  # noqa: E402
 
 LIV = pz.LIV
 LUM = pz.LUM
-ZONE = ['pozze', 'pianura', 'palude_ingresso', 'palude_rane', 'palude_tartaruga']
+# le pozze le fa pozze_terra.py, che chiama fai() con le sue maschere
+ZONE = ['pianura', 'palude_ingresso', 'palude_rane', 'palude_tartaruga']
 BOSCHI = ('pozze', 'pianura')       # col bosco scuro sopra l'acqua (la pianura: la palude a sinistra, pianura_salita.py)
 
 
@@ -292,12 +293,16 @@ def buco(nome, fondo, acqua):
     return a
 
 
-def fai(nome, anteprime=None):
+def fai(nome, anteprime=None, dati=None):
+    """dati: acqua, piante, onde (maschere) e fondo (la mappa senza piante), se chi disegna la scena li sa gia'"""
     img = np.asarray(Image.open(os.path.join(LIV, nome + '.png')).convert('RGB'))
     H, W = img.shape[:2]
-    acqua = acqua_di(nome, img)
-    pia = piante(img, acqua, nome)
-    onde = onde_di(nome, img, acqua)
+    if dati:
+        acqua, pia, onde = dati['acqua'], dati['piante'], dati['onde']
+    else:
+        acqua = acqua_di(nome, img)
+        pia = piante(img, acqua, nome)
+        onde = onde_di(nome, img, acqua)
     # le piante: ritagliate col margine di un pixel, e sotto l'acqua
     lab, n = etichette(pia)
     ritagli = []
@@ -316,7 +321,7 @@ def fai(nome, anteprime=None):
         h, w = a.shape[:2]
         tav[ay:ay + h, ax:ax + w] = a
         pezzi.append([x0, y0, w, h, ax, ay, tipo])
-    fondo = riempi_rgb(img, pia, acqua)
+    fondo = dati['fondo'] if dati else riempi_rgb(img, pia, acqua)
     # i raggi: ognuno un ritaglio
     rr_ = [raggio(H, W, *r) for r in RAGGI[nome]]
     nr = len(rr_)

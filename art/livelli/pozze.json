@@ -76,5 +76,12 @@
    ]
   }
  ],
- "vita": "pozze_vita.json"
+ "vita": "pozze_vita.json",
+ "velo": "pozze_velo.png",
+ "fondo": [
+  6,
+  17,
+  15
+ ],
+ "nuvole": false
 }

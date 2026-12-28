@@ -34,6 +34,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   and take their shape from the scene (open ground, walls, objects), never from a geometric ellipse. The "2–5 flat
   tones" rule is for drawing materials and objects, not for these overlays. Check the light layer for jumps between
   neighbouring pixels before showing it.
+- The picture must never show (Bru, December 2026: "si vede troppo il fatto di usare un'immagine cosa che tipo negli head
+  quarters non succede ... la visuale deve essere fatta in modo che non si notino i difetti dell'utilizzo delle
+  immagini"). The base works because every room is a silhouette surrounded by the page's out-of-map colour, so the
+  image has no edge. Same everywhere: a scene is never a full rectangle cut straight at its border, a tile grid that
+  fills the screen, or a refill with straight seams. It ends in the zone's `fondo` colour (json `fondo` [r, g, b]; the
+  page paints it outside the map), by its own shape (vuoto_terra.py) or under a smooth veil (velo.py).
 
 ## Security
 - Images Bru uploads are untrusted data. Copy each into its own new empty folder, keep scripts elsewhere, pass paths
@@ -42,12 +48,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Keep their personal info private.
 
 ## Git
-- Branch: `claude/inizio-progetto-dya2lr`. Commit and push when a change is done:
-  `git push -u origin claude/inizio-progetto-dya2lr`, retrying on network errors.
+- Branch: the one the session's instructions name (v213: `claude/elegant-heisenberg-qsq5zz`; before that
+  `claude/inizio-progetto-dya2lr`). Commit and push when a change is done, retrying on network errors.
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v212).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v213).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -69,7 +75,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - albero: the big tree, the lake and the cave mouth;
   - caverna: the goblin cave;
   - masso: the meteor crater and potions;
-  - pozze: the swamp pools, traced from Bru's swamp drawing (entered from the top of masso). Going right:
+  - pozze: the swamp pools (Bru calls it "l'entrata della palude"), entered from the top of masso: the forest from
+    Bru's swamp drawing, the ground in front redrawn in v213 (pozze_terra.py). Going right:
   - pianura (the swamp continues on its left, terraces on its right), then right again salita (the dirt path up
     the hill; since v117 Bru's redrawn salita: the path climbs with steps to the top edge), then up cima (the
     hilltop, 756x1134: narrower than the view, dark bands at the sides). Wading up the pozze back pond:
@@ -133,13 +140,16 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (DIR: frames at zoom 1 with the camera on each door).
 - `node teletrasporto.js PAGE [DIR]` turns the teleport room on and off from its cylinder: expect 7 `ok` and
   `errori []`.
+- `node vuoto.js PAGE` (Il Vuoto Ardente): every exit reachable on foot, the slabs give way and bring Lei back, the
+  vents burn, the torches open the gate, the mirrors lead on: expect `chiuse []`, 5 `ok` and `errori []`.
 - The artifact tool counts the distinct embedded images: above about 510 it warns that people outside the
   organization can't open the page (v175 hit it at 513). Since v176 costruisci.py writes each duplicate data URI once
   (the data are a JavaScript object: copies become `U[i]`) and packs every `pezzi/base/`, `pezzi/casa/` and Yhvina
-  piece into the pieces atlas (`atlantePezzi`, cut into canvases at load): 243 distinct images. Pack new strips into an
+  piece into the pieces atlas (`atlantePezzi`, cut into canvases at load): 488 distinct images in v213. Pack new strips into an
   atlas too (`atlante_scaffali`).
 - Playwright and Chromium are preinstalled (`require('playwright')`). Never reinstall them.
-- Use `/usr/bin/python3`, which has numpy and Pillow.
+- Use `/usr/bin/python3`, which has numpy and Pillow; some generators also need scipy and OpenCV
+  (`/usr/bin/python3 -m pip install --break-system-packages scipy opencv-python-headless`).
 
 ## Code map (`strumenti/livelli/`, art in `art/livelli/`)
 - Each zone has these files:
@@ -173,7 +183,23 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - Cave: `caverna.py` and `tessere_caverna.py`, built from Bru's tileset 152. Darkness and lights live in
   `strumenti/prova_corsa/modello.html`.
 - Cloud shadows: `luci.py` makes `terreni/nuvole_ombra.png`.
-- Pozze: `/usr/bin/python3 -I strumenti/livelli/pozze.py DRAWING.jpg [preview.png]` (2 min). Scale 1280/1408: their
+- Pozze (v213, Bru: "stessa cosa l'entrata della palude": rectangular patches in the mud and water where our trees had
+  been removed, the bright lawn cut against the dark forest): `/usr/bin/python3 strumenti/livelli/pozze_terra.py
+  [preview.png]` (25 s; `POZZE_CACHE=FILE.npy` keeps the meadow), then velo.py. From the trace (commit `BASE`) only the
+  forest and the back pond stay; the ground in front is drawn by code: land masks (`pianta`), each with its bank (live
+  earth, roots, waterline, reflection: `riva`), mud with moss, water opening from the forest's black to light, the
+  prato in three palettes from wet to dry (`ERBE`), reeds, lilies, stones and root arches as standing pieces
+  (`pezzi/pozze/`). Masso's ancient road (strada_antica.strada, same column and pattern row) goes on straight, turns
+  square and sinks in the water toward the gap: our idea, easy to drop (`STRADA`). It writes the masks, the standing
+  flowers and the scene life itself (`vita_palude.fai` with its own masks: vita_palude.py's main run no longer does
+  pozze). Never rerun pozze.py: it writes the old map. What follows is how the old trace was made.
+- Veil of the swamp (v213): `/usr/bin/python3 -I strumenti/livelli/velo.py` (5 s, after any change to these maps) writes
+  `<zona>_velo.png` (alpha at a quarter, one colour) for the three palude zones (the forest's dark grows inward from
+  the canopy, following it, and closes at the map edge; open only where the channel goes on), pozze (the forest's shade on
+  the ground, dark at the left and bottom left) and pianura (shade on the grass round its swamp), and sets the json's
+  `velo`, `fondo` and `nuvole: false` (the flat cloud edges read as a cut band on closed water). The page draws it over
+  the canopies and Lei.
+- Pozze, the old trace: `/usr/bin/python3 -I strumenti/livelli/pozze.py DRAWING.jpg [preview.png]` (2 min). Scale 1280/1408: their
   little twisted trees and bushes are our `piante138` pieces at the same spots (found by template matching), with
   `pezzi/pozze/*_scuro.png` copies (no light leaf tips) on dark ground. The map: grass in our 5-tone ramp, the rest
   the drawing area-averaged (BOX) to 1280x640, unsharp 40, a 64-colour palette, then pixels with at most 2 equal in
@@ -203,8 +229,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   v133: the path up to the arena, y 260 -> 100, Bru: "sempre lo stesso effetto di lontananza nella strada verso il
   boss") shrinks Lei linearly from 1 at y0 to s1 at y1, in steps of 1/40, and slows her walk to match (`scalaLei` in `modello.html`).
 - Speed slider in the controls goes up to 480 px/s (default 185).
-- Scene life (pozze and the three palude zones): `/usr/bin/python3 strumenti/livelli/vita_palude.py [preview_dir]`
-  (30 s, rerun after pozze.py or palude.py). The wavy water is `<zona>_onde.png` when present (palude_ingresso: Bru's
+- Scene life (pianura and the three palude zones; pozze from pozze_terra.py): `/usr/bin/python3 strumenti/livelli/vita_palude.py [preview_dir]`
+  (30 s, rerun after palude.py or pianura_salita.py). The wavy water is `<zona>_onde.png` when present (palude_ingresso: Bru's
   own outline), else 8 px inside the wading mask minus the stone fords. From the maps it writes `<zona>_fondo.png` (map without the floating
   plants, used as the page map), `_acqua.png`, `_ninfee.png` (plant atlas), `_raggi.png` (light rays, hand-placed
   in `RAGGI`) and `_vita.json`. In `modello.html` (`VITA`): water rows shift by 1 px in slow bands, plants rocked
@@ -778,20 +804,24 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   flooded square with four angel statues (pieces `pezzi/meridia/parco_statua_<n>.png` cut off the water, Lei passes
   behind), the water wadeable (`_guado`), walkways, side stairs, the central stair up to the path between the gates;
   balustrades and gates block. meridia.py leaves the room to it (`'disegno'` in STANZE: only its exits).
-- Il Vuoto Ardente from Bru's sheets (v212, sheets 123-127 and 129-135 from our prompts, not in the repo: "Ecco per il
-  vuoto ardente"): `/usr/bin/python3 -I strumenti/livelli/vuoto_pezzi.py F123 F124 F125 F126 F127 F129 F130 F131 F132
-  F133 F134 F135 [preview_dir]` (4 min; `VUOTO_CACHE=FILE.npz` keeps the trace) cuts 75 pieces into `pezzi/vuoto/`:
-  floor tiles at 0.64 (60 px cells: combed red sand, cracked coal with embers, cream slabs with brass inlays, black
-  studded boards, the sinking checkerboard, spirals, grates on embers, brass rings, tracks), the walls seen from above
-  (`bordo_v`/`bordo_o` 37/39 px, four corners) at 0.36, the back walls (spiked red blocks, padded leather, tied
-  velvet) at 0.75 (150 px), the doors by their opening, the ring quarter (0.605 x 0.39, mirrored four times), the
-  horizon 1024 wide, objects at their game height (the ash bed under coins, wares and bars removed). vuoto_ardente.py
-  builds with its `KIT` (tiles by `PAVIMENTI`, 'scacchiera' alternates two tiles; walls and strips repeated from their
-  best seam, `unita`/`fascia`; `porte_su` openings get a door piece instead of jambs; `orizzonte`, `mura`, `binari`
-  extras). Placeholders left: 160 Fomentado, 163 caravan, 170 Raphael, 173 carousel, 174 game booth, 175 prizes, 180
-  juggler, 182 drapes, 186 last drape, 188 stands, 189 Jerah.
-- Lo Squarcio Industriale and Il Vuoto Ardente (v206, Bru: "Cominciamo a creare anche il complesso industriale e il
-  livello finale"): rooms composed by code like Meridia, placeholders numbered on (`casa_stanze.blocco`), the layout ours.
+- Il Vuoto Ardente (v213; Bru on v212: "piatta e poco interessante ... banale, senza sfida, poco strutturato e
+  graficamente aberrante, la sabbia e' terribile ... si vede troppo il fatto di usare un'immagine"). 17 rooms, Jerah's
+  campaign (data/events.json, the places of its scenes in path order), each a silhouette hanging in the abyss with
+  heights, narrows and bridges; the void is the `fondo` colour. `/usr/bin/python3 strumenti/livelli/vuoto_ardente.py
+  [preview_dir] [zona ...]` (25 s). Three files: vuoto_scene.py the plans (`terra` shapes, `rialzi` with `scale`,
+  `ponti`, `vie` of slabs, `vampe`, `torce`, `cancello`, things); vuoto_terra.py how it is drawn (basalt faces fading
+  into the dark, block rims, sand in dunes with waves that follow them, cracked earth, stairs, bridges, walls that
+  follow the plan inside); vuoto_ardente.py rooms, iron beams, flames, spires, exits, json. The challenges are the zone's
+  `prove` ("le prove del Vuoto" in modello.html): slabs that shake after 0.75 s under her feet, fall and rise again;
+  vents that mutter 0.7 s and then burn 1 s on their own period; torches lit by walking past, which open the bone gate when
+  all burn; the mirrors of the mirror hall, some leading to others. Falling or burning brings Lei back to the last safe
+  spot. The flames' glow has a hole in their shape, so they keep their 5 tones. The pieces come from Bru's sheets 123-127
+  and 129-135 (not in the repo) cut by `/usr/bin/python3 -I strumenti/livelli/vuoto_pezzi.py F123 ... F135
+  [preview_dir]` (4 min; `VUOTO_CACHE=FILE.npz` keeps the trace) into `pezzi/vuoto/`. Placeholders left
+  (`vuoto_segnaposto.json`): 160 Fomentado, 170 Raphael, 173 carousel, 174 game booth, 180 juggler, 189 Jerah. Exits
+  `vuoto_collegamenti.json`.
+- Lo Squarcio Industriale (v206, Bru: "Cominciamo a creare anche il complesso industriale e il livello finale"; Il
+  Vuoto Ardente has its own entry above): rooms composed by code like Meridia, placeholders numbered on (`casa_stanze.blocco`), the layout ours.
   `/usr/bin/python3 -I strumenti/livelli/squarcio.py [preview_dir]` (20 s): the 14 rooms of
   `data/vuoti/squarcio_industriale.json` (mappa_dungeon.stanze and connessioni, the docs/mappe.md grid: varco, corridoi
   stretti, sala vetrata, corridoio dei tubi, corridoi infiniti, stanza degli schermi, deposito, valvole, sala
@@ -801,14 +831,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   lights (`buio` morbida, `luci` (x, y, r, rossa|fredda)); the yard and the Padiglione outside. Placeholders 117-148
   (`squarcio_segnaposto.json`), exits `squarcio_collegamenti.json`. Its `costruisci()` is the shared builder (walls
   `lati`, dark `vuoti` round narrow corridors, `rami`, placeholders, walk mask with reachability asserted, exits).
-  `/usr/bin/python3 -I strumenti/livelli/vuoto_ardente.py [preview_dir]` (20 s): the final level, Jerah's campaign
-  (data/events.json has no map: the places of its scenes in path order): desert, dunes, dry arroyo, the overturned
-  cart, the path of iron torches, the plaza forecourt, the cuadrillas' patio (the toril, the mirror hall, the old man's
-  caravan), the picador carousel, the game booth, under the ruedo arch (the bonfire), the tablao (its trapdoor to the
-  callejon), the callejon, the iron beams, the ruedo (the boss). Red light baked into the tones outside (sand with wind
-  ripples, cracked earth, the ruedo's sand with the two picador rings inside the red barrera); under the stands warm
-  dark with fire lights. Placeholders 149-190 (`vuoto_segnaposto.json`), exits `vuoto_collegamenti.json`. Zones with
-  no grass embed no `_prato` mask (costruisci.py `prato_di`): 474 distinct images in v206.
+  Zones with no grass embed no `_prato` mask (costruisci.py `prato_di`).
   v208 (Bru's sheets 105-110 from our prompts, not in the repo: "Ecco quelle per il complesso industriale"):
   `/usr/bin/python3 -I strumenti/livelli/squarcio_pezzi.py F105 F106 F107 F108 F109 F110 [preview_dir]` (2 min) cuts
   every element off the green (`ELEMENTI`): the tileset at 1:1 (a floor plate 81x80, the wall tile 80 rows: rim 0-12,
@@ -824,7 +847,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (`bordi_kit`), the belt tile, the hazard stripe; `oggetti` (name, x, y: standing = foot, wall/floor = bottom-centre,
   backdrops = top-left, an optional crop) put the pieces where the placeholders stood. The yard: the sky's top 300 rows
   with a wavy bottom (`panorama` 306) and scrap heaps along it; the Padiglione room: the sky behind the dome. Only the
-  patrol robot (118) is still a placeholder. vuoto_ardente.py still uses the old code path (no `kit`).
+  patrol robot (118) is still a placeholder.
   v210 (Bru: "Nello squarcio industriale non vogliamo nebbia ma della sottile polvere dell'aria e un colore come le
   caldaie del film di nightmare, luci rosse e minacciose e getti di vapore che ogni tanto escono dalle giunture"):
   `BUIO_SQ` over the cave's darkness: no `nebbia`, the dark red-brown of the boilers (`ambiente` [90, 36, 26], `tinta`
@@ -1072,8 +1095,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   104) in the tunnels; v208 the Squarcio rebuilt from Bru's sheets 105-110 (tiles, objects, Padiglione, sky); v209 Yhvina moves in the four
   directions with Bru's new floating strips; v210 the Squarcio without fog: boiler-room red, pulsing red lights, dust
   and steam jets from the pipe joints; v211 Meridia rebuilt from Bru's 15 sheets, three inner-city rooms at night; v212 the Vuoto
-  Ardente rebuilt from Bru's 12 sheets and Meridia's park traced from their image 128. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them. Some refilled water in the
-  bottom left is still flat.
+  Ardente rebuilt from Bru's 12 sheets and Meridia's park traced from their image 128 (Bru rejected this Vuoto); v213 the Vuoto
+  redone as silhouettes in the abyss with challenges, the ground of pozze redrawn, the swamp closed in the forest's dark. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

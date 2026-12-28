@@ -2709,8 +2709,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const a = vampa(v);
       if (a < 0) continue;
       if (a < 1) {                          // borbotta: la fiammella nella bocca, sempre piu' alta
-        if (a > 0.25) lista.push([v[1] - 3, 0, 0, () => g.drawImage(Q.fiammella, (Math.floor(OROLOGIO * 12) % 6) * 18, 0, 18, 26,
-          v[0] - 9 - cx, v[1] - Math.round(26 * a) - cy, 18, Math.round(26 * a))]);
+        const q = Math.round(26 * a);
+        if (a > 0.25) lista.push([v[1] - 3, 0, 0, () => g.drawImage(Q.fiammella, (Math.floor(OROLOGIO * 12) % 6) * 18, 0, 18, q,
+          v[0] - 9 - cx, v[1] - q - cy, 18, q)]);
       } else {
         const k = Math.min(9, Math.floor((a - 1) * 10));
         lista.push([v[1] + 2, 0, 0, () => g.drawImage(Q.vampa, k * 44, 0, 44, 108, v[0] - 22 - cx, v[1] - 104 - cy, 44, 108)]);
@@ -2738,16 +2739,27 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       }
       x.putImageData(im, 0, 0);
     }
-    const alone = (x, y, k) => {
+    // la fiamma non si schiarisce da sola (perderebbe i suoi toni): il chiarore ha un buco con la sua forma
+    const alone = (x, y, k, fiamma) => {
       if (x + 128 < cx || y + 96 < cy || x - 128 > cx + gw || y - 96 > cy + gh) return;
-      g.globalAlpha = k * (0.88 + 0.12 * Math.sin(OROLOGIO * 9 + x)); g.drawImage(PROVE.alone, x - 128 - cx, y - 96 - cy);
+      let im = PROVE.alone;
+      if (fiamma) {
+        const t = PROVE.tela || (PROVE.tela = Object.assign(document.createElement("canvas"), { width: 256, height: 192 })), h = t.getContext("2d");
+        h.globalCompositeOperation = "copy"; h.drawImage(im, 0, 0);
+        h.globalCompositeOperation = "destination-out"; fiamma(h, 128 - x, 96 - y); im = t;
+      }
+      g.globalAlpha = k * (0.88 + 0.12 * Math.sin(OROLOGIO * 9 + x)); g.drawImage(im, x - 128 - cx, y - 96 - cy);
     };
     g.globalCompositeOperation = "lighter";
     for (const v of P.vampe || []) {
       const a = vampa(v);
-      if (a >= 0) alone(v[0], v[1] - (a < 1 ? 4 : 30), a < 1 ? 0.22 * a : 0.5 * Math.min(1, (a - 1) * 6, (2 - a) * 4));
+      if (a >= 0) alone(v[0], v[1] - (a < 1 ? 4 : 24), a < 1 ? 0.22 * a : 0.46 * Math.min(1, (a - 1) * 6, (2 - a) * 4), a >= 1 && ((h, ox, oy) =>
+        h.drawImage(IM.prove.vampa, Math.min(9, Math.floor((a - 1) * 10)) * 44, 0, 44, 108, v[0] - 22 + ox, v[1] - 104 + oy, 44, 108)));
     }
-    (P.torce || []).forEach(([x, y], i) => { if (ac[i]) alone(x, y - 40, 0.34 * Math.min(1, (OROLOGIO - ac[i]) * 2)); });
+    (P.torce || []).forEach(([x, y], i) => {
+      if (ac[i]) alone(x, y - 40, 0.34 * Math.min(1, (OROLOGIO - ac[i]) * 2), (h, ox, oy) =>
+        h.drawImage(IM.prove.fiammella, ((Math.floor(OROLOGIO * 10) + i) % 6) * 18, 0, 18, 26, x - 9 + ox, y - IM.prove.torcia.height - 10 + oy, 18, 26));
+    });
     g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
   }
 

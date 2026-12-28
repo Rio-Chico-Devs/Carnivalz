@@ -305,32 +305,94 @@ def pieno_travi(S, H, W):
     return t
 
 
-def travi(M, cammina, pieno, S):
-    """le travi di ferro nero dell'ossatura: ala sopra col filo di luce e i rivetti, l'anima sotto che si perde"""
-    F = np.array([(20, 17, 21), (38, 33, 39), (52, 46, 53), (68, 60, 67), (98, 86, 92)], float)
+FERRO = np.array([(16, 13, 17), (32, 27, 33), (48, 42, 49), (66, 58, 65), (104, 92, 98)], float)
+RUGGINE = np.array([(58, 30, 26), (88, 44, 32), (124, 62, 40)], float)
+
+
+def travi_lontane(M, S):
+    """altre travi molto piu' giu', piu' piccole e quasi spente: si capisce quanto e' alto"""
     H, W = M.shape[:2]
-    for (x0, y0, x1, y1) in sorted(S['travi'], key=lambda t: t[3]):
-        lar = x1 - x0 >= y1 - y0
-        for i in range(34):                              # l'anima, sotto il bordo davanti
-            if y1 + i < H:
-                a = (1 - i / 34.0) ** 1.2
-                f = pieno[y1 + i, x0:x1]
-                c = F[1] if i > 3 else F[0]
-                riga = np.repeat(c[None], x1 - x0, 0)
-                if lar: riga[(np.arange(x0, x1) % 88) < 5] = F[2]
-                q = M[y1 + i, x0:x1] * (1 - a) + riga * a
-                M[y1 + i, x0:x1] = np.where(f[:, None], M[y1 + i, x0:x1], q)
-        M[y0:y1, x0:x1] = F[2]
-        if lar:
-            M[y0:y0 + 2, x0:x1] = F[4]; M[y0 + 2:y0 + 8, x0:x1] = F[3]; M[y1 - 8:y1, x0:x1] = F[1]; M[y1 - 2:y1, x0:x1] = F[0]
-            for y in (y0 + 4, y1 - 6): M[y:y + 2, [x for x in range(x0 + 8, x1 - 4, 22)]] = F[4]
-        else:
-            M[y0:y1, x0:x0 + 2] = F[4]; M[y0:y1, x0 + 2:x0 + 8] = F[3]; M[y0:y1, x1 - 8:x1] = F[1]; M[y0:y1, x1 - 2:x1] = F[0]
-            for x in (x0 + 4, x1 - 6): M[[y for y in range(y0 + 8, y1 - 4, 22)], x] = F[4]
-        pieno[y0:y1, x0:x1] = True
+    r = np.random.default_rng(S['seme'] + 7); yy, xx = np.mgrid[0:H, 0:W]
+    b = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy))
+    for i, (x0, y0, x1, y1) in enumerate(S.get('travi_lontane', [])):
+        L = np.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L
+        lu = (xx - x0) * ux + (yy - y0) * uy; tr = (yy - y0) * ux - (xx - x0) * uy
+        lungo = (lu > 0) & (lu < L)
+        k = 0.62 * np.clip(b / 140.0, 0, 1) * np.clip(np.minimum(lu, L - lu) / 90.0, 0, 1)
+        croce = np.abs((lu / 26.0) % 2 - 1) * 16                       # il traliccio, sotto l'ala
+        for m, c in ((np.abs(tr) < 6, FERRO[1]), (np.abs(tr + 5) < 1.2, FERRO[3]), (np.abs(tr - 5) < 1, FERRO[0]),
+                     ((tr > 6) & (tr < 24) & ((np.abs(tr - 7 - croce) < 1.3) | (np.abs(tr - 23 + croce) < 1.3)), FERRO[1]),
+                     ((tr >= 22) & (tr < 25), FERRO[1])):
+            q = (m & lungo) * k; M += (c - M) * q[..., None]
+
+
+def travi(M, cammina, pieno, S):
+    """le travi di ferro dell'ossatura: lamiere rivettate una dopo l'altra, l'ala alzata ai lati, la ruggine dove
+    l'acqua e' colata, le piastre coi bulloni dove si incrociano; sotto il bordo davanti il traliccio che si perde"""
+    H, W = M.shape[:2]; F, R = FERRO, RUGGINE
+    travi_lontane(M, S)
     t = np.zeros((H, W), bool)
     for (x0, y0, x1, y1) in S['travi']:
         t[y0:y1, x0:x1] = True
+    for (x0, y0, x1, y1) in S['travi']:                  # il traliccio, sotto il bordo davanti
+        lar = x1 - x0 >= y1 - y0; alto = 46 if lar else 30
+        for i in range(alto):
+            if y1 + i >= H: break
+            a = np.clip((alto - i) / 26.0, 0, 1); xs = np.arange(x0, x1)
+            c = np.repeat(F[0][None], x1 - x0, 0); v = np.zeros(x1 - x0)
+            if i < 5: c[:] = F[1] if i else F[0]; v[:] = 1
+            elif lar:
+                p = (xs - x0) % 56; d = abs(i - 5); g = d * 28 / 36.0
+                z = (np.abs(p - g) < 1.8) | (np.abs(p - (56 - g)) < 1.8); v[z] = 1; c[z] = F[2]
+                z = (np.abs(p - g + 2) < 0.9) | (np.abs(p - (56 - g) + 2) < 0.9); v[z] = 1; c[z] = F[3]
+                z = p < 4; v[z] = 1; c[z] = F[1]; c[p == 0] = F[3]
+                if 34 <= i < 40: v[:] = 1; c[:] = F[2] if i == 34 else F[1]
+            else:
+                p = xs - x0; z = (np.abs(p - (x1 - x0) / 2) < 5) | (i > 22); v[z] = 1; c[z] = F[1]
+            f = t[y1 + i, x0:x1]; q = (v * a * ~f)[:, None]
+            M[y1 + i, x0:x1] = M[y1 + i, x0:x1] * (1 - q) + c * q
+    rug = vt.rumore(S['seme'] + 31, H, W, 26, 13) * 0.7 + vt.rumore(S['seme'] + 32, H, W, 7, 5) * 0.3
+    for n, (x0, y0, x1, y1) in enumerate(sorted(S['travi'], key=lambda q: (q[2] - q[0] >= q[3] - q[1], q[3]))):
+        lar = x1 - x0 >= y1 - y0; w, h = x1 - x0, y1 - y0
+        r = np.random.default_rng(S['seme'] * 100 + n)
+        yy, xx = np.mgrid[0:h, 0:w]
+        u, v, L, D = (xx, yy, w, h) if lar else (yy, xx, h, w)          # u lungo la trave, v di traverso
+        q = np.repeat(F[2][None], w * h, 0).reshape(h, w, 3)
+        p = 0
+        while p < L:                                                   # le lamiere
+            l = int(r.integers(46, 84)); z = (u >= p) & (u < p + l)
+            k = r.random()
+            q[z] = F[2] + (F[3] - F[2]) * (0.0 if k < 0.55 else 0.35)
+            if k > 0.82:                                               # la lamiera mandorlata
+                q[z & ((u // 2 + v) % 7 == 0) & ((u // 2 - v) % 14 < 7)] = F[3]
+            elif k < 0.18:                                             # la grata: sotto si vede il buio
+                g = z & (v > 11) & (v < D - 12) & (u > p + 5) & (u < p + l - 6) & (u % 8 < 5)
+                q[g] = F[0]; q[g & (u % 8 == 0)] = F[1]
+            q[(u == p)] = F[0]; q[(u == p + 1)] = F[3]; p += l
+        g = rug[y0:y1, x0:x1]                                           # la ruggine, a chiazze di tre toni
+        for so, c in ((0.60, R[0]), (0.66, R[1]), (0.735, R[2])):
+            q[(g > so) & (v > 8) & (v < D - 9)] = c
+        for vv, c in ((0, F[4]), (1, F[3]), (7, F[1]), (8, F[3]), (D - 9, F[1]), (D - 8, F[3]), (D - 2, F[1]), (D - 1, F[0])):
+            q[v == vv] = c
+        for vv in (4, D - 5):                                          # i rivetti sulle due ali
+            z = (np.abs(v - vv) <= 1) & (u % 14 < 3); q[z] = F[1]
+            q[(v >= vv - 1) & (v <= vv) & (u % 14 < 2)] = F[4]
+        M[y0:y1, x0:x1] = q; pieno[y0:y1, x0:x1] = True
+    T = S['travi']
+    for i, a in enumerate(T):                                          # le piastre dove due travi si toccano
+        for b in T[i + 1:]:
+            x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+            if x1 - x0 < 20 or y1 - y0 < 20: continue
+            w, h = x1 - x0, y1 - y0; yy, xx = np.mgrid[0:h, 0:w]
+            taglio = np.minimum(xx, w - 1 - xx) + np.minimum(yy, h - 1 - yy)
+            z = taglio > 6; q = M[y0:y1, x0:x1]
+            q[z] = F[2] + (F[3] - F[2]) * 0.6
+            q[z & ((yy == 1) | (xx == 1) | ((taglio <= 8) & (xx + yy < (w + h) / 2)))] = F[4]
+            q[z & ((yy >= h - 2) | (xx >= w - 2) | ((taglio <= 8) & (xx + yy > (w + h) / 2)))] = F[0]
+            for by in (9, h // 2, h - 11):
+                for bx in (9, w // 2, w - 11):
+                    if by == h // 2 and bx == w // 2: continue
+                    q[by - 1:by + 3, bx - 1:bx + 3] = F[1]; q[by - 1:by + 2, bx - 1:bx + 2] = F[3]; q[by - 1:by + 1, bx - 1:bx + 1] = F[4]
     cammina |= ndimage.distance_transform_edt(np.pad(t, 1, mode='edge'))[1:-1, 1:-1] > 6
 
 
@@ -419,33 +481,46 @@ def figure():
             t[y0 + (y1 - y0) * i // 8, x0 + (x1 - x0) * i // 8, :3] = vt.BRACE[1]
             t[y0 + (y1 - y0) * i // 8, x0 + (x1 - x0) * i // 8 + 1, :3] = vt.CARB[0]
     Image.fromarray(t.astype(np.uint8)).save(os.path.join(ART, vt.GV, 'lastra.png'))
-    T = [(150, 36, 24), (214, 74, 30), (242, 136, 44), (252, 204, 96), (255, 244, 200)]
-
-    def fiamma(w, h, n, alt, lar, passo):
-        out = np.zeros((h, w * n, 4), np.uint8)
-        yy, xx = np.mgrid[0:h, 0:w]
-        for k in range(n):
-            fase = k / n
-            z = (h - 2 - yy) / float(max(1, alt[k]))                      # 0 al piede, 1 in punta
-            zz = np.clip(z, 0, 1)
-            on = 0.22 * np.sin(6.283 * (zz * 1.3 - fase * passo)) * zz + 0.12 * np.sin(6.283 * (zz * 2.6 - fase * passo * 2 + .3)) * zz
-            largo = lar * (np.sin(np.pi * np.clip(zz * 0.86 + 0.14, 0, 1)) ** 0.8)
-            u = np.abs(xx - w / 2 + 0.5 - on * lar * 1.6) / np.maximum(largo, 0.01)
-            for q, (a, b) in enumerate(((1.0, 1.0), (0.80, 0.90), (0.60, 0.76), (0.40, 0.56), (0.2, 0.34))):
-                s = (u < a) & (z >= 0) & (z < b)
-                out[:, k * w:(k + 1) * w][s] = T[q] + (255,)
-            r2 = np.random.default_rng(k + 40)                             # le lingue staccate
-            for _ in range(3 if alt[k] > 20 else 0):
-                lx = int(w / 2 + r2.integers(-lar * 0.8, lar * 0.8 + 1)); ly = int(h - 2 - alt[k] * (0.95 + 0.2 * r2.random()))
-                if 3 < lx < w - 4 and 2 < ly < h - 6:
-                    out[ly:ly + 4, k * w + lx:k * w + lx + 2] = T[1] + (255,); out[ly + 1:ly + 3, k * w + lx:k * w + lx + 2] = T[2] + (255,)
-        return out
-    alt = [14, 40, 74, 92, 86, 94, 84, 90, 56, 22]
-    Image.fromarray(fiamma(44, 108, 10, alt, 17, 3)).save(os.path.join(ART, vt.GV, 'vampa.png'))
-    Image.fromarray(fiamma(18, 26, 6, [19, 21, 18, 22, 20, 21], 6, 1)).save(os.path.join(ART, vt.GV, 'fiammella.png'))
+    Image.fromarray(fuoco(44, 108, 10, 1.0, 0.74, 34, (235, 335), (0.24, 0.42), 6.6, 4.6)).save(os.path.join(ART, vt.GV, 'vampa.png'))
+    Image.fromarray(fuoco(18, 26, 6, 0.6, None, 24, (46, 78), (0.22, 0.40), 3.3, 1.5)).save(os.path.join(ART, vt.GV, 'fiammella.png'))
     for n in CENERE:
         Image.fromarray(vt.insabbia(n)).save(os.path.join(ART, vt.GV, n + '_s.png'))
     guglie()
+
+
+FUOCO = [(132, 30, 24), (206, 62, 28), (240, 124, 38), (252, 196, 84), (255, 243, 196)]
+
+
+def fuoco(w, h, n, dura, spegne, quante, su, vita, raggio, sparso):
+    """una fiamma a fotogrammi: le lingue nascono alla bocca, salgono, si stringono e si staccano; dal calore i cinque
+    toni netti. spegne = a che punto smette di nascere (la vampata); None = gira in tondo (la torcia)"""
+    r = np.random.default_rng(12)
+    P = [(r.random() * (spegne or dura), r.normal(0, sparso), r.uniform(*su), r.uniform(*vita), r.uniform(0.7, 1.15) * raggio,
+          r.random() * 6.28, r.uniform(0.5, 1.0)) for _ in range(quante * (3 if spegne else 1))]
+    out = np.zeros((h, w * n, 4), np.uint8); yy, xx = np.mgrid[0:h, 0:w]
+    for k in range(n):
+        t = dura * (k + 0.5) / n; calore = np.zeros((h, w))
+        for (t0, x0, v, vi, ra, fa, on) in P:
+            for giro in ((0,) if spegne else (-dura, 0)):
+                e = (t - t0 - giro) / vi
+                if not 0 <= e <= 1: continue
+                forte = min(1.0, 0.45 + (t0 / 0.16) * 0.55) if spegne else 1.0
+                y = h - 3 - v * vi * forte * (e - 0.22 * e * e)
+                x = w / 2 - 0.5 + x0 * (1 - 0.45 * e) + on * ra * 0.75 * np.sin(fa + e * 5.0 + t * 7.0) * e
+                a = ra * (0.6 + 1.5 * e * (1 - e)) * (1 - e) ** 0.5 * (0.7 + 0.3 * forte)
+                if a < 0.8: continue
+                b = a * (1.7 + 1.3 * e)
+                su_ = np.clip((y - yy) / (b * 2.1), 0, 1)                  # sotto tonda, sopra a punta: una lingua
+                pend = on * 1.4 * np.sin(fa + t * 9.0 + (y - yy) / 7.0) * su_ * 2
+                aa = np.maximum(a * (1 - su_) ** 0.8, 0.3)
+                giu_ = np.clip((yy - y) / (b * 0.75), 0, 1)
+                calore += np.clip(1 - ((xx - x - pend) / aa) ** 2, 0, 1) * (1 - su_) * (1 - giu_ ** 2) * (1.0 - 0.62 * e) * (su_ < 1)
+        piede = raggio * 0.75 + (h - 1 - yy) * 0.95                       # stretta alla bocca, poi si apre
+        calore *= np.clip((piede - np.abs(xx - w / 2 + 0.5)) / 2.5, 0, 1)
+        for so, c in zip((0.10, 0.28, 0.85, 1.75, 3.1), FUOCO):
+            m = calore > so
+            out[:, k * w:(k + 1) * w][m] = c + (255,)
+    return out
 
 
 def guglie():
