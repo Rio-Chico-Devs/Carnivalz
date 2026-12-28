@@ -27,91 +27,37 @@
  "grotta": true,
  "interno": {
   "muro": 240,
-  "finestre": [
-   [
-    "pezzi/casa/interni/finestra_viola.png",
-    97,
-    44
-   ],
-   [
-    "pezzi/casa/interni/finestra_viola.png",
-    257,
-    44
-   ],
-   [
-    "pezzi/casa/interni/finestra_viola.png",
-    703,
-    44
-   ],
-   [
-    "pezzi/casa/interni/finestra_viola.png",
-    863,
-    44
-   ]
-  ],
+  "finestre": [],
   "varchi": {
    "sotto": [
     479,
     551
    ]
   },
-  "chiaro": 1.25,
-  "forza": 0.8,
-  "luna": {
-   "lungo": 1.62,
-   "pende": 0.2,
-   "cala": 0.3,
-   "alone": 0.4,
-   "cose": [
+  "cose": [
+   [
     [
      [
-      [
-       203,
-       397
-      ],
-      [
-       827,
-       397
-      ],
-      [
-       835,
-       474
-      ],
-      [
-       195,
-       474
-      ]
+      203,
+      397
      ],
-     31
-    ]
-   ]
-  },
-  "candele": [
-   [
-    355,
-    441,
-    66,
-    1.0
-   ],
-   [
-    515,
-    441,
-    66,
-    1.0
-   ],
-   [
-    675,
-    441,
-    66,
-    1.0
-   ],
-   [
-    308,
-    256,
-    78,
-    0.5
+     [
+      827,
+      397
+     ],
+     [
+      835,
+      474
+     ],
+     [
+      195,
+      474
+     ]
+    ],
+    31
    ]
   ],
+  "chiaro": 1.0,
   "fondi": [
    {
     "pezzo": [

@@ -548,6 +548,7 @@ kbd {
       im.zone[n] = q;
     }
     if (D.luci) im.nuvole = await immagine(D.luci.ombra);
+    if (D.spettro) im.spettro = await immagine(D.spettro.img);      // le fiammelle blu delle candele della grande casa
     if (D.fiori) im.fiori = await immagine(D.fiori.img);
     try {
       await caricaAcqua();
@@ -4049,10 +4050,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     q.drawImage(Q.luce, LX0 - cx, LY0 - cy);
     q.globalCompositeOperation = "lighter";
     const vive = [1];
-    Q.lumi.forEach((l, i) => {                                   // la luce calda che trema, a quattro gradini
-      const f = 0.5 + 0.5 * (0.5 * Math.sin(6.283 * (0.43 * t + 0.37 * i)) + 0.3 * Math.sin(6.283 * (1.13 * t + 1.9 * i))
+    Q.lumi.forEach((l, i) => {                                   // la luce calda che trema, a quattro gradini; quella
+      const f = N.spettri ? respiro(t, i) : 0.5 + 0.5 * (0.5 * Math.sin(6.283 * (0.43 * t + 0.37 * i)) + 0.3 * Math.sin(6.283 * (1.13 * t + 1.9 * i))
         + 0.2 * Math.sin(6.283 * (2.71 * t + 3.3 * i)));
-      q.globalAlpha = Math.round(f * 3) / 3;
+      q.globalAlpha = N.spettri ? f : Math.round(f * 3) / 3;     // blu delle candele della casa respira, liscia
       vive.push(q.globalAlpha);
       if (q.globalAlpha > 0) q.drawImage(l.c, LX0 + l.x - cx, LY0 + l.y - cy);
     });
@@ -4076,6 +4077,89 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.globalCompositeOperation = "screen";
     g.fillStyle = "rgb(" + N.alzo.join(",") + ")";
     g.fillRect(0, 0, gw, gh);
+    g.restore();
+    if (N.spettri) spettri(g, cx, cy, N.spettri, t);
+  }
+  // ---------------------------------------------------------------- le candele della grande casa
+  // Bru (v220): "le fiamme delle candele sono blu in tutta la casa effetto spettro". notte.py scrive dove sono (spettri: un
+  // candelabro per ogni voce di lumi), fiamme_spettro.py disegna la fiammella. Sopra la notte, dal fondo: l'alone freddo
+  // nell'aria, che respira insieme alla luce sulla stanza; le fiammelle, ognuna col suo tempo e meta' specchiate; ogni
+  // tanto un'anima, un filo chiaro che si stacca da una fiamma, sale ondeggiando e svanisce
+  function respiro(t, i) {
+    return 0.5 + 0.5 * (0.6 * Math.sin(6.283 * (0.11 * t + 0.37 * i)) + 0.28 * Math.sin(6.283 * (0.29 * t + 0.61 * i))
+      + 0.12 * Math.sin(6.283 * (0.97 * t + 0.23 * i)));
+  }
+  const SPETTRI = { specchio: null, c: document.createElement("canvas") };
+  SPETTRI.c.width = 128; SPETTRI.c.height = 144;
+  function aloneSpettro(q) {                    // la somma delle campane delle sue fiammelle: segue il candelabro, senza bordo
+    const A = q.aria, R = Math.round(A * 1.65), xs = q.cime.map((c) => c[0]), ys = q.cime.map((c) => c[1]);
+    const x0 = Math.min(...xs) - R, y0 = Math.min(...ys) - R - 8, w = Math.max(...xs) + R - x0, h = Math.max(...ys) + R - y0;
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const k = c.getContext("2d"), d = k.createImageData(w, h), n = q.cime.length;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let a = 0;
+      for (const [fx, fy, forma] of q.cime) {
+        const v = Math.hypot(x0 + x - fx, (y0 + y - fy + (forma === "grande" ? 5 : 3)) * 0.94), b = Math.max(0, 1 - (v / R) * (v / R));
+        a += (0.42 * Math.exp(-(v / 9) * (v / 9)) + (0.5 * Math.exp(-(v / 26) * (v / 26)) + 0.3 * Math.exp(-(v / A) * (v / A))) / n) * b * b;
+      }
+      a = 1 - Math.exp(-a);
+      const j = (y * w + x) * 4;
+      d.data[j] = 20 * a; d.data[j + 1] = 92 * a; d.data[j + 2] = 236 * a; d.data[j + 3] = 255;
+    }
+    k.putImageData(d, 0, 0);
+    return { c, x: x0, y: y0 };
+  }
+  function spettri(g, cx, cy, S, t) {
+    const F = D.spettro, im = IM.spettro, ox = LX0 - cx, oy = LY0 - cy;
+    if (!SPETTRI.specchio) {                    // la striscia con ogni fotogramma specchiato
+      const c = SPETTRI.specchio = document.createElement("canvas"), k = c.getContext("2d"); c.width = im.width; c.height = im.height;
+      for (const f of Object.values(F.forme)) for (let i = 0; i < F.n; i++) {
+        k.setTransform(-1, 0, 0, 1, (i + 1) * f[0], f[2]); k.drawImage(im, i * f[0], f[2], f[0], f[1], 0, 0, f[0], f[1]);
+      }
+    }
+    g.save();
+    S.forEach((q, i) => {
+      if (!q._alone) q._alone = aloneSpettro(q);
+      const a = q._alone;
+      if (a.x + ox > gw || a.x + a.c.width + ox < 0 || a.y + oy > gh || a.y + a.c.height + oy < 0) return;
+      g.globalCompositeOperation = "screen"; g.globalAlpha = 0.66 + 0.34 * respiro(t, i);
+      g.drawImage(a.c, a.x + ox, a.y + oy);
+    });
+    const lx = Math.round(lei.x), ly = Math.round(lei.y);
+    S.forEach((q, i) => {
+      const fiammelle = (k, dx, dy) => q.cime.forEach(([x, y, forma], j) => {
+        const f = F.forme[forma], h = casoB(x, y + 31 * j), n = Math.floor(t * 1000 / F.ms * (0.9 + 0.2 * h) + 97 * h) % F.n;
+        k.drawImage(casoB(y, x) < 0.5 ? im : SPETTRI.specchio, n * f[0], f[2], f[0], f[1], x - (f[0] >> 1) + dx, y - f[1] + 1 + dy, f[0], f[1]);
+      });
+      g.globalCompositeOperation = "lighten"; g.globalAlpha = 1;            // mai piu' scure di quello che hanno dietro
+      const x0 = q.cime[0][0], y0 = q.cime[0][1];
+      if (q.piede < ly && !leiNascosta() && Math.abs(q.x - lx) < 62 && y0 > ly - 96 && y0 - 30 < ly) {   // Lei le sta davanti: le copre
+        const k = SPETTRI.c.getContext("2d");
+        k.imageSmoothingEnabled = false; k.globalCompositeOperation = "source-over"; k.clearRect(0, 0, 128, 144);
+        fiammelle(k, 64 - lx, 118 - ly);
+        k.globalCompositeOperation = "destination-out";
+        disegnaLeiTutta(k, 64, 118);
+        g.drawImage(SPETTRI.c, lx - 64 + ox, ly - 118 + oy);
+      } else if (x0 + ox > -60 && x0 + ox < gw + 60 && y0 + oy > -30 && y0 + oy < gh + 40) fiammelle(g, ox, oy);
+      // l'anima
+      const h = casoB(q.x, q.y), T = 5 + 4 * h, giro = Math.floor(t / T + h), e = (t / T + h - giro) * T, L = 2.8;
+      if (e > L) return;
+      const [ax, ay, forma] = q.cime[Math.floor(casoB(giro, q.x) * q.cime.length)], s = casoB(q.y, giro) * 6.283, su = forma === "grande" ? 15 : 10;
+      const dove = (v) => [Math.round(ax + (0.6 + 2.2 * v) * Math.sin(3.6 * v + s) - 0.6 * Math.sin(s)), Math.round(ay - su - 13 * v)];
+      g.globalCompositeOperation = "lighter";
+      const viva = Math.pow(Math.sin(Math.PI * Math.min(1, (e + 0.2) / (L + 0.2))), 0.7);
+      let vx = null, vy = null, n = 0;
+      for (let j = 0; j < 40 && n < 16; j++) {        // il filo: la testa piu' chiara, la coda che si perde
+        const v = e - 0.04 * j;
+        if (v < 0) break;
+        const [x, y] = dove(v);
+        if (x === vx && y === vy) continue;
+        vx = x; vy = y; n++;
+        g.globalAlpha = viva * (n < 3 ? 0.7 : 0.62 * (1 - (n - 2) / 15));
+        g.fillStyle = n < 3 ? "#8cc8ff" : n < 8 ? "#4f9cff" : "#2f6ce8";
+        g.fillRect(x + ox, y + oy, 1, 1);
+      }
+    });
     g.restore();
   }
   // ---------------------------------------------------------------- il bitume dei Cunicoli di Jondoh

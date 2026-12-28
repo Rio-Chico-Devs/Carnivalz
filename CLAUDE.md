@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v219).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v220).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -175,7 +175,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - The artifact tool counts the distinct embedded images: above about 510 it warns that people outside the
   organization can't open the page (v175 hit it at 513). Since v176 costruisci.py writes each duplicate data URI once
   (the data are a JavaScript object: copies become `U[i]`) and packs every `pezzi/base/`, `pezzi/casa/` and Yhvina
-  piece into the pieces atlas (`atlantePezzi`, cut into canvases at load): 488 distinct images in v213. Pack new strips into an
+  piece into the pieces atlas (`atlantePezzi`, cut into canvases at load): 479 distinct images in v220. Pack new strips into an
   atlas too (`atlante_scaffali`).
 - `/usr/bin/python3 -I strumenti/prova_corsa/controlli/grana.py [--doppio] IMAGE...` measures how thick a drawing's strokes
   are (see the fixed size of Bru's drawings).
@@ -750,10 +750,21 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   kitchen's two cupboards, casa_porta's sideboard in the kitchen's woods, the kitchen's damask as one wall
   (`carta_muro`; it repeats every 80 px, so the room is 1030 wide). `arco` in STANZE: an arch to walk under with the
   kitchen's own runner going through it; beyond, its floor fades into the dark (`fondi` in notte.py).
-  - `candele` (notte.py): the lit candelabra (as in Bru's corridors) computed on the room: table top, far chairs and wall
-    lit, table front and near chairs dark, the table's shadow on the floor blurred wide. Their flicker = `lumi`.
-  - `per_le_figure` + `luceAddosso` in `modello.html`: in rooms with `interno.luna` (this and the kitchen) Lei takes one
-    light, that of where her feet are; else the edges of the light on the tables cut across her head.
+  - v220 (Bru: "togli le finestre alla sala da pranzo"): no windows and no moon there: paintings, two mirrors and a second
+    sideboard (`credenza_specchio`) instead; all its light comes from the candles.
+  - `candele` (notte.py): the candles' light computed on the room: table top, far chairs and wall lit, table front and near
+    chairs dark, the table's shadow on the floor blurred wide (`interno.cose`: footprints and heights).
+  - `per_le_figure` + `luceAddosso` in `modello.html`: in rooms with candles or `interno.luna` Lei takes one light, that of
+    where her feet are; else the edges of the light on the tables cut across her head.
+- The house's ghost candles (v220, Bru: "le fiamme delle candele sono blu in tutta la casa effetto spettro"):
+  `/usr/bin/python3 -I strumenti/livelli/fiamme_spettro.py [preview_dir]` (1 s) draws the blue flame (16 frames, two sizes,
+  its curling tip comes off and rises) and holds where every candle is: `PEZZI` (candle tops in piece coordinates: mantels,
+  chandeliers, table, sideboards) and `MAPPE` (sconces and candelabra drawn in the corridor maps), with strength and reach.
+  After changing them, or a piece with candles, rerun `notte.py --zona` for the 8 rooms (atrio, salotto, biblioteca,
+  sala_pranzo, corridoio, porta, angolo, macerie): `SPETTRO` is the light's colour, `spettri` in the json the flames.
+  `spettri()` in `modello.html`, over the night: a smooth glow breathing with the room's light (`respiro`), the flames each on
+  its own clock and hidden behind the character standing in front of them, now and then a wisp that rises and fades. The
+  garden's lamps keep their warm light; the bedroom's oil lamps are off.
 - The rest of the base (v187, Bru: "puoi fare anche le parti restanti della base"): `/usr/bin/python3 -I
   strumenti/livelli/base_stanze.py [preview_dir]` (10 s, from the maps and pieces). The kit is cut from base_ala_destra
   (`MURO` rows 167-334 of the back wall: the plain `COLONNA`, the `PILASTRO` with its foot, the `PANNELLO` ends and
@@ -1171,7 +1182,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

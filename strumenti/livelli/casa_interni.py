@@ -374,7 +374,8 @@ ALTRI = ['sedia_dondolo', 'dormeuse', 'tavolino_lume', 'pianta_secca', 'mappamon
          # casa_pranzo.py: la sala da pranzo, coi disegni di Bru rimontati
          'tavolata', 'sedia_fondo_1', 'sedia_fondo_2', 'sedia_fondo_3', 'sedia_spalle_1', 'sedia_spalle_2',
          'sedia_fondo_1_specchio', 'sedia_fondo_2_specchio', 'sedia_fondo_3_specchio', 'sedia_spalle_1_specchio',
-         'sedia_spalle_2_specchio', 'vetrina_piatti', 'vetrina_piatti_2', 'credenza', 'lampadario_catena',
+         'sedia_spalle_2_specchio', 'vetrina_piatti', 'vetrina_piatti_2', 'credenza', 'credenza_specchio',
+         'lampadario_catena',
          'carta_damasco', 'carta_damasco_muro', 'passatoia_cucina']
 
 

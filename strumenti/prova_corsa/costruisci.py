@@ -671,6 +671,9 @@ TESTI = {
               'carico': "Carico la radura del goblin…"},
 }
 # le ombre delle nuvole che passano: la tessera (strumenti/livelli/luci.py) e il vento, in pixel al secondo
+with open(os.path.join(LIV, 'fiamme_spettro.json'), encoding='utf-8') as _f:      # le fiammelle blu della grande casa
+    _fs = json.load(_f)
+dati['spettro'] = {'img': uri(os.path.join(LIV, _fs['file'])), 'n': _fs['n'], 'ms': _fs['ms'], 'forme': _fs['forme']}
 dati['luci'] = {'ombra': uri(os.path.join(LIV, 'terreni', 'nuvole_ombra.png')), 'vento': [14, 5]}
 
 

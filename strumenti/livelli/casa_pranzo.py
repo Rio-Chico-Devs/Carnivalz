@@ -10,8 +10,8 @@ Niente e' dipinto a codice: ogni pixel e' copiato dai disegni di Bru gia' nel gi
   dove combaciano (come rattoppo.py); sopra la guida viola coi bordi d'oro della passatoia, i candelabri, i piatti, le
   tazze e la zuppiera della cucina;
 - sedia_fondo_1/2/3 e sedia_spalle_1/2: le sedie viola della tavola del foglio 55, staccate (e specchiate);
-- vetrina_piatti, vetrina_piatti_2: le due credenze alte della cucina; credenza: quella di casa_porta, coi legni della
-  cucina;
+- vetrina_piatti, vetrina_piatti_2: le due credenze alte della cucina; credenza (e credenza_specchio): quella di
+  casa_porta, coi legni della cucina, un candelabro sopra;
 - carta_damasco (la tessera) e carta_damasco_muro (tutta la parete della sala: gli angoli con le ragnatele e gli strappi
   come nella cucina, in mezzo il disegno che si ripete ogni 80 px);
 - lampadario_catena: il lampadario con la catena fino al soffitto.
@@ -165,19 +165,15 @@ TAZZA = [(86, 192), (94, 192), (94, 201), (92, 203), (88, 203), (86, 201)]
 TAZZINA = [(97, 193), (103, 193), (103, 201), (101, 203), (99, 203), (97, 201)]
 
 
-# le fiammelle del candelabro del foglio 55 (x0, y0, x1, y1), nei toni delle candele accese di casa_porta
+# le fiammelle gialle del candelabro del foglio 55 (x0, y0, x1, y1): via, ci pensa la pagina con quelle blu
+# (fiamme_spettro.py, che da qui sa dove finisce la cera)
 FIAMMELLE = [(9, 0, 14, 6), (1, 6, 5, 12), (18, 8, 23, 13)]
-FIAMMA = [(176, 84, 34), (240, 146, 58), (255, 204, 104), (255, 240, 184)]
 
 
-def acceso(t):
+def senza_fiamma(t):
     t = t.copy()
     for x0, y0, x1, y1 in FIAMMELLE:
-        q = t[y0:y1, x0:x1]
-        m = q[..., 3] > 0
-        lu = q[..., :3] @ LUM
-        k = np.digitize(lu, [60, 125, 178])
-        q[m, :3] = np.array(FIAMMA, np.uint8)[k[m]]
+        t[y0:y1, x0:x1] = 0
     return t
 
 
@@ -203,7 +199,7 @@ def apparecchia(T, K, rng):
     cose = {'piatto': ritaglia(K, PIATTO), 'piattino': ritaglia(K, PIATTINO), 'coccio': ritaglia(K, COCCIO),
             'caraffa': ritaglia(K, CARAFFA), 'zuppiera': ritaglia(K, ZUPPIERA), 'zuppiera_2': ritaglia(K, ZUPPIERA_2),
             'rame': ritaglia(K, RAME), 'tazza': ritaglia(K, TAZZA), 'tazzina': ritaglia(K, TAZZINA),
-            'candelabro': acceso(pezzo('candelabro'))}
+            'candelabro': senza_fiamma(pezzo('candelabro'))}
     # otto posti per lato (POSTI): nome, posto, di quanto e' spostato, riga del piede dalla prima asse, specchiato
     n = 7 * ASSI
     dietro = [('piatto', 0, 0, 14, 0), ('tazza', 0, 19, 11, 0), ('piattino', 1, 1, 13, 1), ('tazzina', 1, 16, 10, 0),
@@ -261,7 +257,7 @@ def apparecchiata(t, K):
     h, w = t.shape[:2]
     T = np.zeros((h + 32, w, 4), np.uint8)
     T[32:] = t
-    for q, x in ((ritaglia(K, ZUPPIERA_2), 15), (acceso(pezzo('candelabro')), 46)):
+    for q, x in ((ritaglia(K, ZUPPIERA_2), 15), (senza_fiamma(pezzo('candelabro')), 46)):
         metti(T, q, x - q.shape[1] // 2, 32 + 9 - q.shape[0])
     ys = np.nonzero(T[..., 3].any(1))[0]
     return T[ys.min():]
@@ -327,6 +323,7 @@ def main():
     fatti['vetrina_piatti'] = ritaglia(K, VETRINA)
     fatti['vetrina_piatti_2'] = ritaglia(K, VETRINA_2)
     fatti['credenza'] = apparecchiata(legno_della_cucina(ritaglia(P, CREDENZA), fatti['vetrina_piatti']), K)
+    fatti['credenza_specchio'] = fatti['credenza'][:, ::-1]
     fatti['passatoia_cucina'] = passatoia(K)
     fatti['lampadario_catena'] = lampadario()
     cella, muro = carta()

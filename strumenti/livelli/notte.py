@@ -153,15 +153,17 @@ def proietta(T, muro, P, H, W, extra=()):
     return [gaussian_filter(luce, 0.5)] + out[1:]
 
 
-# i candelabri accesi della sala da pranzo: 'raggio' (px) a cui la luce e' la meta', 'forza', quanto tremano, l'alone
-# attorno alla fiamma (raggio, forza), quanto sfuma per terra (px), fin dove arriva il tremolio
-CANDELE = {'raggio': 92, 'forza': 1.35, 'trema': 0.24, 'alone': (15, 0.55), 'terra': 17, 'trema_fin': 240}
-FIAMMA = [(176, 84, 34), (240, 146, 58), (255, 204, 104), (255, 240, 184)]     # come casa_pranzo.py
+# le candele accese della casa (fiamme_spettro.py: dove sono, 'forza' e 'raggio', i px a cui la luce e' la meta'), blu
+# come fantasmi (Bru: "le fiamme delle candele sono blu in tutta la casa effetto spettro"): il colore della loro luce,
+# quanto respirano, l'alone attorno alla fiamma (raggio, forza), quanto sfuma per terra (px), fin dove arriva il respiro
+SPETTRO = np.array([0.42, 0.60, 1.0])
+CANDELE = {'trema': 0.24, 'alone': (15, 0.55), 'terra': 17, 'trema_fin': 230}
+# dove il pavimento c'e' anche sopra la riga della parete (x0, y0, x1, y1): l'angolo dei corridoi
+TERRE = {'casa_angolo': [(0, 0, 475, 240)]}
 
 
-def candele(fonti, cose, pezzi, fondi, muro, H, W):
-    """la luce di ogni candelabro su tutta la stanza (una maschera a testa, piu' quella delle fiammelle). Ogni pixel e'
-    un punto della stanza: il pavimento, il piano dei tavoli, la parete, i pezzi in piedi (rivolti verso di noi: quelli
+def candele(fonti, cose, pezzi, fondi, terre, muro, H, W):
+    """la luce di ogni candelabro su tutta la stanza (una maschera a testa). Ogni pixel e' un punto della stanza: il pavimento, il piano dei tavoli, la parete, i pezzi in piedi (rivolti verso di noi: quelli
     oltre la candela prendono la luce, quelli davanti restano scuri). I tavoli fanno ombra per terra, molto sfumata
     (nessun confine). Niente ovali: la forma viene dalla stanza."""
     from scipy.ndimage import gaussian_filter, map_coordinates
@@ -169,15 +171,13 @@ def candele(fonti, cose, pezzi, fondi, muro, H, W):
     Z = np.where(yy < muro, muro - yy, 0.0)
     G = np.where(yy < muro, muro, yy)
     su = yy >= muro                                 # guarda in alto (pavimento, piani); gli altri verso di noi
-    fiamme = np.zeros((H, W), bool)
     piani, tavoli = [(np.array(p, float), alto) for p, alto in cose], []
     for piede, alto in piani:
         fy = piede[:, 1].max()
         corpo = np.any([pianta(piede, H, W, s) for s in range(0, alto + 1)], 0)
         cima = pianta(piede, H, W, alto)
         tavoli.append((corpo & ~cima, cima, fy, alto))
-    for q in fondi:                                 # oltre un arco il pavimento continua
-        x0, y0, x1, y1 = q['rett']
+    for x0, y0, x1, y1 in [q['rett'] for q in fondi] + list(terre):     # oltre un arco il pavimento continua
         v = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < muro)
         Z[v] = 0; G[v] = yy[v]; su = su | v
     for f, x, y, px, py in sorted(pezzi, key=lambda q: q[2]):
@@ -187,9 +187,6 @@ def candele(fonti, cose, pezzi, fondi, muro, H, W):
         ya, xa = max(0, y0), max(0, x0)
         q = im[ya - y0:H - y0, xa - x0:W - x0]
         a[ya:ya + q.shape[0], xa:xa + q.shape[1]] = q[..., 3] > 0
-        if 'tavolata' in f or 'credenza' in f:       # le fiammelle: i loro toni (casa_pranzo.FIAMMA), non toccati dal buio
-            fiamme[ya:ya + q.shape[0], xa:xa + q.shape[1]] |= (q[..., 3] > 0) & np.any(
-                [(q[..., :3] == c).all(2) for c in FIAMMA], 0)
         if 'tavolata' in f or 'lampadario' in f:
             if 'lampadario' in f:
                 continue
@@ -200,8 +197,9 @@ def candele(fonti, cose, pezzi, fondi, muro, H, W):
                 Z[cima] = alto; G[cima] = yy[cima] + alto; su = su | cima
             continue
         G[a] = y; Z[a] = y - yy[a]; su = su & ~a
-    R, out = CANDELE['raggio'], []
-    for xc, yc, zc, forza in fonti:
+    out = []
+    for q in fonti:
+        xc, yc, zc, forza, R = q['x'], q['terra'], q['alto'], q['forza'], q['raggio']
         tot = np.zeros((H, W))
         prove = [(-8, 0, 0), (0, 0, 3), (8, 0, 0), (-3, 4, 1), (4, -4, 1)]
         for dx, dy, dz in prove:                     # le tre fiammelle: le ombre si ammorbidiscono da sole
@@ -218,7 +216,7 @@ def candele(fonti, cose, pezzi, fondi, muro, H, W):
                 xs = np.sort(piede[:, 0]); t = np.clip((qy - y0) / (y1 - y0), 0, 1)
                 chiuso |= sotto & (qy > y0) & (qy < y1) & (qx > xs[1] + (xs[0] - xs[1]) * t) & (qx < xs[2] + (xs[3] - xs[2]) * t)
             tot += np.where(chiuso, 0, v)
-        tot *= CANDELE['forza'] * forza / len(prove)
+        tot *= forza / len(prove)
         # le ombre per terra piu' morbide; i bordi degli oggetti restano netti
         terra = su & (Z == 0)
         s = CANDELE['terra']
@@ -226,15 +224,15 @@ def candele(fonti, cose, pezzi, fondi, muro, H, W):
         mor = gaussian_filter(np.where(terra, tot, 0), s) / np.maximum(peso, 1e-6)
         tot = np.where(terra, mor, tot)
         r, fa = CANDELE['alone']
-        tot += forza * fa * np.exp(-(((xx - xc) ** 2 + (yy - (yc - zc)) ** 2) / r ** 2))
+        tot += min(1.0, forza) * fa * np.exp(-(((xx - xc) ** 2 + (yy - (yc - zc)) ** 2) / r ** 2))
         out.append(tot)
-    return out, fiamme
+    return out
 
 
 PASSO_FIGURE = 8
 
 
-def per_le_figure(base, finestre, P, scala_luna, fonti, fondi, muro, H, W):
+def per_le_figure(base, finestre, P, scala_luna, luna, fonti, fondi, muro, H, W):
     """la luce addosso a chi cammina, per dove ha i piedi (una media ogni PASSO_FIGURE px): la notte dietro al corpo, la
     luna che lo prende fra i piedi e la testa, i candelabri (di piu' se gli stanno davanti, dalla nostra parte). La
     pagina la mette uguale su tutta la figura (modello.html, luceAddosso): coi soli pixel della stanza i bordi della luce
@@ -243,7 +241,7 @@ def per_le_figure(base, finestre, P, scala_luna, fonti, fondi, muro, H, W):
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
     dietro = uniform_filter1d(base, 61, axis=0, origin=30, mode='nearest')
     d = np.clip(yy - muro, 0, None)
-    lu = np.zeros((H, W))
+    lu = np.zeros((H, W)) if P else uniform_filter1d(luna, 61, axis=0, origin=30, mode='nearest') / scala_luna
     for T in finestre:
         t = gaussian_filter(T, 2.4)
         lu = np.maximum(lu, np.mean([map_coordinates(t, [muro - (z + d / P['lungo']), xx - P['pende'] * d], order=1, cval=0.0)
@@ -251,16 +249,17 @@ def per_le_figure(base, finestre, P, scala_luna, fonti, fondi, muro, H, W):
     lu = np.clip(gaussian_filter(lu, 5) * scala_luna, 0, 1)
     luce = dietro + (np.array(ATRIO['luna'])[None, None, :] - dietro) * lu[..., None]
     lumi = []
-    for xc, yc, zc, forza in fonti:
+    for q in fonti:
+        xc, yc, zc, forza, R = q['x'], q['terra'], q['alto'], q['forza'], q['raggio']
         v = 0
         for z in (12, 34, 56):
             dd = np.sqrt((xx - xc) ** 2 + (yy - yc) ** 2 + (zc - z) ** 2)
-            v = v + np.clip(0.5 + 0.5 * (yc - yy) / np.maximum(dd, 1), 0.12, 1) / (1 + (dd / CANDELE['raggio']) ** 2)
-        lumi.append(v / 3 * CANDELE['forza'] * forza * 0.8)
+            v = v + np.clip(0.5 + 0.5 * (yc - yy) / np.maximum(dd, 1), 0.12, 1) / (1 + (dd / R) ** 2)
+        lumi.append(v / 3 * forza * 0.8)
     strati = []
     if lumi:
         tutta = 1 - np.exp(-sum(lumi))
-        calda = CALDA[None, None, :] - luce
+        calda = SPETTRO[None, None, :] - luce
         strati = [calda * (CANDELE['trema'] * tutta * m / np.maximum(sum(lumi), 1e-6))[..., None] for m in lumi]
         luce = luce + calda * tutta[..., None]
     strati = [luce] + strati
@@ -390,21 +389,24 @@ def notte_atrio(zona, prove):
     luna = np.clip(luna * scala_luna, 0, 1)
     LUNA = np.array(C['luna'])
     luce = base + (LUNA[None, None, :] - base) * luna[..., None]
-    # i candelabri accesi: la luce calda sopra la luna, le fiammelle restano come sono
+    # le candele accese: la luce blu sopra la luna
+    import fiamme_spettro as fs
+    with open(os.path.join(ART, zona + '_pezzi.json'), encoding='utf-8') as f:
+        pz = json.load(f)['pezzi']
+    fonti = fs.fonti(zona, pz)
     tremi = []
-    if interno and interno.get('candele'):
-        with open(os.path.join(ART, zona + '_pezzi.json'), encoding='utf-8') as f:
-            pz = json.load(f)['pezzi']
-        lumi, fiamme = candele(interno['candele'], (interno.get('luna') or {}).get('cose', []), pz,
-                               interno.get('fondi', []), muro, H, W)
+    if fonti:
+        cose = interno.get('cose') or (interno.get('luna') or {}).get('cose', [])
+        lumi = candele(fonti, cose, pz, interno.get('fondi', []), TERRE.get(zona, []), muro, H, W)
         tutta = 1 - np.exp(-sum(lumi))
         prima = luce
-        luce = prima + (CALDA[None, None, :] - prima) * tutta[..., None]
-        for m, (xc, yc, zc, _) in zip(lumi, interno['candele']):   # quanto si alza la luce quando la fiamma e' piu'
-            v = np.clip(1 - np.hypot(xx - xc, yy - (yc - zc)) / CANDELE['trema_fin'], 0, 1)   # viva: attorno a lei,
+        # dove la luna e' gia' piu' chiara la candela non toglie niente
+        blu = np.maximum(SPETTRO[None, None, :] - prima, 0)
+        luce = prima + blu * tutta[..., None]
+        for m, q in zip(lumi, fonti):                # quanto si alza la luce quando la fiamma e' piu' viva: attorno a
+            v = np.clip(1 - np.hypot(xx - q['x'], yy - (q['terra'] - q['alto'])) / CANDELE['trema_fin'], 0, 1)   # lei,
             w = tutta * m / np.maximum(sum(lumi), 1e-6) * v * v * (3 - 2 * v)                 # e sfuma nel nulla
-            tremi.append((CALDA[None, None, :] - prima) * (CANDELE['trema'] * w)[..., None])
-        vetri |= fiamme
+            tremi.append(blu * (CANDELE['trema'] * w)[..., None])
     # i passaggi chiusi (per ora) si perdono nel buio verso il bordo della mappa, sfumati: [x del bordo, x dove finisce
     # il buio, y0, y1 del vano]
     for xb, xf, y0, y1 in (interno or {}).get('chiusi', []):
@@ -437,9 +439,8 @@ def notte_atrio(zona, prove):
         tele.append(t); ax += t.shape[1]; alta = max(alta, t.shape[0])
     # e in fondo, piccola, la luce addosso a chi cammina (le stanze coi mobili illuminati)
     figure, strisce = None, []
-    if aperte:
-        strisce = per_le_figure(base, aperte, interno['luna'], scala_luna, interno.get('candele', []),
-                                interno.get('fondi', []), muro, H, W)
+    if aperte or fonti:
+        strisce = per_le_figure(base, aperte, interno.get('luna'), scala_luna, luna, fonti, interno.get('fondi', []), muro, H, W)
         h, w = strisce[0].shape[:2]
         figure = {'ay': ay + alta, 'w': w, 'h': h, 'n': len(strisce), 'passo': PASSO_FIGURE}
         alta += h
@@ -466,6 +467,10 @@ def notte_atrio(zona, prove):
         dati['fronde'] = ramo
     if figure:
         dati['figure'] = figure
+    if fonti:                                        # le fiammelle, candelabro per candelabro (uno per ogni voce di lumi)
+        dati['spettri'] = [{'x': q['x'], 'y': int(round(q['terra'] - q['alto'])), 'piede': q['piede'], 'cime': q['cime'],
+                            'aria': q.get('aria', 56)}
+                           for q in fonti]
     with open(os.path.join(ART, zona + '_notte.json'), 'w') as f:
         json.dump(dati, f)
     L = alto.astype(int)

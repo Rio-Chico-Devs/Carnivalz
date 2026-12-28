@@ -107,9 +107,9 @@ STANZE = {
         'varchi': {'sotto': (479, 551)},
         # l'arco (piede, x, dove porta) e la passatoia che ci passa sotto: quella che entra nella cucina
         'arco': ('arco', 515, 'cucina', 'passatoia_cucina'),
-        'sul_muro': [('finestra_viola', 132, 44), ('quadro_uomo', 212, 82), ('finestra_viola', 292, 44),
-                     ('quadro_vecchia', 372, 82), ('quadro_ragazza', 658, 82), ('finestra_viola', 738, 44),
-                     ('quadro_famiglia', 818, 82), ('finestra_viola', 898, 44)],
+        # niente finestre (Bru, v220): i quadri, e uno specchio sopra ogni credenza alta
+        'sul_muro': [('quadro_uomo', 152, 78), ('specchio', 228, 66), ('quadro_vecchia', 302, 78),
+                     ('quadro_ragazza', 728, 78), ('specchio', 802, 58), ('quadro_famiglia', 878, 78)],
         'in_piedi': [('tavolata', 515, 474, (640, 78)),
                      *[('sedia_fondo_%s' % n, x, 396, (20, 14)) for n, x in (
                          ('1', 235), ('2', 315), ('1', 395), ('3', 475), ('3_specchio', 555), ('1_specchio', 635),
@@ -117,19 +117,18 @@ STANZE = {
                      *[('sedia_spalle_%s' % n, x, y, (26, 12)) for n, x, y in (
                          ('1_specchio', 236, 488), ('2_specchio', 316, 490), ('1_specchio', 395, 487),
                          ('1_specchio', 476, 489), ('1', 555, 488), ('2', 634, 490), ('1', 722, 506), ('1', 794, 488))],
-                     ('vetrina_piatti', 212, 262, (62, 18)), ('vetrina_piatti_2', 818, 262, (58, 18)),
-                     ('credenza', 292, 262, (58, 16)), ('vaso', 738, 262, (30, 10)), ('pendolo', 664, 262, (34, 14)),
+                     ('credenza', 152, 262, (58, 16)), ('vetrina_piatti', 228, 262, (62, 18)), ('vaso', 302, 262, (30, 10)),
+                     ('pendolo', 728, 262, (34, 14)), ('vetrina_piatti_2', 802, 262, (58, 18)),
+                     ('credenza_specchio', 878, 262, (58, 16)),
                      ('pianta_secca', 82, 274, (26, 10)), ('vaso_2', 944, 266, (24, 10)),
                      ('pianta_secca', 946, 566, (26, 10)), ('vaso_2', 84, 566, (24, 10)),
                      # l'armatura di ferro nero con lo spadone (casa_armature.py) ai lati dell'arco, girate verso il varco
                      ('armatura_ferro_spada_dx', 428, 262, (26, 10)), ('armatura_ferro_spada_sx', 602, 262, (26, 10))],
-        'appesi': [('lampadario_catena', 340, 196, 446), ('lampadario_catena', 690, 196, 446)],
+        'appesi': [('lampadario_catena', 372, 196, 446), ('lampadario_catena', 658, 196, 446)],
         'ombre': [(202, 398, 828, 476)],
-        # la luna dalle quattro finestre, coi riquadri; la tavolata la prende sul piano e le fa ombra (notte.proietta)
-        'luna': {'lungo': 1.62, 'pende': 0.2, 'cala': 0.3, 'alone': 0.4, 'chiaro': 1.25, 'forza': 0.8,
-                 'cose': [([(203, 397), (827, 397), (835, 474), (195, 474)], 31)]},
-        # i candelabri accesi, come le candele dei corridoi di Bru: x, y per terra, altezza della fiamma, forza
-        'candele': [(355, 441, 66, 1.0), (515, 441, 66, 1.0), (675, 441, 66, 1.0), (308, 256, 78, 0.5)],
+        # la tavolata (la pianta per terra e l'altezza): le candele accese (fiamme_spettro.py, notte.py) le illuminano il
+        # piano, il davanti resta in ombra e per terra fa ombra
+        'cose': [([(203, 397), (827, 397), (835, 474), (195, 474)], 31)], 'chiaro': 1.0,
         'partenza': (515, 590), 'verso': (0, -1),
     },
     # la cucina e' il disegno di Bru (casa_cucina.py): di qui solo le sue uscite
@@ -477,8 +476,9 @@ def stanza(nome, S, el, prove=None):
     if S.get('luna'):                            # la luna coi riquadri delle finestre e le ombre dei mobili (notte.py)
         L = dict(S['luna'])
         luce = {'chiaro': L.pop('chiaro'), 'forza': L.pop('forza'), 'luna': L}
-    if S.get('candele'):
-        luce['candele'] = S['candele']
+    for k in ('cose', 'chiaro'):
+        if S.get(k):
+            luce[k] = S[k]
     if S.get('arco'):                            # oltre l'arco si perde nel buio
         a = el[S['arco'][0]]
         luce['fondi'] = [{'pezzo': [a['file'], S['arco'][1] - a['w'] // 2, muro + 7 - a['h'] + 1],

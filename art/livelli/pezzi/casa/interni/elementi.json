@@ -1010,10 +1010,10 @@
   "credenza": {
    "file": "pezzi/casa/interni/credenza.png",
    "w": 61,
-   "h": 86,
+   "h": 80,
    "piede": [
     30,
-    85
+    79
    ],
    "tipo": "in_piedi"
   },
@@ -1056,6 +1056,16 @@
     119
    ],
    "tipo": "tappeto"
+  },
+  "credenza_specchio": {
+   "file": "pezzi/casa/interni/credenza_specchio.png",
+   "w": 61,
+   "h": 80,
+   "piede": [
+    30,
+    79
+   ],
+   "tipo": "in_piedi"
   }
  }
 }
