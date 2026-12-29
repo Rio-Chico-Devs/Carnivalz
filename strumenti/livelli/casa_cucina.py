@@ -4,7 +4,7 @@
 #
 #   /usr/bin/python3 -I strumenti/livelli/casa_cucina.py DISEGNO [cartella_anteprime]      (25 s)
 #   /usr/bin/python3 -I strumenti/livelli/casa_cucina.py --passi [cartella_anteprime]      (dalla mappa gia' scritta)
-#   /usr/bin/python3 -I strumenti/livelli/casa_cucina.py --vento [cartella_anteprime]      (solo i ciuffi, senza disegno)
+#   /usr/bin/python3 -I strumenti/livelli/casa_cucina.py --vento [cartella_anteprime]      (solo le masse di foglie, senza disegno)
 #
 # poi casa_stanze.py (le uscite della casa) e notte.py --zona casa_cucina (il buio e la luna dalla finestra).
 #
@@ -12,13 +12,13 @@
 # cintura di Lei): 900x600, BOX. L'interno e' ricalcato da solo (base.ricalca, coi vetri riempiti di una tinta piatta,
 # cosi' la notte di fuori non gli ruba la tavolozza); quello che si vede fuori ha la sua: cielo a toni piatti, luna,
 # foglie. Fuori e' un quadro solo, continuato anche dietro il telaio, le schegge di vetro, le ragnatele e le tende
-# (che restano ferme). Le foglie sono divise in ciuffi (`ciuffi`: una chiazza chiara col suo buio) e la pagina li sposta
-# interi, tutti dalla parte del vento (`vento` in modello.html); tronchi e rami no (LEGNO). Bru (v222) sul vento di prima,
-# dove ogni pixel ondeggiava per conto suo: "sembra tipo aria calda piu' che vento".
-# <zona>_vento.png, due quadri uno sotto l'altro: sopra R il tono (indice in `toni` del json), G il ciuffo (0 = fermo; i
-# numeri vanno dal piu' indietro al piu' avanti), B 1 = e' fuori (si dipinge), +4 = legno (fermo); sotto R quello che si
-# vede quando il ciuffo si scosta (il cielo o il buio della chioma).
-# `ciuffi` nel json: [x, quanto si piega in pixel, quanto scende] per ognuno.
+# (che restano ferme). Le chiome sono poche masse grandi (`masse`: ALBERI e CESPUGLI), contorno compreso, che la pagina
+# sposta intere dalla parte del vento (`vento` in modello.html); tronchi e rami no (LEGNO). Prima ondeggiava ogni pixel
+# (v218), poi tanti ciuffetti ognuno per se' dentro un contorno fermo (v222): "sembra ancora troppo aria calda".
+# <zona>_vento.png, due quadri uno sotto l'altro: sopra R il tono (indice in `toni` del json), G la massa (0 = fermo; i
+# numeri vanno dalla piu' indietro alla piu' avanti), B 1 = e' fuori (si dipinge), +4 = legno (fermo); sotto R quello che si
+# vede quando la massa si scosta (il cielo o la piega in ombra).
+# `masse` nel json: [x, y, quanto va di lato in pixel, quanto scende, passi di ritardo] per ognuna.
 # I mobili in mezzo alla stanza sono pezzi ritagliati dalla mappa (Lei ci passa dietro); quelli contro il muro no.
 import heapq
 import json
@@ -88,7 +88,24 @@ RAGNATELA = (270, 184, 17)        # quella davanti alle foglie: solo i suoi fili
 FOGLIE = (1.35, 1.7, 1.45)        # quanto si staccano le foglie dal loro tono medio (luce) e quanto sono verdi
 TONI = (11, 5, 12)                # quanti toni hanno il cielo, la luna e le foglie (in quest'ordine nella tavolozza)
 FOGLIE_DA = TONI[0] + TONI[1]
-CEPPI = [(270, 158), (388, 156), (628, 158)]    # il piede dei tre alberi: di qua e di la' le chiome scendono o salgono
+# le masse di foglie che il vento muove intere, poche e grandi. Gli alberi si piegano dal piede: [piano, piede (dentro
+# QUADRO), quanti px si sposta chi sta 100 px piu' in alto, centri delle masse]; piano: 0 lontano, 1 gli alberi, 2 i cespugli,
+# 3 la siepe davanti
+ALBERI = [
+    (1, (42, 124), 4.6, [(14, 26), (42, 16), (76, 22), (18, 58), (44, 48), (72, 46), (106, 52), (100, 73)]),
+    (1, (402, 126), 4.6, [(340, 64), (366, 52), (382, 30), (404, 22), (432, 30), (398, 58), (430, 66), (346, 88), (372, 92)]),
+    (0, (160, 124), 6.0, [(158, 92), (190, 90)])]
+# i cespugli si piegano ognuno per se', da terra: [piano, quanto, centri]
+CESPUGLI = [
+    (0, 2.2, [(190, 114), (246, 110), (270, 105), (306, 101), (334, 104)]),
+    (2, 3.0, [(18, 102), (54, 92), (80, 90), (68, 116), (98, 106), (120, 100), (138, 110), (424, 102), (366, 114), (392, 112)]),
+    (3, 3.2, [(12, 140), (42, 140), (72, 138), (104, 140), (136, 140), (172, 140), (206, 138), (238, 140), (270, 138), (304, 138),
+              (338, 138), (370, 136), (402, 140), (432, 140)])]
+# [x, y, quanto va di lato, quanto scende, piano]: chi sta sottovento scende, chi sta sopravvento sale, come una chioma che gira
+# attorno al piede; i rami lunghi cedono di piu'
+MASSE = [(x, y, k * (py - y) / 100 + 0.018 * abs(x - px), 0.45 * k * (x - px) / 100, p) for p, (px, py), k, c in ALBERI for x, y in c]
+MASSE += [(x, y, k, 0.28 * k, p) for p, k, c in CESPUGLI for x, y in c]
+CIME = (1.0, 10)                  # le cime contro il cielo: quanti px piu' della loro massa; quanto cielo toccano, almeno
 # le chiome lontane, nella foschia: hanno i toni del cielo (il ricalco le ha prese per nuvole), ma sono foglie e il vento le
 # muove: dentro questi contorni (coordinate di QUADRO) lo sono i toni scuri, fino a quello dato
 LONTANE = [
@@ -350,10 +367,9 @@ def legno(a, foglie):
     return m | np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 4])
 
 
-def ciuffi(idx, pal, foglie, leg):
-    """le foglie divise in ciuffi, i pezzi interi che il vento sposta: (ciuffo di ogni pixel, 1.. dal piu' indietro al piu'
-    avanti; cosa si vede quando il ciuffo si scosta; [x, quanto si piega, quanto scende] per ognuno)"""
-    x0, y0, x1, y1 = QUADRO
+def masse(idx, pal, foglie, leg):
+    """le foglie divise in MASSE, i pezzi interi che il vento sposta: (dove sono foglie; massa di ogni pixel, 1.. dalla piu'
+    indietro alla piu' avanti; cosa si vede quando la massa si scosta; [x, y, di lato, in giu', passi di ritardo] per ognuna)"""
     h, w = idx.shape
     yy, xx = np.mgrid[0:h, 0:w]
     lontane = np.zeros((h, w), bool)
@@ -361,9 +377,14 @@ def ciuffi(idx, pal, foglie, leg):
         m = np.zeros((h, w), np.uint8)
         cv2.fillPoly(m, [np.array(forma, np.int32)], 1)
         lontane |= (m > 0) & (idx <= tono)
-    n, lab, st, _ = cv2.connectedComponentsWithStats((lontane | foglie).astype(np.uint8), connectivity=8)
-    lontane &= np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 12])
-    fo = (foglie | lontane) & ~leg
+    # il contorno grigio delle chiome e le ombre dentro (i due toni piu' spenti del cielo stanno solo li'; il terzo a pezzetti):
+    # se restano fermi le foglie scivolano dentro una sagoma ferma, ed e' l'aria calda ("sembra ancora troppo aria calda")
+    alone = (idx == 0) | (idx == 2)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((idx == 3).astype(np.uint8), connectivity=4)
+    vicino = cv2.dilate((foglie | alone).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    alone |= np.isin(lab, [i for i in range(1, n) if st[i, 4] < 90 and (vicino & (lab == i)).any()])
+    n, lab, st, _ = cv2.connectedComponentsWithStats((lontane | foglie | alone).astype(np.uint8), connectivity=8)
+    fo = (foglie | lontane | alone) & np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 60]) & ~leg
     # si parte dalle chiazze chiare e ci si allarga verso il buio: il confine fra due ciuffi cade nella piega scura
     lum = pal @ np.array([0.3, 0.59, 0.11])
     L = cv2.GaussianBlur((lum[idx] * fo).astype(np.float32), (0, 0), 1.7) / np.maximum(
@@ -402,45 +423,50 @@ def ciuffi(idx, pal, foglie, leg):
                 break
         else:
             break
-    # in ordine: chi sta piu' in basso e' piu' avanti e copre gli altri
-    vivi = [k for k in range(1, n + 1) if (lab == k).any()]
-    vivi.sort(key=lambda k: yy[lab == k].mean())
-    assert len(vivi) <= 255, len(vivi)
-    nuovo = np.zeros(n + 1, int)
-    for i, k in enumerate(vivi):
-        nuovo[k] = i + 1
-    lab = nuovo[lab]
-    ramo = cv2.distanceTransform((~leg).astype(np.uint8), cv2.DIST_L2, 5)
-    dati = []
-    for k in range(1, len(vivi) + 1):
+    # ogni ciuffo va con la massa piu' vicina: il confine fra due masse resta nelle pieghe scure. Quelli contro il cielo aperto
+    # sono le cime: seguono la loro massa un momento dopo e vanno un poco piu' in la'
+    n_, c, st, _ = cv2.connectedComponentsWithStats((~fo & ~leg).astype(np.uint8), connectivity=4)
+    aperto = cv2.dilate(np.isin(c, [i for i in range(1, n_) if st[i, 4] >= 120]).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    pezzi = {}
+    for k in range(1, n + 1):
         m = lab == k
-        cx, cy = xx[m].mean(), yy[m].mean()
-        vicino = 0.80 + 0.20 * np.clip((abs(cx - 223) - 60) / 60.0, 0, 1)  # in mezzo le piante sono lontane: si piegano meno
-        chioma = 3.0 + 4.4 * np.clip(ramo[m].mean() / 16.0, 0, 1)         # piu' lontano dal ramo, piu' si piega
-        siepe = 2.2 + 4.6 * np.clip((166 - cy) / 40.0, 0, 1)              # i cespugli: piegano le cime, non il piede
-        b = np.clip((cy - 112) / 14.0, 0, 1)
-        tronco = min(CEPPI, key=lambda c: abs(c[0] - x0 - cx))[0] - x0
-        scende = 0.22 * np.clip((cx - tronco) / 30.0, -0.6, 1) * (1 - b) + 0.25 * b
-        dati.append([round(float(cx), 1), round(float(vicino * (chioma * (1 - b) + siepe * b)), 2), round(float(scende), 2)])
-    # dietro: il cielo dove il ciuffo, scostandosi, scopre il suo orlo; se no le foglie piu' in ombra
+        if m.any():
+            cx, cy = xx[m].mean(), yy[m].mean()
+            i = min(range(len(MASSE)), key=lambda q: (MASSE[q][0] - cx) ** 2 + 1.35 * (MASSE[q][1] - cy) ** 2)
+            cima = MASSE[i][4] < 3 and (aperto & m).sum() >= CIME[1] and m.sum() >= 60
+            pezzi.setdefault((MASSE[i][4], MASSE[i][1], i, k if cima else 0), []).append(k)
+    ordine, nuovo, dati = sorted(pezzi), np.zeros(n + 1, int), []
+    for i, (_, _, q, cima) in enumerate(ordine):
+        nuovo[pezzi[ordine[i]]] = i + 1
+        m = np.isin(lab, pezzi[ordine[i]])
+        a, b = MASSE[q][2:4]
+        dati.append([round(float(xx[m].mean()), 1), round(float(yy[m].mean()), 1), round(a + CIME[0] * (cima > 0), 2),
+                     round(b * (1 + 0.3 * (cima > 0)), 2), int(cima > 0)])
+    assert len(dati) < 256, len(dati)
+    lab = nuovo[lab]
+    for k in range(1, len(dati) + 1):                          # i pezzetti staccati dalla loro massa restano fermi
+        n_, c, st, _ = cv2.connectedComponentsWithStats((lab == k).astype(np.uint8), connectivity=8)
+        lab[np.isin(c, [i for i in range(1, n_) if st[i, 4] < 30])] = 0
+    # dietro: il cielo dove la massa, scostandosi, scopre il suo orlo; se no le foglie piu' in ombra
     cielo = ~fo & ~leg
     orlo = np.zeros((h, w), bool)
     for dx, dy in ((1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (-1, 0), (-2, 0), (0, 1), (0, -1)):
         orlo |= np.roll(cielo, (dy, dx), (0, 1))
     _, vic = cv2.distanceTransformWithLabels((~cielo).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
     tono = np.zeros(vic.max() + 1, int); tono[vic[cielo]] = idx[cielo]
-    ordine = np.argsort(lum[FOGLIE_DA:]) + FOGLIE_DA
-    giu = np.arange(len(pal))
-    for i, k in enumerate(ordine):
-        giu[k] = ordine[max(0, i - 2)]
-    dietro = np.where(fo, np.where(orlo, tono[vic], giu[idx]), idx)
+    # la piega fra due masse: il tono delle foglie attorno, un poco piu' scuro; accosto al legno mai il cielo
+    L = cv2.GaussianBlur((lum[idx] * fo).astype(np.float32), (0, 0), 2.2) / np.maximum(cv2.GaussianBlur(fo.astype(np.float32), (0, 0), 2.2), 1e-4)
+    piega = np.abs(0.8 * L[..., None] - lum[None, None, FOGLIE_DA:]).argmin(2) + FOGLIE_DA
+    piega = np.where(lum[piega] < lum[idx], piega, idx)
+    manica = (cv2.distanceTransform((~leg).astype(np.uint8), cv2.DIST_L2, 3) <= 2.6) & (cv2.dilate(cielo.astype(np.uint8), np.ones((3, 3), np.uint8)) == 0)
+    dietro = np.where(lab > 0, np.where(orlo & ~manica, tono[vic], piega), idx)
     return lab, dietro, dati
 
 
 def scrivi_vento(idx, pal, foglie, leg, f, prove):
     """<zona>_vento.png e <zona>_vento.json"""
     pal, volo = np.asarray(pal, float), in_volo(np.asarray(pal))
-    lab, dietro, dati = ciuffi(idx, pal, foglie, leg)
+    lab, dietro, dati = masse(idx, pal, foglie, leg)
     im = np.zeros((idx.shape[0] * 2, idx.shape[1], 3), np.uint8)
     im[:len(idx), :, 0] = idx; im[:len(idx), :, 1] = lab
     im[:len(idx), :, 2] = f * 1 + leg * 4
@@ -448,10 +474,9 @@ def scrivi_vento(idx, pal, foglie, leg, f, prove):
     Image.fromarray(im).save(os.path.join(ART, ZONA + '_vento.png'), optimize=True)
     with open(os.path.join(ART, ZONA + '_vento.json'), 'w') as g:
         json.dump({'_nota': NOTA, 'file': ZONA + '_vento.png', 'x': QUADRO[0], 'y': QUADRO[1],
-                   'toni': [[int(c) for c in p] for p in pal], 'foglie_da': FOGLIE_DA, 'volo': volo, 'ciuffi': dati}, g)
+                   'toni': [[int(c) for c in p] for p in pal], 'foglie_da': FOGLIE_DA, 'volo': volo, 'masse': dati}, g)
     a = np.bincount(lab.ravel())[1:]
-    print('ciuffi', len(dati), 'grandi', np.percentile(a, [5, 50, 95]).astype(int), 'si piegano',
-          np.percentile([d[1] for d in dati], [5, 50, 95]).round(1))
+    print('masse', len(dati), 'grandi', np.percentile(a, [5, 50, 95]).astype(int), 'cime', sum(d[4] > 0 for d in dati))
     if prove:
         os.makedirs(prove, exist_ok=True)
         c = np.random.default_rng(3).integers(60, 256, (len(dati) + 1, 3)); c[0] = 0
@@ -459,15 +484,16 @@ def scrivi_vento(idx, pal, foglie, leg, f, prove):
         o = np.where((lab > 0)[..., None], 0.5 * v[idx] + 0.5 * c[lab], v[idx]); o[leg] = (230, 60, 60); o[~f] *= 0.4
         d = v[dietro].copy(); d[~f] *= 0.4
         t = np.concatenate([o, d], 0).astype(np.uint8)
-        Image.fromarray(t).resize((t.shape[1] * 4, t.shape[0] * 4), Image.NEAREST).save(os.path.join(prove, 'ciuffi.png'))
+        Image.fromarray(t).resize((t.shape[1] * 4, t.shape[0] * 4), Image.NEAREST).save(os.path.join(prove, 'masse.png'))
 
 
 def in_volo(pal):
-    """le foglie che il vento stacca: [chiaro, scuro], due verdi della chioma e quella secca"""
+    """le foglie che il vento porta via: [chiaro, scuro], due verdi (in volo prendono la luna: un poco piu' chiare della
+    chioma, scure contro il cielo) e quella secca"""
     lum = pal @ np.array([0.3, 0.59, 0.11])
     v = [FOGLIE_DA + int(k) for k in np.argsort(lum[FOGLIE_DA:])]
-    return [[[int(c) for c in pal[v[-3]]], [int(c) for c in pal[v[3]]]], [[int(c) for c in pal[v[-1]]], [int(c) for c in pal[v[5]]]],
-            [[78, 62, 46], [38, 30, 26]]]
+    return [[[int(1.4 * c) for c in pal[v[-1]]], [int(c) for c in pal[v[3]]]],
+            [[int(1.25 * c) for c in pal[v[-2]]], [int(c) for c in pal[v[4]]]], [[84, 86, 58], [32, 34, 26]]]
 
 
 def scrivi_passi(mappa, prove):
@@ -545,7 +571,7 @@ def main():
     if sys.argv[1] == '--passi':
         mappa = np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB'))
         return scrivi_passi(mappa, sys.argv[2] if len(sys.argv) > 2 else None)
-    if sys.argv[1] == '--vento':                 # il quadro com'e' scritto: si rifanno solo i ciuffi (LONTANE e `ciuffi`)
+    if sys.argv[1] == '--vento':                 # il quadro com'e' scritto: si rifanno solo le masse
         mappa = np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB'))
         with open(os.path.join(ART, ZONA + '_vento.json'), encoding='utf-8') as g:
             v = json.load(g)

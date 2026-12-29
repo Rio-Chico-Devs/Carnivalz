@@ -287,7 +287,7 @@ def piante(zona, P, H, W):
     with open(os.path.join(ART, zona + '_vento.json'), encoding='utf-8') as f:
         V = json.load(f)
     q = np.asarray(Image.open(os.path.join(ART, V['file'])).convert('RGB'))
-    q = q[:len(q) // 2]                                    # sotto c'e' quello che si vede quando i ciuffi si scostano
+    q = q[:len(q) // 2]                                    # sotto c'e' quello che si vede quando le masse si scostano
     lum = np.array(V['toni'], float) @ np.array([0.3, 0.59, 0.11])
     verdi = lum[V['foglie_da']:]
     idx = q[..., 0].astype(int)
@@ -304,7 +304,7 @@ def piante(zona, P, H, W):
 
 def fronde(zona, base, luna, dove, P, LUNA, forza, H, W, muro):
     """le ombre delle foglie nella luna per terra: per ogni chioma quanto resta della luce (la pagina le moltiplica sopra
-    lo strato della notte e le muove coi ciuffi di fuori fra 'da' e 'a'); quelle dei tronchi sono gia' nella luna, ferme"""
+    lo strato della notte e le muove con le masse di fuori fra 'da' e 'a'); quelle dei tronchi sono gia' nella luna, ferme"""
     parti = piante(zona, P, H, W)[0]
     om = proietta(dove, muro, P, H, W, extra=parti)[1:]
     voci, tele, x = [], [], 0
