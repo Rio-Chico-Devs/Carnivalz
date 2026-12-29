@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v225).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v226).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -762,6 +762,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   casa_stanze.py (exits) and `notte.py --zona` for the three. Drawings 8 and 9 (1280x800) at 0.8, 7 (1344x756) at 1:1.
   casa_scalone: the hall's own floor, walls, purple curtains and patterned front walls (`ci.guscio`), with the staircase, the
   landing and the crates traced from the drawing (`posata` cuts them to their outline). The other two are the drawings.
+  - casa_corridoio_alto's floor (v226, Bru: "puoi mettere le stesse mattonelle di legno nel corridoio invece di uelle
+    grandi?"): the drawing's 67 px squares replaced by the house's `parquet` cells (36 px, only whole ones, never turned) by
+    `parquet()`: `TERRA_7` the floor, `PILASTRINI_7` what stays of the drawing, `FUGHE_7` where the joints fall, `OMBRE_7` the
+    drawing's shade along the side walls.
   - `STANZE`: near rails as pieces, see-through between the balusters (`vuoti`: `BAL_*` = how far a baluster sticks out of
     its axis row by row, refined on the dark edge), the sloping ones in 4-px strips each with its own foot.
   - Stairs that climb sideways: json `rampe` [{x0, x1, alto, basso, pende}], `rampa` in `cammina` (modello.html): right or
@@ -1220,7 +1224,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

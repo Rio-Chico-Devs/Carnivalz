@@ -10,7 +10,8 @@ Poi casa_stanze.py (le uscite) e notte.py --zona per ognuna.
 
 I primi due disegni sono a 1,25 volte il gioco (a 0,8 lastre, carta, finestre e strappi combaciano al pixel con l'atrio della
 v215, da cui sono nati): li' si mettono i nostri pezzi, e dal disegno si ricalca solo quello che e' nuovo. Il terzo e' gia'
-alla misura di Lei. Scale vere: Lei le sale di fianco, dietro al corrimano ('rampe', modello.html)."""
+alla misura di Lei, tranne i quadrati del pavimento: al loro posto il parquet della casa (parquet()). Scale vere: Lei le sale di
+fianco, dietro al corrimano ('rampe', modello.html)."""
 import json
 import os
 import sys
@@ -231,15 +232,83 @@ def ballatoio(D, el):
     return M
 
 
-# ---------------------------------------------------------------- il corridoio di legno (il disegno com'e': 1344x756)
-def corridoio(D):
+# ---------------------------------------------------------------- il corridoio di legno (il disegno com'e': 1344x756), col
+# pavimento delle altre stanze: i quadrati del disegno erano quasi il doppio (v226, Bru: "puoi mettere le stesse mattonelle di
+# legno nel corridoio invece di uelle grandi?"). Rettangoli: (riga, fino a, colonna, fino a)
+TERRA_7 = {'sopra': [(212, 278, 0, 603), (278, 282, 259, 603), (282, 285, 519, 603), (285, 291, 525, 603), (291, 332, 540, 603)],
+           'sotto': [(421, 487, 269, 377), (487, 560, 269, 1208), (560, 756, 1076, 1208)]}
+# i pilastrini (e il primo gradino) col loro contorno scuro, riga per riga: restano del disegno
+PILASTRINI_7 = [(231, 244, 260, 276), (244, 271, 261, 275), (271, 274, 260, 277), (274, 282, 259, 277),
+                (231, 243, 502, 519), (243, 244, 502, 518), (244, 271, 502, 517), (271, 273, 502, 518), (273, 277, 502, 519),
+                (277, 284, 502, 520), (284, 287, 502, 527), (287, 291, 502, 525),
+                (291, 308, 525, 542), (308, 330, 525, 540), (330, 332, 525, 541), (332, 347, 525, 543),
+                (420, 431, 375, 400), (431, 434, 376, 400), (434, 475, 377, 400), (475, 483, 375, 400), (483, 487, 374, 400),
+                (487, 489, 375, 399), (489, 490, 375, 398)]
+CORRIMANI_7 = [(237, 239, 276, 502), (297, 299, 542, 603)]            # il filo scuro sopra i due corrimani diritti
+# dove cade una fuga: di sopra due caselle intere accanto al muro, di sotto il ramo che scende tagliato uguale ai due lati
+FUGHE_7 = {'sopra': (568, 211, 5), 'sotto': (1088, 487, 6)}           # x, y, seme
+SANE_7 = {0: 4, 1: 4, 2: 4, 4: 4, 5: 3, 15: 3, 8: 1}                  # le caselle intere del parquet, e quanto spesso
+BUCO_7 = 8                                                           # quella col nodo scuro: mai due vicine
+# l'ombra dei muri di lato (e di quello sotto le scale) misurata sul disegno: quanto scurisce contro il muro; a 45 px finisce
+OMBRE_7 = [((268, 418), (268, 560), 0.25), ((1209, 485), (1209, 756), 0.25), ((1074, 600), (1074, 756), 0.1),
+           ((604, 210), (604, 332), 0.22), ((268, 420), (376, 420), 0.2)]
+
+
+def zone(l, H, W):
+    m = np.zeros((H, W), bool)
+    for y0, y1, x0, x1 in l:
+        m[y0:y1, x0:x1] = True
+    return m
+
+
+def parquet(M, el):
+    """i quadrati grandi del disegno diventano quelli del parquet della casa, anche fra i balaustri"""
+    H, W = M.shape[:2]
+    M, L = M.copy(), lum(M)
+    ringhiere = STANZE['casa_corridoio_alto']['ringhiere']
+    fermo = zone(PILASTRINI_7 + CORRIMANI_7, H, W)
+    for R in ringhiere.values():
+        fermo |= sagoma(R, L)
+    p = el['parquet']; P = p['passo']
+    strip = np.asarray(Image.open(os.path.join(ART, p['file'])).convert('RGB'))
+    # l'ombra dei muri, e quella piu' leggera dietro le ringhiere (nel disegno 0,89), a gradini del 4%: non si vedono
+    luce = np.ones((H, W))
+    for a, b, quanto in OMBRE_7:
+        muro = np.ones((H, W), np.uint8)
+        cv2.line(muro, a, b, 0)
+        d = np.clip(cv2.distanceTransform(muro, cv2.DIST_L2, 5) / 45.0, 0, 1)
+        luce *= 1 - quanto * (1 - d * d * (3 - 2 * d))
+    luce[zone([(247, 272, 276, 502), (307, 333, 540, 604)], H, W)] *= 0.89
+    luce = np.maximum(np.round(luce / 0.04) * 0.04, 0.64)[..., None] ** np.array([0.88, 1.06, 1.0])      # l'ombra tira al rosso
+    for nome, (x0, y0, seme) in FUGHE_7.items():
+        rng = np.random.default_rng(seme)
+        T, prima = np.zeros_like(M), {}
+        for j in range(-(y0 // P) - 1, (H - y0) // P + 1):
+            for i in range(-(x0 // P) - 1, (W - x0) // P + 1):
+                scelta = [k for k in SANE_7 if k not in (prima.get((i - 1, j)), prima.get((i, j - 1)))
+                          and (k != BUCO_7 or all(abs(i - a) + abs(j - b) > 8 for (a, b), v in prima.items() if v == k))]
+                peso = np.array([SANE_7[k] for k in scelta], float)
+                k = prima[i, j] = int(rng.choice(scelta, p=peso / peso.sum()))
+                x, y = x0 + i * P, y0 + j * P
+                a, b, c, e = max(0, y), min(H, y + P), max(0, x), min(W, x + P)
+                if a < b and c < e:
+                    T[a:b, c:e] = strip[a - y:b - y, k * P + c - x:k * P + e - x]
+        if nome == 'sotto':                                            # contro i muri la riga scura c'e' gia': e' la loro
+            T[487, 398:] = T[488, 398:]
+            T[559, :1076] = T[558, :1076]
+        q = zone(TERRA_7[nome], H, W) & ~fermo
+        M[q] = np.round(T[q] * luce[q])
+    return M
+
+
+def corridoio(D, el):
     a = np.asarray(D)
     vuoto = a.max(2) < 22
     n, lb, st, _ = cv2.connectedComponentsWithStats(vuoto.astype(np.uint8), connectivity=4)
     vuoto = np.isin(lb, [k for k in range(1, n) if st[k, 4] >= 3000])
     M = ricalca(a, ~vuoto, 120)
     M[vuoto] = NERO
-    M = salva(M, 'casa_corridoio_alto')
+    M = salva(parquet(M, el), 'casa_corridoio_alto')
     return M
 
 
@@ -323,6 +392,22 @@ def dal_contorno(m, L, soglia):
 
 def lum(M):
     return M.astype(float) @ np.array([.3, .59, .11])
+
+
+def sagoma(R, L, dx=0):
+    """una ringhiera di STANZE senza i vuoti fra i balaustri; L = la luminosita' della mappa"""
+    m = poligono(sposta([R['forma']], dx), *L.shape)
+    if 'vuoti' in R:
+        V = dict(R['vuoti'])
+        V['posti'] = [(x + dx, y) for x, y in V['posti']]
+        if V.get('righe'):
+            a, b, c, d = V['righe']; V['righe'] = (a, b, c + dx, d + dx)
+        if V.get('scala'):
+            (x, y, p), g = V['scala']
+            V['scala'] = ((x + dx, y, p), g if g[0] == 'gradini' else (g[0], g[1] + dx) + tuple(g[2:]))
+        V['tranne'] = [(a + dx, b + dx) for a, b in V.get('tranne', ())]
+        m = dal_contorno(m & ~vuoti(L, **V), L, V['soglia'])
+    return m
 
 
 # ---------------------------------------------------------------- i pezzi, i passi, le rampe
@@ -461,18 +546,7 @@ def scrivi(zona, M, forme, prove):
         forme = {n: np.pad(m, ((0, H - m.shape[0]), (dx, W - m.shape[1] - dx))) for n, m in forme.items()}
     veduta = {}
     for nome, R in S['ringhiere'].items():
-        m = poligono(sposta([R['forma']], dx), H, W)
-        if 'vuoti' in R:
-            V = dict(R['vuoti'])
-            V['posti'] = [(x + dx, y) for x, y in V['posti']]
-            if V.get('righe'):
-                a, b, c, d = V['righe']; V['righe'] = (a, b, c + dx, d + dx)
-            if V.get('scala'):
-                (x, y, p), g = V['scala']
-                V['scala'] = ((x + dx, y, p), g if g[0] == 'gradini' else (g[0], g[1] + dx) + tuple(g[2:]))
-            V['tranne'] = [(a + dx, b + dx) for a, b in V.get('tranne', ())]
-            m = dal_contorno(m & ~vuoti(L, **V), L, V['soglia'])
-        veduta[nome] = m
+        m = veduta[nome] = sagoma(R, L, dx)
         if 'strisce' in R:
             bordo, pendio, fine = R['strisce']
             xs = np.nonzero(m.any(0))[0]
@@ -558,7 +632,7 @@ def main():
     D8, D9, D7 = (Image.open(p).convert('RGB') for p in sys.argv[1:4])
     assert D8.size == D9.size == (1280, 800) and D7.size == (1344, 756), (D8.size, D9.size, D7.size)
     with ProcessPoolExecutor(3) as esegui:                              # i tre ricalchi insieme
-        a, b, c = esegui.submit(scalone, D8, el), esegui.submit(ballatoio, D9, el), esegui.submit(corridoio, D7)
+        a, b, c = esegui.submit(scalone, D8, el), esegui.submit(ballatoio, D9, el), esegui.submit(corridoio, D7, el)
         scrivi('casa_scalone', *a.result(), prove)
         scrivi('casa_ballatoio', b.result(), {}, prove)
         scrivi('casa_corridoio_alto', c.result(), {}, prove)
