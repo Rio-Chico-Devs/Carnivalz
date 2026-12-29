@@ -20,6 +20,7 @@ import json
 import os
 import sys
 
+import cv2
 import numpy as np
 from PIL import Image
 
@@ -363,6 +364,7 @@ def notte_atrio(zona, prove):
     aperte = []                                     # quello che lascia passare la luna, finestra per finestra
     yy, xx = np.mgrid[0:H, 0:W]
     for fin in finestre:
+        terra, zona_luna = muro, None
         if fin[0] == 'mappa':                      # una finestra disegnata nella mappa (i corridoi): il suo riquadro
             bx0, by0, bx1, by1 = fin[1:5]        # e i suoi vetri dalla maschera che casa_corridoi.py ha scritto
             tutti = np.asarray(Image.open(os.path.join(ART, interno['vetri'])).convert('RGBA'))[..., 3] > 127
@@ -371,6 +373,8 @@ def notte_atrio(zona, prove):
             f, x0, y = fin[0], fin[1], fin[2]
             if f not in C['finestre']:
                 continue
+            if len(fin) > 3 and isinstance(fin[3], dict):   # una stanza a piu' piani (casa_scale.py): la riga del suo
+                terra, zona_luna = fin[3]['muro'], fin[3]['zona']     # pavimento e fin dove arriva
             im = np.asarray(Image.open(os.path.join(ART, f)).convert('RGBA'))
             if x0 is None:
                 x0 = fin[3] - im.shape[1] // 2
@@ -391,10 +395,15 @@ def notte_atrio(zona, prove):
             alone = gaussian_filter(T, 14)
             luna = np.maximum(luna, interno['luna'].get('alone', 0.5) * alone / max(1e-6, alone.max()))
             continue
-        d = yy - muro
+        d = yy - terra
         dentro = (d >= 0) & (d < C['lungo']) & (xx >= gx0 + C['pende'] * d) & (xx <= gx1 + C['pende'] * d)
         m = np.where(dentro, (1 - np.clip(d / C['lungo'], 0, 1)) ** 1.5, 0.0)
-        luna = np.maximum(luna, gaussian_filter(m, C['sfuma']))
+        m = gaussian_filter(m, C['sfuma'] * (1.5 if zona_luna else 1))      # corta com'e', coi lati netti pare un riquadro
+        if zona_luna:                               # la luce si ferma dove finisce il piano (una ringhiera, un gradino)
+            z = np.zeros((H, W), np.uint8)
+            cv2.fillPoly(z, [np.array(zona_luna, np.int32)], 1)
+            m *= gaussian_filter(z.astype(float), 5)
+        luna = np.maximum(luna, m)
         alone = np.zeros((H, W)); alone[vy + y, vx + x0] = 1
         luna = np.maximum(luna, 0.7 * gaussian_filter(alone, 16) / max(1e-6, gaussian_filter(alone, 16).max()))
     forza = interno.get('forza', C['forza']) if interno else C['forza']
@@ -452,7 +461,7 @@ def notte_atrio(zona, prove):
         tele.append(t); ax += t.shape[1]; alta = max(alta, t.shape[0])
     # e in fondo, piccola, la luce addosso a chi cammina (le stanze coi mobili illuminati)
     figure, strisce = None, []
-    if aperte or fonti:
+    if aperte or fonti or (interno and interno.get('figure')):
         strisce = per_le_figure(base, aperte, interno.get('luna'), scala_luna, luna, fonti, interno.get('fondi', []), muro, H, W)
         h, w = strisce[0].shape[:2]
         figure = {'ay': ay + alta, 'w': w, 'h': h, 'n': len(strisce), 'passo': PASSO_FIGURE}

@@ -30,6 +30,7 @@ from scipy import ndimage
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import casa_cucina as cu          # noqa: E402
+import casa_scale as cs           # noqa: E402
 import casa_interni as ci         # noqa: E402
 
 ART = ci.ART
@@ -91,7 +92,7 @@ STANZE = {
     'casa_salotto': {
         'titolo': 'Il salotto', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 31,
         'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 6,
-        'varchi': {'sinistra': (240, 540), 'destra': (240, 540)}, 'coda': 150,
+        'varchi': {'sinistra': (240, 540), 'destra': (240, 540)},
         'sul_muro': [('finestra_arco', 132, 52), ('specchio', 300, 74), ('quadro_famiglia', 724, 80),
                      ('finestra_arco', 892, 52)],
         'camino': ('camino', 512, 22, 'ritratto_signore'),
@@ -132,7 +133,12 @@ STANZE = {
         'partenza': (515, 590), 'verso': (0, -1),
     },
     # la cucina e' il disegno di Bru (casa_cucina.py): di qui solo le sue uscite
-    'casa_cucina': {'disegno': True},
+    'casa_cucina': {'disegno': cu.VARCHI},
+    # dai disegni di Bru (casa_scale.py): dall'atrio a destra lo scalone, oltre la porta il ballatoio, oltre l'altra porta
+    # il corridoio di legno che va a sinistra
+    'casa_scalone': {'disegno': cs.STANZE['casa_scalone']['uscite']},
+    'casa_ballatoio': {'disegno': cs.STANZE['casa_ballatoio']['uscite']},
+    'casa_corridoio_alto': {'disegno': cs.STANZE['casa_corridoio_alto']['uscite']},
     'casa_biblioteca': {
         'titolo': 'La biblioteca', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 101,
         'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 5,
@@ -154,7 +160,7 @@ STANZE = {
     'casa_piano_sopra': {
         'titolo': 'Il corridoio di sopra', 'W': 1280, 'H': 544, 'muro': 220, 'lato': 22, 'seme': 61,
         'pavimento': 'parquet', 'rotte': 0.25, 'carta': 'carta_cella', 'strappi': 12,
-        'varchi': {'sinistra': (220, 396)},
+        'varchi': {'sinistra': (220, 396), 'destra': (220, 396)},
         'porte': [('porta_doppia', 400, 'camera'), ('porta_arco', 720, 'cameretta'),
                   ('porta_ragnatele', 1040, 'bagno')],
         'sul_muro': [('finestra_viola', 220, 40), ('ritratto_vecchia', 560, 36), ('specchio', 880, 70),
@@ -201,7 +207,11 @@ STANZE = {
 
 # Le uscite fra le stanze: (zona, varco o porta) <-> (zona, varco o porta). Le porte per chiave ('cucina', 'camera'),
 # la scala della cucina 'su'; casa_porta e' un disegno di Bru (casa_corridoi.py): la sua porta intagliata e' a mano
-LEGAMI = [(('casa_atrio', 'destra'), ('casa_salotto', 'sinistra')),
+LEGAMI = [(('casa_atrio', 'destra'), ('casa_scalone', 'sinistra')),
+          (('casa_scalone', 'destra'), ('casa_salotto', 'sinistra')),
+          (('casa_scalone', 'porta'), ('casa_ballatoio', 'sotto')),
+          (('casa_ballatoio', 'porta'), ('casa_corridoio_alto', 'sotto')),
+          (('casa_corridoio_alto', 'sinistra'), ('casa_piano_sopra', 'destra')),
           (('casa_salotto', 'destra'), ('casa_biblioteca', 'sinistra')),
           (('casa_porta', 'porta'), ('casa_sala_pranzo', 'sotto')),
           (('casa_sala_pranzo', 'cucina'), ('casa_cucina', 'sotto')),
@@ -518,7 +528,7 @@ def main():
     el = json.load(open(os.path.join(ART, CART, 'elementi.json')))['elementi']
     uscite = dict(FISSI)
     for nome, S in STANZE.items():
-        for chiave, u in (cu.VARCHI if S.get('disegno') else stanza(nome, S, el, prove)).items():
+        for chiave, u in (S.get('disegno') or stanza(nome, S, el, prove)).items():
             uscite[(nome, chiave)] = u
     coll = {}
     for a, b in LEGAMI:
@@ -529,6 +539,9 @@ def main():
             if entrata[1] is None and da[1] not in ('sinistra', 'destra'):   # da una scala o una porta a un varco:
                 r = v['rett']                                                  # a meta' del varco
                 entrata[1] = (r[1] + r[3]) // 2
+            r, q = v['rett'], u['rett']
+            if entrata[1] is None and (r[1], r[3]) != (q[1], q[3]):             # due varchi alti diversi
+                entrata[1] = [q[1], q[3], r[1], r[3]]
             coll.setdefault(da[0], []).append({'rett': u['rett'], 'zona': a_[0], 'entrata': entrata,
                                                'verso': v['verso']})
     with open(os.path.join(ART, 'casa_collegamenti.json'), 'w') as f:

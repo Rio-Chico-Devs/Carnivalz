@@ -1,0 +1,134 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_scale.py: non toccare a mano. Dal disegno di Bru.",
+ "nome": "La sala dello scalone",
+ "mappa": "casa_scalone.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_scalone_pezzi.json",
+ "passi": "casa_scalone_passi.png",
+ "prato": "casa_scalone_prato.png",
+ "fiori": "casa_scalone_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1088,
+  672
+ ],
+ "partenza": [
+  100,
+  420
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "rampe": [
+  {
+   "x0": 630,
+   "x1": 786,
+   "alto": 254,
+   "basso": 348,
+   "pende": -0.48
+  }
+ ],
+ "interno": {
+  "muro": 240,
+  "varchi": {
+   "sinistra": [
+    240,
+    540
+   ],
+   "destra": [
+    360,
+    540
+   ]
+  },
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    107,
+    44,
+    {
+     "muro": 240,
+     "zona": null
+    }
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    331,
+    44,
+    {
+     "muro": 240,
+     "zona": null
+    }
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    687,
+    44,
+    {
+     "muro": 205,
+     "zona": [
+      [
+       630,
+       256
+      ],
+      [
+       786,
+       182
+      ],
+      [
+       786,
+       262
+      ],
+      [
+       630,
+       340
+      ]
+     ]
+    }
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    914,
+    44,
+    {
+     "muro": 177,
+     "zona": [
+      [
+       786,
+       170
+      ],
+      [
+       1034,
+       170
+      ],
+      [
+       1034,
+       268
+      ],
+      [
+       786,
+       268
+      ]
+     ]
+    }
+   ]
+  ],
+  "figure": true
+ },
+ "stanze": [
+  {
+   "nome": "La sala dello scalone",
+   "rett": [
+    0,
+    0,
+    1088,
+    672
+   ]
+  }
+ ]
+}

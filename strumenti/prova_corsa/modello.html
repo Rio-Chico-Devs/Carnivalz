@@ -1226,12 +1226,26 @@ kbd {
     }
     return 0;
   }
+  // le scale che salgono di lato (casa_scale.py, 'rampe'): andando a destra o a sinistra si seguono gli scalini
+  function rampa(x, y, sx) {
+    for (const r of Z.rampe || []) {
+      const q = Math.min(r.x1, Math.max(r.x0, x)), d = r.pende * (q - r.x0);
+      if (Math.max(x, x + sx) > r.x0 && Math.min(x, x + sx) < r.x1 && y > r.alto + d - 6 && y < r.basso + d + 6) return r;
+    }
+    return null;
+  }
   // come nel gioco: prima di lato, poi in su o in giu', e contro uno spigolo si scivola
   function cammina(dx, dy, dt) {
     const l = Math.hypot(dx, dy), nx = dx / l, ny = dy / l, strada = velocita * dt * scalaLei(lei.y) * velPG();
-    const sx = nx * strada, sy = ny * strada;
-    if (libero(lei.x + sx, lei.y)) lei.x += sx;
-    else if (Math.abs(ny) < 0.3) lei.y += scivola(lei.x, lei.y, sx, 0, 0, 1, strada);
+    let sx = nx * strada, su = 0;
+    const sy = ny * strada, r = sx ? rampa(lei.x, lei.y, sx) : null;
+    if (r) {
+      const dentro = (x) => Math.min(r.x1, Math.max(r.x0, x));
+      sx /= Math.hypot(1, r.pende);
+      su = r.pende * (dentro(lei.x + sx) - dentro(lei.x));
+    }
+    if (libero(lei.x + sx, lei.y + su)) { lei.x += sx; lei.y += su; }
+    else if (Math.abs(ny) < 0.3) lei.y += scivola(lei.x, lei.y, sx, su, 0, 1, strada);
     if (libero(lei.x, lei.y + sy)) lei.y += sy;
     else if (Math.abs(nx) < 0.3) lei.x += scivola(lei.x, lei.y, 0, sy, 1, 0, strada);
   }

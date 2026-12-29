@@ -529,6 +529,7 @@ def zona(nome):
         # fuori dalla mappa lo stesso colore del bordo: il bordo dell'immagine non si vede (Bru, dicembre 2026)
         'fondo': fondo_di(pianta),
         'velo': uri(os.path.join(LIV, pianta['velo'])) if pianta.get('velo') else None,     # la palude (velo.py)
+        'rampe': pianta.get('rampe'),                    # le scale che salgono di lato (casa_scale.py)
         'prove': prove_di(pianta),                       # le prove del Vuoto (vuoto_ardente.py)
         'fiori': fiori,
         'acqua': None, 'pozza': None, 'animati': {},

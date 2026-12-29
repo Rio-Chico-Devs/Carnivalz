@@ -165,6 +165,18 @@ def scala(rgb, alfa, s):
     return rgb2, a2 > 0.5
 
 
+def senza_puntini(rgb, m):
+    """i tappeti: negli strappi restavano puntini e fili neri del bordo, uno per pixel (rumore): via i fili scuri larghi un
+    pixel e i pezzetti staccati"""
+    m = m.copy()
+    L = np.asarray(rgb, float) @ np.array([.3, .59, .11])
+    k = np.ones((2, 2), np.uint8)
+    q = cv2.copyMakeBorder(m.astype(np.uint8), 2, 2, 2, 2, cv2.BORDER_REPLICATE)
+    m &= (cv2.morphologyEx(q, cv2.MORPH_OPEN, k)[2:-2, 2:-2] > 0) | (L > 45)
+    n, lb, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=4)
+    return np.isin(lb, [i for i in range(1, n) if st[i, 4] >= 24])
+
+
 def taglia(fogli, elementi=None, margine=0):
     """ogni elemento: (rgb alla scala del gioco, maschera)"""
     out = {}
@@ -184,7 +196,8 @@ def taglia(fogli, elementi=None, margine=0):
         out[nome] = scala(a, np.ones(a.shape[:2], bool), s)
     for nome, (f, (x0, y0, x1, y1), s) in TAPPETI.items():
         a = fogli[f][y0:y1, x0:x1]
-        out[nome] = scala(a, ~fondo(a, True), s)
+        q, m = scala(a, ~fondo(a, True), s)
+        out[nome] = q, senza_puntini(q, m)
     # gli strappi: nella carta viola, quello che non e' viola (l'intonaco, i mattoni), a pezzi staccati
     f, (x0, y0, x1, y1), s = STRAPPI
     a = fogli[f][y0:y1, x0:x1].astype(int)
@@ -582,8 +595,9 @@ def riduci_colori(M, massimo=250):
     return cols[dove[inv.reshape(-1)]].reshape(M.shape).astype(np.uint8)
 
 
-def atrio(el, prove=None):
-    A = ATRIO
+def guscio(el, A):
+    """pavimento di lastre e parete di fondo dell'atrio, senza tappeti, mobili e muri attorno: li usa anche la stanza
+    dello scalone di pietra (casa_scale.py). Torna la mappa e i toni (scuro, medio, chiaro) del legno"""
     W, H, muro, lato = A['W'], A['H'], A['muro'], A['lato']
     rng = np.random.default_rng(A['seme'])
     M = np.zeros((H, W, 3), np.uint8)
@@ -610,30 +624,6 @@ def atrio(el, prove=None):
         y = muro + j * P + 1
         x = lato - P + 1
         M[y:y + L, 0:x + L] = t[:max(0, min(L, H - y)), -x:]
-    # la passatoia dalla galleria dei ritratti alla porta: il suo tratto di mezzo (le estremita' sono sfrangiate), una
-    # copia dritta e una capovolta (niente cuciture)
-    p = _carica(el, 'passatoia')
-    mezzo = p[16:-16]
-    oriz = np.rot90(mezzo)                                      # il tratto verso il corridoio, dal mezzo al bordo
-    x, k = W // 2, 0
-    while x > 0:
-        q = oriz if k % 2 == 0 else oriz[:, ::-1]
-        _metti(M, q, x - q.shape[1], RACCORDO - q.shape[0] // 2)
-        x -= q.shape[1]; k += 1
-    # v215 (Bru: "fai il tappeto che va verso sinistra qua", con la freccia verso destra): lo stesso fino al salotto,
-    # girato dall'altra parte (gli strappi in basso: non e' la copia allo specchio di quello di sinistra)
-    oriz = np.rot90(mezzo, -1)
-    x, k = W // 2, 0
-    while x < W:
-        q = oriz if k % 2 == 0 else oriz[:, ::-1]
-        _metti(M, q, x, RACCORDO - q.shape[0] // 2)
-        x += q.shape[1]; k += 1
-    y = muro
-    k = 0
-    while y < H:
-        q = mezzo if k % 2 == 0 else mezzo[::-1]
-        _metti(M, q, W // 2 - q.shape[1] // 2, y)
-        y += q.shape[0]; k += 1
     # la parete di fondo: la cornice, il listello, il damascato (la sua cella ripetuta), il listello basso, la boiserie
     # (tre pannelli per tessera, ogni tanto quella con la carta strappata); qualche strappo nella carta
     cella = _carica(el, 'carta_cella')[..., :3]
@@ -666,6 +656,39 @@ def atrio(el, prove=None):
     M[CORNICE - 3:CORNICE - 1] = chiaro                         # il listello della cornice, preso dalla luce
     M[CORNICE - 1] = scuro
     M[:4] = scuro
+    return M, (scuro, medio, chiaro)
+
+
+def atrio(el, prove=None):
+    A = ATRIO
+    W, H, muro, lato = A['W'], A['H'], A['muro'], A['lato']
+    M, (scuro, medio, chiaro) = guscio(el, A)
+    bois = _carica(el, 'boiserie')[..., :3]
+    hb = bois.shape[0]
+    # la passatoia dalla galleria dei ritratti alla porta: il suo tratto di mezzo (le estremita' sono sfrangiate), una
+    # copia dritta e una capovolta (niente cuciture)
+    p = _carica(el, 'passatoia')
+    mezzo = p[16:-16]
+    oriz = np.rot90(mezzo)                                      # il tratto verso il corridoio, dal mezzo al bordo
+    x, k = W // 2, 0
+    while x > 0:
+        q = oriz if k % 2 == 0 else oriz[:, ::-1]
+        _metti(M, q, x - q.shape[1], RACCORDO - q.shape[0] // 2)
+        x -= q.shape[1]; k += 1
+    # v215 (Bru: "fai il tappeto che va verso sinistra qua", con la freccia verso destra): lo stesso fino al salotto,
+    # girato dall'altra parte (gli strappi in basso: non e' la copia allo specchio di quello di sinistra)
+    oriz = np.rot90(mezzo, -1)
+    x, k = W // 2, 0
+    while x < W:
+        q = oriz if k % 2 == 0 else oriz[:, ::-1]
+        _metti(M, q, x, RACCORDO - q.shape[0] // 2)
+        x += q.shape[1]; k += 1
+    y = muro
+    k = 0
+    while y < H:
+        q = mezzo if k % 2 == 0 else mezzo[::-1]
+        _metti(M, q, W // 2 - q.shape[1] // 2, y)
+        y += q.shape[0]; k += 1
     for nome, x, y in SUL_MURO:
         t = _carica(el, nome)
         _metti(M, t, x - t.shape[1] // 2, y)

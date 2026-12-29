@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v224).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v225).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -77,7 +77,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   file://, so the checks run as before.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_camera casa_cameretta casa_bagno base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino cunicoli_varco cunicoli_corridoio cunicoli_fossa cunicoli_raccolto cunicoli_lamento cunicoli_ponte cunicoli_bivio cunicoli_sinistra cunicoli_destra cunicoli_piazza cunicoli_cargo cunicoli_cripta cunicoli_altare cunicoli_trono meridia_varco meridia_periferia meridia_ingresso meridia_complessi meridia_struttura meridia_garage_1 meridia_garage_2 meridia_garage_3 meridia_garage_4 meridia_parco meridia_strada meridia_supermercato meridia_officina meridia_edicola meridia_vicolo meridia_quartieri meridia_viale meridia_piazza meridia_jazz squarcio_varco squarcio_corridoi_stretti squarcio_sala_vetrata squarcio_corridoio_tubi squarcio_corridoi_infiniti squarcio_sorveglianza squarcio_deposito squarcio_valvole squarcio_sala_schede squarcio_centro_controllo squarcio_nastro squarcio_cuore squarcio_discarica squarcio_padiglione vuoto_inizio vuoto_dune vuoto_arroyo vuoto_riva vuoto_lanterne vuoto_radura vuoto_patio vuoto_toril vuoto_specchi vuoto_carovana vuoto_giostra vuoto_baraccone vuoto_proscenio vuoto_palco vuoto_callejon vuoto_travi vuoto_ruedo`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_scalone casa_ballatoio casa_corridoio_alto casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_camera casa_cameretta casa_bagno base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino cunicoli_varco cunicoli_corridoio cunicoli_fossa cunicoli_raccolto cunicoli_lamento cunicoli_ponte cunicoli_bivio cunicoli_sinistra cunicoli_destra cunicoli_piazza cunicoli_cargo cunicoli_cripta cunicoli_altare cunicoli_trono meridia_varco meridia_periferia meridia_ingresso meridia_complessi meridia_struttura meridia_garage_1 meridia_garage_2 meridia_garage_3 meridia_garage_4 meridia_parco meridia_strada meridia_supermercato meridia_officina meridia_edicola meridia_vicolo meridia_quartieri meridia_viale meridia_piazza meridia_jazz squarcio_varco squarcio_corridoi_stretti squarcio_sala_vetrata squarcio_corridoio_tubi squarcio_corridoi_infiniti squarcio_sorveglianza squarcio_deposito squarcio_valvole squarcio_sala_schede squarcio_centro_controllo squarcio_nastro squarcio_cuore squarcio_discarica squarcio_padiglione vuoto_inizio vuoto_dune vuoto_arroyo vuoto_riva vuoto_lanterne vuoto_radura vuoto_patio vuoto_toril vuoto_specchi vuoto_carovana vuoto_giostra vuoto_baraccone vuoto_proscenio vuoto_palco vuoto_callejon vuoto_travi vuoto_ruedo`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
   `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 12.9 MB (the cap is 16 MiB): since v144 the
   maps are embedded as lossless WebP (`uri_mappa` in costruisci.py, checked pixel-exact, cached in `OUT/mappe_webp/`).
@@ -128,7 +128,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     climbed, gone in v182: Bru, "togli le scale per adesso"); its left side is open (v182): casa_corridoio, then left
     casa_porta (the carved double door in the back wall leads to casa_sala_pranzo since v219), then left casa_angolo
     (the corridor turns up), up casa_macerie (the collapsed ceiling closes the corridor). Since v186 (casa_stanze.py)
-    the hall's right side is open too: casa_salotto, right casa_biblioteca. Behind the corridor's carved door (v219,
+    the hall's right side is open too; since v225 it leads to casa_scalone (Bru's marble room with the stone stairs, its
+    right side to casa_salotto, then casa_biblioteca); up its stairs, through the arch, casa_ballatoio (the gallery with the
+    other door; its left end is closed in the dark, Bru hasn't said where it leads); through that arch casa_corridoio_alto
+    (the wooden corridor going left, up its stairs), whose left end leads to casa_piano_sopra's right side (ours). Behind the corridor's carved door (v219,
     Bru: "alla cucina si accede dalla grande porta di legno nel corridoio"): casa_sala_pranzo, the dining hall with the
     long table; straight on under the stone arch casa_cucina (Bru's drawing, v218), whose right opening leads to
     casa_piano_sopra, the upper corridor, at its left end; the kitchen's left opening leads nowhere yet and fades into the
@@ -168,14 +171,16 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - `node vuoto.js PAGE` (Il Vuoto Ardente): every exit reachable on foot, the slabs give way and bring Lei back, the
   vents burn, the torches open the gate, the mirrors lead on: expect `chiuse []`, 5 `ok` and `errori []`.
 - `node uscite.js PAGE zone|prefix_ ...` (v216): every exit of those zones is reachable on foot, leads to its zone, and Lei
-  arrives on free floor, outside the exits, from where she can walk back: expect `male []` and `errori []` (`casa_`: 26
+  arrives on free floor, outside the exits, from where she can walk back: expect `male []` and `errori []` (`casa_`: 34
   cases; the plains with palude, valle and arena: 29).
+- `node scale.js PAGE [DIR]` (v225): with the keys Lei climbs the three side stairs holding only right and comes down
+  holding only left, from the back, the middle and the front of the steps: expect 9 `ok`, `tutto ok`, `errori []`.
 - `node yhvina.js PAGE` (v217): her animations never get cut: played (still in the four directions, gliding and turning,
   against a wall) and in the infirmary for 140 s: expect all `ok`, `tutto ok`, `errori []`.
 - The artifact tool counts the distinct embedded images: above about 510 it warns that people outside the
   organization can't open the page (v175 hit it at 513). Since v176 costruisci.py writes each duplicate data URI once
   (the data are a JavaScript object: copies become `U[i]`) and packs every `pezzi/base/`, `pezzi/casa/` and Yhvina
-  piece into the pieces atlas (`atlantePezzi`, cut into canvases at load): 479 distinct images in v220. Pack new strips into an
+  piece into the pieces atlas (`atlantePezzi`, cut into canvases at load): 488 distinct images in v225. Pack new strips into an
   atlas too (`atlante_scaffali`).
 - `/usr/bin/python3 -I strumenti/prova_corsa/controlli/grana.py [--doppio] IMAGE...` measures how thick a drawing's strokes
   are (see the fixed size of Bru's drawings).
@@ -750,6 +755,20 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     in notte.py), the leaves' shadows follow the masses above them. Frame, glass, webs, moon and curtains are the map.
     `casa_cucina.py --vento` redoes the masses without the drawing, then notte.py. To judge wind, stack one row of the window
     over time: the bands must sway in parallel, outline included, and never stand still or wiggle one by one.
+- The stairs (v225, Bru's drawings 7-9 of 29 December, not in the repo: "dalla sala grande a destra trovi le scale entrando
+  nella porta quella parte con l'altra porta entrando ancora nell'altra porta il corridoio verso sinistra"):
+  `/usr/bin/python3 -I strumenti/livelli/casa_scale.py SCALONE.jpg BALLATOIO.jpg CORRIDOIO.jpg [preview_dir]` (25 s;
+  `--passi [preview_dir]` redoes pieces, walking and json from the written maps: also after importing editor edits), then
+  casa_stanze.py (exits) and `notte.py --zona` for the three. Drawings 8 and 9 (1280x800) at 0.8, 7 (1344x756) at 1:1.
+  casa_scalone: the hall's own floor, walls, purple curtains and patterned front walls (`ci.guscio`), with the staircase, the
+  landing and the crates traced from the drawing (`posata` cuts them to their outline). The other two are the drawings.
+  - `STANZE`: near rails as pieces, see-through between the balusters (`vuoti`: `BAL_*` = how far a baluster sticks out of
+    its axis row by row, refined on the dark edge), the sloping ones in 4-px strips each with its own foot.
+  - Stairs that climb sideways: json `rampe` [{x0, x1, alto, basso, pende}], `rampa` in `cammina` (modello.html): right or
+    left alone follows the slope.
+  - notte.py: a window can have a 4th element {muro, zona}: its own floor line and where its moonlight ends (the balcony, the
+    steps); `interno.figure`: one light on whoever walks also in rooms without candles.
+  - `senza_puntini` (casa_interni.py): no more single black pixels in the torn edges of the runners.
 - The dining hall (v219, Bru: "una stanza con un lungo e grosso tavolo da pranzo, una sala proprio dove si pranza e andando
   avanti si accede alle cucine"): `/usr/bin/python3 -I strumenti/livelli/casa_pranzo.py [preview_dir]` (3 s, from the maps
   of casa_cucina and casa_porta and the pieces), then casa_stanze.py, then `notte.py --zona casa_sala_pranzo`. Nothing is
@@ -1194,7 +1213,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

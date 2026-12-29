@@ -1,0 +1,204 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_scale.py: non toccare a mano. Dal disegno di Bru.",
+ "nome": "Il ballatoio",
+ "mappa": "casa_ballatoio.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_ballatoio_pezzi.json",
+ "passi": "casa_ballatoio_passi.png",
+ "prato": "casa_ballatoio_prato.png",
+ "fiori": "casa_ballatoio_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  321,
+  596
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "rampe": [
+  {
+   "x0": 330,
+   "x1": 430,
+   "alto": 272,
+   "basso": 350,
+   "pende": -0.86
+  }
+ ],
+ "interno": {
+  "muro": 296,
+  "chiaro": 1.4,
+  "chiusi": [
+   [
+    0,
+    90,
+    118,
+    425
+   ]
+  ],
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    472,
+    44,
+    {
+     "muro": 177,
+     "zona": [
+      [
+       434,
+       170
+      ],
+      [
+       1002,
+       170
+      ],
+      [
+       1002,
+       268
+      ],
+      [
+       434,
+       268
+      ]
+     ]
+    }
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    655,
+    44,
+    {
+     "muro": 177,
+     "zona": [
+      [
+       434,
+       170
+      ],
+      [
+       1002,
+       170
+      ],
+      [
+       1002,
+       268
+      ],
+      [
+       434,
+       268
+      ]
+     ]
+    }
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    882,
+    44,
+    {
+     "muro": 177,
+     "zona": [
+      [
+       434,
+       170
+      ],
+      [
+       1002,
+       170
+      ],
+      [
+       1002,
+       268
+      ],
+      [
+       434,
+       268
+      ]
+     ]
+    }
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    202,
+    160,
+    {
+     "muro": 296,
+     "zona": [
+      [
+       0,
+       290
+      ],
+      [
+       329,
+       290
+      ],
+      [
+       329,
+       476
+      ],
+      [
+       502,
+       476
+      ],
+      [
+       502,
+       580
+      ],
+      [
+       380,
+       580
+      ],
+      [
+       380,
+       640
+      ],
+      [
+       261,
+       640
+      ],
+      [
+       261,
+       580
+      ],
+      [
+       181,
+       580
+      ],
+      [
+       181,
+       361
+      ],
+      [
+       0,
+       361
+      ]
+     ]
+    }
+   ]
+  ],
+  "figure": true
+ },
+ "stanze": [
+  {
+   "nome": "Il ballatoio",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "fondo": [
+  0,
+  2,
+  3
+ ]
+}

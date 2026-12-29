@@ -69,6 +69,7 @@ ZONE = ['comparsa', 'guida', 'pasto', 'ruscello', 'albero', 'caverna', 'masso', 
         'base_combattimento', 'base_infermeria', 'base_degenza', 'base_corridoi', 'base_hall', 'base_sotto',
         'base_ala_destra', 'base_svolta', 'base_porta_rossa', 'base_ala_sinistra', 'base_stanza', 'casa_arrivo',
         'casa_atrio', 'casa_corridoio', 'casa_porta', 'casa_angolo', 'casa_macerie', 'casa_biblioteca',
+        'casa_scalone', 'casa_ballatoio', 'casa_corridoio_alto',
         'casa_salotto', 'casa_sala_pranzo', 'casa_cucina', 'casa_piano_sopra', 'casa_camera', 'casa_cameretta',
         'casa_bagno', 'base_armeria', 'base_laboratorio', 'base_comando', 'base_alloggi', 'base_mensa',
         'base_magazzino',
@@ -215,7 +216,7 @@ def catalogo():
             if any(e in p[0] for e in EFFETTI): continue
             if p[0].startswith('pezzi/base/') and p[0].endswith('_specchio.png'): continue   # segue il suo pezzo
             if p[0].startswith('pezzi/base/') and p[0].count('/') > 2: continue   # ritagliati dalla mappa (hall.py)
-            if p[0].startswith('pezzi/casa/cucina/'): continue   # anche questi (casa_cucina.py)
+            if p[0].startswith(('pezzi/casa/cucina/', 'pezzi/casa/scale/')): continue   # anche questi (casa_cucina.py, casa_scale.py)
             if p[0] in an:
                 chiavi.add(p[0])                       # il pezzo fermo che la pagina sostituisce coi fotogrammi
                 animati[an[p[0]]['file']] = an[p[0]]
