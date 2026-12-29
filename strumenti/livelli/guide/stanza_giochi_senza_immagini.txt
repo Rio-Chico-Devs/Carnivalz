@@ -1,0 +1,32 @@
+Detailed pixel art of one room of a 2D role-playing game, seen from above at three quarters, like the interiors of classic top-down RPGs. It is the toy room of an old mansion, abandoned for many years: dusty, sad, a little creepy.
+
+ROOM
+- The back wall is seen from the front and fills the top two fifths of the picture. The floor fills the rest. The side walls are thin slanted strips on the left and on the right, and a thin border of dark wood closes the room at the bottom. Outside the walls flat black.
+- One way in, on the right: there the side wall stops half way down and the floor runs on to the right edge of the picture, for a stretch as tall as two people; below it the wall starts again. The left side and the bottom are closed, with no gap.
+- Back wall, from left to right: a tall shelf full of old toys; a window; a dresser with three photographs in three different frames and one unlit candlestick; a window; another tall shelf full of old toys. The toys on the shelves (wooden soldiers, puppets, tin cars, blocks) stand in rows and face the room, like an audience.
+- Against the left wall: a big heap of cushions on the floor.
+- In the middle: a round faded rug with a low table laid for tea on it.
+- Front left: a closed wooden toy trunk. Front right, clear of the way in: a rocking horse.
+- A few blocks, a ball and a spinning top on the floor. All the rest of the floor is free to walk on.
+- Floor: worn wooden parquet in squares, each with a diagonal cross, a few boards broken.
+- Walls: dark wood panelling below, wallpaper with wide faded stripes above, dull green and cream, torn in places, the same on every wall. Deep purple curtains. Broken window panes with a dark night sky behind them. Cobwebs in the corners.
+
+PLUSH TOYS
+Old hand-sewn plush toys: faded cloth, visible seams, patches, button eyes, a stitched mouth, a little stuffing coming out. They may feel familiar, but they are never a known character: no logos, no letters.
+- A giant brown bear with a patched belly, sitting on the floor under the right window, as tall as a person.
+- A grey rabbit with one ear hanging by a thread, on the cushions.
+- A black cat with two different buttons for eyes, on the cushions.
+- A blue elephant with a mended trunk, on the left side of the tea table.
+- A red fox with a torn side, on the right side of the tea table.
+- A yellow duck with only one wing, on the floor near the back wall.
+All of them except the bear are half a person tall. Each one is seen whole, from the front, with its face visible.
+
+SCALE
+A person standing in this room would be one eighth of the picture's height (do not draw anyone). The shelves are twice as tall as a person, the dresser and the rocking horse come up to the shoulders, the trunk to the hips, the tea table to the knees. Each square of the parquet is half a person wide.
+
+STYLE
+Fine, crisp pixel art: in a picture 1248 pixels wide the outlines are one or two pixels thin and the details are small and sharp; never big blocky pixels. Flat areas with hard edges, 3 to 5 flat tones per material, few muted colours, a thin dark outline around every object, light from the top left. No perspective: things at the back are as big as things at the front. No blur, no gradients, no noise, no dithering.
+Even, neutral light in the whole room: no beams of light, no glow, no dark corners, nothing lit.
+Every object stands apart from the others, with floor visible around it.
+
+No people, no living animals, no text, no interface. One picture, format 3:2.

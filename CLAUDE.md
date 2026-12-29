@@ -771,7 +771,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - `senza_puntini` (casa_interni.py): no more single black pixels in the torn edges of the runners.
 - The toy room (asked on 29 December 2026: "dammi un prompt per la stanza dei giocattoli", with plush toys that resemble the
   images Bru will attach "ma non essere riconoscibili al 100%"): the text sent is `strumenti/livelli/guide/stanza_giochi.txt`,
-  with Bru's kitchen drawing as image 1 (style and scale). When the drawing comes: 0.72 if it is 1248x832 (a person is an
+  with Bru's kitchen drawing as image 1 (style and scale); then `stanza_giochi_senza_immagini.txt` ("dammi un prompt senza
+  riferimenti alle immagini": style, scale and plush toys in words only). When the drawing comes: 0.72 if it is 1248x832 (a person is an
   eighth of its height), like casa_cucina; its right opening goes to casa_ballatoio's left end (in the game's map,
   `data/vuoti/casa_gigante.json`, `stanza_giochi` is left of the stairs); moon from its two windows, blue flame on the
   dresser's candlestick (drawn unlit on purpose). The game's trapdoor is under the cushions: keep them a piece of their own.
