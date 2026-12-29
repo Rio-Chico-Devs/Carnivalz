@@ -67,7 +67,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v222).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v223).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -742,8 +742,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     are 223 whole clumps (`ciuffi`: a light patch with its shade, cut along the dark folds; the far misty crowns too,
     `LONTANE`), moved in whole pixels, all downwind. Each is a spring, bending more the farther it is from its branch (up to
     7 px). The gust (`raffica`, every 6.6 s) runs left to right, holds them leaning and trembling, then lets them swing back;
-    in between a breeze of 1 px. On its crests the leaves show their pale side (`rovescio`: same hue, 1.26 lighter), about 20
-    loose leaves fly off with it, and the shadows on the floor follow the clumps above them. Behind a moved clump: the sky or
+    in between a breeze of 1 px. The leaves never change colour: in v222 they lightened as the gust passed and Bru saw "un
+    riflesso che passa", gone in v223 (only movement tells the gust). About 20 loose leaves fly off with it, and the
+    shadows on the floor follow the clumps above them. Behind a moved clump: the sky or
     the crown's dark (second half of the png). Trunks and branches never move (v221, Bru: "solo sulle foglie non sui
     tronchi"): `LEGNO`, traced by hand; their floor shadows are in the moonlight itself (`piante` in notte.py). Frame, glass,
     webs, moon and curtains are the map. `casa_cucina.py --vento` redoes the clumps without the drawing, then notte.py.
@@ -1192,7 +1193,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

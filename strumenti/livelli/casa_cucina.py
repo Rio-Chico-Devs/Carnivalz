@@ -16,8 +16,8 @@
 # interi, tutti dalla parte del vento (`vento` in modello.html); tronchi e rami no (LEGNO). Bru (v222) sul vento di prima,
 # dove ogni pixel ondeggiava per conto suo: "sembra tipo aria calda piu' che vento".
 # <zona>_vento.png, due quadri uno sotto l'altro: sopra R il tono (indice in `toni` del json), G il ciuffo (0 = fermo; i
-# numeri vanno dal piu' indietro al piu' avanti), B 1 = e' fuori (si dipinge), +2 = foglia che prende la luce quando passa
-# la raffica, +4 = legno (fermo); sotto R quello che si vede quando il ciuffo si scosta (il cielo o il buio della chioma).
+# numeri vanno dal piu' indietro al piu' avanti), B 1 = e' fuori (si dipinge), +4 = legno (fermo); sotto R quello che si
+# vede quando il ciuffo si scosta (il cielo o il buio della chioma).
 # `ciuffi` nel json: [x, quanto si piega in pixel, quanto scende] per ognuno.
 # I mobili in mezzo alla stanza sono pezzi ritagliati dalla mappa (Lei ci passa dietro); quelli contro il muro no.
 import heapq
@@ -88,7 +88,6 @@ RAGNATELA = (270, 184, 17)        # quella davanti alle foglie: solo i suoi fili
 FOGLIE = (1.35, 1.7, 1.45)        # quanto si staccano le foglie dal loro tono medio (luce) e quanto sono verdi
 TONI = (11, 5, 12)                # quanti toni hanno il cielo, la luna e le foglie (in quest'ordine nella tavolozza)
 FOGLIE_DA = TONI[0] + TONI[1]
-ROVESCIO = 1.26                   # quanto e' piu' chiaro il rovescio delle foglie, quando la raffica le gira
 CEPPI = [(270, 158), (388, 156), (628, 158)]    # il piede dei tre alberi: di qua e di la' le chiome scendono o salgono
 # le chiome lontane, nella foschia: hanno i toni del cielo (il ricalco le ha prese per nuvole), ma sono foglie e il vento le
 # muove: dentro questi contorni (coordinate di QUADRO) lo sono i toni scuri, fino a quello dato
@@ -442,20 +441,14 @@ def scrivi_vento(idx, pal, foglie, leg, f, prove):
     """<zona>_vento.png e <zona>_vento.json"""
     pal, volo = np.asarray(pal, float), in_volo(np.asarray(pal))
     lab, dietro, dati = ciuffi(idx, pal, foglie, leg)
-    # le foglie piu' chiare: quando la raffica le gira mostrano il rovescio, lo stesso colore piu' chiaro
-    lum = pal @ np.array([0.3, 0.59, 0.11])
-    verdi = np.arange(FOGLIE_DA, len(pal))
-    verdi = verdi[np.argsort(lum[verdi])]
-    rovescio = np.clip(np.round(pal * ROVESCIO + np.array([3, 5, 7])), 0, 255).astype(int)
-    chiara = foglie & np.isin(idx, verdi[len(verdi) // 2:])
     im = np.zeros((idx.shape[0] * 2, idx.shape[1], 3), np.uint8)
     im[:len(idx), :, 0] = idx; im[:len(idx), :, 1] = lab
-    im[:len(idx), :, 2] = f * 1 + (chiara & ~leg) * 2 + leg * 4
+    im[:len(idx), :, 2] = f * 1 + leg * 4
     im[len(idx):, :, 0] = dietro
     Image.fromarray(im).save(os.path.join(ART, ZONA + '_vento.png'), optimize=True)
     with open(os.path.join(ART, ZONA + '_vento.json'), 'w') as g:
         json.dump({'_nota': NOTA, 'file': ZONA + '_vento.png', 'x': QUADRO[0], 'y': QUADRO[1],
-                   'toni': [[int(c) for c in p] for p in pal], 'rovescio': rovescio.tolist(), 'foglie_da': FOGLIE_DA, 'volo': volo, 'ciuffi': dati}, g)
+                   'toni': [[int(c) for c in p] for p in pal], 'foglie_da': FOGLIE_DA, 'volo': volo, 'ciuffi': dati}, g)
     a = np.bincount(lab.ravel())[1:]
     print('ciuffi', len(dati), 'grandi', np.percentile(a, [5, 50, 95]).astype(int), 'si piegano',
           np.percentile([d[1] for d in dati], [5, 50, 95]).round(1))

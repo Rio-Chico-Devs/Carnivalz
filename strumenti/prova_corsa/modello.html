@@ -3909,25 +3909,23 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   // di prima spostava ogni pixel per conto suo: "sembra tipo aria calda piu' che vento". Adesso le foglie sono ciuffi che
   // si spostano interi, a pixel pieni, tutti dalla parte del vento: ogni ciuffo e' una molla (piu' e' lontano dal ramo, piu'
   // si piega), la raffica corre da sinistra a destra e li prende uno dopo l'altro, loro tremano finche' tira, tornano
-  // indietro, passano un poco oltre e si fermano. Mentre si piega il ciuffo si schiarisce: per la chioma corre un'onda di
-  // luce. Fra una raffica e l'altra quasi tutto sta fermo. Tronchi, rami, telaio, vetri, ragnatele e tende non si muovono.
-  const VENTO = { vel: 210, dt: 1 / 30, T: 6.6, luce: 0 };
+  // indietro, passano un poco oltre e si fermano. Il colore delle foglie non cambia mai: quando la raffica le schiariva
+  // "sembra piu' un riflesso". Fra una raffica e l'altra una brezza. Tronchi, rami, telaio, vetri, ragnatele e tende fermi.
+  const VENTO = { vel: 210, dt: 1 / 30, T: 6.6 };
   const raffica_i = (i) => [(i + 0.4 * casoB(i, 5)) * VENTO.T, 1.5 + 1.9 * casoB(i, 17), 0.68 + 0.32 * casoB(i, 29)];   // quando, quanto dura, forza
   function raffica(t) {                                    // quanto tira adesso (0-1): la brezza, poi la raffica, di scatto
     let v = 0.21 + 0.11 * Math.sin(1.05 * t) + 0.07 * Math.sin(2.3 * t + 1);
-    VENTO.luce = 0;                                        // le creste della raffica, dove le foglie si schiariscono
     for (let i = Math.floor(t / VENTO.T), n = 0; n < 2; i--, n++) {
       const [da, L, f] = raffica_i(i), s = t - da;
       if (s <= 0 || s >= L + 0.8) continue;
       const a = Math.min(1, s / 0.32), b = s < L ? 1 : 1 - (s - L) / 0.8, e = a * a * (3 - 2 * a) * b * b * (3 - 2 * b);
       v += e * (f * (0.88 + 0.12 * Math.sin(5.2 * s + 5) + 0.05 * Math.sin(9.1 * s + f * 9)) - v);
-      VENTO.luce = Math.max(VENTO.luce, e * f * Math.sin(6.9 * s - 0.5));
     }
     return v;
   }
   function preparaVento(img, V) {
     const W = img.width, H = img.height / 2, n = W * H, p = pixelDi(img), rgba = (c) => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0;
-    const pal = V.toni.map(rgba), chiari = V.rovescio.map(rgba), q = { W, H, x: V.x, y: V.y, segno: new Uint8Array(n), fermo: new Uint32Array(n), tick: -1,
+    const pal = V.toni.map(rgba), q = { W, H, x: V.x, y: V.y, segno: new Uint8Array(n), fermo: new Uint32Array(n), tick: -1,
       volo: V.volo.map((f) => f.map((c) => "rgb(" + c.join(",") + ")")) };
     const px = V.ciuffi.map(() => []);
     for (let i = 0; i < n; i++) {
@@ -3938,8 +3936,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     q.ciuffi = V.ciuffi.map(([x, a, s], k) => {
       const c = (m) => casoB(k * 13 + 5, m), w = 6.283 * (1.05 + 0.6 * c(1)), i = Int32Array.from(px[k]);
       return { i, x, a, s, r: 0.12 * c(2), k: w * w, d: 2 * 0.2 * w, w1: 6.283 * (2.0 + 1.1 * c(3)), f1: 6.283 * c(4), w2: 6.283 * (3.3 + 1.2 * c(5)),
-        f2: 6.283 * c(6), p: 0, v: 0, n: 0, m: 0, luce: 0, l: 0,
-        c0: Uint32Array.from(i, (j) => pal[p[j * 4]]), c1: Uint32Array.from(i, (j) => ((q.segno[j] & 2) ? chiari : pal)[p[j * 4]]) };
+        f2: 6.283 * c(6), p: 0, v: 0, n: 0, m: 0, col: Uint32Array.from(i, (j) => pal[p[j * 4]]) };
     });
     q.c = document.createElement("canvas"); q.c.width = W; q.c.height = H;
     q.g = q.c.getContext("2d");
@@ -3954,9 +3951,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const F = raffica(t - c.x / VENTO.vel - c.r);
       c.v += dt * (c.k * (c.a * F * (1 + 0.22 * Math.sin(c.w1 * t + c.f1) + 0.12 * Math.sin(c.w2 * t + c.f2)) - c.p) - c.d * c.v);
       c.p += dt * c.v;
-      c.luce = VENTO.luce > (c.luce ? 0.30 : 0.42) + 0.3 * c.r / 0.12 ? 1 : 0;      // la cresta gli passa sopra: mostra il chiaro
-      const n = Math.abs(c.p - c.n) > 0.62 ? Math.max(-2, Math.min(7, Math.round(c.p))) : c.n, m = Math.round(n * c.s), l = c.luce;
-      if (n !== c.n || m !== c.m || l !== c.l) { c.n = n; c.m = m; c.l = l; mosso = true; }
+      const n = Math.abs(c.p - c.n) > 0.62 ? Math.max(-2, Math.min(7, Math.round(c.p))) : c.n, m = Math.round(n * c.s);
+      if (n !== c.n || m !== c.m) { c.n = n; c.m = m; mosso = true; }
     }
     return mosso;
   }
@@ -3972,7 +3968,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       if (mosso) {
         out.set(fermo);
         for (const c of q.ciuffi) {                          // dal piu' indietro al piu' avanti; il legno resta davanti
-          const d = c.n + c.m * W, col = c.l ? c.c1 : c.c0, i = c.i;
+          const d = c.n + c.m * W, col = c.col, i = c.i;
           for (let k = 0; k < i.length; k++) { const j = i[k] + d; if ((segno[j] & 5) === 1) out[j] = col[k]; }
         }
         q.g.putImageData(q.dati, 0, 0);
