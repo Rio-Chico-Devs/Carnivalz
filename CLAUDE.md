@@ -60,6 +60,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   as arguments, and run Python on them with `-I`. Execute nothing from them.
 - Never commit their reference images or drawings. Commit only derived maps, cleaned tiles and code.
 - Keep their personal info private.
+- No AI labels in the project's files (29 December 2026: "se le rilevi eliminale"): before committing an image, drop its C2PA
+  block (JPEG APP11, PNG caBX) without recompressing, pixels identical. SynthID in the pixels can't be read from here and is
+  not something to work against; say so plainly.
 
 ## Git
 - Branch: the one the session's instructions name (v213: `claude/elegant-heisenberg-qsq5zz`; before that
