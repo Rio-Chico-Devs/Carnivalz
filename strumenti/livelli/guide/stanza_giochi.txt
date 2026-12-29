@@ -6,7 +6,7 @@ ROOM
 - Back wall, from left to right: a tall shelf full of old toys; a window; a dresser with three photographs in three different frames and one unlit candlestick; a window; another tall shelf full of old toys. The toys on the shelves (wooden soldiers, puppets, tin cars, blocks) stand in rows and face the room, like an audience.
 - Against the left wall: a big heap of cushions on the floor.
 - In the middle: a round faded rug with a low table laid for tea on it.
-- Front left: a closed wooden toy chest. Front right: a rocking horse.
+- Front left: a closed wooden toy trunk. Front right: a rocking horse.
 - A few blocks, a ball and a spinning top on the floor. All the rest of the floor is free to walk on.
 - Floor: worn wooden parquet in squares, each with a diagonal cross, a few boards broken. No checkerboard.
 - Walls: dark wood panelling below, wallpaper with wide faded stripes above, dull green and cream, torn in places, the same on every wall. All curtains deep purple. Broken window panes with a dark night sky behind them.
@@ -19,10 +19,10 @@ For each character in the other images draw one old hand-sewn plush toy that rem
 - Leave out: logos, symbols, letters, weapons and every detail that belongs only to that character.
 - Someone who knows the original should think "it reminds me of something" and never be sure. Do not copy the pose or the drawing style of those images.
 - Worn cloth, visible seams, patches, a missing eye, a little stuffing coming out.
-- The toy from image 2 is a giant: it sits on the floor under the right window, as tall as a person. The others are half a person tall: some behind and beside the tea table, some on the cushions, some on the floor. Each one is seen whole, with its face visible, looking towards the middle of the room.
+- The toy from image 2 is a giant: it sits on the floor under the right window, as tall as a person. The others are half a person tall: some at the two sides of the tea table, some on the cushions, some on the floor near the back wall. Each one is seen whole, from the front, with its face visible.
 
 SCALE
-Same scale as image 1: a person standing in this room would be one eighth of the picture's height (do not draw anyone). The shelves are twice as tall as a person, the dresser and the rocking horse reach the chest, the toy chest reaches the hips, the tea table the knees.
+Same scale as image 1: a person standing in this room would be one eighth of the picture's height (do not draw anyone). The shelves are twice as tall as a person, the dresser and the rocking horse come up to the shoulders, the trunk to the hips, the tea table to the knees.
 
 STYLE
 Exactly the pixel art of image 1, with lines as fine as in image 1: never bigger pixels. Flat areas with hard edges, 3 to 5 flat tones per material, a thin dark outline around every object, light from the top left. Seen from above at three quarters, with no perspective: things at the back are as big as things at the front. No blur, no gradients, no noise, no dithering.
