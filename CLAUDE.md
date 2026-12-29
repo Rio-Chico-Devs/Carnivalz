@@ -130,7 +130,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     (the corridor turns up), up casa_macerie (the collapsed ceiling closes the corridor). Since v186 (casa_stanze.py)
     the hall's right side is open too; since v225 it leads to casa_scalone (Bru's marble room with the stone stairs, its
     right side to casa_salotto, then casa_biblioteca); up its stairs, through the arch, casa_ballatoio (the gallery with the
-    other door; its left end is closed in the dark, Bru hasn't said where it leads); through that arch casa_corridoio_alto
+    other door; its left end is closed in the dark: the toy room will go there); through that arch casa_corridoio_alto
     (the wooden corridor going left, up its stairs), whose left end leads to casa_piano_sopra's right side (ours). Behind the corridor's carved door (v219,
     Bru: "alla cucina si accede dalla grande porta di legno nel corridoio"): casa_sala_pranzo, the dining hall with the
     long table; straight on under the stone arch casa_cucina (Bru's drawing, v218), whose right opening leads to
@@ -769,6 +769,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - notte.py: a window can have a 4th element {muro, zona}: its own floor line and where its moonlight ends (the balcony, the
     steps); `interno.figure`: one light on whoever walks also in rooms without candles.
   - `senza_puntini` (casa_interni.py): no more single black pixels in the torn edges of the runners.
+- The toy room (asked on 29 December 2026: "dammi un prompt per la stanza dei giocattoli", with plush toys that resemble the
+  images Bru will attach "ma non essere riconoscibili al 100%"): the text sent is `strumenti/livelli/guide/stanza_giochi.txt`,
+  with Bru's kitchen drawing as image 1 (style and scale). When the drawing comes: 0.72 if it is 1248x832 (a person is an
+  eighth of its height), like casa_cucina; its right opening goes to casa_ballatoio's left end (in the game's map,
+  `data/vuoti/casa_gigante.json`, `stanza_giochi` is left of the stairs); moon from its two windows, blue flame on the
+  dresser's candlestick (drawn unlit on purpose). The game's trapdoor is under the cushions: keep them a piece of their own.
 - The dining hall (v219, Bru: "una stanza con un lungo e grosso tavolo da pranzo, una sala proprio dove si pranza e andando
   avanti si accede alle cucine"): `/usr/bin/python3 -I strumenti/livelli/casa_pranzo.py [preview_dir]` (3 s, from the maps
   of casa_cucina and casa_porta and the pieces), then casa_stanze.py, then `notte.py --zona casa_sala_pranzo`. Nothing is
