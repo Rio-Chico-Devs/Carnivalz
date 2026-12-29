@@ -16,8 +16,10 @@
 # sinistra dell'atrio i corridoi di Bru (casa_corridoi.py): la porta intagliata di casa_porta porta nella sala da
 # pranzo e, oltre l'arco in fondo, in cucina (il disegno di Bru, casa_cucina.py), che dal lato destro va al piano di
 # sopra (Bru, 28 dicembre 2026: "alla cucina si accede dalla grande porta di legno nel corridoio").
-# Piano di sopra: il corridoio (a sinistra arriva la scala), con tre porte sulla parete di fondo: la camera, la
-# cameretta, il bagno.
+# Piano di sopra (Bru, 30 dicembre 2026): la sala con la rampa a due braccia; dalla porta a sinistra un corridoio che va
+# a sinistra (la stanza dei peluche, il bagno), da quella a destra un corridoio verso destra (la camera dei genitori col
+# suo bagno, il ripostiglio) che in fondo sale in soffitta.
+import importlib
 import json
 import os
 import sys
@@ -57,16 +59,9 @@ SEGNAPOSTO = {
     14: ('POLTRONA', 'poltrona di velluto da lettura', 56, 62, 'in_piedi'),
     15: ('MAPPAMONDO', 'mappamondo sul suo piede', 40, 56, 'in_piedi'),
     16: ('SCALA', 'scala a pioli da biblioteca, appoggiata alla libreria', 40, 112, 'in_piedi'),
-    17: ('SCALA', "l'arrivo della scala dal piano di sotto, vista dall'alto (gli scalini che scendono)", 112, 150,
-         'terra'),
-    18: ('CONSOLLE', 'tavolo a muro (consolle) con un vaso', 82, 46, 'in_piedi'),
     19: ('COMODINO', 'comodino', 32, 40, 'in_piedi'),
     20: ('TOELETTA', 'toeletta con lo specchio', 82, 96, 'in_piedi'),
     21: ('PARAVENTO', 'paravento di stoffa', 92, 110, 'in_piedi'),
-    22: ('LETTINO', 'lettino di bambina', 72, 90, 'in_piedi'),
-    23: ('CAVALLO', 'cavallo a dondolo', 62, 56, 'in_piedi'),
-    24: ('BAMBOLE', 'casa delle bambole', 72, 82, 'in_piedi'),
-    25: ('GIOCHI', 'giocattoli sparsi per terra', 48, 26, 'terra'),
     26: ('VASCA', 'vasca da bagno coi piedi', 122, 66, 'in_piedi'),
     27: ('LAVABO', 'lavabo con la brocca', 52, 76, 'in_piedi'),
     28: ('GABINETTO', 'gabinetto antico con la cassetta', 42, 56, 'in_piedi'),
@@ -74,9 +69,8 @@ SEGNAPOSTO = {
 }
 STANZE_SP = {1: 'salotto', 2: 'salotto', 3: 'salotto', 4: 'salotto', 5: 'sala da pranzo', 6: 'sala da pranzo',
              7: 'cucina', 8: 'cucina', 9: 'cucina', 10: 'cucina', 11: 'cucina', 12: 'cucina', 13: 'biblioteca',
-             14: 'biblioteca', 15: 'biblioteca', 16: 'biblioteca', 17: 'corridoio di sopra', 18: 'corridoio di sopra',
-             19: 'camera', 20: 'camera', 21: 'camera', 22: 'cameretta', 23: 'cameretta', 24: 'cameretta',
-             25: 'cameretta', 26: 'bagno', 27: 'bagno', 28: 'bagno', 29: 'bagno'}
+             14: 'biblioteca', 15: 'biblioteca', 16: 'biblioteca', 19: 'camera', 20: 'camera', 21: 'camera',
+             26: 'bagni', 27: 'bagni', 28: 'bagni', 29: 'bagno'}
 
 # I colori dei segnaposto: chiari abbastanza da leggersi anche sotto la notte
 SP_DAVANTI, SP_SOPRA, SP_ORLO, SP_SCRITTA = (104, 96, 126), (134, 126, 156), (218, 212, 232), (255, 255, 255)
@@ -157,26 +151,18 @@ STANZE = {
         'segnaposto': [(13, 512, 420), (16, 374, 262)],
         'partenza': (100, 400), 'verso': (1, 0),
     },
-    'casa_piano_sopra': {
-        'titolo': 'Il corridoio di sopra', 'W': 1280, 'H': 544, 'muro': 220, 'lato': 22, 'seme': 61,
-        'pavimento': 'parquet', 'rotte': 0.25, 'carta': 'carta_cella', 'strappi': 12,
-        'varchi': {'sinistra': (220, 396), 'destra': (220, 396)},
-        'porte': [('porta_doppia', 400, 'camera'), ('porta_arco', 720, 'cameretta'),
-                  ('porta_ragnatele', 1040, 'bagno')],
-        'sul_muro': [('finestra_viola', 220, 40), ('ritratto_vecchia', 560, 36), ('specchio', 880, 70),
-                     ('finestra_viola', 1186, 40)],
-        'buchi': [('buco_legno', 620, 400), ('buco_legno', 980, 452), ('buco_pietra', 280, 470)],
-        'in_piedi': [('vaso', 1204, 300, (30, 10)), ('armatura_rotta', 160, 470, (40, 14)),
-                     ('pianta_secca', 1140, 296, (26, 10)),
-                     # l'armatura di ferro nero con l'ascia e lo scudo ai lati della porta della camera
-                     ('armatura_ferro_ascia_dx', 330, 244, (28, 10)), ('armatura_ferro_ascia_sx', 468, 244, (28, 10))],
-        'segnaposto': [(17, 0, 236), (18, 860, 250)],
-        'partenza': (150, 300), 'verso': (1, 0),
-    },
+    # di sopra (30 dicembre 2026, Bru): la sala con la rampa (casa_rampa.py), i due corridoi dietro le porte delle balconate
+    # (casa_corridoi_sopra.py), la stanza dei peluche (casa_peluche.py), la soffitta (casa_soffitta.py)
+    'casa_piano_sopra': {'disegno': ('casa_rampa', lambda m: cs.STANZE['casa_piano_sopra']['uscite'])},
+    'casa_corridoio_sx': {'disegno': ('casa_corridoi_sopra', lambda m: m.uscite('casa_corridoio_sx'))},
+    'casa_corridoio_dx': {'disegno': ('casa_corridoi_sopra', lambda m: m.uscite('casa_corridoio_dx'))},
+    'casa_peluche': {'disegno': ('casa_peluche', lambda m: m.USCITE)},
+    'casa_soffitta': {'disegno': ('casa_soffitta', lambda m: m.USCITE)},
     'casa_camera': {
-        'titolo': 'La camera da letto', 'W': 896, 'H': 576, 'muro': 220, 'lato': 22, 'seme': 71,
+        'titolo': 'La camera dei genitori', 'W': 896, 'H': 576, 'muro': 220, 'lato': 22, 'seme': 71,
         'pavimento': 'parquet', 'carta': 'carta_cella', 'strappi': 7,
         'varchi': {'sotto': (416, 480)},
+        'porte': [('porta_arco', 286, 'bagno')],                       # il loro bagno
         'sul_muro': [('finestra_viola', 140, 40), ('ritratto_signore', 448, 24), ('specchio', 640, 80),
                      ('finestra_viola', 756, 40)],
         'in_piedi': [('letto', 448, 300, (74, 82)), ('armadio', 96, 262, (64, 20)), ('baule', 448, 344, (46, 10)),
@@ -184,15 +170,6 @@ STANZE = {
                      ('pianta_secca', 820, 292, (26, 10))],
         'segnaposto': [(20, 652, 266), (21, 780, 430)],
         'partenza': (448, 520), 'verso': (0, -1),
-    },
-    'casa_cameretta': {
-        'titolo': 'La cameretta', 'W': 768, 'H': 544, 'muro': 220, 'lato': 22, 'seme': 81,
-        'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 5,
-        'varchi': {'sotto': (352, 416)},
-        'sul_muro': [('finestra_arco', 120, 50), ('ritratto_fanciulla', 384, 36)],
-        'in_piedi': [('gabbia', 560, 252, (24, 8)), ('libri', 600, 430, (26, 8)), ('baule', 90, 470, (46, 10))],
-        'segnaposto': [(22, 228, 300), (23, 520, 360), (24, 670, 262), (25, 360, 420)],
-        'partenza': (384, 480), 'verso': (0, -1),
     },
     'casa_bagno': {
         'titolo': 'Il bagno', 'W': 768, 'H': 544, 'muro': 220, 'lato': 22, 'seme': 91,
@@ -202,6 +179,26 @@ STANZE = {
         'in_piedi': [('vaso_2', 698, 470, (24, 10))],
         'segnaposto': [(26, 300, 300), (27, 520, 262), (28, 640, 262), (29, 86, 262)],
         'partenza': (384, 480), 'verso': (0, -1),
+    },
+    # 'tela': la stanza e' piu' piccola della finestra del gioco, attorno il buio della casa
+    'casa_bagno_genitori': {
+        'titolo': 'Il bagno dei genitori', 'W': 560, 'H': 496, 'muro': 220, 'lato': 22, 'seme': 97, 'tela': (1024, 640),
+        'pavimento': 'caselle', 'carta': 'carta_cella', 'strappi': 5,
+        'varchi': {'sotto': (248, 312)},
+        'sul_muro': [('finestra_arco', 280, 50), ('specchio', 440, 76)],
+        'in_piedi': [('vaso', 478, 420, (24, 10))],
+        'segnaposto': [(26, 142, 300), (27, 440, 262), (28, 360, 262)],
+        'partenza': (280, 430), 'verso': (0, -1),
+    },
+    'casa_ripostiglio': {
+        'titolo': 'Il ripostiglio', 'W': 432, 'H': 432, 'muro': 200, 'lato': 22, 'seme': 103, 'tela': (1024, 640), 'chiaro': 1.25,
+        'pavimento': 'parquet', 'rotte': 0.12, 'carta': 'carta_cella', 'strappi': 4,
+        'varchi': {'sotto': (184, 248)},
+        'sul_muro': [('quadro_vecchia', 210, 84)],
+        'in_piedi': [('libreria_vecchia', 100, 216, (52, 12)), ('pezzi/casa/soffitta/casse.png', 296, 262, (120, 30)),
+                     ('baule', 190, 222, (46, 10)), ('pezzi/casa/peluche/telo_sgabello.png', 102, 352, (46, 20)),
+                     ('libri', 146, 236, (24, 8)), ('gabbia', 346, 340, (24, 8))],
+        'partenza': (216, 372), 'verso': (0, -1),
     },
 }
 
@@ -216,9 +213,14 @@ LEGAMI = [(('casa_atrio', 'destra'), ('casa_scalone', 'sinistra')),
           (('casa_porta', 'porta'), ('casa_sala_pranzo', 'sotto')),
           (('casa_sala_pranzo', 'cucina'), ('casa_cucina', 'sotto')),
           (('casa_cucina', 'su'), ('casa_piano_sopra', 'sinistra')),
-          (('casa_piano_sopra', 'camera'), ('casa_camera', 'sotto')),
-          (('casa_piano_sopra', 'cameretta'), ('casa_cameretta', 'sotto')),
-          (('casa_piano_sopra', 'bagno'), ('casa_bagno', 'sotto'))]
+          (('casa_piano_sopra', 'porta_sx'), ('casa_corridoio_sx', 'sotto')),
+          (('casa_corridoio_sx', 'peluche'), ('casa_peluche', 'sotto')),
+          (('casa_corridoio_sx', 'bagno'), ('casa_bagno', 'sotto')),
+          (('casa_piano_sopra', 'porta_dx'), ('casa_corridoio_dx', 'sotto')),
+          (('casa_corridoio_dx', 'genitori'), ('casa_camera', 'sotto')),
+          (('casa_camera', 'bagno'), ('casa_bagno_genitori', 'sotto')),
+          (('casa_corridoio_dx', 'ripostiglio'), ('casa_ripostiglio', 'sotto')),
+          (('casa_corridoio_dx', 'soffitta'), ('casa_soffitta', 'sinistra'))]
 # la porta intagliata di casa_porta (nel disegno a 0,72: il rientro davanti alla porta, righe 250-266) e il varco a
 # destra dell'atrio (casa_interni.DESTRA_APERTA)
 FISSI = {('casa_porta', 'porta'): {'rett': [430, 249, 540, 262], 'entrata': [484, 292], 'verso': [0, 1]},
@@ -455,7 +457,10 @@ def stanza(nome, S, el, prove=None):
         else:                                    # sul muro e per terra: nella mappa (x, y in alto a sinistra)
             ci._metti(M, b, x, y)
     for nome_p, x, y, osta in S.get('in_piedi', []):
-        e = el[nome_p]
+        e = el.get(nome_p)
+        if e is None:                            # un pezzo di un'altra cartella (casse, teli)
+            w_, h_ = Image.open(os.path.join(ART, nome_p)).size
+            e = {'file': nome_p, 'w': w_, 'h': h_}
         pezzi.append([e['file'], x, y, e['w'] // 2, e['h'] - 1 + e.get('giu', 0)])
         if osta:
             w_, d_ = osta
@@ -473,6 +478,22 @@ def stanza(nome, S, el, prove=None):
     px, py = S['partenza']
     if lab[py, px]:
         ok = lab == lab[py, px]
+    varchi, partenza, stanza_luce = S.get('varchi', {}), list(S['partenza']), None
+    if S.get('tela'):                            # attorno il buio (l'uscita in basso resta sul bordo della mappa)
+        W2, H2 = S['tela']
+        ox, oy = (W2 - W) // 2, H2 - H
+        N = np.zeros((H2, W2, 3), np.uint8); N[:] = cs.NERO; N[oy:, ox:ox + W] = M
+        o2 = np.zeros((H2, W2), bool); o2[oy:, ox:ox + W] = ok
+        M, ok = N, o2
+        pezzi = [[f, x + ox, y + oy, px_, py_] for f, x, y, px_, py_ in pezzi]
+        finestre = [[f, x + ox, y + oy] for f, x, y in finestre]
+        for u in uscite.values():
+            u['rett'] = [v_ + (ox, oy)[i % 2] for i, v_ in enumerate(u['rett'])]
+            u['entrata'] = [v_ if v_ is None else v_ + d_ for v_, d_ in zip(u['entrata'], (ox, oy))]
+        varchi = {k: [a + ox, b + ox] if k == 'sotto' else [a + oy, b + oy] for k, (a, b) in varchi.items()}
+        stanza_luce = [ox + ci.MURI, oy, ox + W - ci.MURI, H2 - ci.MURI]
+        partenza = [px + ox, py + oy]
+        px, py, muro, W, H = px + ox, py + oy, muro + oy, W2, H2
     M = ci.riduci_colori(M)
     Image.fromarray(M).save(os.path.join(ART, nome + '.png'))
     im = np.zeros((H, W, 4), np.uint8); im[ok] = 255
@@ -497,10 +518,13 @@ def stanza(nome, S, el, prove=None):
                                    'di Bru e i segnaposto degli elementi che mancano.',
             'nome': S['titolo'], 'mappa': nome + '.png', 'scala': 1, 'pixel': 1, 'ingrandimento': 2,
             'pezzi': nome + '_pezzi.json', 'passi': nome + '_passi.png', 'prato': nome + '_prato.png',
-            'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'partenza': list(S['partenza']),
+            'fiori': nome + '_fiori.json', 'limiti': [0, 0, W, H], 'partenza': partenza,
             'verso': list(S['verso']), 'nuvole': False, 'grotta': True,
-            'interno': dict({'muro': muro, 'finestre': finestre, 'varchi': S.get('varchi', {})}, **luce),
+            'interno': dict({'muro': muro, 'finestre': finestre, 'varchi': varchi}, **luce),
             'stanze': [{'nome': S['titolo'], 'rett': [0, 0, W, H]}]}
+    if stanza_luce:
+        meta['interno']['stanza'] = stanza_luce
+        meta['fondo'] = list(cs.NERO)
     with open(os.path.join(ART, nome + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
     if prove:
@@ -528,7 +552,10 @@ def main():
     el = json.load(open(os.path.join(ART, CART, 'elementi.json')))['elementi']
     uscite = dict(FISSI)
     for nome, S in STANZE.items():
-        for chiave, u in (S.get('disegno') or stanza(nome, S, el, prove)).items():
+        d = S.get('disegno')
+        if isinstance(d, tuple):
+            d = d[1](importlib.import_module(d[0]))
+        for chiave, u in (d or stanza(nome, S, el, prove)).items():
             uscite[(nome, chiave)] = u
     coll = {}
     for a, b in LEGAMI:

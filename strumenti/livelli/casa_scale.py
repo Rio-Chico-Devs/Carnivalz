@@ -568,6 +568,7 @@ def scrivi(zona, M, forme, prove):
     for nome, piede in S['cose'].items():
         veduta[nome] = forme[nome]
         taglia(nome, forme[nome], piede)
+    pezzi += S.get('altri', [])                                         # pezzi non ritagliati dalla mappa (i lampadari)
     for f in os.listdir(os.path.join(ART, cart)):                       # i ritagli di prima che non servono piu'
         if f.endswith('.png') and f not in usati:
             os.remove(os.path.join(ART, cart, f))

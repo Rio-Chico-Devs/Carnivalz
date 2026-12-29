@@ -86,7 +86,9 @@ def vetri_finestra(p):
 # quello che lascia passare la luna in una finestra con le tende: il vano fra le tende meno il telaio (anche i vetri rotti)
 APERTURE = {'finestra_viola': {'vano': [(27, 19), (43, 19), (46, 35), (50, 50), (55, 63), (55, 68), (52, 84), (18, 84),
                                         (15, 68), (15, 63), (20, 50), (24, 35)],
-                               'x': [(33, 37)], 'y': [(33, 36), (50, 54), (66, 69)]}}
+                               'x': [(33, 37)], 'y': [(33, 36), (50, 54), (66, 69)]},
+            'finestra_arco': {'vano': [(9, 77), (9, 24), (12, 17), (17, 12), (23, 8), (29, 8), (35, 11), (40, 17), (43, 24), (43, 77)],
+                              'x': [(24, 29)], 'y': [(26, 30), (43, 46), (60, 63)]}}
 
 
 def apertura(f, H, W, x0, y0):
@@ -152,6 +154,46 @@ def proietta(T, muro, P, H, W, extra=()):
     luce = out[0] * lib * (1 - P.get('cala', 0.45) * lontano * lontano * (3 - 2 * lontano))
     luce[facce] = 0
     return [gaussian_filter(luce, 0.5)] + out[1:]
+
+
+def luna_lato(P, T, H, W):
+    """la luna da una finestra sul muro di sinistra (la stanza dei peluche): il muro si vede di scorcio, la finestra coi suoi
+    vetri (T, sulla mappa) cade per terra verso destra. Un punto a h px sopra il pavimento arriva a 'lungo' x h dal muro
+    ('muro': la x del suo piede) e 'pende' x h piu' in basso; 'scala': quanti px d'altezza vale un px del muro di scorcio.
+    I mobili ('cose') come in proietta: il piano prende la luce, il davanti poco, l'ombra va a destra"""
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    k, p, X0 = P['lungo'], P['pende'], P['muro']
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    Z, G = np.zeros((H, W)), yy.copy()
+    facce, ombra, corpi = (np.zeros((H, W), bool) for _ in range(3))
+    for piede, alto in sorted(P['cose'], key=lambda c: max(y for _, y in c[0])):
+        corpo = np.any([pianta(piede, H, W, s) for s in range(0, alto + 1)], 0)
+        cima = pianta(piede, H, W, alto)
+        facce[corpo] = True; facce[cima] = False
+        Z[corpo] = 0; Z[cima] = alto
+        G[corpo] = yy[corpo]; G[cima] = yy[cima] + alto
+        corpi |= corpo
+        for s in np.arange(0, alto + 0.1, 0.5):
+            ombra |= pianta([(x + k * s, y + p * s) for x, y in piede], H, W)
+    d = xx - X0
+    h = Z + d / k
+    yw, xw = G - p * (h - Z), X0 - h / P['scala']
+    lib = np.clip(1 - 0.94 * gaussian_filter((ombra & ~corpi).astype(float), 1.6), 0, 1)
+    lib[corpi] = 1
+    sig = [0.6, 1.2, 2.0, 3.0]
+    lev = [map_coordinates(gaussian_filter(T.astype(float), s), [yw, xw], order=1, cval=0.0) for s in sig]
+    a = np.clip(d * 0.008, 0, None)
+    v = lev[0].copy()
+    for i in range(3):
+        t = np.clip((a + sig[0] - sig[i]) / (sig[i + 1] - sig[i]), 0, 1)
+        v = v * (1 - t) + lev[i + 1] * t
+    v[d < 0] = 0
+    xs = np.nonzero(T.any(0))[0]
+    h0, h1 = (X0 - xs.max()) * P['scala'], (X0 - xs.min()) * P['scala']
+    lontano = np.clip((h - h0) / (h1 - h0), 0, 1)
+    v = v * lib * (1 - P.get('cala', 0.45) * lontano * lontano * (3 - 2 * lontano))
+    v[facce] *= 0.3
+    return gaussian_filter(v, 0.6)
 
 
 # le candele accese della casa (fiamme_spettro.py: dove sono, 'forza' e 'raggio', i px a cui la luce e' meno della meta'),
@@ -356,8 +398,20 @@ def notte_atrio(zona, prove):
     # nel muro, il pavimento resta com'era
     if interno and 'varchi' in interno:
         from scipy.ndimage import distance_transform_edt
-        m = np.clip(distance_transform_edt(~ci.dentro_muri(H, W, interno['varchi'])) / 18.0, 0, 1)
+        fuori = ~ci.dentro_muri(H, W, interno['varchi'])
+        if interno.get('stanza'):                   # i muri disegnati di scorcio: il pavimento e' questo riquadro
+            x0, y0, x1, y1 = interno['stanza']
+            fuori = np.ones((H, W), bool); fuori[y0:y1, x0:x1] = False
+            for v0, v1 in ([interno['varchi']['sotto']] if 'sotto' in interno['varchi'] else []):
+                fuori[y1:, v0:v1] = False
+        m = np.clip(distance_transform_edt(fuori) / 18.0, 0, 1)
         livello += (np.maximum(livello, C['muri'] * min(1.0, chiaro)) - livello) * m * m * (3 - 2 * m)
+    # sotto un ballatoio (casa_rampa.py): piu' buio contro la parete, e sfuma andando avanti: [x0, x1, y0, y1, quanto]
+    for x0, x1, y0, y1, k in (interno or {}).get('sotto', []):
+        yy, xx = np.mgrid[0:H, 0:W]
+        t = np.clip((yy - y0) / float(y1 - y0), 0, 1); t = t * t * (3 - 2 * t)
+        v = np.clip((xx - x0) / 60.0 + 0.5, 0, 1) * np.clip((x1 - xx) / 60.0 + 0.5, 0, 1); v = v * v * (3 - 2 * v)
+        livello = livello * (1 - (1 - k) * (1 - t) * v * (yy >= y0 - 80) * np.clip((yy - y0 + 80) / 30.0, 0, 1))
     base = NOTTE[None, None, :] * livello[..., None]
     luna = np.zeros((H, W))
     vetri = np.zeros((H, W), bool)
@@ -406,6 +460,12 @@ def notte_atrio(zona, prove):
         luna = np.maximum(luna, m)
         alone = np.zeros((H, W)); alone[vy + y, vx + x0] = 1
         luna = np.maximum(luna, 0.7 * gaussian_filter(alone, 16) / max(1e-6, gaussian_filter(alone, 16).max()))
+    if interno and interno.get('luna_lato'):        # la finestra sul muro di sinistra
+        P = interno['luna_lato']
+        T = (np.asarray(Image.open(os.path.join(ART, interno['vetri'])).convert('RGBA'))[..., 3] > 127).astype(float)
+        vetri |= T > 0
+        alone = gaussian_filter(T, 14)
+        luna = np.maximum(luna_lato(P, T, H, W), P.get('alone', 0.45) * alone / alone.max())
     forza = interno.get('forza', C['forza']) if interno else C['forza']
     scala_luna = forza / max(1e-6, luna.max())
     luna = np.clip(luna * scala_luna, 0, 1)

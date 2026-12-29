@@ -1,0 +1,66 @@
+{
+ "_nota": "Il bagno dei genitori della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "Il bagno dei genitori",
+ "mappa": "casa_bagno_genitori.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_bagno_genitori_pezzi.json",
+ "passi": "casa_bagno_genitori_passi.png",
+ "prato": "casa_bagno_genitori_prato.png",
+ "fiori": "casa_bagno_genitori_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  574
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 364,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_arco.png",
+    486,
+    194
+   ]
+  ],
+  "varchi": {
+   "sotto": [
+    480,
+    544
+   ]
+  },
+  "stanza": [
+   286,
+   144,
+   738,
+   586
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "Il bagno dei genitori",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "fondo": [
+  0,
+  2,
+  3
+ ]
+}

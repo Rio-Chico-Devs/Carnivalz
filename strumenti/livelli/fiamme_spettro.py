@@ -97,6 +97,9 @@ PEZZI = {
     CASA + 'lampadario_2.png': [{'cime': [(3, 26), (35, 26)], 'k': 'piccola', 'avanti': 0, 'forza': 1.0, 'raggio': 110}],
     CASA + 'lampadario_catena.png': [{'cime': [(11, 185), (36, 185), (3, 189), (42, 189), (12, 194), (34, 194)],
                                       'k': 'piccola', 'avanti': 0, 'forza': 0.8, 'raggio': 120}],
+    # quello della sala della rampa (casa_rampa.py): la catena 160 righe piu' lunga
+    CASA + 'parti/lampadario_lungo.png': [{'cime': [(11, 345), (36, 345), (3, 349), (42, 349), (12, 354), (34, 354)],
+                                           'k': 'piccola', 'avanti': 0, 'forza': 0.8, 'raggio': 120}],
     CASA + 'tavolata.png': [{'cime': [(148 + a, 28 + b) for a, b in ((3, 6), (11, 0), (20, 7))], 'k': 'grande', 'avanti': -33,
                              'forza': 1.15, 'raggio': 52},
                             {'cime': [(308 + a, 28 + b) for a, b in ((3, 6), (11, 0), (20, 7))], 'k': 'grande', 'avanti': -33,

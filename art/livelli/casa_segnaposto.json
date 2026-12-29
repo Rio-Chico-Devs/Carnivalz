@@ -50,22 +50,6 @@
    "dove": "in_piedi"
   },
   {
-   "numero": 17,
-   "nome": "l'arrivo della scala dal piano di sotto, vista dall'alto (gli scalini che scendono)",
-   "stanza": "corridoio di sopra",
-   "larghezza": 112,
-   "altezza": 150,
-   "dove": "terra"
-  },
-  {
-   "numero": 18,
-   "nome": "tavolo a muro (consolle) con un vaso",
-   "stanza": "corridoio di sopra",
-   "larghezza": 82,
-   "altezza": 46,
-   "dove": "in_piedi"
-  },
-  {
    "numero": 20,
    "nome": "toeletta con lo specchio",
    "stanza": "camera",
@@ -82,41 +66,9 @@
    "dove": "in_piedi"
   },
   {
-   "numero": 22,
-   "nome": "lettino di bambina",
-   "stanza": "cameretta",
-   "larghezza": 72,
-   "altezza": 90,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 23,
-   "nome": "cavallo a dondolo",
-   "stanza": "cameretta",
-   "larghezza": 62,
-   "altezza": 56,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 24,
-   "nome": "casa delle bambole",
-   "stanza": "cameretta",
-   "larghezza": 72,
-   "altezza": 82,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 25,
-   "nome": "giocattoli sparsi per terra",
-   "stanza": "cameretta",
-   "larghezza": 48,
-   "altezza": 26,
-   "dove": "terra"
-  },
-  {
    "numero": 26,
    "nome": "vasca da bagno coi piedi",
-   "stanza": "bagno",
+   "stanza": "bagni",
    "larghezza": 122,
    "altezza": 66,
    "dove": "in_piedi"
@@ -124,7 +76,7 @@
   {
    "numero": 27,
    "nome": "lavabo con la brocca",
-   "stanza": "bagno",
+   "stanza": "bagni",
    "larghezza": 52,
    "altezza": 76,
    "dove": "in_piedi"
@@ -132,7 +84,7 @@
   {
    "numero": 28,
    "nome": "gabinetto antico con la cassetta",
-   "stanza": "bagno",
+   "stanza": "bagni",
    "larghezza": 42,
    "altezza": 56,
    "dove": "in_piedi"

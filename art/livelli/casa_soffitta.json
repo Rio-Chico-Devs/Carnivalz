@@ -1,0 +1,65 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_scale.py: non toccare a mano. Dal disegno di Bru.",
+ "nome": "La soffitta",
+ "mappa": "casa_soffitta.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_soffitta_pezzi.json",
+ "passi": "casa_soffitta_passi.png",
+ "prato": "casa_soffitta_prato.png",
+ "fiori": "casa_soffitta_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  60,
+  350
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "rampe": [],
+ "interno": {
+  "muro": 300,
+  "chiaro": 1.25,
+  "forza": 0.88,
+  "luna": {
+   "lungo": 1.12,
+   "pende": 0.34,
+   "cala": 0.3,
+   "alone": 0.42,
+   "cose": []
+  },
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_arco.png",
+    486,
+    88
+   ]
+  ],
+  "figure": true
+ },
+ "stanze": [
+  {
+   "nome": "La soffitta",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "fondo": [
+  0,
+  2,
+  3
+ ]
+}

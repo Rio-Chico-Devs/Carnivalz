@@ -1,0 +1,61 @@
+{
+ "_nota": "Il ripostiglio della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "Il ripostiglio",
+ "mappa": "casa_ripostiglio.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_ripostiglio_pezzi.json",
+ "passi": "casa_ripostiglio_passi.png",
+ "prato": "casa_ripostiglio_prato.png",
+ "fiori": "casa_ripostiglio_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  580
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 408,
+  "finestre": [],
+  "varchi": {
+   "sotto": [
+    480,
+    544
+   ]
+  },
+  "chiaro": 1.25,
+  "stanza": [
+   350,
+   208,
+   674,
+   586
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "Il ripostiglio",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "fondo": [
+  0,
+  2,
+  3
+ ]
+}

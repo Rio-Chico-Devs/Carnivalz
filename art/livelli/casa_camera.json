@@ -1,6 +1,6 @@
 {
- "_nota": "La camera da letto della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
- "nome": "La camera da letto",
+ "_nota": "La camera dei genitori della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "La camera dei genitori",
  "mappa": "casa_camera.png",
  "scala": 1,
  "pixel": 1,
@@ -48,7 +48,7 @@
  },
  "stanze": [
   {
-   "nome": "La camera da letto",
+   "nome": "La camera dei genitori",
    "rett": [
     0,
     0,

@@ -1,0 +1,222 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_scale.py: non toccare a mano. Dal disegno di Bru.",
+ "nome": "La stanza dei peluche",
+ "mappa": "casa_peluche.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_peluche_pezzi.json",
+ "passi": "casa_peluche_passi.png",
+ "prato": "casa_peluche_prato.png",
+ "fiori": "casa_peluche_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1344,
+  756
+ ],
+ "partenza": [
+  672,
+  660
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "rampe": [],
+ "interno": {
+  "muro": 187,
+  "varchi": {
+   "sotto": [
+    607,
+    736
+   ]
+  },
+  "stanza": [
+   103,
+   0,
+   1243,
+   697
+  ],
+  "vetri": "casa_peluche_vetri.png",
+  "forza": 0.8,
+  "chiaro": 1.3,
+  "luna_lato": {
+   "muro": 103,
+   "scala": 2.6,
+   "lungo": 1.55,
+   "pende": 0.3,
+   "cala": 0.35,
+   "alone": 0.42,
+   "cose": [
+    [
+     [
+      [
+       439,
+       192
+      ],
+      [
+       493,
+       192
+      ],
+      [
+       493,
+       272
+      ],
+      [
+       439,
+       272
+      ]
+     ],
+     34
+    ],
+    [
+     [
+      [
+       660,
+       214
+      ],
+      [
+       720,
+       214
+      ],
+      [
+       720,
+       238
+      ],
+      [
+       660,
+       238
+      ]
+     ],
+     121
+    ],
+    [
+     [
+      [
+       747,
+       224
+      ],
+      [
+       865,
+       224
+      ],
+      [
+       865,
+       262
+      ],
+      [
+       747,
+       262
+      ]
+     ],
+     63
+    ],
+    [
+     [
+      [
+       962,
+       216
+      ],
+      [
+       1008,
+       216
+      ],
+      [
+       1008,
+       234
+      ],
+      [
+       962,
+       234
+      ]
+     ],
+     46
+    ],
+    [
+     [
+      [
+       409,
+       644
+      ],
+      [
+       547,
+       644
+      ],
+      [
+       547,
+       686
+      ],
+      [
+       409,
+       686
+      ]
+     ],
+     66
+    ],
+    [
+     [
+      [
+       825,
+       662
+      ],
+      [
+       899,
+       662
+      ],
+      [
+       899,
+       686
+      ],
+      [
+       825,
+       686
+      ]
+     ],
+     40
+    ],
+    [
+     [
+      [
+       964,
+       468
+      ],
+      [
+       1036,
+       468
+      ],
+      [
+       1036,
+       498
+      ],
+      [
+       964,
+       498
+      ]
+     ],
+     71
+    ]
+   ]
+  },
+  "finestre": [],
+  "figure": true
+ },
+ "stanze": [
+  {
+   "nome": "La stanza dei peluche",
+   "rett": [
+    0,
+    0,
+    1344,
+    756
+   ]
+  }
+ ],
+ "fondo": [
+  0,
+  2,
+  3
+ ]
+}

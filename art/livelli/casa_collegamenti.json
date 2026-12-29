@@ -182,12 +182,12 @@
     ],
     "zona": "casa_piano_sopra",
     "entrata": [
-     1252,
+     1316,
      [
       212,
       278,
-      228,
-      392
+      328,
+      516
      ]
     ],
     "verso": [
@@ -199,17 +199,17 @@
   "casa_piano_sopra": [
    {
     "rett": [
-     1264,
-     228,
-     1280,
-     392
+     1328,
+     328,
+     1344,
+     516
     ],
     "zona": "casa_corridoio_alto",
     "entrata": [
      28,
      [
-      228,
-      392,
+      328,
+      516,
       212,
       278
      ]
@@ -222,9 +222,9 @@
    {
     "rett": [
      0,
-     228,
+     328,
      16,
-     392
+     516
     ],
     "zona": "casa_cucina",
     "entrata": [
@@ -238,15 +238,15 @@
    },
    {
     "rett": [
-     382,
-     220,
-     418,
-     230
+     106,
+     146,
+     142,
+     160
     ],
-    "zona": "casa_camera",
+    "zona": "casa_corridoio_sx",
     "entrata": [
-     448,
-     532
+     1142,
+     716
     ],
     "verso": [
      0,
@@ -255,32 +255,15 @@
    },
    {
     "rett": [
-     702,
-     220,
-     738,
-     230
+     1202,
+     146,
+     1238,
+     160
     ],
-    "zona": "casa_cameretta",
+    "zona": "casa_corridoio_dx",
     "entrata": [
-     384,
-     500
-    ],
-    "verso": [
-     0,
-     -1
-    ]
-   },
-   {
-    "rett": [
-     1022,
-     220,
-     1058,
-     230
-    ],
-    "zona": "casa_bagno",
-    "entrata": [
-     384,
-     500
+     201,
+     716
     ],
     "verso": [
      0,
@@ -390,7 +373,7 @@
     "zona": "casa_piano_sopra",
     "entrata": [
      28,
-     310
+     422
     ],
     "verso": [
      1,
@@ -398,37 +381,71 @@
     ]
    }
   ],
-  "casa_camera": [
+  "casa_corridoio_sx": [
    {
     "rett": [
-     422,
-     564,
-     474,
-     576
+     1076,
+     740,
+     1210,
+     756
     ],
     "zona": "casa_piano_sopra",
     "entrata": [
-     400,
-     254
+     124,
+     184
     ],
     "verso": [
      0,
      1
     ]
-   }
-  ],
-  "casa_cameretta": [
+   },
    {
     "rett": [
-     358,
-     532,
-     410,
-     544
+     214,
+     487,
+     250,
+     497
     ],
-    "zona": "casa_piano_sopra",
+    "zona": "casa_peluche",
     "entrata": [
-     720,
-     254
+     672,
+     712
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     938,
+     487,
+     974,
+     497
+    ],
+    "zona": "casa_bagno",
+    "entrata": [
+     384,
+     500
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "casa_peluche": [
+   {
+    "rett": [
+     617,
+     744,
+     726,
+     756
+    ],
+    "zona": "casa_corridoio_sx",
+    "entrata": [
+     232,
+     521
     ],
     "verso": [
      0,
@@ -444,14 +461,182 @@
      410,
      544
     ],
+    "zona": "casa_corridoio_sx",
+    "entrata": [
+     956,
+     521
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "casa_corridoio_dx": [
+   {
+    "rett": [
+     134,
+     740,
+     268,
+     756
+    ],
     "zona": "casa_piano_sopra",
     "entrata": [
-     1040,
+     1220,
+     184
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     319,
+     487,
+     355,
+     497
+    ],
+    "zona": "casa_camera",
+    "entrata": [
+     448,
+     532
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     689,
+     487,
+     725,
+     497
+    ],
+    "zona": "casa_ripostiglio",
+    "entrata": [
+     512,
+     596
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     1328,
+     212,
+     1344,
+     278
+    ],
+    "zona": "casa_soffitta",
+    "entrata": [
+     28,
+     347
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "casa_camera": [
+   {
+    "rett": [
+     422,
+     564,
+     474,
+     576
+    ],
+    "zona": "casa_corridoio_dx",
+    "entrata": [
+     336,
+     521
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     268,
+     220,
+     304,
+     230
+    ],
+    "zona": "casa_bagno_genitori",
+    "entrata": [
+     512,
+     596
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "casa_bagno_genitori": [
+   {
+    "rett": [
+     486,
+     628,
+     538,
+     640
+    ],
+    "zona": "casa_camera",
+    "entrata": [
+     286,
      254
     ],
     "verso": [
      0,
      1
+    ]
+   }
+  ],
+  "casa_ripostiglio": [
+   {
+    "rett": [
+     486,
+     628,
+     538,
+     640
+    ],
+    "zona": "casa_corridoio_dx",
+    "entrata": [
+     706,
+     521
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "casa_soffitta": [
+   {
+    "rett": [
+     0,
+     308,
+     16,
+     386
+    ],
+    "zona": "casa_corridoio_dx",
+    "entrata": [
+     1315,
+     [
+      308,
+      386,
+      212,
+      278
+     ]
+    ],
+    "verso": [
+     -1,
+     0
     ]
    }
   ]

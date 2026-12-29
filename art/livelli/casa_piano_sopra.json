@@ -1,6 +1,6 @@
 {
- "_nota": "Il corridoio di sopra della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
- "nome": "Il corridoio di sopra",
+ "_nota": "Scritto da strumenti/livelli/casa_scale.py: non toccare a mano. Dal disegno di Bru.",
+ "nome": "La sala della rampa",
  "mappa": "casa_piano_sopra.png",
  "scala": 1,
  "pixel": 1,
@@ -12,53 +12,81 @@
  "limiti": [
   0,
   0,
-  1280,
-  544
+  1344,
+  768
  ],
  "partenza": [
-  150,
-  300
+  672,
+  600
  ],
  "verso": [
-  1,
-  0
+  0,
+  -1
  ],
  "nuvole": false,
  "grotta": true,
+ "rampe": [
+  {
+   "x0": 508,
+   "x1": 606,
+   "alto": 166,
+   "basso": 233,
+   "pende": 0.71
+  },
+  {
+   "x0": 738,
+   "x1": 836,
+   "alto": 246,
+   "basso": 302,
+   "pende": -0.71
+  }
+ ],
  "interno": {
-  "muro": 220,
-  "finestre": [
-   [
-    "pezzi/casa/interni/finestra_viola.png",
-    185,
-    40
-   ],
-   [
-    "pezzi/casa/interni/finestra_viola.png",
-    1151,
-    40
-   ]
-  ],
+  "muro": 318,
   "varchi": {
    "sinistra": [
-    220,
-    396
+    318,
+    520
    ],
    "destra": [
-    220,
-    396
+    318,
+    520
    ]
-  }
+  },
+  "chiaro": 1.38,
+  "sotto": [
+   [
+    -60,
+    540,
+    318,
+    450,
+    0.55
+   ],
+   [
+    804,
+    1404,
+    318,
+    450,
+    0.55
+   ]
+  ],
+  "finestre": [],
+  "figure": true
  },
  "stanze": [
   {
-   "nome": "Il corridoio di sopra",
+   "nome": "La sala della rampa",
    "rett": [
     0,
     0,
-    1280,
-    544
+    1344,
+    768
    ]
   }
+ ],
+ "fondo": [
+  0,
+  2,
+  3
  ]
 }

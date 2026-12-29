@@ -1,0 +1,51 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_scale.py: non toccare a mano. Dal disegno di Bru.",
+ "nome": "Il corridoio di sinistra",
+ "mappa": "casa_corridoio_sx.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_corridoio_sx_pezzi.json",
+ "passi": "casa_corridoio_sx_passi.png",
+ "prato": "casa_corridoio_sx_prato.png",
+ "fiori": "casa_corridoio_sx_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1344,
+  756
+ ],
+ "partenza": [
+  1142,
+  700
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "rampe": [],
+ "interno": {
+  "muro": 487,
+  "chiaro": 1.75,
+  "finestre": [],
+  "figure": true
+ },
+ "stanze": [
+  {
+   "nome": "Il corridoio di sinistra",
+   "rett": [
+    0,
+    0,
+    1344,
+    756
+   ]
+  }
+ ],
+ "fondo": [
+  0,
+  2,
+  3
+ ]
+}
