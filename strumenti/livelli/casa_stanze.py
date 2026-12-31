@@ -212,6 +212,7 @@ STANZE = {
         'partenza': (126, 214), 'verso': (0, 1),
     },
     'casa_cantina': {'disegno': ('casa_cantina', lambda m: m.USCITE)},
+    'casa_cantina_sotto': {'disegno': ('casa_cantina_sotto', lambda m: m.USCITE)},
 }
 
 # Le uscite fra le stanze: (zona, varco o porta) <-> (zona, varco o porta). Le porte per chiave ('cucina', 'camera'),
@@ -234,7 +235,8 @@ LEGAMI = [(('casa_atrio', 'destra'), ('casa_scalone', 'sinistra')),
           (('casa_corridoio_dx', 'ripostiglio'), ('casa_ripostiglio', 'sotto')),
           (('casa_corridoio_dx', 'soffitta'), ('casa_soffitta', 'sinistra')),
           (('casa_piano_sopra', 'nascosta'), ('casa_ascensore', 'sotto')),
-          (('casa_ascensore', 'cantina'), ('casa_cantina', 'ascensore'))]
+          (('casa_ascensore', 'cantina'), ('casa_cantina', 'ascensore')),
+          (('casa_cantina', 'scale'), ('casa_cantina_sotto', 'scale'))]
 # la porta intagliata di casa_porta (nel disegno a 0,72: il rientro davanti alla porta, righe 250-266) e il varco a
 # destra dell'atrio (casa_interni.DESTRA_APERTA)
 FISSI = {('casa_porta', 'porta'): {'rett': [430, 249, 540, 262], 'entrata': [484, 292], 'verso': [0, 1]},

@@ -1,5 +1,6 @@
 // le scale che salgono di lato (json 'rampe'): coi tasti Lei sale tenendo solo destra e scende tenendo solo sinistra, da
 // dietro, dal mezzo e dal davanti degli scalini, segue il pendio e non si ferma
+// (la buca della cantina, che finisce in un'uscita, la prova cantina.js)
 // uso: node scale.js pagina [cartella]      attesi: ogni riga 'ok', errori []     (cartella: fotogrammi a zoom 1)
 const { chromium } = require('playwright');
 (async () => {
@@ -8,7 +9,9 @@ const { chromium } = require('playwright');
   const err = []; p.on('pageerror', (e) => err.push(String(e)));
   await p.goto('file://' + pag + '?prova=1'); await p.waitForFunction(() => window.provaErba, null, { timeout: 60000 });
   await p.click('#campo'); const el = await p.$('#tela'); let tutto = true;
-  const zone = await p.evaluate(() => Object.entries(window.provaErba.zone()).filter(([, z]) => z.rampe && z.rampe.length).map(([k, z]) => [k, z.rampe]));
+  const zone = await p.evaluate(() => Object.entries(window.provaErba.zone()).filter(([, z]) => z.rampe && z.rampe.length).map(([k, z]) => [k,
+    z.rampe.filter((r) => { const q = r.pende * (r.x1 - r.x0);
+      return !(z.uscite || []).some(({ rett: [a, b, c, d] }) => a < r.x1 && c > r.x0 && b < r.basso + Math.max(0, q) && d > r.alto + Math.min(0, q)); })]));
   for (const [z, rampe] of zone) for (const [i, r] of rampe.entries()) for (const [nome, k] of [['dietro', 0.12], ['mezzo', 0.5], ['davanti', 0.88]]) {
     const giro = async (tasto, x, y, fine, foto) => {
       await p.evaluate(([z, x, y, d]) => { const E = window.provaErba; E.pausa(true); E.entra(z, x, y, [d, 0]); E.TRANS.fase = null; E.avanti(17); E.lei.x = x; E.lei.y = y; }, [z, x, y, tasto === 'ArrowRight' ? 1 : -1]);

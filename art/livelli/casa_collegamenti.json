@@ -713,6 +713,42 @@
      0,
      -1
     ]
+   },
+   {
+    "rett": [
+     1492,
+     1056,
+     1510,
+     1126
+    ],
+    "zona": "casa_cantina_sotto",
+    "entrata": [
+     1702,
+     210
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "casa_cantina_sotto": [
+   {
+    "rett": [
+     1684,
+     164,
+     1720,
+     180
+    ],
+    "zona": "casa_cantina",
+    "entrata": [
+     1526,
+     1099
+    ],
+    "verso": [
+     1,
+     0
+    ]
    }
   ]
  }

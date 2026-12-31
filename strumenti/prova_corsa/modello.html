@@ -1008,6 +1008,116 @@ kbd {
     g.globalAlpha = v * 0.5; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3);
     g.restore();
   }
+  // ---------------------------------------------------------------- le cantine: la luce, il diario, i tesori, il vino
+  // Bru: "nel labirinto non c'e' luce e' buio pesto per ora lo renderemo visibile, mettimi un pulsante con cui interagire
+  // vicino le scale di arrivo di entrambi i labirinti che mi serve a testare la zona con e senza luce, quando al buio in
+  // questo modo emetti una leggera luce come nella caverna delle pianure, solo che qui e' proprio buio pesto". Il pulsante
+  // vale per la zona dov'e' e resta come lo si lascia; "Dall'inizio" riaccende e rimette i tesori al loro posto.
+  const PESTO = { si: new Set(), k: 0, z: null };                  // si: le zone al buio; k: da 0 (luce) a 1 (buio pesto)
+  const TESORI = { presi: new Set(), lampo: null };
+  function fermaLei(verso) {
+    if (verso) lei.verso = verso;
+    lei.corre = false; lei.tempo = 0; lei.posaPrima = -1; lei.speciale = null; lei.quieta = 0;
+  }
+  function vicinoLuce() { return !!(Z && Z.luce_prova) && Z.luce_prova.posti.some((p) => dentroRett(p.zona)); }
+  function usaLuce() {
+    if (!vicinoLuce() || TRANS.fase) return false;
+    if (!PESTO.si.delete(Z)) PESTO.si.add(Z);
+    return true;
+  }
+  function vicinoDiario() { return !!(Z && Z.diario) && dentroRett(Z.diario.zona); }
+  function usaDiario() {                                           // il testo lo scrivera' Bru (casa_cantina.py, 'testo')
+    if (!vicinoDiario() || TRANS.fase || DIALOGO.aperto()) return false;
+    fermaLei("su");
+    DIALOGO.apri(Z.diario.testo, []);
+    return true;
+  }
+  function vicinoTesoro() { return (Z && Z.tesori && Z.tesori.find((q) => !TESORI.presi.has(q.file) && dentroRett(q.zona))) || null; }
+  function usaTesoro() {
+    const q = vicinoTesoro();
+    if (!q || TRANS.fase || DIALOGO.aperto()) return false;
+    const dx = q.x + q.w / 2 - lei.x, dy = q.piede - 12 - lei.y;
+    fermaLei(Math.abs(dx) > Math.abs(dy) * 1.6 ? (dx > 0 ? "destra" : "sinistra") : dy < 0 ? "su" : "giu");
+    TESORI.presi.add(q.file); TESORI.lampo = { q, t: 0 };
+    const n = Z.tesori.filter((p) => !TESORI.presi.has(p.file)).length;
+    DIALOGO.apri([n ? "Hai raccolto un tesoro. Ne manca ancora uno." : "Hai raccolto tutti e due i tesori."], []);
+    return true;
+  }
+  function avanzaCantina(dt) {
+    const m = PESTO.si.has(Z) ? 1 : 0;
+    if (PESTO.z !== Z) { PESTO.z = Z; PESTO.k = m; }
+    PESTO.k = m > PESTO.k ? Math.min(1, PESTO.k + dt / 0.35) : Math.max(m, PESTO.k - dt / 0.35);
+    if (TESORI.lampo && (TESORI.lampo.t += dt) > 0.9) TESORI.lampo = null;
+  }
+  function pezziCantina(g, cx, cy, lista) {                        // il pulsante e i tesori, fra le cose in piedi
+    const I = Z.luce_prova, metti = (piede, x, y, w, h, disegna1) => {
+      if (LX0 + x < cx + gw && LY0 + y < cy + gh && LX0 + x + w > cx && LY0 + y + h > cy) lista.push([LY0 + piede, 0, 200000, disegna1]);
+    };
+    if (I) for (const p of I.posti) metti(p.piede, p.x, p.y, I.w, I.h, () => g.drawImage(IM.pezzi[I.file],
+      PESTO.si.has(Z) ? I.w : 0, 0, I.w, I.h, LX0 + p.x - cx, LY0 + p.y - cy, I.w, I.h));
+    for (const q of Z.tesori || []) if (!TESORI.presi.has(q.file))
+      metti(q.piede, q.x, q.y, q.w, q.h, () => g.drawImage(IM.pezzi[q.file], LX0 + q.x - cx, LY0 + q.y - cy));
+  }
+  function spiaLuce(g, cx, cy) {                                   // al buio il tondo rosso del pulsante resta acceso
+    const I = Z.luce_prova;
+    g.save(); g.globalAlpha = PESTO.k;
+    for (const p of I.posti) if (!(Math.abs(lei.x - p.x - 9) < 26 && lei.y > p.piede && lei.y - 78 < p.y + 16))      // dietro Lei no
+      g.drawImage(IM.pezzi[I.file], I.w + 6, 10, 7, 6, LX0 + p.x + 6 - cx, LY0 + p.y + 10 - cy, 7, 6);
+    g.restore();
+  }
+  function lampoTesoro(g, cx, cy) {                                // raccolto: qualche scintilla a croce che sale e si spegne
+    const { q, t } = TESORI.lampo;
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 9; i++) {
+      const f = t / 0.9 * 1.25 - i * 0.03;
+      if (f <= 0 || f >= 1) continue;
+      const x = Math.round(LX0 + q.x + q.w * (0.1 + 0.8 * ((i * 0.618) % 1)) - cx), y = Math.round(LY0 + q.y + q.h * (0.25 + 0.6 * ((i * 0.37) % 1)) - 26 * f - cy);
+      g.fillStyle = f < 0.4 ? "#fff0c0" : f < 0.75 ? "#d8a850" : "#6e4c1e";
+      g.fillRect(x, y, 1, 1);
+      if (f < 0.6) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
+      if (f < 0.25) { g.fillRect(x - 2, y, 5, 1); g.fillRect(x, y - 2, 1, 5); }
+    }
+    g.restore();
+  }
+  // Il vino della cantina allagata: il fondo e i riflessi delle cose sono nella mappa; qui le creste, trattini di un pixel
+  // che nascono, scivolano e si spengono piano (una tessera di 16 fotogrammi, cantina_pezzi.py), Lei riflessa a righe che
+  // ondeggiano, le bottiglie e le doghe che galleggiano.
+  const VINO = { c: null, g: null };
+  function vino(g, cx, cy, lx, ly) {
+    const V = Z.vino, t = OROLOGIO, ox = LX0 - cx, oy = LY0 - cy, foglio = IM.pezzi[V.file];
+    g.save();
+    g.beginPath();
+    for (const [a, b, c, d] of V.rett) g.rect(ox + a, oy + b, c - a, d - b);
+    g.clip();
+    if (!leiNascosta() && nelGuado(lei.x, lei.y)) {
+      if (!VINO.c) { VINO.c = document.createElement("canvas"); VINO.c.width = 140; VINO.c.height = 64; VINO.g = VINO.c.getContext("2d"); }
+      const q = VINO.g;
+      q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.imageSmoothingEnabled = false;
+      q.clearRect(0, 0, 140, 64);
+      q.setTransform(1, 0, 0, -1, 0, 0);
+      disegnaLeiTutta(q, 70, IMMERSA - 1);                         // capovolta sulla riga del vino
+      q.setTransform(1, 0, 0, 1, 0, 0);
+      q.globalCompositeOperation = "source-atop"; q.fillStyle = "rgba(84, 20, 36, 0.62)"; q.fillRect(0, 0, 140, 64);
+      for (let k = 0; k < 54; k++) {
+        g.globalAlpha = 0.62 * Math.pow(1 - k / 54, 1.2);
+        g.drawImage(VINO.c, 0, k, 140, 1, lx - cx - 70 + Math.round(Math.sin(k * 0.5 - t * 2.1) * Math.min(1.6, k * 0.09)), ly - cy - IMMERSA + 1 + k, 140, 1);
+      }
+      g.globalAlpha = 1;
+    }
+    const f = Math.floor(t * 1000 / V.ms) % V.n, vx = cx - LX0, vy = cy - LY0;
+    for (let j = Math.floor(vy / V.h); j * V.h < vy + gh; j++) {
+      const s = Math.floor(casoB(j + 40, 7) * V.w);                // ogni fila spostata: la tessera non si legge
+      for (let i = Math.floor((vx - s) / V.w); i * V.w + s < vx + gw; i++) g.drawImage(foglio, f * V.w, 0, V.w, V.h, ox + i * V.w + s, oy + j * V.h, V.w, V.h);
+    }
+    (V.galleggia || []).forEach(([file, x, y], i) => {
+      const im = IM.pezzi[file], px = ox + x + Math.round(2.4 * Math.sin(t * 0.31 + i * 1.7)), py = oy + y + Math.round(0.9 * Math.sin(t * 1.15 + i * 2.3));
+      if (px > gw || py > gh || px + im.width < 0 || py + im.height + 2 < 0) return;
+      g.fillStyle = "#24070f"; g.fillRect(px + 2, py + im.height, im.width - 4, 1);
+      g.drawImage(im, px, py);
+    });
+    g.restore();
+  }
   // ---------------------------------------------------------------- la cabina dell'ascensore
   // (casa_stanze.py, 'casa_ascensore'.) Entrata, Lei va in mezzo e si gira, le due ante si chiudono, la cabina parte: la
   // lancetta dei piani gira, il legno trema appena, le luci dei piani scorrono su (scendendo) o giu' (salendo); arrivata, le
@@ -1089,8 +1199,8 @@ kbd {
     return !(u.nascosta && !(NASCOSTA.aperta && premuti().has("su"))) && !(u.piano && (CABINA.fase || u.piano !== PIANI[CABINA.piano]));
   }
   // ---------------------------------------------------------------- il tasto per usare le cose: Invio, Spazio, Usa
-  function daUsare() { return davantiCilindro() || vicinoTappeto() || vicinoNascosta() || vicinoPulsanti(); }
-  function usa() { return usaCilindro() || usaTappeto() || usaNascosta() || usaCabina(); }
+  function daUsare() { return davantiCilindro() || vicinoTappeto() || vicinoNascosta() || vicinoPulsanti() || vicinoLuce() || vicinoDiario() || !!vicinoTesoro(); }
+  function usa() { return usaCilindro() || usaTappeto() || usaNascosta() || usaCabina() || usaLuce() || usaDiario() || usaTesoro(); }
   const tastoUsa = document.getElementById("tastoUsa");
   tastoUsa.addEventListener("click", (e) => { e.preventDefault(); usa(); campo.focus(); });
   addEventListener("keydown", (e) => {
@@ -1539,6 +1649,7 @@ kbd {
   function ricomincia() {
     const z0 = D.zone[D.inizio];
     TRANS.fase = null; ANIMA.a = null;
+    PESTO.si.clear(); TESORI.presi.clear(); TESORI.lampo = null;
     if (IM) entraZona(D.inizio, z0.partenza[0], z0.partenza[1], z0.verso);
     lei.tempo = 0; lei.corre = false;
     if (IM) avviaApparizione();                      // e Lei appare di nuovo
@@ -2665,7 +2776,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   }
   function buioGrotta(g, cx, cy, lx, ly) {
     // tutto con disegni gia' pronti (le luci sono fatte una volta sola): niente conti pixel per pixel a ogni giro
-    const B = Z.buio, W = gw, H = gh;
+    // le cantine: fra la luce accesa e il buio pesto (PESTO.k) l'ambiente cala mentre si accende la luce di Lei
+    const Bp = Z.buio_pesto, kp = Bp ? PESTO.k : 0, B = kp > 0 ? Bp : Z.buio, W = gw, H = gh, forza = kp > 0 ? kp : 1;
+    const ambiente = kp > 0 && kp < 1 ? Z.buio.ambiente.map((v, i) => Math.round(v + (Bp.ambiente[i] - v) * kp)) : B.ambiente;
     if (!GROTTA.can) {
       GROTTA.can = document.createElement("canvas"); GROTTA.cc = GROTTA.can.getContext("2d");
       GROTTA.sag = document.createElement("canvas"); GROTTA.sag.width = 200; GROTTA.sag.height = 200;
@@ -2708,7 +2821,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (E) {
       if (!E.luce) E.luce = luceFonte(E.r, E.schiaccia, E.colore, B, E.anelli);
       const sp = E.luce;
+      c.globalAlpha = forza;
       c.drawImage(sp, Math.round(lx - cx) - (sp.width >> 1), Math.round(ly - cy) - (sp.height >> 1));
+      c.globalAlpha = 1;
     }
     // dove arriva la luce (Bru, 164: "la luce non dovrebbe sovrapporsi alle rocce in quanto sono piu' alte
     // dell'origine della luce ... al massimo illuminare la parete ma non la parte superiore dello stage"): il
@@ -2728,12 +2843,12 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       sx.fillStyle = "rgb(" + Math.round(255 + k1 * (E.colore[0] - 255) - ar) + "," +
         Math.round(255 + k1 * (E.colore[1] - 255) - ag) + "," + Math.round(255 + k1 * (E.colore[2] - 255) - ab) + ")";
       sx.fillRect(0, 0, sg.width, sg.height);
-      c.globalAlpha = E.corpo;
+      c.globalAlpha = E.corpo * forza;
       c.drawImage(sg, lx - cx - 100, ly - cy - 190);
       c.globalAlpha = 1;
     }
     // il buio che resta dappertutto
-    c.fillStyle = "rgb(" + B.ambiente.join(",") + ")";
+    c.fillStyle = "rgb(" + ambiente.join(",") + ")";
     c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = "source-over";
     g.globalCompositeOperation = "multiply";
@@ -3426,7 +3541,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const base = n ? [r / n, gg / n, b / n].map((c) => Math.round(c / 12) * 12) : [48, 96, 90];
     const k = base.join(",");
     if (k === GUADO.chiave) return GUADO.toni;
-    const mix = (f) => base.map((c, i) => Math.round(c + ([228, 250, 240][i] - c) * f));
+    const schiuma = Z.vino ? [238, 150, 156] : [228, 250, 240];             // il vino schiuma rosa
+    const mix = (f) => base.map((c, i) => Math.round(c + (schiuma[i] - c) * f));
     const css = (c) => "rgb(" + c.join(",") + ")";
     GUADO.chiave = k;
     GUADO.toni = { base, chiara: css(mix(0.62)), mezza: css(mix(0.3)), scura: css(base.map((c) => Math.round(c * 0.7))) };
@@ -4480,6 +4596,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       g.drawImage(P.img, fotogramma(P) * P.w, 0, P.w, P.h, LX0 + P.x - cx, LY0 + P.y - cy, P.w, P.h);
     }
     if (Z.vita) vitaSotto(g, cx, cy);
+    if (Z.vino) vino(g, cx, cy, lx, ly);                         // la cantina allagata
     disegnaGuado(g, cx, cy);
     if (PRATERIA.on && torto < 0) prateria(g, cx, cy);
     if (ERBA.on) impronte(g, cx, cy);
@@ -4530,6 +4647,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (IM.tele) ologrammaTele(g, cx, cy, lista);                 // la mappa olografica sul cilindro
     if (IM.tele) artigliTele(g, cx, cy, lista);                   // gli artigli della pedana (Lei sul disco)
     if (Z.prove) disegnaProve(g, cx, cy, lista);
+    if (Z.luce_prova) pezziCantina(g, cx, cy, lista);
     if (!leiNascosta()) lista.push([ly, 1, 0, () => PROVE.fine ? leiCade(g, lx - cx, ly - cy) : dentroTubo() ? leiNelTubo(g, cx, cy, lx - cx, ly - cy)
       : disegnaLei(g, lx - cx, ly - cy)]);
     if (ERBA.on) {
@@ -4550,7 +4668,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (Z.porta_nascosta) guizzoNascosta(g, cx, cy);
     if (luci) nuvole(g, cx, cy);
     if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
-    if (Z.buio && Z.buio.spettri) spettri(g, cx, cy, Z.buio.spettri, OROLOGIO);        // la cantina: le fiammelle blu
+    if (Z.buio && Z.buio.spettri) spettri(g, cx, cy, Z.buio.spettri, OROLOGIO);
+    if (Z.luce_prova && LUCI.on && PESTO.k > 0) spiaLuce(g, cx, cy);
+    if (TESORI.lampo && Z.tesori) lampoTesoro(g, cx, cy);
     if (Z.prove) luciProve(g, cx, cy);
     if (Z.getti) getti(g, cx, cy);                               // lo Squarcio: il vapore che esce dalle giunture
     if (Z.aria) polvereAria(g, cx, cy);                          // e la polvere sottile che galleggia, accesa dalle luci
@@ -4599,6 +4719,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (vicinoTappeto()) t += "<span>· Invio: " + (TAPPETO.su ? "stendi" : "solleva") + " il tappeto</span>";
     if (vicinoNascosta()) t += "<span>· Invio: guarda nel buio sotto la scala</span>";
     if (vicinoPulsanti()) t += "<span>· Invio: " + (CABINA.piano ? "torna su" : "scendi in cantina") + "</span>";
+    if (vicinoLuce()) t += "<span>· Invio: " + (PESTO.si.has(Z) ? "accendi" : "spegni") + " la luce</span>";
+    if (vicinoDiario()) t += "<span>· Invio: leggi il diario</span>";
+    if (vicinoTesoro()) t += "<span>· Invio: raccogli il tesoro</span>";
     if (t !== scritto) { stato.innerHTML = t; scritto = t; }
   }
 
@@ -5209,6 +5332,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       S.coda = [pg.measureText(righe[u]).width + righe[u].length + 12, u];
       L.h = 26 + Math.max(96, righe.length * RIGA) + 8 + 22;
       L.y = H - 32 - L.h;
+      if (!S.scelte.length && (LY0 + lei.y - camera[1]) / gh * H > L.y) L.y = 32;      // coprirebbe Lei: va in alto
       pg.font = font(CORPO_SCELTA);
       const h = Math.ceil(1.2 * CORPO_SCELTA) + 18;
       S.scelte.forEach((c, i) => { c.lt = pg.measureText(c.testo).width; c.h = h; c.y = 128 + i * (h + 8); c.dx = 62 * INC * i; });
@@ -5353,6 +5477,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       DIALOGO.avanza(dt);
       avanzaNascosta(dt);
       avanzaCabina(dt);
+      avanzaCantina(dt);
       tastoUsa.classList.toggle("attivo", daUsare());
       avanzaTransizione(dt);
       avanzaProve(dt);
@@ -5394,12 +5519,15 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         tele: () => ({ stato: TELE.stato, t: TELE.t, vicino: davantiCilindro() }), usa,
         tappeto: () => ({ su: TAPPETO.su, k: TAPPETO.k, fase: TAPPETO.fase, vicino: vicinoTappeto() }),
         dialogo: () => DIALOGO.stato(), uscitaAperta, CABINA, daCorse,
+        luce: () => { if (!PESTO.si.delete(Z)) PESTO.si.add(Z); },
+        cantina: () => ({ buio: PESTO.si.has(Z), k: PESTO.k, luce: vicinoLuce(), diario: vicinoDiario(), tesoro: !!vicinoTesoro(),
+          restano: (Z.tesori || []).filter((q) => !TESORI.presi.has(q.file)).length }),
         nascosta: () => ({ aperta: NASCOSTA.aperta, apre: NASCOSTA.apre, t: NASCOSTA.t, vicino: vicinoNascosta() }),
         porte: () => (IM.porte || []).map((d) => ({ nome: d.nome, t: d.t, k: fotPorta(d), davanti: davantiPorta(d) })),
         tubo: () => ({ fase: TUBO.fase, t: TUBO.t, dentro: dentroTubo(), porta: portaTubo() && portaTubo().t }),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaPG(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTappeto(1 / 60); DIALOGO.avanza(1 / 60); avanzaNascosta(1 / 60); avanzaCabina(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaPG(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTappeto(1 / 60); DIALOGO.avanza(1 / 60); avanzaNascosta(1 / 60); avanzaCabina(1 / 60); avanzaCantina(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

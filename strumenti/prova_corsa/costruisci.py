@@ -563,6 +563,9 @@ def zona(nome):
         'tappeto': pianta.get('tappeto'),                # la stanza dei peluche: il tappeto sulla botola (casa_tappeto.py)
         'porta_nascosta': pianta.get('porta_nascosta'),  # la sala con la rampa: la porta sotto la scala (casa_rampa.py)
         'ascensore': pianta.get('ascensore'),            # la cabina: le ante e il quadrante dei piani (casa_stanze.py)
+        # le cantine (casa_cantina.py, casa_cantina_sotto.py): il buio pesto e il pulsante della luce per le prove, il
+        # diario nel buco, il vino che si muove, i due tesori
+        **{k: pianta.get(k) for k in ('buio_pesto', 'luce_prova', 'diario', 'vino', 'tesori')},
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'lato_sx', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}
@@ -573,6 +576,8 @@ def zona(nome):
         if z[c]:
             for q in (z[c], z[c][k]):
                 immagini[q['file']] = uri(os.path.join(LIV, q['file']))
+    for f in {q['file'] for q in (z['luce_prova'], z['vino'], *(z['tesori'] or [])) if q} | {q[0] for q in (z['vino'] or {}).get('galleggia', [])}:
+        immagini[f] = uri(os.path.join(LIV, f))
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
     if nome == 'ruscello':

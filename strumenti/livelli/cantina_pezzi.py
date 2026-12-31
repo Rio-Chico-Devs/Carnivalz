@@ -291,13 +291,113 @@ def pulsanti():
     return a
 
 
+# --------------------------------------------------------------------------- il diario, il pulsante della luce, il vino
+def lettere(righe, toni):
+    a = np.zeros((len(righe), max(map(len, righe)), 4), np.uint8)
+    for y, q in enumerate(righe):
+        for x, c in enumerate(q):
+            if c in toni:
+                a[y, x] = (*toni[c], 255)
+    return a
+
+
+DIARIO = lettere((".OOOOOOO.OOOOOOO.", ".OAAAAAAOBBBBBBO.", ".OAiiiiAOBiiiiBO.", "OAAAAAAAOBBBBBBBO", "OAiiiiAAOBiiiBBBO",
+                  "OAAAAAAAOBBBBBBBO", "OLLLLLLLOLLLLLLLO", "OCCCCCCCOCCCCCCCO", ".OOOOOOOOOOOOOOO."),
+                 {'O': (40, 26, 22), 'A': (226, 212, 176), 'B': (202, 186, 150), 'i': (146, 122, 96), 'L': (166, 146, 112),
+                  'C': (112, 44, 44)})
+MOCCOLO = lettere(("..n..", "..n..", ".wvw.", ".wvv.", ".wvv.", "gwvvg", ".ggg."),
+                  {'n': (44, 32, 28), 'w': (232, 222, 196), 'v': (196, 182, 152), 'g': (118, 88, 46)})
+# le bottiglie che galleggiano, sdraiate; sotto sono nel vino
+BOTTIGLIA = lettere((".....OOOOOOOO.", ".OOOOOddccddddO", "OcddOdddddddddO", ".OOOOOeeeddeeO."),
+                    {'O': (20, 26, 22), 'd': (44, 70, 52), 'c': (108, 142, 112), 'e': (30, 46, 36)})
+
+
+def doga(x0, y0, x1, y1, t):
+    """una doga sola che galleggia"""
+    a = np.zeros((16, 40, 4), np.uint8)
+    asse(a, x0, y0, x1, y1, 6, t)
+    m = a[..., 3] > 0
+    return a[np.ix_(m.any(1), m.any(0))]
+
+
+def tavolino():
+    """un tavolino di assi, 53 x 57 e il diario aperto sopra, col mozzicone di candela: dal tavolo rotto della cucina di
+    Bru, i due capi e un pezzo di mezzo"""
+    t = np.asarray(Image.open(os.path.join(ART, 'pezzi/casa/cucina/tavolo_rotto.png')).convert('RGBA'))
+    a = np.concatenate([t[:, :15], t[:, 40:63], t[:, :15][:, ::-1]], 1).copy()
+    for q, x, y in ((DIARIO, 17, 9), (MOCCOLO, 6, 6)):
+        h, w = q.shape[:2]
+        if q is DIARIO:                                            # l'ombra sotto il libro
+            a[y + 2:y + h + 1, x + 2:x + w + 1, :3] = (a[y + 2:y + h + 1, x + 2:x + w + 1, :3] * 0.6).astype(np.uint8)
+        m = q[..., 3] > 0
+        a[y:y + h, x:x + w][m] = q[m]
+    return a
+
+
+def interruttore():
+    """la placca col pulsante della luce, due fotogrammi: accesa (verde), spenta (rosso). Serve per le prove"""
+    lettera = {'L': ('n..', 'n..', 'n..', 'n..', 'nnn'), 'U': ('n.n', 'n.n', 'n.n', 'n.n', 'nnn'), 'C': ('nnn', 'n..', 'n..', 'n..', 'nnn'),
+               'E': ('nnn', 'n..', 'nn.', 'n..', 'nnn')}
+    scritta = tuple('Ol' + 'm'.join(lettera[c][k].replace('.', 'm') for c in 'LUCE') + 'dO' for k in range(5))
+    vuota = 'Ol' + 'm' * 15 + 'dO'
+    corpo = lettere(('O' * 19, 'O' + 'l' * 17 + 'O', vuota) + scritta + (vuota, 'OlmmmmmkkkkkmmmmmdO', 'OlmmmmkbbbbbkmmmmdO', 'OlmmmkbwbbbbskmmmdO',
+                     'OlmmmkbbbbbbskmmmdO', 'OlmmmkbbbbbbskmmmdO', 'OlmmmkbbbbbbskmmmdO', 'OlmmmmkssssskmmmmdO', 'OlmmmmmkkkkkmmmmmdO',
+                     vuota, 'O' + 'd' * 17 + 'O', 'O' * 19),
+                    {'O': (40, 28, 20), 'l': OTTONE[3], 'm': OTTONE[2], 'd': OTTONE[1], 'n': (62, 42, 22), 'k': (52, 36, 24)})
+    out = []
+    for b, w, q in (((92, 196, 104), (206, 246, 190), (52, 132, 72)), ((204, 56, 48), (250, 170, 140), (132, 30, 34))):
+        a = corpo.copy()
+        for y, riga in enumerate(("kbbbbbk", "bwbbbbs", "bbbbbbs", "bbbbbbs", "bbbbbbs", "ksssssk"), 10):
+            for x, c in enumerate(riga, 6):
+                if c != 'k':
+                    a[y, x] = (*{'b': b, 'w': w, 's': q}[c], 255)
+        out.append(a)
+    return np.concatenate(out, 1)
+
+
+ONDE = (192, 128, 16)                                              # la tessera delle onde e i suoi fotogrammi
+
+
+def onde_vino():
+    """le creste sul vino: trattini di un pixel, larghi e piatti, che nascono, scivolano e si spengono. Una tessera che si
+    ripete, 16 fotogrammi che girano senza stacchi: somme di onde intere sulla tessera e sul giro"""
+    w, h, n = ONDE
+    rng = np.random.default_rng(12)
+    yy, xx = np.mgrid[:h, :w]
+    def campo(kx, ky, quante):                                     # tanti che pendono di qua quanti di la': le creste stanno in piano
+        q = [((-1) ** i * int(rng.integers(0, kx + 1)), int(rng.integers(ky[0], ky[1] + 1)), int(rng.choice((-1, 1))), rng.random() * 6.283,
+              0.6 + 0.8 * rng.random()) for i in range(quante)]
+        return [sum(p * np.cos(6.28318 * (a * xx / w + b * yy / h + c * t / n) + f) for a, b, c, f, p in q) / math.sqrt(quante / 2) for t in range(n)]
+    A, B = campo(2, (5, 9), 10), campo(5, (2, 6), 10)
+    out = np.zeros((h, w * n, 4), np.uint8)
+    for t in range(n):
+        su = np.roll(A[t], 1, 0)
+        cresta = (A[t] > 0.35) & (su <= 0.35)
+        m1 = cresta & (B[t] > 0.7)
+        m2 = m1 & (B[t] > 1.25)
+        m3 = m1 & (B[t] > 2.0)
+        # via i pixel soli
+        for m in (m1, m2, m3):
+            v = np.roll(m, 1, 1) | np.roll(m, -1, 1) | np.roll(np.roll(m, 1, 1), 1, 0) | np.roll(np.roll(m, -1, 1), 1, 0) | np.roll(np.roll(m, 1, 1), -1, 0) | np.roll(np.roll(m, -1, 1), -1, 0)
+            m &= v
+        o = out[:, t * w:(t + 1) * w]
+        o[m1] = (*CRESTE[0], 255); o[m2] = (*CRESTE[1], 255); o[m3] = (*CRESTE[2], 255)
+    return out
+
+
+CRESTE = [(88, 25, 39), (118, 38, 54), (168, 80, 92)]              # le creste sul vino, dalla piu' scura
+SPECCHI = [(104, 30, 46), (142, 50, 66), (196, 104, 112)]          # il filo del vino attorno alle cose
+
+
 def main():
     prove = sys.argv[1] if len(sys.argv) > 1 else None
     P = {'botte': botte(vene=((2, 24, 5), (4, 40, 6), (6, 27, 4))),
          'botte_2': botte(toni=2, assi=-1, vene=((1, 33, 5), (3, 25, 4), (5, 41, 5))),
          'botte_3': botte(toni=3, F=RUGGINE, vene=((2, 38, 6), (5, 26, 5))), 'botte_aperta': botte(vino=True, toni=2),
          'botte_rotta': botte(alto=[33, 27, 20, 29, 36, 41, 35, 24, 30], vene=((2, 34, 5),)),
-         'botte_rotta_2': botte(alto=[24, 30, 38, 43, 33, 27, 36, 29, 22], toni=3, F=RUGGINE), 'doghe': doghe(), 'botte_grande': botte_grande(), 'rastrelliera': rastrelliera(4)}
+         'botte_rotta_2': botte(alto=[24, 30, 38, 43, 33, 27, 36, 29, 22], toni=3, F=RUGGINE), 'doghe': doghe(), 'botte_grande': botte_grande(), 'rastrelliera': rastrelliera(4),
+         'tavolino_diario': tavolino(), 'interruttore': interruttore(), 'bottiglia': BOTTIGLIA,
+         'doga_1': doga(3, 5, 34, 10, 2), 'doga_2': doga(3, 9, 30, 5, 1), 'onde_vino': onde_vino()}
     os.makedirs(os.path.join(ART, CART), exist_ok=True)
     for n, a in P.items():
         Image.fromarray(a).save(os.path.join(ART, CART, n + '.png'))
@@ -307,7 +407,7 @@ def main():
     if prove:
         o = Image.new('RGBA', (1560, 1000), (58, 60, 68, 255)); x = y = 8; alta = 0
         lei = Image.open(os.path.join(QUI, '..', 'protagonisti', 'lei_chibi', 'davanti_ferma.png')).convert('RGBA').crop((0, 0, 40, 74))
-        for n, a in [('lei', np.asarray(lei))] + list(P.items()):
+        for n, a in [('lei', np.asarray(lei))] + [(n, a) for n, a in P.items() if n != 'onde_vino']:
             k = 5 if a.shape[1] < 80 else 4
             z = Image.fromarray(a).resize((a.shape[1] * k, a.shape[0] * k), 0)
             if x + z.width > 1550: x, y, alta = 8, y + alta + 8, 0

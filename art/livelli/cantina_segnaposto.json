@@ -1,0 +1,29 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_cantina_sotto.py: non toccare a mano. I segnaposto: gli elementi da procurare.",
+ "segnaposto": [
+  {
+   "numero": 191,
+   "nome": "El Rechazado: il nemico del labirinto allagato",
+   "stanza": "La cantina allagata",
+   "larghezza": 62,
+   "altezza": 104,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 192,
+   "nome": "Il primo tesoro del labirinto allagato",
+   "stanza": "La cantina allagata",
+   "larghezza": 40,
+   "altezza": 34,
+   "dove": "in_piedi"
+  },
+  {
+   "numero": 193,
+   "nome": "Il secondo tesoro del labirinto allagato",
+   "stanza": "La cantina allagata",
+   "larghezza": 40,
+   "altezza": 34,
+   "dove": "in_piedi"
+  }
+ ]
+}
