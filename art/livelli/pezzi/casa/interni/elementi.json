@@ -1066,6 +1066,16 @@
     79
    ],
    "tipo": "in_piedi"
+  },
+  "letto_grande": {
+   "file": "pezzi/casa/interni/letto_grande.png",
+   "w": 117,
+   "h": 164,
+   "piede": [
+    58,
+    163
+   ],
+   "tipo": "in_piedi"
   }
  }
 }

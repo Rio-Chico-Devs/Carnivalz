@@ -159,14 +159,14 @@ STANZE = {
     'casa_peluche': {'disegno': ('casa_peluche', lambda m: m.USCITE)},
     'casa_soffitta': {'disegno': ('casa_soffitta', lambda m: m.USCITE)},
     'casa_camera': {
-        'titolo': 'La camera dei genitori', 'W': 896, 'H': 576, 'muro': 220, 'lato': 22, 'seme': 71,
+        'titolo': 'La camera dei genitori', 'W': 896, 'H': 576, 'muro': 220, 'lato': 22, 'seme': 71, 'chiaro': 1.18,
         'pavimento': 'parquet', 'carta': 'carta_cella', 'strappi': 7,
         'varchi': {'sotto': (416, 480)},
         'porte': [('porta_arco', 286, 'bagno')],                       # il loro bagno
         'sul_muro': [('finestra_viola', 140, 40), ('ritratto_signore', 448, 24), ('specchio', 640, 80),
                      ('finestra_viola', 756, 40)],
-        'in_piedi': [('letto', 448, 300, (74, 82)), ('armadio', 96, 262, (64, 20)), ('baule', 448, 344, (46, 10)),
-                     ('tavolino_lume', 390, 250, (22, 8)), ('tavolino_lume', 506, 250, (22, 8)),
+        'in_piedi': [('letto_grande', 448, 336, (112, 114)), ('armadio', 96, 262, (64, 20)), ('baule', 448, 380, (46, 10)),
+                     ('tavolino_lume', 366, 250, (22, 8)), ('tavolino_lume', 530, 250, (22, 8)),
                      ('pianta_secca', 820, 292, (26, 10))],
         'segnaposto': [(20, 652, 266), (21, 780, 430)],
         'partenza': (448, 520), 'verso': (0, -1),

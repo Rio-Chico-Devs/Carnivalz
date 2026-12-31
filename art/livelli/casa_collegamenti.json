@@ -408,8 +408,8 @@
     ],
     "zona": "casa_peluche",
     "entrata": [
-     672,
-     712
+     451,
+     568
     ],
     "verso": [
      0,
@@ -437,10 +437,10 @@
   "casa_peluche": [
    {
     "rett": [
-     617,
-     744,
-     726,
-     756
+     425,
+     600,
+     477,
+     612
     ],
     "zona": "casa_corridoio_sx",
     "entrata": [

@@ -1,0 +1,51 @@
+A sprite sheet of furniture for a 2D role-playing game, in true pixel art: the eight pieces in the list at the end, all from the same old mansion, abandoned for many years.
+
+LAYOUT: picture 16:9, two rows of four pieces, in the order of the list. Every piece stands alone, whole, with a wide empty space around it. The background is one flat colour, pure green #00FF00, everywhere, also between legs and bars: no floor, no wall, no shadow on the ground, no text, no numbers. No green in the pieces themselves.
+
+PIXELS: the whole picture is 672 x 378 art pixels, every art pixel a perfect square with hard edges. The sizes in the list are in art pixels, width x height. All the pieces are at the same scale: a person would be 74 tall (do not draw anyone).
+
+VIEW: straight from the front and a little from above, like furniture in a classic top-down RPG: the whole front and a strip of the top are visible. Every piece is parallel to the bottom edge of the picture, never turned. No perspective.
+
+STYLE: big clean shapes, 3 to 5 flat tones per material, a thin outline one art pixel wide in a very dark tone of the same colour, light from the top left. Dark walnut wood, worn purple velvet, dull brass, grey marble. Dust, scratches, a few small tears. No blur, no gradients, no noise, no dithering, no glow: lamps and candles are not lit.
+
+LIST:
+
+==== 1. Salotto e biblioteca (toglie i segnaposto 1, 2, 3, 4, 13, 16)
+1. Three-seat sofa in purple velvet, carved wooden frame, one torn cushion: 130 x 62.
+2. Armchair of the same set, high back: 58 x 62.
+3. Low coffee table with a closed book and an empty glass: 72 x 36.
+4. Black grand piano with the lid open, keyboard towards the viewer: 150 x 96.
+5. Writing desk with drawers, papers, an inkwell and two books: 122 x 70.
+6. Wooden library ladder, seen from the front: 40 x 112.
+7. Wooden lectern with a big open book: 38 x 58.
+8. Cabinet of curiosities with glass doors: a small skull, jars, a stuffed bird: 72 x 112.
+
+==== 2. Camera dei genitori e bagni (toglie i segnaposto 20, 21, 26, 27, 28, 29)
+1. Dressing table with an oval mirror, small drawers, perfume bottles: 82 x 96.
+2. Folding screen, three panels of purple cloth in a wooden frame: 92 x 110.
+3. Chest of four drawers, one half open with a cloth hanging out: 78 x 64.
+4. Large wardrobe with two closed doors and a carved top: 96 x 124.
+5. Bathtub with lion feet, seen from its long side, white chipped enamel, brass tap: 122 x 66.
+6. Washstand with a white basin and a jug: 52 x 76.
+7. Antique toilet with a wooden seat, its cistern up high and a chain: 42 x 92.
+8. Wooden towel rack with two old towels: 44 x 66.
+
+==== 3. Ingresso, sala con la rampa, corridoi
+1. Coat stand with an old black coat and a hat: 42 x 98.
+2. Narrow console table with curved legs, nothing on it: 80 x 46.
+3. Hall bench with a high carved back and a purple cushion: 104 x 64.
+4. Grey marble bust of a stern man on a short column: 34 x 82.
+5. Round table with a vase of dried flowers: 72 x 76.
+6. Tall floor candelabrum in dull brass, five candles: 42 x 94.
+7. Gramophone with a big brass horn on its wooden cabinet: 54 x 86.
+8. Chair with a high back in purple velvet: 36 x 58.
+
+==== 4. Soffitta, ripostiglio, stanza dei peluche
+1. Dressmaker's dummy on its stand, with a torn old dress: 40 x 84.
+2. Old sewing machine on its iron table with a pedal: 72 x 64.
+3. Tall standing mirror in a wooden frame, cracked: 46 x 94.
+4. Wooden cradle with a faded blanket, seen from its long side: 64 x 50.
+5. Old baby carriage with a folding hood, seen from the side: 68 x 64.
+6. Rocking horse with chipped paint, seen from the side: 66 x 64.
+7. Dollhouse open at the front, its little rooms visible: 86 x 92.
+8. Wooden shelf with jars, tins and a bucket: 76 x 100.

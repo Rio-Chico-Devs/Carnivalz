@@ -22,8 +22,8 @@ ART = os.path.join(os.path.dirname(os.path.dirname(QUI)), 'art', 'livelli')
 INTERNI = os.path.join(ART, 'pezzi', 'casa', 'interni')
 FILE = 'pezzi/casa/tappeto_botola.png'
 
-X, Y, L, P = 1086, 583, 126, 98      # dove sta nella stanza: l'angolo in alto a sinistra, largo, profondo (la botola e'
-#                                      x 1128-1197, y 598-667)
+X, Y, L, P = 644, 439, 126, 98       # dove sta nella stanza: l'angolo in alto a sinistra, largo, profondo (la botola e'
+#                                      x 686-755, y 454-523)
 BORDO = 15                           # l'orlo scuro, un filo di stoffa e il fregio d'oro
 STOFFA = (95, 49, 82)
 SU, SOTTO, LATI = 88, 6, 5           # quanto spazio serve attorno al tappeto mentre si alza
@@ -210,7 +210,7 @@ def fotogramma(storia, t, T, R):
 
 
 TEMPI = (0, .06, .12, .18, .24, .30, .36, .42, .49, .56, .63, .71, .82, 1)      # i fotogrammi, nella mossa
-RAGNATELA = [(1244, 584), (1237, 618), (1223, 645), (1201, 667), (1177, 684), (1150, 695), (1248, 695), (1248, 584)]
+RAGNATELA = [(802, 440), (795, 474), (781, 501), (759, 523), (735, 540), (708, 551), (806, 551), (806, 440)]
 
 
 def fai(prove=None):
@@ -230,7 +230,7 @@ def fai(prove=None):
         S = Image.open(os.path.join(ART, 'casa_peluche.png')).convert('RGBA')
         for nome, k in (('steso', 0), ('a_meta', 6), ('sollevato', -1)):
             v = S.copy(); v.alpha_composite(Image.fromarray(F[k]), (x0, y0))
-            v.convert('RGB').crop((960, 480, 1290, 720)).resize((990, 720), 0).save(os.path.join(prove, 'tappeto_%s.png' % nome))
+            v.convert('RGB').crop((518, 336, 848, 576)).resize((990, 720), 0).save(os.path.join(prove, 'tappeto_%s.png' % nome))
     # 'zona': dove Lei lo puo' usare; 'via': dove non puo' stare mentre si muove (sopra, e dove ricade); 'lato': dove si sposta
     return {'file': FILE, 'n': len(F), 'w': w, 'h': h, 'x': x0, 'y': y0, 'ms': MS,
             'zona': [X - 36, Y - 34, X + L + 24, Y + P + 14], 'via': [X - 8, Y - 78, X + L + 5, Y + P + 3],

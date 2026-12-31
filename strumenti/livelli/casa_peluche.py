@@ -8,8 +8,10 @@ piu' grande metti altri oggetti coperti da veli e ingrandiscila per le proporzio
 Poi casa_stanze.py (le uscite) e notte.py --zona casa_peluche.
 
 Le pareti, la cornice, la finestra e le ragnatele sono il disegno ricalcato alla sua misura (la parete e' alta due volte Lei);
-il letto, i giochi e la botola stanno a 0.6, la misura giusta accanto ai personaggi: cosi' la stanza e' grande quasi il doppio
-di quella disegnata. Il pavimento ha le caselle di 36 px di tutta la casa (quelle del disegno, a 0.537, sono le stesse).
+il letto, i giochi e la botola sono rimpiccioliti alla misura di Lei. Il pavimento ha le caselle di 36 px di tutta la casa.
+Bru (31 dicembre 2026): "la stanza dei giocattoli mi piace ma deve essere piu' piccola": la stanza e' meno della meta' di prima
+(902 x 612 invece di 1344 x 756) e quello che c'e' dentro e' uguale. Le pareti sono accorciate (pareti): si tolgono pezzi larghi
+quanto una riga della carta lungo le linee dove le due parti combaciano, quindi ogni pixel e' ancora del disegno.
 Ogni gioco e' un pezzo a se', staccato a mano, nello stesso ordine del disegno. Gli oggetti sotto i teli vengono dai mucchi
 coperti degli altri disegni di Bru (casa_ballatoio, casa_scalone): interi, specchiati, stretti o allungati togliendo e
 aggiungendo le file di pixel che si notano meno (cuciture)."""
@@ -30,8 +32,8 @@ import casa_tappeto          # noqa: E402
 
 ZONA = 'casa_peluche'
 CART = 'pezzi/casa/peluche/'
-W, H = 1344, 756
-K = 0.6                      # il disegno e' fatto piu' grande dei personaggi: letto, giochi e botola a 0.6, la stanza resta
+W_D, H_D = 1344, 756         # il disegno
+K = 0.6                      # il disegno e' fatto piu' grande dei personaggi: letto, giochi e botola a 0.6, le pareti restano
 
 # I contorni dei giochi, a mano, sul bordo scuro. Ogni gruppo: l'origine e l'ingrandimento del ritaglio su cui sono presi
 GIOCHI = {(96, 160, 6): {
@@ -394,11 +396,13 @@ def orlo(t):
 
 
 # ---------------------------------------------------------------- la stanza
-SU, GIU, SX, DX = 187, 697, 103, 1243            # il pavimento nel disegno
-VARCO = (607, 736)                               # l'apertura in basso
-C = 36                                           # le caselle della casa
-G0 = 96                                          # una fuga delle caselle
+SU, GIU_D, SX, DX_D = 187, 697, 103, 1243        # il pavimento nel disegno
 PASSO_CARTA = 34                                 # le righe della carta
+MENO_X, MENO_Y, SU_FINESTRA = 442, 144, 72       # quanto e' piu' stretta e meno profonda la stanza; quanto sale la finestra
+W, H, DX, GIU = W_D - MENO_X, H_D - MENO_Y, DX_D - MENO_X, GIU_D - MENO_Y
+VARCO = (415, 487)                               # l'apertura in basso
+C = 36                                           # le caselle della casa
+G0 = VARCO[0] - 9 * C                            # una fuga delle caselle: due intere nell'apertura
 
 
 def caselle_disegno(D, i, j, ni, nj):
@@ -432,15 +436,16 @@ def pavimento(D, el, rng):
         t = come(t, nostro)
         y, x = SU + C * j, G0 + C * i
         F[y:y + t.shape[0], x:x + t.shape[1]] = t[:H - y, :W - x]
-    posa(caselle_disegno(D, 5, 4, 4, 4), 6, 8)                         # il quadrato di assi rotte
-    posa(caselle_disegno(D, 10, 0, 3, 1), 19, 0)                       # contro la parete di fondo
-    posa(caselle_disegno(D, 10, 0, 3, 1)[:, ::-1], 23, 9)
+    posa(caselle_disegno(D, 5, 4, 4, 4), 7, 4)                         # il quadrato di assi rotte
+    posa(caselle_disegno(D, 10, 0, 3, 1), 9, 0)                        # contro la parete di fondo
+    posa(caselle_disegno(D, 10, 0, 3, 1)[:, ::-1], 12, 6)
     return F
 
 
-def carta_pulita(R):
-    """la parete di fondo senza letto, cuore e giochi: sotto ci vanno le righe della carta e le assi del battiscopa prese
-    piu' in la' sulla stessa parete. Le righe si stringono verso il basso (prospettiva): lo spostamento segue la riga"""
+def carta_pulita(R, sagoma):
+    """la parete di fondo senza letto, cuore e giochi: sotto ci vanno le righe della carta prese piu' in la' sulla stessa
+    parete. Le righe si stringono verso il basso (prospettiva): lo spostamento segue la riga. Le assi del battiscopa: solo dove
+    c'era un gioco, dal punto della parete che combacia meglio, con la luce di quel punto (verso l'angolo e' piu' buio)"""
     M = R.copy()
     def copia(x0, x1, y0, y1, n):
         for y in range(y0, y1):
@@ -449,29 +454,99 @@ def carta_pulita(R):
             M[y, x0:x1] = R[y, x0 + s:x1 + s]
     copia(388, 492, 41, 143, 8)
     copia(492, 545, 41, 143, 5)
-    for x0, x1, n in ((388, 545, 8), (545, 626, 4), (150, 250, 4), (250, 283, 3)):
-        copia(x0, x1, 143, SU + 1, n)
-    for x0, x1, n in ((968, 1062, -4), (1062, 1192, -8)):
-        copia(x0, x1, 143, SU + 1, n)
+    Y0, Y1 = 143, SU + 1
+    m = cv2.dilate(sagoma.astype(np.uint8), np.ones((5, 5), np.uint8))[Y0:Y1] > 0
+    m[:, 384:550] = True                                               # il letto, colla sua ombra
+    A = R[Y0:Y1].astype(np.float32)
+    colonne = cv2.dilate(m.any(0).astype(np.uint8)[None], np.ones((1, 13), np.uint8))[0]
+    n, lb = cv2.connectedComponents(colonne[None].astype(np.uint8), connectivity=4)
+    for i in range(1, n):
+        xs = np.nonzero(lb[0] == i)[0]
+        x0, x1 = max(130, xs[0] - 6), min(1216, xs[-1] + 7)
+        q = m[:, x0:x1]
+        meglio = None
+        for s in range(-700, 701):
+            a, b = x0 + s, x1 + s
+            if a < 262 or b > 966 or m[:, a:b].any():
+                continue
+            v, o = A[:, a:b], A[:, x0:x1]
+            g = np.clip(o[~q].mean() / v[~q].mean(), 0.8, 1.1)
+            e = np.abs(o - g * v)[~q].mean()
+            if meglio is None or e < meglio[0]:
+                meglio = (e, g, a, b)
+        e, g, a, b = meglio
+        M[Y0:Y1, x0:x1][q] = np.clip(np.rint(g * A[:, a:b][q]), 0, 255)
+    return M
+
+
+def taglio(A, s, da, a, passo=3):
+    """la linea, riga per riga, da cui togliere s colonne senza che si noti: quello che si tocca dopo (x e x + s) e' uguale.
+    La linea sta fra le colonne da e a"""
+    v = A.astype(np.float32)
+    h, w = v.shape[:2]
+    d = np.minimum(np.abs(v[:, s:] - v[:, :-s]).sum(-1), 220)
+    d = cv2.blur(np.pad(d, ((0, 0), (0, s)), constant_values=220), (3, 3))
+    c = d + np.pad(d, ((0, 0), (1, 0)), mode='edge')[:, :-1]
+    c[:, :da] = c[:, a:] = 1e6
+    t, p = c.copy(), np.zeros((h, w), int)
+    for y in range(1, h):
+        su = np.pad(t[y - 1], passo, constant_values=1e9)
+        opz = np.stack([su[passo + k:passo + k + w] + abs(k) * (6 + 0.4 * np.minimum(c[y], 400)) for k in range(-passo, passo + 1)])
+        k = opz.argmin(0)
+        p[y] = k - passo
+        t[y] = c[y] + opz.min(0)
+    x = np.zeros(h, int)
+    x[-1] = t[-1].argmin()
+    for y in range(h - 1, 0, -1):
+        x[y - 1] = np.clip(x[y] + p[y, x[y]], 0, w - 1)
+    return x
+
+
+def accorcia(A, tagli):
+    """toglie da A i pezzi (quante colonne, da, a), dall'ultimo al primo: i numeri sono quelli di A com'e' all'inizio"""
+    for s, da, a in sorted(tagli, key=lambda t: -t[1]):
+        x = taglio(A, s, da, a)
+        A = np.stack([np.concatenate([A[y, :x[y]], A[y, x[y] + s:]]) for y in range(len(A))])
+    return A
+
+
+def pareti(R):
+    """le pareti e la cornice del disegno alla misura della stanza. Gli angoli, le ragnatele e la finestra restano interi"""
+    def tanti(da, a, n, tot):
+        q = [tot // n + (i < tot % n) for i in range(n)]
+        z = (a - da - max(q)) / n
+        return [(q[i], int(da + i * z), int(da + (i + 1) * z) - 6) for i in range(n)]
+    gira = lambda a: a.transpose(1, 0, 2)
+    M = np.zeros((H, W, 3), np.uint8)
+    M[:, :SX + 1] = gira(accorcia(gira(R[:, :SX + 1]), [(36, 205, 262), (36, 262, 320), (36, 482, 540), (36, 540, 597)]))
+    M[:, DX:] = gira(accorcia(gira(R[:, DX_D:]), [(36, 238, 318), (36, 322, 400), (36, 404, 482), (36, 486, 578)]))
+    M[:SU + 1] = accorcia(R[:SU + 1], tanti(168, 1178, 13, MENO_X))
+    resto = MENO_X - 57                                                # l'apertura era larga 129
+    M[GIU:] = accorcia(R[GIU_D:], tanti(195, 583, 6, resto // 2) + [(57, 612, 672)] + tanti(764, 1150, 6, resto - resto // 2))
     return M
 
 
 def ragnatele(D, M, giochi):
-    """le ragnatele degli angoli passano sul pavimento nuovo: i fili chiari e grigi del disegno, in due tinte"""
+    """le ragnatele degli angoli passano sul pavimento nuovo: i fili chiari e grigi del disegno, in due tinte, ognuna spostata
+    col suo angolo (quelle della finestra colla finestra)"""
     L = D.astype(float) @ LUCE
     fondo = cv2.morphologyEx(L.astype(np.float32), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
     fondo = cv2.GaussianBlur(fondo, (0, 0), 2)
     grigio = D.max(2).astype(int) - D.min(2) < 50
-    zone = cs.poligono([[(96, 150), (162, 186), (160, 194), (144, 212), (106, 230), (96, 232)],
-                        [(1246, 150), (1194, 190), (1204, 214), (1236, 234), (1246, 234)],
-                        [(96, 594), (103, 612), (112, 636), (130, 660), (160, 682), (192, 695), (96, 695)],
-                        [(1244, 584), (1237, 618), (1223, 645), (1201, 667), (1177, 684), (1150, 695), (1248, 695), (1248, 584)],
-                        [(98, 318), (120, 324), (112, 352), (98, 360)], [(96, 456), (106, 500), (96, 530)]], H, W)
-    filo = zone & grigio & ~giochi & (L - fondo > 20)
+    filo = grigio & ~giochi & (L - fondo > 20)
     forte = filo & (L - fondo > 44)
     A = M.astype(float)
-    for m, k in ((filo & ~forte, 0.42), (forte, 0.8)):
-        A[m] = A[m] * (1 - k) + np.array([186, 170, 152]) * k
+    for p, dx, dy in (([(96, 150), (162, 186), (160, 194), (144, 212), (106, 230), (96, 232)], 0, 0),
+                      ([(1246, 150), (1194, 190), (1204, 214), (1236, 234), (1246, 234)], MENO_X, 0),
+                      ([(96, 594), (103, 612), (112, 636), (130, 660), (160, 682), (192, 695), (96, 695)], 0, MENO_Y),
+                      ([(1244, 584), (1237, 618), (1223, 645), (1201, 667), (1177, 684), (1150, 695), (1248, 695),
+                        (1248, 584)], MENO_X, MENO_Y),
+                      ([(98, 318), (120, 324), (112, 352), (98, 360)], 0, SU_FINESTRA),
+                      ([(96, 456), (106, 500), (96, 530)], 0, SU_FINESTRA)):
+        z = cs.poligono([p], H_D, W_D)
+        for m, k in ((filo & ~forte & z, 0.42), (forte & z, 0.8)):
+            y, x = np.nonzero(m)
+            A[y - dy, x - dx] = A[y - dy, x - dx] * (1 - k) + np.array([186, 170, 152]) * k
     return np.rint(A).astype(np.uint8)
 
 
@@ -489,12 +564,14 @@ CUORE = [(98, 200), (104, 180), (130, 140), (160, 108), (210, 82), (250, 80), (3
 CUORE = [(418 + (x - 34) / 8, 52 + (y - 16) / 8) for x, y in CUORE]
 BOTOLA = (1049, 490, 1196, 637)
 
-# dove vanno i giochi: ogni gruppo resta nel suo angolo, piu' piccolo ma con lo stesso ordine
-ANGOLI = {'alto_sx': (SX, SU), 'letto': (465, SU), 'alto_dx': (DX, SU), 'basso_sx': (SX, GIU)}
+# dove vanno i giochi: ogni gruppo resta nel suo angolo, piu' piccolo ma con lo stesso ordine (l'angolo nel disegno, nella stanza)
+X_LETTO = 292
+ANGOLI = {'alto_sx': ((SX, SU), (SX, SU)), 'letto': ((465, SU), (X_LETTO, SU)), 'alto_dx': ((DX_D, SU), (DX, SU)),
+          'basso_sx': ((SX, GIU_D), (SX, GIU))}
 GRUPPO = {(96, 160, 6): 'alto_sx', (536, 172, 6): 'letto', (966, 156, 6): 'alto_dx', (96, 562, 6): 'basso_sx', (384, 116, 5): 'letto'}
 # i teli: il pezzo, x e y del piede, specchiato
-POSTI_TELI = [('telo_armadio', 690, 240, False), ('telo_casse', 806, 264, False), ('telo_sgabello', 985, 236, False),
-              ('telo_lungo', 478, 688, False), ('telo_basso', 862, 688, True), ('telo_poltrona', 1000, 500, True)]
+POSTI_TELI = [('telo_armadio', 412, 240, False), ('telo_casse', 530, 264, False), ('telo_sgabello', 142, 470, False),
+              ('telo_lungo', 300, 544, False), ('telo_basso', 556, 544, True), ('telo_poltrona', 590, 400, True)]
 
 
 # il letto e la botola piu' piccoli dei giochi: accanto a Lei (40 x 74) e al letto dei genitori (74 px) quello del disegno,
@@ -505,23 +582,23 @@ K_BOTOLA, K_CUORE = 0.48, 0.52
 
 def giochi(D):
     """i giochi e il letto staccati e rimpiccioliti: nome -> (pezzo, x del mezzo, y del piede); e la loro sagoma nel disegno"""
-    fuori, sagoma = {}, np.zeros((H, W), np.uint8)
+    fuori, sagoma = {}, np.zeros((H_D, W_D), np.uint8)
     for g_, g in GIOCHI.items():
-        ax, ay = ANGOLI[GRUPPO[g_]]
+        (ax, ay), (nx, ny) = ANGOLI[GRUPPO[g_]]
         for nome in g:
             a, m, (x0, y0) = stacca(D, contorni()[nome])
             k = MISURA.get(nome, K)
             q, mm = riduci(a, m, k / 2, k / 2)
             t = pezzo(tavolozza(q, mm, 40 if nome == 'letto_peluche' else 22), mm)
             ys, xs = np.nonzero(mm)
-            x1, y1 = ax + (x0 - ax) * k, ay + (y0 - ay) * k             # l'angolo in alto a sinistra del ritaglio, nella stanza
+            x1, y1 = nx + (x0 - ax) * k, ny + (y0 - ay) * k             # l'angolo in alto a sinistra del ritaglio, nella stanza
             if GRUPPO[g_] == 'letto' and nome != 'letto_peluche':
                 x1 -= 14                                               # accostati al letto, che e' piu' stretto
             t = t[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
             h, w = t.shape[:2]
             fuori[nome] = (t, int(round(x1 + xs.min())) + w // 2, int(round(y1 + ys.min())) + h - 1)
             s = cv2.resize(m.astype(np.uint8), None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
-            sagoma[y0:y0 + s.shape[0], x0:x0 + s.shape[1]] |= s[:H - y0, :W - x0]
+            sagoma[y0:y0 + s.shape[0], x0:x0 + s.shape[1]] |= s[:H_D - y0, :W_D - x0]
     return fuori, cv2.dilate(sagoma, np.ones((5, 5), np.uint8)) > 0
 
 
@@ -541,8 +618,9 @@ def ombra(M, t, x, y, giu, largo=0):
 
 
 def componi(D, R, el, G, sagoma, T):
-    rng = np.random.default_rng(23)
-    M = carta_pulita(R)
+    rng = np.random.default_rng(63)                                     # un seme senza buchi sulla porta
+    muri = pareti(carta_pulita(R, sagoma))
+    M = muri.copy()
     F = pavimento(D, el, rng)
     p = dentro_pavimento()
     M[p] = F[p]
@@ -556,7 +634,7 @@ def componi(D, R, el, G, sagoma, T):
     a = D[y0:y1, x0:x1]
     t, mm = riduci(a, np.ones(a.shape[:2], bool), K_BOTOLA, K_BOTOLA)
     t = tavolozza(t, mm, 24)
-    bx, by = int(round(DX - (DX - x0) * K)), int(round(GIU - (GIU - y0) * K_BOTOLA))
+    bx, by = int(round(DX - (DX_D - x0) * K)), int(round(GIU - (GIU_D - y0) * K_BOTOLA))
     M[by + 1:by + t.shape[0] + 2, bx + 1:bx + t.shape[1] + 2] = (M[by + 1:by + t.shape[0] + 2, bx + 1:bx + t.shape[1] + 2] * 0.6)
     M[by:by + t.shape[0], bx:bx + t.shape[1]] = t
     # il cuore sulla parete, sopra il letto
@@ -565,7 +643,7 @@ def componi(D, R, el, G, sagoma, T):
     t = tavolozza(t, mm, 14)
     ys, xs = np.nonzero(mm)
     t, mm = t[ys.min():ys.max() + 1, xs.min():xs.max() + 1], mm[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    hy, hx = 74, 465 - mm.shape[1] // 2
+    hy, hx = 74, X_LETTO - mm.shape[1] // 2
     o = np.zeros((H, W), bool); o[hy + 2:hy + 2 + mm.shape[0], hx + 1:hx + 1 + mm.shape[1]] = mm
     M[o] = (M[o] * 0.78).astype(np.uint8)
     M[hy:hy + mm.shape[0], hx:hx + mm.shape[1]][mm] = t[mm]
@@ -581,10 +659,10 @@ def componi(D, R, el, G, sagoma, T):
     M[scuro] = (M[scuro] * 0.52).astype(np.uint8)
     M = ragnatele(D, M, sagoma)
     # fuori dalla cornice il buio della casa
-    L = R.astype(float) @ LUCE
-    q = ((L < 34) & (R.max(2).astype(int) - R.min(2) < 14)).astype(np.uint8)
+    L = muri.astype(float) @ LUCE
+    q = ((L < 34) & (muri.max(2).astype(int) - muri.min(2) < 14)).astype(np.uint8)
     n, lb = cv2.connectedComponents(q, connectivity=4)
-    M[np.isin(lb, [lb[4, 4], lb[H - 4, 300], lb[H - 4, 1000], lb[300, 4], lb[300, W - 5]]) & (q > 0)] = cs.NERO
+    M[np.isin(lb, [lb[4, 4], lb[H - 4, 200], lb[H - 4, W - 200], lb[300, 4], lb[300, W - 5]]) & (q > 0)] = cs.NERO
     return M
 
 
@@ -612,13 +690,13 @@ def stanza(pezzi):
             chiusi.append(cs.rett(x - round(w * 0.34), y - 9, x + round(w * 0.34), y + 2))
     return {'nome': 'La stanza dei peluche', 'dx': 0, 'ringhiere': {}, 'pezzi': {}, 'cose': {}, 'rampe': [], 'finestre': [],
             'pavimento': [cs.rett(SX + 9, SU + 9, DX - 11, GIU - 7), cs.rett(VARCO[0] + 10, GIU - 9, VARCO[1] - 10, H)],
-            'chiusi_passi': chiusi, 'altri': pezzi, 'partenza': (672, 660), 'verso': (0, -1),
+            'chiusi_passi': chiusi, 'altri': pezzi, 'partenza': (sum(VARCO) // 2, H - 60), 'verso': (0, -1),
             'interno': {'muro': SU, 'varchi': {'sotto': list(VARCO)}, 'stanza': [SX, 0, DX, GIU], 'vetri': ZONA + '_vetri.png',
                         'forza': 0.8, 'chiaro': 1.3, 'luna_lato': dict(MURO_SX, cose=cose)},
             'uscite': USCITE, 'tappeto': casa_tappeto.fai}
 
 
-USCITE = {'sotto': {'rett': [VARCO[0] + 10, H - 12, VARCO[1] - 10, H], 'entrata': [672, H - 44], 'verso': [0, -1]}}
+USCITE = {'sotto': {'rett': [VARCO[0] + 10, H - 12, VARCO[1] - 10, H], 'entrata': [sum(VARCO) // 2, H - 44], 'verso': [0, -1]}}
 
 
 def main():
@@ -632,11 +710,11 @@ def main():
         cs.STANZE[ZONA] = stanza(pezzi)
         return cs.scrivi(ZONA, cs.leggi(ZONA), {}, prove)
     D = np.asarray(Image.open(args[0]).convert('RGB'))
-    assert D.shape == (H, W, 3), D.shape
+    assert D.shape == (H_D, W_D, 3), D.shape
     if prove and os.path.exists(os.path.join(prove, 'ricalco.png')):   # il ricalco gia' fatto
         R = np.asarray(Image.open(os.path.join(prove, 'ricalco.png')).convert('RGB'))
     else:
-        R = cs.ricalca(D, np.ones((H, W), bool), 170).astype(np.uint8)
+        R = cs.ricalca(D, np.ones((H_D, W_D), bool), 170).astype(np.uint8)
         if prove:
             Image.fromarray(R).save(os.path.join(prove, 'ricalco.png'))
     el = json.load(open(os.path.join(cs.ART, ci.CART, 'elementi.json')))['elementi']
@@ -658,11 +736,11 @@ def main():
     M = cs.salva(componi(D, R, el, G, sagoma, T), ZONA)
     # i vetri della finestra: restano chiari di notte, e da li' entra la luna
     a = D.astype(int)
-    v = np.zeros((H, W), bool)
+    v = np.zeros((H_D, W_D), bool)
     v[326:464, 46:86] = (a[326:464, 46:86, 2] > a[326:464, 46:86, 0] + 12) & (a[326:464, 46:86].sum(2) > 170)
     v = cv2.morphologyEx(cv2.morphologyEx(v.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)), cv2.MORPH_OPEN,
                          np.ones((3, 3), np.uint8)) > 0
-    im = np.zeros((H, W, 4), np.uint8); im[v] = 255
+    im = np.zeros((H, W, 4), np.uint8); im[:-SU_FINESTRA][v[SU_FINESTRA:H, :W]] = 255
     Image.fromarray(im).save(os.path.join(cs.ART, ZONA + '_vetri.png'))
     cs.STANZE[ZONA] = stanza(pezzi)
     cs.scrivi(ZONA, M, {}, prove)

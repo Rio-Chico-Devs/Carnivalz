@@ -380,7 +380,7 @@ def scrivi_pezzi(pezzi):
 
 
 # gli altri elementi messi da casa_oggetti.py (immagini 82-86): anche loro restano
-ALTRI = ['sedia_dondolo', 'dormeuse', 'tavolino_lume', 'pianta_secca', 'mappamondo',
+ALTRI = ['sedia_dondolo', 'dormeuse', 'tavolino_lume', 'pianta_secca', 'mappamondo', 'letto_grande',      # (casa_letto.py)
          # casa_armature.py (Bru, immagini 97-103): l'armatura di ferro nero in sei pose e le due statue
          'armatura_ferro_spada_sx', 'armatura_ferro_spada_dx', 'armatura_ferro_spada', 'armatura_ferro_ascia_sx',
          'armatura_ferro_ascia_dx', 'armatura_ferro_ascia', 'statua_stella', 'statua_anelli',
