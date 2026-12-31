@@ -12,7 +12,7 @@ il letto, i giochi e la botola sono rimpiccioliti alla misura di Lei. Il pavimen
 Bru (31 dicembre 2026): "la stanza dei giocattoli mi piace ma deve essere piu' piccola": il pavimento e' meno della meta' di
 prima (la mappa 902 x 612 invece di 1344 x 756) e quello che c'e' dentro e' uguale. Le pareti sono accorciate (pareti): si tolgono pezzi larghi
 quanto una riga della carta lungo le linee dove le due parti combaciano, quindi ogni pixel e' ancora del disegno.
-Ogni gioco e' un pezzo a se', staccato a mano, nello stesso ordine del disegno. Gli oggetti sotto i teli vengono dai mucchi
+Ogni gioco e' un pezzo a se', staccato a mano, nello stesso ordine del disegno; quattro sono disegni di Bru a parte (PUPAZZI). Gli oggetti sotto i teli vengono dai mucchi
 coperti degli altri disegni di Bru (casa_ballatoio, casa_scalone): interi, specchiati, stretti o allungati togliendo e
 aggiungendo le file di pixel che si notano meno (cuciture)."""
 import json
@@ -569,6 +569,10 @@ X_LETTO = 292
 ANGOLI = {'alto_sx': ((SX, SU), (SX, SU)), 'letto': ((465, SU), (X_LETTO, SU)), 'alto_dx': ((DX_D, SU), (DX, SU)),
           'basso_sx': ((SX, GIU_D), (SX, GIU))}
 GRUPPO = {(96, 160, 6): 'alto_sx', (536, 172, 6): 'letto', (966, 156, 6): 'alto_dx', (96, 562, 6): 'basso_sx', (384, 116, 5): 'letto'}
+# i pupazzi disegnati da Bru a parte (casa_pupazzi.py), ognuno nel mucchio dove c'e' gia' un suo simile: il pezzo, x e y del
+# piede, quanto e' profondo per terra (caramella e cane sono sdraiati)
+PUPAZZI = [('caramellona', 198, 269, 16), ('gattone', 348, 287, 9), ('cagnone', 674, 292, 24), ('orso_cappuccio', 187, 521, 9)]
+CART_PUPAZZI = 'pezzi/casa/pupazzi/'
 # i teli: il pezzo, x e y del piede, specchiato
 POSTI_TELI = [('telo_armadio', 412, 240, False), ('telo_casse', 530, 264, False), ('telo_sgabello', 142, 470, False),
               ('telo_lungo', 300, 544, False), ('telo_basso', 556, 544, True), ('telo_poltrona', 590, 400, True)]
@@ -651,6 +655,9 @@ def componi(D, R, el, G, sagoma, T):
     scuro = np.zeros((H, W), bool)
     for nome, (t, x, y) in G.items():
         scuro |= ombra(M, t, x, y, 10 if nome == 'letto_peluche' else 14, 2 if nome == 'letto_peluche' else 0)
+    for nome, x, y, giu in PUPAZZI:
+        t = np.asarray(Image.open(os.path.join(cs.ART, CART_PUPAZZI, nome + '.png')).convert('RGBA'))
+        scuro |= ombra(M, t, x, y, 14 if giu < 10 else t.shape[0], 1)
     lx = G['letto_peluche']
     scuro[lx[2] - 10:lx[2] - 1, lx[1] - 28:lx[1] + 28] = True           # sotto il letto
     for nome, x, y, sp in POSTI_TELI:
@@ -687,7 +694,9 @@ def stanza(pezzi):
             else:
                 cose.append([[[x - m, y - d], [x + m, y - d], [x + m, y - 2], [x - m, y - 2]], h - d])
         elif w > 24:                                                   # i giochi: si passa dietro e davanti, non sopra
-            chiusi.append(cs.rett(x - round(w * 0.34), y - 9, x + round(w * 0.34), y + 2))
+            giu = {n: q for n, _, _, q in PUPAZZI}.get(nome, 9)
+            m = round(w * (0.34 if giu < 10 else 0.42))
+            chiusi.append(cs.rett(x - m, y - giu, x + m, y + 2))
     return {'nome': 'La stanza dei peluche', 'dx': 0, 'ringhiere': {}, 'pezzi': {}, 'cose': {}, 'rampe': [], 'finestre': [],
             'pavimento': [cs.rett(SX + 9, SU + 9, DX - 11, GIU - 7), cs.rett(VARCO[0] + 10, GIU - 9, VARCO[1] - 10, H)],
             'chiusi_passi': chiusi, 'altri': pezzi, 'partenza': (sum(VARCO) // 2, H - 60), 'verso': (0, -1),
@@ -731,6 +740,9 @@ def main():
         pezzi.append([CART + nome + '.png', int(x), int(y), t.shape[1] // 2, t.shape[0] - 1])
     for nome, (t, x, y) in G.items():
         metti(nome, t, x, y)
+    for nome, x, y, _ in PUPAZZI:
+        w, h = Image.open(os.path.join(cs.ART, CART_PUPAZZI, nome + '.png')).size
+        pezzi.append([CART_PUPAZZI + nome + '.png', x, y, w // 2, h - 1])
     for nome, x, y, sp in POSTI_TELI:
         metti(nome + ('_specchio' if sp else ''), T[nome][:, ::-1] if sp else T[nome], x, y)
     M = cs.salva(componi(D, R, el, G, sagoma, T), ZONA)
