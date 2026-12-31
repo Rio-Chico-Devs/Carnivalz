@@ -541,10 +541,13 @@ def zona(nome):
         'notte': notte_di(nome),
         'vapore': vapore_di(nome),
         'vento': vento_di(pianta),
+        'tappeto': pianta.get('tappeto'),                # la stanza dei peluche: il tappeto sulla botola (casa_tappeto.py)
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'lato_sx', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}
                                                                | {p['file'] for c in CAMMINATORI.get(nome, []) for p in c.get('pose', [])})}
+    if z['tappeto']:
+        immagini[z['tappeto']['file']] = uri(os.path.join(LIV, z['tappeto']['file']))
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
     if nome == 'ruscello':

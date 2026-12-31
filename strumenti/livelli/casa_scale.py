@@ -595,6 +595,8 @@ def scrivi(zona, M, forme, prove):
             'stanze': [{'nome': S['nome'], 'rett': [0, 0, W, H]}]}
     if zona != 'casa_scalone':
         meta['fondo'] = list(NERO)
+    if S.get('tappeto'):                                                # quello sopra la botola (casa_tappeto.py)
+        meta['tappeto'] = S['tappeto']()
     with open(os.path.join(ART, zona + '.json'), 'w') as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
     print(zona, (W, H), 'colori', len(np.unique(M.reshape(-1, 3), axis=0)), 'pezzi', len(pezzi), 'passi', int(ok.sum()))

@@ -70,7 +70,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v227).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v228).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -174,6 +174,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   (DIR: frames at zoom 1 with the camera on each door).
 - `node teletrasporto.js PAGE [DIR]` turns the teleport room on and off from its cylinder: expect 7 `ok` and
   `errori []`.
+- `node tappeto.js PAGE [DIR]` (v228): the rug over the trapdoor lifts and lies down again, Lei steps aside first: expect all
+  `ok`, `tutto ok`, `errori []`.
 - `node vuoto.js PAGE` (Il Vuoto Ardente): every exit reachable on foot, the slabs give way and bring Lei back, the
   vents burn, the torches open the gate, the mirrors lead on: expect `chiuse []`, 5 `ok` and `errori []`.
 - `node uscite.js PAGE zone|prefix_ ...` (v216): every exit of those zones is reachable on foot, leads to its zone, and Lei
@@ -794,6 +796,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     polygon (`GIOCHI`), reduced so that the dark lines win (`riduci`) and given its own small palette: crisp faces. Covered
     furniture (`TELI`) from the sheets drawn in casa_ballatoio and casa_scalone, stretched or narrowed by seam carving, with a
     clean 1-px outline (`orlo`). The trapdoor is closed and walkable. Moon from the window in the left wall: `luna_lato`.
+  - `casa_tappeto.py [preview_dir]` (7 s; casa_peluche.py runs it too), v228 (Bru: "adesso copri la botola con un tappeto", "il
+    tappeto interagendoci puo' essere sollevato"): the rug over the trapdoor, from the house's runners (trim and cloth copied,
+    mitred corners); the trapdoor stays in the map under it. Lifting: a chain of nodes pulled by its front edge and folded
+    back (`mossa`), drawn row by row (`fotogramma`), front or underside (`TRAMA`), 14 frames in `pezzi/casa/tappeto_botola.png`;
+    `tappeto` in casa_peluche.json. In the page (`TAPPETO`, `usa()`): near it Enter/Space (touch: `Usa`) lifts it or lays it
+    down; standing on it, or where it falls, Lei first steps to its left; it stays as left.
   - `casa_soffitta.py` (3 s): the attic, our layout, from casa_ballatoio's timber wall, slanted roof beam and floor planks.
   - casa_stanze.py: casa_camera's new door, casa_bagno_genitori and casa_ripostiglio (`tela`: a small room on a dark 1024x640
     canvas, so the game's window keeps its size). `disegno` may name the script that holds a room's exits.
@@ -1242,7 +1250,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones; v227 upstairs: the double staircase, two corridors, the plush room with covered furniture, the parents' bathroom, the closet and the attic (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones; v227 upstairs: the double staircase, two corridors, the plush room with covered furniture, the parents' bathroom, the closet and the attic; v228 the rug over the plush room's trapdoor, which Lei can lift (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

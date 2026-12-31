@@ -26,6 +26,7 @@ sys.path.insert(0, QUI)
 import casa_interni as ci    # noqa: E402
 import casa_scale as cs      # noqa: E402
 import casa_stanze as st     # noqa: E402
+import casa_tappeto          # noqa: E402
 
 ZONA = 'casa_peluche'
 CART = 'pezzi/casa/peluche/'
@@ -550,7 +551,7 @@ def componi(D, R, el, G, sagoma, T):
         M[y0:y1, SX + 1:DX - 2] = (M[y0:y1, SX + 1:DX - 2] * k).astype(np.uint8)
     for x0, x1, k in ((SX + 1, SX + 4, 0.62), (SX + 4, SX + 8, 0.82), (DX - 5, DX - 2, 0.62), (DX - 9, DX - 5, 0.82)):
         M[SU + 9:GIU, x0:x1] = (M[SU + 9:GIU, x0:x1] * k).astype(np.uint8)
-    # la botola, chiusa: per terra, ci si cammina sopra
+    # la botola, chiusa: per terra, ci si cammina sopra; la copre il tappeto (casa_tappeto.py)
     x0, y0, x1, y1 = BOTOLA
     a = D[y0:y1, x0:x1]
     t, mm = riduci(a, np.ones(a.shape[:2], bool), K_BOTOLA, K_BOTOLA)
@@ -614,7 +615,7 @@ def stanza(pezzi):
             'chiusi_passi': chiusi, 'altri': pezzi, 'partenza': (672, 660), 'verso': (0, -1),
             'interno': {'muro': SU, 'varchi': {'sotto': list(VARCO)}, 'stanza': [SX, 0, DX, GIU], 'vetri': ZONA + '_vetri.png',
                         'forza': 0.8, 'chiaro': 1.3, 'luna_lato': dict(MURO_SX, cose=cose)},
-            'uscite': USCITE}
+            'uscite': USCITE, 'tappeto': casa_tappeto.fai}
 
 
 USCITE = {'sotto': {'rett': [VARCO[0] + 10, H - 12, VARCO[1] - 10, H], 'entrata': [672, H - 44], 'verso': [0, -1]}}
