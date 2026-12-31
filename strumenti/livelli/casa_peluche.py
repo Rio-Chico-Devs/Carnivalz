@@ -9,8 +9,8 @@ Poi casa_stanze.py (le uscite) e notte.py --zona casa_peluche.
 
 Le pareti, la cornice, la finestra e le ragnatele sono il disegno ricalcato alla sua misura (la parete e' alta due volte Lei);
 il letto, i giochi e la botola sono rimpiccioliti alla misura di Lei. Il pavimento ha le caselle di 36 px di tutta la casa.
-Bru (31 dicembre 2026): "la stanza dei giocattoli mi piace ma deve essere piu' piccola": la stanza e' meno della meta' di prima
-(902 x 612 invece di 1344 x 756) e quello che c'e' dentro e' uguale. Le pareti sono accorciate (pareti): si tolgono pezzi larghi
+Bru (31 dicembre 2026): "la stanza dei giocattoli mi piace ma deve essere piu' piccola": il pavimento e' meno della meta' di
+prima (la mappa 902 x 612 invece di 1344 x 756) e quello che c'e' dentro e' uguale. Le pareti sono accorciate (pareti): si tolgono pezzi larghi
 quanto una riga della carta lungo le linee dove le due parti combaciano, quindi ogni pixel e' ancora del disegno.
 Ogni gioco e' un pezzo a se', staccato a mano, nello stesso ordine del disegno. Gli oggetti sotto i teli vengono dai mucchi
 coperti degli altri disegni di Bru (casa_ballatoio, casa_scalone): interi, specchiati, stretti o allungati togliendo e
