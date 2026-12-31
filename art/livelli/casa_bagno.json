@@ -29,9 +29,9 @@
   "muro": 220,
   "finestre": [
    [
-    "pezzi/casa/interni/finestra_arco.png",
-    104,
-    50
+    "pezzi/casa/interni/finestra_viola.png",
+    95,
+    40
    ]
   ],
   "varchi": {

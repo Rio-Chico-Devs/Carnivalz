@@ -6,7 +6,7 @@
 # mattoni (una campata di 148 px, dritta e specchiata, su due piani), la cornice del tetto che sale inclinata, le assi
 # del pavimento corso per corso, i due angoli coi detriti e la ragnatela, le cornici scure attorno. In piedi i mobili dei
 # fogli e i mucchi coperti. La pianta e l'arredo sono nostri. Si arriva da sinistra (casa_corridoio_dx, in cima alla
-# scala). Poi casa_stanze.py (le uscite) e notte.py --zona casa_soffitta (la luna dalla finestra ad arco).
+# scala). Poi casa_stanze.py (le uscite) e notte.py --zona casa_soffitta (la luna dalla finestra).
 import json
 import os
 import sys
@@ -179,7 +179,7 @@ def componi(B, el):
     return M
 
 
-FINESTRA = ('finestra_arco', 512, 88)
+FINESTRA = ('finestra_viola', 512, 86)                             # fra la trave del tetto e quella di mezzo
 # in piedi: il pezzo, il piede (x, y), l'ostacolo per terra (largo, fondo), specchiato
 INT, SCALE, PELUCHE = ci.CART, 'pezzi/casa/scale/', 'pezzi/casa/peluche/'
 ARREDO = [(INT + 'libreria_vecchia.png', 206, 316, (52, 12)), (INT + 'quadro_famiglia.png', 304, 306, None),
@@ -238,7 +238,7 @@ def main():
                        'chiusi_passi': chiusi, 'altri': pezzi, 'partenza': (60, 350), 'verso': (1, 0),
                        'interno': {'muro': MURO, 'chiaro': 1.25, 'forza': 0.88, 'luna': LUNA}, 'uscite': USCITE}
     cs.scrivi(ZONA, M, {}, prove)
-    f = os.path.join(cs.ART, ZONA + '.json')                           # la finestra ad arco: scrivi() conosce solo le viola
+    f = os.path.join(cs.ART, ZONA + '.json')                           # la finestra e' piu' in basso: la luna di 'interno'
     with open(f, encoding='utf-8') as g:
         j = json.load(g)
     j['interno']['finestre'] = fin

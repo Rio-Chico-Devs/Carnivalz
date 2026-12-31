@@ -64,6 +64,9 @@ SCENE = {
 }
 
 
+# v235 (Bru: "dobbiamo omologare le finestre, metti tende a tutte"): al posto delle tre finestre del disegno, piu' piccole
+# e con l'alone attorno, quella con le tende viola delle altre stanze, alta sul muro come nell'atrio (il centro x)
+VIOLA, VIOLA_X, VIOLA_Y = 'pezzi/casa/interni/finestra_viola.png', (95, 482, 868), 44
 # la riga del pavimento (sotto la boiserie) e i riquadri delle finestre nella mappa (i vetri: gli azzurri chiari)
 INTERNI = {'casa_corridoio': {'muro': 246, 'finestre': [(70, 61, 120, 139), (456, 61, 507, 139), (841, 61, 894, 139)]},
            'casa_porta': {'muro': 246, 'finestre': []},
@@ -119,6 +122,30 @@ def come_atrio(nomi=None):
             json.dump(meta, f, indent=1, ensure_ascii=False)
         print(nome, 'colori', len(np.unique(out.reshape(-1, 3), axis=0)), 'scalati', int((s[:, 0] > 1).sum()),
               'vetri', int(fermi.sum()))
+
+
+def finestre_viola(nome='casa_corridoio'):
+    """la finestra di tutta la casa al posto di quelle disegnate; sotto, la tinta piatta della parete"""
+    fj = os.path.join(ART, nome + '.json')
+    with open(fj, encoding='utf-8') as f:
+        meta = json.load(f)
+    M = np.asarray(Image.open(os.path.join(ART, nome + '.png')).convert('RGB')).copy()
+    p = np.asarray(Image.open(os.path.join(ART, VIOLA)).convert('RGBA'))
+    h, w = p.shape[:2]
+    u, n = np.unique(M[22:168, 130:200].reshape(-1, 3), axis=0, return_counts=True)
+    for x in VIOLA_X:
+        M[38:152, x - 48:x + 50] = u[n.argmax()]
+        q = M[VIOLA_Y:VIOLA_Y + h, x - w // 2:x - w // 2 + w]
+        q[p[..., 3] > 127] = p[p[..., 3] > 127][:, :3]
+    Image.fromarray(M).save(os.path.join(ART, nome + '.png'))
+    meta['interno']['finestre'] = [[VIOLA, x - w // 2, VIOLA_Y] for x in VIOLA_X]
+    if meta['interno'].pop('vetri', None):
+        os.remove(os.path.join(ART, nome + '_vetri.png'))
+    with open(fj, 'w') as f:
+        json.dump(meta, f, indent=1, ensure_ascii=False)
+    colori = len(np.unique(M.reshape(-1, 3), axis=0))
+    assert colori <= 254, (nome, colori)
+    print(nome, 'finestre viola, colori', colori)
 
 
 def _s(v):
@@ -186,6 +213,9 @@ def main():
     if sys.argv[1:2] == ['--come-atrio']:
         come_atrio()
         return
+    if sys.argv[1:2] == ['--finestre']:
+        finestre_viola()
+        return
     files = sys.argv[1:5]
     prove = sys.argv[5] if len(sys.argv) > 5 else None
     if prove:
@@ -196,6 +226,7 @@ def main():
         if prove:
             Image.fromarray(prima[sc['disegno']]).save(os.path.join(prove, nome + '_box.png'))
     come_atrio()
+    finestre_viola()
 
 
 if __name__ == '__main__':

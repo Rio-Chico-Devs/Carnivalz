@@ -388,7 +388,7 @@ ALTRI = ['sedia_dondolo', 'dormeuse', 'tavolino_lume', 'pianta_secca', 'mappamon
          'tavolata', 'sedia_fondo_1', 'sedia_fondo_2', 'sedia_fondo_3', 'sedia_spalle_1', 'sedia_spalle_2',
          'sedia_fondo_1_specchio', 'sedia_fondo_2_specchio', 'sedia_fondo_3_specchio', 'sedia_spalle_1_specchio',
          'sedia_spalle_2_specchio', 'vetrina_piatti', 'vetrina_piatti_2', 'credenza', 'credenza_specchio',
-         'lampadario_catena', 'finestra_alta',      # (casa_giardino.py)
+         'lampadario_catena',
          'carta_damasco', 'carta_damasco_muro', 'passatoia_cucina',
          # casa_vecchia.py: la stanza della vecchia
          'letto_vecchia', 'scrittoio', 'tappeto_vecchia', 'carta_vecchia', 'carta_vecchia_muro']
@@ -489,6 +489,33 @@ IN_PIEDI = [('pendolo', 222, 246, (36, 8), False),
             # all'ingresso dal giardino, ai lati della porta in basso, due armature di ferro nero di fronte con lo
             # spadone (Bru, casa_armature.py; "all'entrata due con spade")
             ('armatura_ferro_spada', 452, 580, (24, 10), False), ('armatura_ferro_spada', 572, 580, (24, 10), False)]
+
+
+# le tende di tutta la casa (v235, Bru: "dobbiamo omologare le finestre, metti tende a tutte"): i toni della finestra viola,
+# dal buio al chiaro, per le tende dei disegni che erano d'un altro colore (la stoffa e il fregio)
+STOFFA_VIOLA = np.array([(15, 0, 14), (35, 12, 25), (46, 25, 37), (48, 33, 50), (65, 41, 56), (78, 49, 72), (92, 60, 83),
+                         (103, 68, 99), (115, 78, 104), (140, 97, 131)])
+FREGIO_VIOLA = np.array([(58, 41, 27), (88, 58, 57), (122, 80, 82), (134, 98, 94), (140, 108, 88), (156, 122, 121),
+                         (169, 129, 110), (188, 166, 141), (216, 191, 166)])
+
+
+def su_scala(col, scala, k):
+    """i colori, per luminosita' (per k), al tono piu' vicino della scala"""
+    lu = np.array([0.3, 0.59, 0.11])
+    return scala[np.abs((col @ lu * k)[:, None] - (scala @ lu)[None]).argmin(1)]
+
+
+def senza_briciole(a):
+    """v235: via i puntini neri rimasti attorno a un pezzo ritagliato (il bastone e il davanzale della finestra viola)"""
+    a = a.copy()
+    vicini = lambda p: (np.pad(p, 1)[:-2, 1:-1].astype(int) + np.pad(p, 1)[2:, 1:-1] + np.pad(p, 1)[1:-1, :-2]
+                        + np.pad(p, 1)[1:-1, 2:])
+    for _ in range(3):
+        op = a[..., 3] > 127
+        a[op & (vicini(op) < 4) & (a[..., :3] @ np.array([0.3, 0.59, 0.11]) < 27)] = 0
+    op = a[..., 3] > 127
+    a[op & (vicini(op) <= 1)] = 0
+    return a
 
 
 def _carica(el, nome):
@@ -831,6 +858,7 @@ def main():
     for k, c in enumerate(griglia(fogli[1], LASTRICATO)):
         parti['lastricato_%02d' % k] = (c, np.ones(c.shape[:2], bool))
     pezzi, tela, R = ricalca_tutto(parti)
+    pezzi['finestra_viola'] = senza_briciole(pezzi['finestra_viola'])
     if prove:
         Image.fromarray(tela).save(os.path.join(prove, 'tela.png'))
         Image.fromarray(R).save(os.path.join(prove, 'tela_ricalco.png'))

@@ -41,29 +41,22 @@
   "muro": 246,
   "finestre": [
    [
-    "mappa",
-    70,
-    61,
-    120,
-    139
+    "pezzi/casa/interni/finestra_viola.png",
+    60,
+    44
    ],
    [
-    "mappa",
-    456,
-    61,
-    507,
-    139
+    "pezzi/casa/interni/finestra_viola.png",
+    447,
+    44
    ],
    [
-    "mappa",
-    841,
-    61,
-    894,
-    139
+    "pezzi/casa/interni/finestra_viola.png",
+    833,
+    44
    ]
   ],
   "chiaro": 1.35,
-  "forza": 1.0,
-  "vetri": "casa_corridoio_vetri.png"
+  "forza": 1.0
  }
 }

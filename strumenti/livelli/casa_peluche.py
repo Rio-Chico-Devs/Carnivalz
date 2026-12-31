@@ -550,6 +550,60 @@ def ragnatele(D, M, giochi):
     return np.rint(A).astype(np.uint8)
 
 
+# le tende della finestra (v235, Bru: "metti tende a tutte"): il muro e' di scorcio, l'altezza va verso sinistra. Le due
+# mantovane e la tenda della cucina, e le stesse allo specchio, stese e poi portate sul muro lungo i fianchi della finestra
+TENDA_X = (43, 101)                              # dal bastone all'orlo
+DIETRO, DAVANTI = (214, 1.36), (379, 0.6)        # i due bordi: la y al bastone e quanto scende ogni pixel verso destra
+
+
+def tende(M):
+    """la mappa con le tende e la maschera della stoffa"""
+    import casa_cucina as cc
+    M = M.copy()
+    d = cc.drappo()
+    d = np.concatenate([d[:136], d[170:]], 0)                          # piu' corta: via un pezzo liscio sotto il laccio
+    q = np.concatenate([d[:, ::-1], d], 1)
+    hv, wu = q.shape[:2]
+    fregio = np.zeros((hv, wu), bool)
+    for c in ci.FREGIO_VIOLA:
+        fregio |= (q[..., :3] == c).all(2)
+    X0, X1 = TENDA_X
+    y0, y1, n, s = DIETRO[0] - 2, int(DAVANTI[0] + DAVANTI[1] * (X1 - X0)) + 3, X1 - X0, 4
+    xx, yy = np.meshgrid((np.arange(n * s) + 0.5) / s, y0 + (np.arange((y1 - y0) * s) + 0.5) / s)
+    b, f = DIETRO[0] + DIETRO[1] * xx, DAVANTI[0] + DAVANTI[1] * xx
+    v, u = (xx / n * hv).astype(int), np.floor((yy - b) / (f - b) * wu).astype(int)
+    dentro = (u >= 0) & (u < wu)
+    u = np.clip(u, 0, wu - 1)
+    dentro &= q[v, u, 3] > 0
+    media = lambda z: z.reshape(y1 - y0, s, n, s).mean((1, 3))
+    peso = media(dentro.astype(float))
+    m = peso >= 0.5
+    L = media((q[v, u, :3] @ LUCE) * dentro) / np.maximum(peso, 1e-6)
+    oro = m & (media((fregio[v, u] & dentro).astype(float)) >= 0.42 * peso)
+    scala = lambda l, t: t[np.abs(l[:, None] - (t @ LUCE)[None]).argmin(1)]
+    t = np.zeros(m.shape + (3,), np.uint8)
+    k = L[m & ~oro].mean()
+    t[m] = scala(k + (L[m] - k) * 1.35, ci.STOFFA_VIOLA[1:])           # la media spegne le pieghe: un poco piu' nette
+    t[oro] = scala(L[oro] * 1.12, ci.FREGIO_VIOLA)
+    # l'ombra sulla parete, sotto le tende
+    stoffa = np.zeros((H, W), bool); stoffa[y0:y1, X0:X1] = m
+    sotto = stoffa.copy()
+    for i in (1, 2):
+        sotto[i:, 1:] |= stoffa[:-i, :-1]
+    sotto &= ~stoffa; sotto[:, :X0] = False; sotto[:, SX:] = False
+    M[sotto] = (M[sotto] * 0.62).astype(np.uint8)
+    M[y0:y1, X0:X1][m] = t[m]
+    # il bastone: i toni di quello delle altre finestre, coi pomoli ai capi
+    p = np.asarray(Image.open(os.path.join(cs.ART, 'pezzi/casa/interni/finestra_viola.png')).convert('RGBA'))
+    ya, yb = DIETRO[0] - 4, DAVANTI[0] + 5
+    M[ya:yb, X0 - 2:X0 + 1] = np.median(p[2:5, 14:56, :3], 1).astype(np.uint8)
+    pomo = p[1:6, 0:5].transpose(1, 0, 2)
+    for y, z in ((ya - pomo.shape[0], pomo), (yb, pomo[::-1])):
+        w = M[y:y + z.shape[0], X0 - 3:X0 - 3 + z.shape[1]]
+        w[z[..., 3] > 127] = z[z[..., 3] > 127][:, :3]
+    return M, stoffa
+
+
 def dentro_pavimento():
     m = np.zeros((H, W), bool)
     m[SU + 1:GIU, SX + 1:DX - 2] = True
@@ -745,7 +799,8 @@ def main():
         pezzi.append([CART_PUPAZZI + nome + '.png', x, y, w // 2, h - 1])
     for nome, x, y, sp in POSTI_TELI:
         metti(nome + ('_specchio' if sp else ''), T[nome][:, ::-1] if sp else T[nome], x, y)
-    M = cs.salva(componi(D, R, el, G, sagoma, T), ZONA)
+    M, stoffa = tende(componi(D, R, el, G, sagoma, T))
+    M = cs.salva(M, ZONA)
     # i vetri della finestra: restano chiari di notte, e da li' entra la luna
     a = D.astype(int)
     v = np.zeros((H_D, W_D), bool)
@@ -753,6 +808,7 @@ def main():
     v = cv2.morphologyEx(cv2.morphologyEx(v.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)), cv2.MORPH_OPEN,
                          np.ones((3, 3), np.uint8)) > 0
     im = np.zeros((H, W, 4), np.uint8); im[:-SU_FINESTRA][v[SU_FINESTRA:H, :W]] = 255
+    im[stoffa] = 0                                                     # dietro le tende non passa
     Image.fromarray(im).save(os.path.join(cs.ART, ZONA + '_vetri.png'))
     cs.STANZE[ZONA] = stanza(pezzi)
     cs.scrivi(ZONA, M, {}, prove)

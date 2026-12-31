@@ -74,9 +74,31 @@ def metti(M, p, x, y):
 # ---------------------------------------------------------------- i pezzi nuovi, coi pixel di quelli che ci sono
 def finestra_alta():
     """la finestra ad arco con due file di vetri in piu' (le sue, girate): una finestra da galleria"""
-    f = carica('finestra_arco', 'pezzi/casa/interni/')
+    f = ci.senza_briciole(carica('finestra_arco', 'pezzi/casa/interni/'))
     g = f.copy(); g[:, 8:45] = f[:, 8:45][:, ::-1]                    # i vetri allo specchio, il telaio di pietra com'e'
     return np.concatenate([f[:45], g[45:62], g[29:45], f[45:]], 0)
+
+
+def tende_dietro(f, vetro, k=(1.12, 1.12, 1.22)):
+    """le tende viola di tutta la casa viste da fuori, dietro i vetri di f (v235, Bru: "metti tende a tutte"): le due meta'
+    della finestra viola strette nel vano; listelli e telaio restano davanti"""
+    t = carica('finestra_viola', 'pezzi/casa/interni/')
+    c = t[..., :3].astype(int)
+    stoffa = (t[..., 3] > 127) & (((c[..., 0] - c[..., 1] >= 12) & (c[..., 2] - c[..., 1] >= 5)) | (c[..., 0] - c[..., 2] >= 22))
+    stoffa[:6] = False                                                 # il bastone
+    n, lab, st, _ = cv2.connectedComponentsWithStats(stoffa.astype(np.uint8), connectivity=8)
+    stoffa = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 60])
+    o = f.copy()
+    h, w = f.shape[:2]
+    x0, x1 = np.nonzero(vetro.any(0))[0][[0, -1]]
+    y0, y1 = np.nonzero(vetro.any(1))[0][[0, -1]]
+    for y in range(y0, y1 + 1):
+        v = 6 + (y - y0) * 90 // (y1 - y0 + 1)
+        for x in range(x0, x1 + 1):
+            u = 6 + int((x - x0 + 0.5) * 58 / (x1 - x0 + 1))
+            if vetro[y, x] and stoffa[v, u]:
+                o[y, x, :3] = np.clip(c[v, u] * np.array(k), 0, 255).astype(np.uint8)
+    return o
 
 
 def muro_pietra(w, alto, rng, k=0.80):
@@ -170,9 +192,11 @@ def facciata(M, rng):
     M[:MURO] = muro_pietra(W, MURO, rng)
     f = finestra_alta(); g = in_pietra(f, 0.95)
     vetro = (f[..., 2].astype(int) > f[..., 0].astype(int) + 8) | (f[..., :3].astype(int).sum(-1) < 120)
-    vetro[:, :8] = vetro[:, 45:] = False
+    vano = np.zeros(vetro.shape, np.uint8)                             # solo dentro l'arco di pietra
+    cv2.fillPoly(vano, [np.array([(8, 111), (8, 24), (11, 17), (17, 11), (23, 8), (29, 8), (36, 11), (41, 17), (44, 24), (44, 111)])], 1)
+    vetro &= vano > 0
     buio = f.copy(); buio[..., :3] = (f[..., :3] * np.array([0.52, 0.62, 0.66])).astype(np.uint8)     # da fuori: dentro e' buio
-    g[vetro] = buio[vetro]
+    g[vetro] = tende_dietro(buio, vetro)[vetro]
     h, w = g.shape[:2]
     for d in FINESTRE:
         for x in (X0 - d, X0 + d):
@@ -615,15 +639,6 @@ def scrivi(M, pezzi, el, acqua, vasca_m, erba_m, prove):
     P['lanterna_muro_specchio'] = a[:, ::-1]
     for n, q in P.items():
         Image.fromarray(q).save(os.path.join(ART, CART, n + '.png'))
-    # la finestra alta serve anche dentro, alla galleria: fra i pezzi dell'interno
-    f = finestra_alta()
-    nome = 'pezzi/casa/interni/finestra_alta.png'
-    Image.fromarray(f).save(os.path.join(ART, nome))
-    pj = os.path.join(ART, 'pezzi/casa/interni/elementi.json')
-    J = json.load(open(pj, encoding='utf-8'))
-    J['elementi']['finestra_alta'] = {'file': nome, 'w': f.shape[1], 'h': f.shape[0], 'piede': [f.shape[1] // 2, f.shape[0] - 1]}
-    with open(pj, 'w', encoding='utf-8') as g:
-        json.dump(J, g, indent=1, ensure_ascii=False)
     M = ci.riduci_colori(M)
     Image.fromarray(M).save(os.path.join(ART, ZONA + '.png'))
     ok = impronte(pezzi, el, acqua, vasca_m)

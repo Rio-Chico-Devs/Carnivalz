@@ -76,7 +76,7 @@ def aperto(passi, sigma):
 # nebbia
 ATRIO = {'luce': {'sigma': 70, 'f0': 0.12, 'f1': 0.85, 'lo': 0.26, 'hi': 0.56}, 'parete': 0.40, 'muri': 0.52, 'figura': 0.56,
          'finestre': ['pezzi/casa/interni/finestra_viola.png', 'pezzi/casa/interni/finestra_oro.png',
-                      'pezzi/casa/interni/finestra_arco.png', 'pezzi/casa/interni/finestra_alta.png'],
+                      'pezzi/casa/interni/finestra_arco.png'],
          'luna': [0.80, 0.88, 1.0], 'lungo': 300, 'pende': 0.36, 'forza': 0.9, 'sfuma': 12}
 
 

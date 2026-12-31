@@ -32,6 +32,7 @@ from PIL import Image
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import base as bs                 # noqa: E402
+import casa_interni as ci         # noqa: E402
 import pozze as pz                # noqa: E402
 
 ART = bs.ART
@@ -349,6 +350,49 @@ def colori_di_fuori(a, fuori):
     return idx, pal, foglie, luna
 
 
+# le tende nella mappa (a mano): la stoffa e il fregio stanno qui dentro, il resto (telaio, cappa, buchi) lo dice il colore
+TENDE = [[(220, 27), (303, 27), (298, 36), (291, 44), (283, 49), (276, 50), (268, 48), (262, 44), (260, 46), (260, 50), (258, 66),
+          (257, 78), (254, 90), (250, 98), (247, 104), (247, 118), (244, 126), (238, 133), (236, 138), (236, 150), (237, 162),
+          (239, 175), (241, 190), (243, 206), (243, 211), (229, 211), (226, 206), (223, 196), (223, 182), (226, 181), (226, 166),
+          (222, 158), (220, 153)],
+         [(599, 27), (679, 27), (679, 211), (656, 211), (657, 205), (659, 190), (661, 175), (663, 165), (664, 150), (664, 140),
+          (662, 133), (659, 127), (655, 118), (652, 112), (649, 104), (647, 96), (645, 86), (643, 76), (641, 62), (640, 50),
+          (639, 43), (632, 48), (623, 50), (614, 48), (606, 42), (601, 34)]]
+
+
+def tende_viola(mappa):
+    """v235: le tende del disegno, bordeaux, nei toni di quelle viola di tutta la casa. Quelle gia' viola restano"""
+    M = mappa.copy()
+    r, g, b = (M[..., i].astype(int) for i in range(3))
+    gia = np.zeros((H, W), bool)
+    for c in np.concatenate([ci.STOFFA_VIOLA, ci.FREGIO_VIOLA]):
+        gia |= (M == c).all(2)
+    qui = poligoni(TENDE) & ~gia
+    stoffa = qui & (r - g >= 6) & (g - b <= 5)
+    oro = qui & (r - b >= 14) & (g - b > 5) & ~stoffa
+    M[stoffa] = ci.su_scala(M[stoffa], ci.STOFFA_VIOLA, 1.75)
+    M[oro] = ci.su_scala(M[oro], ci.FREGIO_VIOLA, 1.5)
+    return M
+
+
+def drappo():
+    """la tenda di destra con le sue due mantovane, gia' viola, dalla mappa scritta: per la finestra di scorcio della
+    stanza dei peluche (casa_peluche.py)"""
+    M = np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB'))
+    m = np.zeros((H, W), bool)
+    for c in np.concatenate([ci.STOFFA_VIOLA, ci.FREGIO_VIOLA]):
+        m |= (M == c).all(2)
+    dentro = poligoni(TENDE[1:])
+    m = (cv2.morphologyEx((m & dentro).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) > 0) & dentro
+    t = np.dstack([M, m * np.uint8(255)])[27:211, 598:681].copy()
+    q = t[..., 3] > 0                                                  # negli strappi il fondo delle pieghe, non la notte
+    viola = np.zeros(q.shape, bool)
+    for c in np.concatenate([ci.STOFFA_VIOLA, ci.FREGIO_VIOLA]):
+        viola |= (t[..., :3] == c).all(2)
+    t[q & ~viola, :3] = ci.STOFFA_VIOLA[1]
+    return t
+
+
 def telaio(a, mappa, fuori, vetri, tende, pal):
     """il telaio, le schegge e le ragnatele con la loro tavolozza (dal ricalco dell'interno i grigi venivano bruni)"""
     z = np.zeros((H, W), bool); z[34:207, 222:682] = True
@@ -588,7 +632,7 @@ def scrivi_passi(mappa, prove):
 
 def main():
     if sys.argv[1] == '--passi':
-        mappa = chiudi_lati(np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB')))
+        mappa = tende_viola(chiudi_lati(np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB'))))
         Image.fromarray(mappa).save(os.path.join(ART, ZONA + '.png'))
         return scrivi_passi(mappa, sys.argv[2] if len(sys.argv) > 2 else None)
     if sys.argv[1] == '--vento':                 # il quadro com'e' scritto: si rifanno solo le masse
@@ -615,7 +659,7 @@ def main():
     f = fuori[y0:y1, x0:x1]
     mappa = telaio(a, mappa.copy(), fuori, vetri, tende, pal)
     mappa[y0:y1, x0:x1][f] = q[f]
-    mappa = chiudi_lati(mappa)
+    mappa = tende_viola(chiudi_lati(mappa))
     colori = len(np.unique(mappa.reshape(-1, 3), axis=0))
     print('colori: interno', n, 'fuori', len(pal), 'in tutto', colori)
     assert colori <= 254, colori                 # l'editor tiene 254 colori per scena

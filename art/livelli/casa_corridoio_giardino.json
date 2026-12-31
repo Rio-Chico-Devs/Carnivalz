@@ -29,34 +29,34 @@
   "muro": 224,
   "finestre": [
    [
-    "pezzi/casa/interni/finestra_alta.png",
-    124,
-    30
+    "pezzi/casa/interni/finestra_viola.png",
+    115,
+    40
    ],
    [
-    "pezzi/casa/interni/finestra_alta.png",
-    364,
-    30
+    "pezzi/casa/interni/finestra_viola.png",
+    355,
+    40
    ],
    [
-    "pezzi/casa/interni/finestra_alta.png",
-    604,
-    30
+    "pezzi/casa/interni/finestra_viola.png",
+    595,
+    40
    ],
    [
-    "pezzi/casa/interni/finestra_alta.png",
-    844,
-    30
+    "pezzi/casa/interni/finestra_viola.png",
+    835,
+    40
    ],
    [
-    "pezzi/casa/interni/finestra_alta.png",
-    1084,
-    30
+    "pezzi/casa/interni/finestra_viola.png",
+    1075,
+    40
    ],
    [
-    "pezzi/casa/interni/finestra_alta.png",
-    1264,
-    30
+    "pezzi/casa/interni/finestra_viola.png",
+    1255,
+    40
    ]
   ],
   "varchi": {
