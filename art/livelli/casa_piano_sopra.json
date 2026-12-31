@@ -88,5 +88,37 @@
   0,
   2,
   3
- ]
+ ],
+ "porta_nascosta": {
+  "x": 444,
+  "y": 265,
+  "w": 60,
+  "h": 53,
+  "n": 7,
+  "ms": 75,
+  "file": "pezzi/casa/ascensore/porta.png",
+  "maniglia": [
+   494,
+   282
+  ],
+  "zona": [
+   436,
+   318,
+   508,
+   376
+  ],
+  "luce": {
+   "file": "pezzi/casa/ascensore/luce.png",
+   "x": 344,
+   "y": 265,
+   "w": 260,
+   "h": 183
+  },
+  "testo": [
+   "It seems there was a door here hidden in the dark created by the stairs.",
+   "You want to open it?",
+   "Yes",
+   "No"
+  ]
+ }
 }

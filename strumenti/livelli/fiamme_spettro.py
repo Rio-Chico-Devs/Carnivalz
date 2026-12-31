@@ -94,6 +94,8 @@ def striscia():
 CASA = 'pezzi/casa/interni/'
 PEZZI = {
     CASA + 'camino.png': [{'cime': [(18, 26), (25, 21), (33, 25)], 'k': 'piccola', 'avanti': 10, 'forza': 0.8, 'raggio': 60}],
+    # in piedi per terra (la cabina dell'ascensore); nella cantina la luce la fa casa_cantina.py
+    CASA + 'candelabro.png': [{'cime': [(3, 7), (11, 0), (20, 7)], 'k': 'grande', 'avanti': 2, 'forza': 0.9, 'raggio': 62}],
     CASA + 'lampadario_2.png': [{'cime': [(3, 26), (35, 26)], 'k': 'piccola', 'avanti': 0, 'forza': 1.0, 'raggio': 110}],
     CASA + 'lampadario_catena.png': [{'cime': [(11, 185), (36, 185), (3, 189), (42, 189), (12, 194), (34, 194)],
                                       'k': 'piccola', 'avanti': 0, 'forza': 0.8, 'raggio': 120}],

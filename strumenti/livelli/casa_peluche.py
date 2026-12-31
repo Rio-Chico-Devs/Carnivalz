@@ -571,7 +571,7 @@ ANGOLI = {'alto_sx': ((SX, SU), (SX, SU)), 'letto': ((465, SU), (X_LETTO, SU)), 
 GRUPPO = {(96, 160, 6): 'alto_sx', (536, 172, 6): 'letto', (966, 156, 6): 'alto_dx', (96, 562, 6): 'basso_sx', (384, 116, 5): 'letto'}
 # i pupazzi disegnati da Bru a parte (casa_pupazzi.py), ognuno nel mucchio dove c'e' gia' un suo simile: il pezzo, x e y del
 # piede, quanto e' profondo per terra (caramella e cane sono sdraiati)
-PUPAZZI = [('caramellona', 198, 269, 16), ('gattone', 348, 287, 9), ('cagnone', 674, 292, 24), ('orso_cappuccio', 187, 521, 9)]
+PUPAZZI = [('caramellona', 193, 262, 11), ('gattone', 345, 263, 8), ('cagnone', 692, 283, 15), ('orso_cappuccio', 171, 514, 8)]
 CART_PUPAZZI = 'pezzi/casa/pupazzi/'
 # i teli: il pezzo, x e y del piede, specchiato
 POSTI_TELI = [('telo_armadio', 412, 240, False), ('telo_casse', 530, 264, False), ('telo_sgabello', 142, 470, False),

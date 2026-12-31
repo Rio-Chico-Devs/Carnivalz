@@ -1,0 +1,31 @@
+One single object for a 2D game, true pixel art. Square picture, 1024 x 1024.
+
+GRID: the picture is a grid of 64 x 64 big square pixels, each one exactly 16 x 16, all the same size, with sharp edges. Nothing is smaller than one square.
+
+VIEW: the object is seen from the front and slightly from above, like in a classic top-down RPG. Centred, straight, not tilted.
+
+STYLE: flat colours, 3 to 5 tones per material, hard edges, a dark brown outline one square thick all around, light from the top left. Old dark oak: #3A271C #6B4A33 #8A6242 #A67C54. Iron hoops: #36363C #58585E #827F78. No blur, no gradients, no noise, no dithering.
+
+BACKGROUND: flat pure green #00FF00 everywhere. No floor, no shadow, no text, no frame, nothing else.
+
+OBJECT: 
+
+=== BOTTI (64 x 64): bastano queste 6 per il labirinto; una immagine per riga, tutte nella stessa chat ===
+1. A closed wine barrel standing upright, 44 squares wide and 60 tall. Its round lid shows on top as a flat oval, 40 wide and 14 tall. Vertical staves, four iron hoops.
+2. The same barrel, same size, same place in the picture: older and darker wood, rusty hoops, one cracked stave.
+3. The same barrel, same size, same place in the picture, without its lid: full to the top of dark red wine, #4A0F1C #7A1B2C, with one small reflection.
+4. The same barrel, same width, same place in the picture, smashed: the top half is broken open, splintered staves of different heights, the highest reaches where the lid was, one hoop bent and hanging, dark and empty inside.
+5. The same barrel lying on its side, burst open in the middle, 60 squares wide and 40 tall: broken staves, loose hoops, dark red wine spilling out.
+6. A heap of broken staves and bent iron hoops lying flat on the ground, 60 squares wide and 30 tall.
+
+=== ARNESI PICCOLI (64 x 64) ===
+7. A big glass demijohn covered in wicker, with a cork, 42 squares wide and 58 tall.
+8. An open wooden crate of wine bottles, the necks sticking out of the straw, 56 squares wide and 46 tall.
+9. A wooden bucket with a copper funnel and a mallet inside, 40 squares wide and 46 tall.
+
+=== ARNESI GRANDI: nel testo fisso cambiare GRID in "a grid of 128 x 128 big square pixels, each one exactly 8 x 8" ===
+10. A giant wine tun lying on a wooden cradle, its round front towards us, with a brass tap, 112 squares wide and 122 tall.
+11. A wooden wine rack full of dark bottles lying down, with straight sides, 100 squares wide and 118 tall.
+12. An old wooden wine press with a big iron screw, 92 squares wide and 122 tall.
+13. A heap of fallen barrels that blocks the way, two of them broken, 122 squares wide and 86 tall.
+14. A small oak tasting table with a bottle, a carafe and two glasses, 100 squares wide and 76 tall.

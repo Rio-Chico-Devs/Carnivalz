@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
       const dentro = (u, x, y) => x >= u.rett[0] && x < u.rett[2] && y >= u.rett[1] && y < u.rett[3];
       const male = []; let casi = 0;
       for (const u of Z[n].uscite) {
-        if (u.zona === n || u.tubo) continue;
+        if (u.zona === n || u.tubo || u.nascosta || u.piano) continue;       // la porta nascosta e la cabina: ascensore.js
         casi++;
         E.entra(n, Z[n].partenza[0], Z[n].partenza[1], Z[n].verso); E.TRANS.fase = null; E.avanti(50);
         const va = lago(n, E.lei.x, E.lei.y); let qui = null;

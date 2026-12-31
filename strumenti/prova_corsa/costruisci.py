@@ -36,6 +36,25 @@ def uri(percorso):
         return 'data:' + tipo + ';base64,' + base64.b64encode(f.read()).decode('ascii')
 
 
+CIFRE = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-'
+
+
+def corse_di(percorso):
+    """una maschera di si' e no (dove si cammina) come testo invece che come immagine, una per zona: ogni riga dice solo
+    dove cambia da quella sopra, e si scrivono le lunghezze delle corse (cifre di 5 bit, il sesto dice che continua)"""
+    m = np.asarray(Image.open(percorso).convert('RGBA'))[..., 3] > 127
+    h, w = m.shape
+    d = m.copy(); d[1:] ^= m[:-1]
+    q = np.concatenate([[False], d.ravel()])
+    c = np.concatenate([np.nonzero(q[1:] != q[:-1])[0], [w * h]])
+    out = []
+    for n in np.diff(np.concatenate([[0], c])).tolist():
+        while n > 31:
+            out.append(CIFRE[32 | n & 31]); n >>= 5
+        out.append(CIFRE[n])
+    return [w, h, ''.join(out)]
+
+
 def prato_di(percorso):
     """la maschera del prato, o None se la zona non ha prato (tutta trasparente): un'immagine in meno nella pagina"""
     if not Image.open(percorso).convert('RGBA').getchannel('A').getbbox():
@@ -502,7 +521,7 @@ def zona(nome):
         'nome': pianta['nome'],
         'mappa': uri_mappa(os.path.join(LIV, vita and v['fondo'] or pianta['mappa'])),
         'vita': vita,
-        'passi': uri(os.path.join(LIV, pianta['passi'])),
+        'passi': corse_di(os.path.join(LIV, pianta['passi'])),
         'prato': prato_di(os.path.join(LIV, pianta['prato'])),
         'pezzi': [[p[0], int(p[1]), int(p[2]), int(p[3]), int(p[4])] for p in pezzi],
         'limiti': pianta['limiti'],
@@ -542,12 +561,18 @@ def zona(nome):
         'vapore': vapore_di(nome),
         'vento': vento_di(pianta),
         'tappeto': pianta.get('tappeto'),                # la stanza dei peluche: il tappeto sulla botola (casa_tappeto.py)
+        'porta_nascosta': pianta.get('porta_nascosta'),  # la sala con la rampa: la porta sotto la scala (casa_rampa.py)
+        'ascensore': pianta.get('ascensore'),            # la cabina: le ante e il quadrante dei piani (casa_stanze.py)
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'lato_sx', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}
                                                                | {p['file'] for c in CAMMINATORI.get(nome, []) for p in c.get('pose', [])})}
     if z['tappeto']:
         immagini[z['tappeto']['file']] = uri(os.path.join(LIV, z['tappeto']['file']))
+    for c, k in (('porta_nascosta', 'luce'), ('ascensore', 'quadrante')):
+        if z[c]:
+            for q in (z[c], z[c][k]):
+                immagini[q['file']] = uri(os.path.join(LIV, q['file']))
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza
     if nome == 'ruscello':
@@ -711,6 +736,8 @@ dati['erba'] = {'rampa': [_P[k] for k in ('profondo', 'scuro', 'medio', 'base', 
 # il menu di pausa: il titolo del gioco a misure fisse (font_pausa.py; licenza OFL-Archivo.txt)
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pausa_titolo.ttf'), 'rb') as f:
     dati['pausaFont'] = 'data:font/ttf;base64,' + base64.b64encode(f.read()).decode('ascii')
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dialoghi.ttf'), 'rb') as f:      # il riquadro del testo
+    dati['dialogoFont'] = 'data:font/ttf;base64,' + base64.b64encode(f.read()).decode('ascii')
 print('appoggi', dati['appoggi'])
 testo = json.dumps(dati, ensure_ascii=False, separators=(',', ':'))
 assert '</' not in testo

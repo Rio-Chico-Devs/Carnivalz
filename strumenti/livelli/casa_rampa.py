@@ -4,7 +4,8 @@ non con lo stesso pavimento, usiamo il nostro"): casa_piano_sopra dal suo disegn
   /usr/bin/python3 -I strumenti/livelli/casa_rampa.py RAMPA.jpg [cartella_prove]      30 s
   /usr/bin/python3 -I strumenti/livelli/casa_rampa.py --passi [cartella_prove]        pezzi, passi e json dalla mappa scritta
 
-Poi casa_stanze.py (le uscite) e notte.py --zona casa_piano_sopra.
+Poi casa_stanze.py (le uscite) e notte.py --zona casa_piano_sopra. La porta nascosta sotto la balconata (NASCOSTA) fa vedere la
+cabina dell'ascensore: casa_ascensore.png di casa_stanze.py deve gia' esserci.
 
 Dal disegno: la scala, il pianerottolo, le due balconate, le pareti. Nostri: il parquet, i muri attorno (dritti, col disegno
 della parete), le porte, i lampadari. Le due meta' passano dallo stesso codice, la destra specchiata e poi rimessa dritta:
@@ -205,6 +206,8 @@ def componi(R, el):
     return M
 
 
+CARTN, BALCONATA = 'pezzi/casa/ascensore/', 191                            # BALCONATA: la prima riga del suo pezzo
+
 cs.STANZE[ZONA] = {
     'nome': 'La sala della rampa', 'dx': 0, 'ringhiere': {}, 'pezzi': {},
     'cose': {'balconata_sx': FRONTE, 'balconata_dx': FRONTE},
@@ -225,7 +228,70 @@ cs.STANZE[ZONA] = {
                'destra': {'rett': [W - 16, 328, W, DESTRA - 4], 'entrata': [W - 28, None], 'verso': [-1, 0]},
                'porta_sx': {'rett': [PORTA[1] - 18, 146, PORTA[1] + 18, 160], 'entrata': [PORTA[1], 184], 'verso': [0, 1]},
                'porta_dx': {'rett': [W - PORTA[1] - 18, 146, W - PORTA[1] + 18, 160], 'entrata': [W - PORTA[1], 184],
-                            'verso': [0, 1]}}}
+                            'verso': [0, 1]},
+               'nascosta': {'rett': [456, 328, 492, 336], 'entrata': [474, 354], 'verso': [0, 1]}}}
+
+
+# la porta nascosta (31 dicembre 2026): Bru, "dietro alla scale col bivio sotto, mettiamo una porta se ci interagisci esce
+# scritto 'It seems there was a door here hidden in the dark created by the stairs' you want to open it?". Sotto la
+# balconata, accanto alla rampa di sinistra: della porta della casa si vede la parte sotto la trave, buia come la parete.
+# Il testo e il Si'/No li fa la pagina (DIALOGO e NASCOSTA in modello.html); aperta, dentro c'e' la cabina dell'ascensore
+NASCOSTA = {'x': 444, 'y': 265, 'w': 60, 'h': TERRA - 265, 'n': 7, 'ms': 75}
+TESTO = ['It seems there was a door here hidden in the dark created by the stairs.', 'You want to open it?', 'Yes', 'No']
+
+
+def porta_nascosta(M, el):
+    """la porta chiusa nella mappa, i fotogrammi che si apre e la luce che ne esce; torna i dati per il json"""
+    N = NASCOSTA
+    x, y, w, h, n = (N[k] for k in 'xywhn')
+    p = ci._carica(el, 'porta_arco')[-h:]
+    muro = np.median(lume(M)[y + 14:y + h - 6, x - 90:x - 6])
+    k = muro / np.median(p[..., :3] @ np.array([0.3, 0.59, 0.11]))
+    p3 = np.clip(p[..., :3] * k * 1.02, 0, 255).astype(np.uint8)
+    pieno = p[..., 3] > 127
+    bal = os.path.join(cs.ART, cs.CART + ZONA[5:] + '/balconata_sx.png')      # la mensola della balconata le sta davanti
+    if os.path.exists(bal):
+        b = np.asarray(Image.open(bal))[y - BALCONATA:, x:x + w, 3]
+        pieno = pieno & (b[:h] < 128)
+    base = M[y:y + h, x:x + w].copy()
+    base[pieno] = p3[pieno]
+    # dentro: la cabina (casa_ascensore.png, casa_stanze.py), in penombra
+    cab = np.asarray(Image.open(os.path.join(cs.ART, 'casa_ascensore.png')).convert('RGB'))
+    with open(os.path.join(cs.ART, 'casa_ascensore.json'), encoding='utf-8') as g:
+        y1 = json.load(g)['interno']['muro'] + 9
+    a0, a1 = 6, w - 6                                                  # l'anta, dentro la cornice
+    dentro = (cab[y1 - h:y1, cab.shape[1] // 2 - (a1 - a0) // 2:cab.shape[1] // 2 + (a1 - a0) // 2] * 0.86).astype(np.uint8)
+    F = np.zeros((h, w * n, 4), np.uint8)
+    for f in range(n):
+        q = base.copy()
+        if f:
+            g = np.pi / 2 * 0.93 * f / (n - 1)
+            la = max(4, int(round((a1 - a0) * np.cos(g))))
+            q[:, a0:a1] = dentro
+            for c in range(la):                                        # l'anta gira verso dentro, il cardine a sinistra
+                s_ = int((c + 0.5) * (a1 - a0) / la)
+                su = int(round(5 * np.sin(g) * c / la))
+                col = p3[:, a0 + s_]
+                q[:h - 1 - su, a0 + c] = (col[su:h - 1] * (1 - 0.30 * np.sin(g))).astype(np.uint8)
+            q[:, a0 + la] = (q[:, a0 + la] * 0.4).astype(np.uint8)       # il taglio dell'anta
+        F[:, f * w:(f + 1) * w, :3] = q
+    F[..., 3] = 255
+    os.makedirs(os.path.join(cs.ART, CARTN), exist_ok=True)
+    Image.fromarray(F).save(os.path.join(cs.ART, CARTN + 'porta.png'))
+    # la luce che esce, fredda come le candele: si somma alla luce della notte (prima che moltiplichi la scena), cosi' il
+    # legno resta legno; piena nel vano, sul pavimento si allarga e si perde senza un bordo
+    lw, lh = 260, h + 130
+    yy, xx = np.mgrid[:lh, :lw] + 0.5
+    giu = np.maximum(0, yy - h)
+    lato = np.clip((24 + 0.36 * giu - np.abs(xx - lw / 2)) / (5 + 0.95 * giu) * 0.5 + 0.5, 0, 1)
+    lato = lato * lato * (3 - 2 * lato)
+    v = lato * np.where(yy < h, 0.72 + 0.10 * np.clip(yy / h, 0, 1), 0.62 * np.exp(-(giu / 44.0) ** 1.25) + 0.20 * np.exp(-giu / 5.0))
+    q = np.clip((lh - yy) / 50, 0, 1)
+    L = ((v * q * q * (3 - 2 * q))[..., None] * np.array([172, 196, 246])).round().astype(np.uint8)
+    Image.fromarray(L).save(os.path.join(cs.ART, CARTN + 'luce.png'))
+    M[y:y + h, x:x + w] = base
+    return dict(N, file=CARTN + 'porta.png', maniglia=[x + 50, y + h - 36], zona=[x - 8, TERRA, x + w + 4, TERRA + 58],
+                luce={'file': CARTN + 'luce.png', 'x': x + w // 2 - lw // 2, 'y': y, 'w': lw, 'h': lh}, testo=TESTO)
 
 
 def lampadario(el):
@@ -237,6 +303,16 @@ def lampadario(el):
     Image.fromarray(q).save(os.path.join(cs.ART, PARTI + 'lampadario_lungo.png'))
 
 
+def aggiungi(N):
+    """la porta nascosta nel json della sala"""
+    f = os.path.join(cs.ART, ZONA + '.json')
+    with open(f, encoding='utf-8') as g:
+        j = json.load(g)
+    j['porta_nascosta'] = N
+    with open(f, 'w', encoding='utf-8') as g:
+        json.dump(j, g, indent=1, ensure_ascii=False)
+
+
 def main():
     args = sys.argv[1:]
     el = json.load(open(os.path.join(cs.ART, ci.CART, 'elementi.json')))['elementi']
@@ -244,7 +320,11 @@ def main():
     if prove:
         os.makedirs(prove, exist_ok=True)
     if args[0] == '--passi':
-        return cs.scrivi(ZONA, cs.leggi(ZONA), None, prove)
+        M = cs.leggi(ZONA).copy()
+        N = porta_nascosta(M, el)
+        M = cs.salva(M, ZONA)
+        cs.scrivi(ZONA, M, None, prove)
+        return aggiungi(N)
     D = Image.open(args[0]).convert('RGB')
     assert D.size == (1344, 756), D.size
     if prove and os.path.exists(os.path.join(prove, 'ricalco.png')):    # il ricalco gia' fatto
@@ -254,11 +334,14 @@ def main():
         R = cs.ricalca(a, np.ones(a.shape[:2], bool), 150).astype(np.uint8)
         if prove:
             Image.fromarray(R).save(os.path.join(prove, 'ricalco.png'))
-    M = cs.salva(componi(R, el), ZONA)
+    M = componi(R, el)
+    N = porta_nascosta(M, el)
+    M = cs.salva(M, ZONA)
     lampadario(el)
     z = np.zeros((H, META), bool)
     sx, dx = davanti(M[:, :META]), davanti(M[:, META:][:, ::-1])[:, ::-1]
     cs.scrivi(ZONA, M, {'balconata_sx': np.concatenate([sx, z], 1), 'balconata_dx': np.concatenate([z, dx], 1)}, prove)
+    aggiungi(N)
 
 
 if __name__ == '__main__':

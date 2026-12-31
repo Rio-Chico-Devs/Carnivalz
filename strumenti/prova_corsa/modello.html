@@ -458,6 +458,20 @@ kbd {
     for (let i = 0; i < m.length; i++) m[i] = a[i * 4 + 3] > 127 ? 1 : 0;
     return m;
   }
+  const CIFRE = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-";
+  function daCorse([w, h, testo]) {                // dove si cammina, dal testo (costruisci.py, corse_di)
+    const m = new Uint8Array(w * h);
+    let i = 0, v = 0, n = 0, k = 0;
+    for (const c of testo) {
+      const q = CIFRE.indexOf(c);
+      n |= (q & 31) << k; k += 5;
+      if (q & 32) continue;
+      if (v) m.fill(1, i, i + n);
+      i += n; v ^= 1; n = 0; k = 0;
+    }
+    for (let j = w; j < m.length; j++) m[j] ^= m[j - w];
+    return m;
+  }
   async function caricaTutto() {
     const fogli = {};
     for (const k of Object.keys(D.fogli)) fogli[k] = immagine(D.fogli[k]);
@@ -500,13 +514,7 @@ kbd {
         const gi = await immagine(z.guado);
         q.guado = maschera(gi); q.GW = gi.width;
       }
-      try {
-        const p = await immagine(z.passi);
-        q.passi = maschera(p);
-        q.PW = p.width;
-      } catch (e) {
-        q.passi = null;
-      }
+      q.passi = daCorse(z.passi); q.PW = z.passi[0];
       try {
         q.mappaPx = new Uint32Array(pixelDi(q.mappa).buffer);
         if (!z.prato) throw new Error("senza prato");     // la zona non ha prato: nessuna maschera nella pagina
@@ -958,14 +966,136 @@ kbd {
     const T = Z.tappeto, k = Math.round(TAPPETO.k * (T.n - 1));
     g.drawImage(IM.pezzi[T.file], k * T.w, 0, T.w, T.h, LX0 + T.x - cx, LY0 + T.y - cy, T.w, T.h);
   }
+  // ---------------------------------------------------------------- la porta nascosta sotto la scala col bivio
+  // Bru: "dietro alla scale col bivio sotto, mettiamo una porta se ci interagisci esce scritto, 'It seems there was a door
+  // here hidden in the dark created by the stairs' you want to open it? poi dentro c'e' l'interno di un ascensore che porta
+  // alla cantina" (casa_rampa.py). Al buio si vede appena: ogni tanto un filo di luce sulla maniglia. Vicino, Invio: il
+  // testo (DIALOGO) e la scelta; Yes, l'anta gira verso dentro e la luce della cabina esce sul pavimento. Poi resta aperta.
+  const NASCOSTA = { aperta: false, apre: false, t: 0 };
+  function respira(dt) {                  // ferma finche' una scena va da sola: l'attesa gira, ma la noia non arriva
+    const a = D.ferme.attese[lei.verso], n = a ? ciclo(a) : 1e9;
+    lei.quieta += dt * 1000;
+    if (lei.quieta >= n) lei.quieta -= n;
+  }
+  function vicinoNascosta() { return !!(Z && Z.porta_nascosta) && !NASCOSTA.aperta && !NASCOSTA.apre && dentroRett(Z.porta_nascosta.zona); }
+  function usaNascosta() {
+    if (!vicinoNascosta() || TRANS.fase || DIALOGO.aperto()) return false;
+    lei.verso = "su"; lei.corre = false; lei.tempo = 0; lei.posaPrima = -1; lei.speciale = null; lei.quieta = 0;
+    const T = Z.porta_nascosta.testo;
+    DIALOGO.apri(T.slice(0, 2), T.slice(2), (i) => { if (i === 0) NASCOSTA.apre = true; });
+    return true;
+  }
+  function avanzaNascosta(dt) {
+    if (DIALOGO.aperto()) respira(dt);                             // legge
+    if (!NASCOSTA.apre) return;
+    const N = Z.porta_nascosta;
+    NASCOSTA.t = N ? Math.min(1, NASCOSTA.t + dt * 1000 / (N.ms * (N.n - 1))) : 1;
+    if (N) respira(dt);
+    if (NASCOSTA.t >= 1) { NASCOSTA.apre = false; NASCOSTA.aperta = true; }
+  }
+  function disegnaNascosta(g, cx, cy) {                            // chiusa: e' la mappa
+    const N = Z.porta_nascosta, k = Math.round(NASCOSTA.t * (N.n - 1));
+    if (k > 0) g.drawImage(IM.pezzi[N.file], k * N.w, 0, N.w, N.h, LX0 + N.x - cx, LY0 + N.y - cy, N.w, N.h);
+  }
+  function guizzoNascosta(g, cx, cy) {                             // sopra la notte: un guizzo d'ottone ogni 3 secondi e mezzo
+    if (NASCOSTA.t > 0 || NASCOSTA.apre) return;
+    const M = Z.porta_nascosta.maniglia, e = OROLOGIO % 3.5, v = e < 0.5 ? Math.sin(Math.PI * e / 0.5) : 0;
+    if (v < 0.05 || Math.abs(lei.x - M[0]) < 20 && lei.y - M[1] < 90) return;      // Lei davanti: la copre
+    const x = LX0 + M[0] - cx, y = LY0 + M[1] - cy;
+    g.save();
+    g.fillStyle = "#e8c27a";
+    g.globalAlpha = v; g.fillRect(x, y, 1, 1);
+    g.globalAlpha = v * 0.5; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3);
+    g.restore();
+  }
+  // ---------------------------------------------------------------- la cabina dell'ascensore
+  // (casa_stanze.py, 'casa_ascensore'.) Entrata, Lei va in mezzo e si gira, le due ante si chiudono, la cabina parte: la
+  // lancetta dei piani gira, il legno trema appena, le luci dei piani scorrono su (scendendo) o giu' (salendo); arrivata, le
+  // ante si riaprono e l'uscita porta all'altro piano. I pulsanti accanto allo specchio (Invio) la fanno ripartire.
+  const PIANI = ["casa_piano_sopra", "casa_cantina"];
+  const CABINA = { piano: 0, fase: null, t: 0, ante: 1, s: 0, v: 0 };        // ante: 1 aperte; s: da 0 (su) a 1 (la cantina)
+  const CORSA = 3.8, CORSA_A = 0.7;                                          // quanto dura il viaggio, quanto accelera e frena
+  function vicinoPulsanti() { return !!(Z && Z.ascensore) && !CABINA.fase && dentroRett(Z.ascensore.tasti); }
+  function usaCabina() {
+    if (!vicinoPulsanti() || TRANS.fase) return false;
+    CABINA.fase = "entra"; CABINA.t = 0; lei.speciale = null; lei.quieta = 0;
+    return true;
+  }
+  function arrivaCabina(da) {                                      // Lei entra da un piano: la cabina e' li'
+    const k = Math.max(0, PIANI.indexOf(da));
+    Object.assign(CABINA, { piano: k, s: k, v: 0, t: 0, ante: 1, fase: PIANI.includes(da) ? "entra" : null });
+  }
+  function avanzaCabina(dt) {
+    if (!Z.ascensore) { CABINA.fase = null; return; }
+    const A = Z.ascensore, C = CABINA;
+    if (!C.fase || TRANS.fase) return;
+    C.t += dt;
+    const passa = (f) => { C.fase = f; C.t = 0; };
+    if (C.fase === "entra") { if (camminaVerso(A.mezzo[0], A.mezzo[1], dt, 130)) passa("gira"); return; }
+    respira(dt);
+    if (C.fase === "gira") {
+      if (C.t >= 0.12 && lei.verso !== "giu") { lei.verso = "giu"; lei.quieta = 0; lei.posaPrima = -1; }
+      if (C.t >= 0.4) passa("chiude");
+    } else if (C.fase === "chiude") {
+      C.ante = Math.max(0, 1 - C.t / 0.7);
+      if (C.t >= 1.0) passa("corsa");
+    } else if (C.fase === "corsa") {
+      const t = Math.min(C.t, CORSA), a = CORSA_A, vm = 1 / (CORSA - a);      // parte piano, va, frena
+      const u = t < a ? vm * t * t / (2 * a) : t < CORSA - a ? vm * (t - a / 2) : 1 - vm * (CORSA - t) * (CORSA - t) / (2 * a);
+      C.v = Math.min(1, t / a, (CORSA - t) / a);
+      C.s = C.piano ? 1 - u : u;
+      if (C.t >= CORSA) { C.piano = 1 - C.piano; C.s = C.piano; C.v = 0; passa("ferma"); }
+    } else if (C.fase === "ferma") {
+      if (C.t >= 0.5) passa("apre");
+    } else if (C.fase === "apre") {
+      C.ante = Math.min(1, C.t / 0.7);
+      if (C.t >= 0.75) { C.ante = 1; passa(null); }
+    }
+  }
+  function cabinaTrema() {
+    if (!Z.ascensore || !CABINA.fase) return 0;
+    const t = CABINA.t;
+    if (CABINA.fase === "corsa") return t < 0.12 ? 2 : Math.sin(t * 41) * Math.sin(t * 13.3) > 1.15 - 0.85 * CABINA.v ? 1 : 0;
+    return CABINA.fase === "ferma" ? (t < 0.08 ? 2 : t < 0.18 ? -1 : t < 0.26 ? 1 : 0) : 0;
+  }
+  function disegnaCabina(g, cx, cy) {                              // la lancetta dei piani e le ante nell'apertura in basso
+    const A = Z.ascensore, Q = A.quadrante, x = LX0 + A.x - cx, y = LY0 + A.y - cy, m = A.w >> 1;
+    g.drawImage(IM.pezzi[Q.file], Math.round(CABINA.s * (Q.n - 1)) * Q.w, 0, Q.w, Q.h, LX0 + Q.x - cx, LY0 + Q.y - cy, Q.w, Q.h);
+    const e = CABINA.ante, k = Math.round((e * e * (3 - 2 * e)) * m);        // quanto sono rientrate nel muro
+    if (k >= m) return;
+    g.drawImage(IM.pezzi[A.file], k, 0, m - k, A.h, x, y, m - k, A.h);
+    g.drawImage(IM.pezzi[A.file], m, 0, m - k, A.h, x + m + k, y, m - k, A.h);
+  }
+  function luciCabina(q, cx, cy) {                                 // le luci dei piani che passano: come la porta, si
+    if (CABINA.fase !== "corsa" || CABINA.v <= 0) return;          // sommano alla luce della notte, niente velo
+    const [a, b, c, d] = Z.ascensore.dentro, w = c - a, h = d - b, H = 170;
+    if (!CABINA.luce) {                                            // una campana liscia, senza bordo
+      const l = CABINA.luce = document.createElement("canvas"); l.width = w; l.height = H;
+      const k = l.getContext("2d"), im = k.createImageData(w, H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) {
+        const v = Math.pow(Math.sin(Math.PI * (y + 0.5) / H), 2.4) * (1 - 0.5 * Math.pow(Math.abs(2 * (x + 0.5) / w - 1), 2)), j = (y * w + x) * 4;
+        im.data[j] = 104 * v; im.data[j + 1] = 116 * v; im.data[j + 2] = 142 * v; im.data[j + 3] = 255;
+      }
+      k.putImageData(im, 0, 0);
+    }
+    const giro = h + H + 40, p = (CABINA.s * 4.5) % 1;             // la cabina scende: le luci salgono
+    q.save();
+    q.beginPath(); q.rect(LX0 + a - cx, LY0 + b - cy, w, h); q.clip();
+    q.globalAlpha = CABINA.v;
+    q.drawImage(CABINA.luce, LX0 + a - cx, Math.round(LY0 + d - cy + 20 - p * giro));
+    q.restore();
+  }
+  function uscitaAperta(u) {                       // la porta nascosta, andandole incontro; della cabina, il piano dov'e'
+    return !(u.nascosta && !(NASCOSTA.aperta && premuti().has("su"))) && !(u.piano && (CABINA.fase || u.piano !== PIANI[CABINA.piano]));
+  }
   // ---------------------------------------------------------------- il tasto per usare le cose: Invio, Spazio, Usa
-  function daUsare() { return davantiCilindro() || vicinoTappeto(); }
-  function usa() { return usaCilindro() || usaTappeto(); }
+  function daUsare() { return davantiCilindro() || vicinoTappeto() || vicinoNascosta() || vicinoPulsanti(); }
+  function usa() { return usaCilindro() || usaTappeto() || usaNascosta() || usaCabina(); }
   const tastoUsa = document.getElementById("tastoUsa");
   tastoUsa.addEventListener("click", (e) => { e.preventDefault(); usa(); campo.focus(); });
   addEventListener("keydown", (e) => {
     if (e.code !== "Enter" && e.code !== "NumpadEnter" && e.code !== "Space") return;
-    if (!pronto || PAUSA.aperta() || PAUSA.visibile() || e.target instanceof HTMLInputElement) return;
+    if (!pronto || PAUSA.aperta() || PAUSA.visibile() || DIALOGO.aperto() || e.target instanceof HTMLInputElement) return;
     if (e.repeat) { if (daUsare()) e.preventDefault(); return; }
     if (usa()) e.preventDefault();
   });
@@ -1032,7 +1162,7 @@ kbd {
   function leiNascosta() { return APPARE.on && apLampoT() < 0; }
   function leiFerma() {
     const lei_ = PG === "lei";                           // il rialzo e le animazioni del pannello sono solo di Lei
-    return (lei_ && !!ANIMA.a) || !!TUBO.fase || !!PROVE.fine || !!TAPPETO.fase ||
+    return (lei_ && !!ANIMA.a) || !!TUBO.fase || !!PROVE.fine || !!TAPPETO.fase || DIALOGO.aperto() || NASCOSTA.apre || !!CABINA.fase ||
       (APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, lei_ ? rialzoDurata() : 0));
   }
   function apparizioneLampo() {
@@ -4114,6 +4244,15 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     q.globalCompositeOperation = "source-over";
     if (Q.figure && !leiNascosta()) luceAddosso(q, cx, cy, Q.figure, vive);
+    q.globalCompositeOperation = "lighter";
+    if (Z.porta_nascosta && NASCOSTA.t > 0) {                    // la luce della cabina dalla porta sotto la scala
+      const L = Z.porta_nascosta.luce;
+      q.globalAlpha = NASCOSTA.t * (0.88 + 0.12 * respiro(t, 5));
+      q.drawImage(IM.pezzi[L.file], LX0 + L.x - cx, LY0 + L.y - cy);
+      q.globalAlpha = 1;
+    }
+    if (Z.ascensore) luciCabina(q, cx, cy);
+    q.globalCompositeOperation = "source-over";
     g.save();
     g.globalCompositeOperation = "multiply";
     g.drawImage(NOTTE_C.c, 0, 0);
@@ -4309,6 +4448,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.fillRect(0, 0, gw, gh);
     const lx = Math.round(lei.x), ly = Math.round(lei.y);
     const trema = apparizioneTrema();
+    trema[1] += cabinaTrema();
     const [tx, ox] = telecamera(guarda ? guarda[0] : lx, gw, LW, LX0, TW), cx = tx + trema[0];
     const [ty, oy] = telecamera(guarda ? guarda[1] : ly, gh, LH, LY0, TH), cy = ty + trema[1];
     g.drawImage(IM.mappa, LX0 - cx, LY0 - cy);
@@ -4348,6 +4488,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (IM.porte && IM.porte.length) disegnaPorte(g, cx, cy);    // le porte della base, aperte quanto serve
     if (IM.tele) disegnaTele(g, cx, cy);                         // la sala teletrasporto: lente, computer, disco
     if (Z.tappeto) disegnaTappeto(g, cx, cy);                    // la stanza dei peluche: il tappeto sulla botola
+    if (Z.porta_nascosta) disegnaNascosta(g, cx, cy);            // la sala con la rampa: la porta sotto la scala
+    if (Z.ascensore) disegnaCabina(g, cx, cy);                   // la lancetta dei piani e le ante
     if (Z.bitume) bitume(g, cx, cy);                             // i Cunicoli di Jondoh: il bitume cola, gocciola, bolle
     if (IM.specchio) lucido(g, cx, cy);                // il riflesso morbido che scorre sul pavimento lucido
     if (IM.specchio) riflessi(g, cx, cy, lx, ly);    // il pavimento nero della base: Lei e i personaggi riflessi
@@ -4405,8 +4547,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       g.imageSmoothingEnabled = false;
     }
     if (IM.notte) notte(g, cx, cy);                              // la grande casa di notte, sopra tutto
+    if (Z.porta_nascosta) guizzoNascosta(g, cx, cy);
     if (luci) nuvole(g, cx, cy);
     if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
+    if (Z.buio && Z.buio.spettri) spettri(g, cx, cy, Z.buio.spettri, OROLOGIO);        // la cantina: le fiammelle blu
     if (Z.prove) luciProve(g, cx, cy);
     if (Z.getti) getti(g, cx, cy);                               // lo Squarcio: il vapore che esce dalle giunture
     if (Z.aria) polvereAria(g, cx, cy);                          // e la polvere sottile che galleggia, accesa dalle luci
@@ -4453,6 +4597,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (davantiCilindro()) t += "<span>· Invio: " + (TELE.stato === "spento" || TELE.stato === "spegne" ? "accendi" : "spegni")
       + " il teletrasporto</span>";
     if (vicinoTappeto()) t += "<span>· Invio: " + (TAPPETO.su ? "stendi" : "solleva") + " il tappeto</span>";
+    if (vicinoNascosta()) t += "<span>· Invio: guarda nel buio sotto la scala</span>";
+    if (vicinoPulsanti()) t += "<span>· Invio: " + (CABINA.piano ? "torna su" : "scendi in cantina") + "</span>";
     if (t !== scritto) { stato.innerHTML = t; scritto = t; }
   }
 
@@ -4465,6 +4611,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       for (const u of Z.uscite || []) {
         const [a, b, c, d] = u.rett;
         if (lei.x >= a && lei.x < c && lei.y >= b && lei.y < d) {
+          if (!uscitaAperta(u)) continue;
           if (u.tubo) {                 // nel vano del tubo con le ante aperte: comincia la corsa
             const p = portaTubo();
             if (p && p.t >= 1) avviaTubo(u, p);
@@ -4486,7 +4633,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const tieni = (e, v) => e === null ? v : !Array.isArray(e) ? e : e.length === 4
         ? e[2] + (e[3] - e[2]) * Math.max(0, Math.min(1, (v - e[0]) / (e[1] - e[0])))
         : Math.max(e[0], Math.min(e[1], v));
+      const da = zonaOra();
       entraZona(u.zona, tieni(u.entrata[0], lei.x), tieni(u.entrata[1], lei.y), u.verso);
+      if (Z.ascensore) arrivaCabina(da);
       if (u.fermo) for (const k of premuti()) ATTENDI.add(k);
       if (u.tubo && TUBO.fase === "buio") {       // di la': dentro l'altro tubo, a ante chiuse
         const p = portaTubo();
@@ -4589,9 +4738,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     // i suoni dell'interfaccia (Sintesi.interfaccia): toni sintetizzati, 22050 Hz
     const SUONI = { sfioro: [1500, 0.028, "quadra", 110, 0.08, 1900], pressione: [520, 0.09, "triangolo", 32, 0.28, 700],
       rifiuto: [220, 0.16, "quadra", 26, 0.22, 160], apertura: [240, 0.16, "sega", 16, 0.16, 780],
-      chiusura: [700, 0.11, "sega", 22, 0.14, 220] };
+      chiusura: [700, 0.11, "sega", 22, 0.14, 220], voce: [150, 0.05, "seno", 70, 0.13, 150] };      // voce: il blip della narrazione
     let audio = null, ultimoSfioro = -1;
-    const suoni = {}, lettori = { sfx: null, tocco: null };
+    const suoni = {}, lettori = { sfx: null, tocco: null, voce: null };
     function onda(forma, f) {
       f -= Math.floor(f);
       if (forma === "quadra") return f < 0.5 ? 1 : -1;
@@ -4601,7 +4750,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     function suona(gesto) {
       try {
-        const lettore = gesto === "sfioro" ? "tocco" : "sfx";
+        const lettore = gesto === "sfioro" ? "tocco" : gesto === "voce" ? "voce" : "sfx";
         if (lettore === "tocco") {                          // due sfiori piu' vicini di 0,03 s: uno solo
           const ora = performance.now() / 1000;
           if (ultimoSfioro >= 0 && ora - ultimoSfioro < 0.03) return;
@@ -4709,7 +4858,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       f.drawImage(tela, 0, 0, foto.width, foto.height);
     }
 
-    function pausabile() { return pronto && !TRANS.fase; }
+    function pausabile() { return pronto && !TRANS.fase && !DIALOGO.aperto(); }
     function apri() {
       if (S.aperta || !pausabile()) return;
       for (const k in tasti) tasti[k] = false;
@@ -5003,9 +5152,187 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (tasto) tasto.addEventListener("click", (e) => { e.preventDefault(); apri(); });
 
     return { apri, chiudi, avanza, ferma: () => S.aperta, aperta: () => S.aperta, visibile: () => S.visibile,
+      arnesi: { curva, lim, suona },
       fuoco, premi, giu, font: () => fontPronto,
       voci: () => VV.map((v) => ({ testo: v.testo, x: v.x, y: v.y, w: v.w, h: v.h, entrata: v.entrata, accesa: v.accesa.v })),
       misure: () => ({ W, H, K, testata: S.testata }) };
+  })();
+
+  // ---------------------------------------------------------------- il riquadro del testo, con le scelte
+  // Il box della narrazione del gioco rifatto com'e', nelle sue misure (1280x720 scalato sul campo): la lastra di carta
+  // obliqua con la sua ombra arancio, il filo nero e il retino (scripts/Lastra.gd), il testo in corsivo che si scrive da se'
+  // con le pause sulla punteggiatura e il blip ogni tre lettere (MacchinaDaScrivere.gd), le scelte storte in alto a destra
+  // che arrivano in cascata (Lastra.vesti_scelta, in_colonna); caratteri, colori e tempi da data/stile.json. Invio completa
+  // il testo, poi sceglie; frecce o mouse cambiano scelta; Esc e' l'ultima (No). Senza scelte, Invio chiude.
+  const DIALOGO = (() => {
+    const { curva, lim, suona } = PAUSA.arnesi;
+    const INC = 0.24, CORPO = 28, RIGA = 42, PENDE = 0.2, CORPO_SCELTA = 24, AL_SECONDO = 46;
+    const C = { carta: "#ece6df", nero: "#0b0908", ombra: "#c96f12", accento: "#f4931b", retino: "#b9b2ac", spenta: "#d8cfc7" };
+    const font = (px) => px + "px Dialoghi, 'Bricolage Grotesque', 'Arial Narrow', sans-serif";
+    const foglio = document.createElement("canvas"), pg = foglio.getContext("2d");
+    foglio.className = "pausa"; foglio.hidden = true;
+    campo.appendChild(foglio);
+    let W = 1280, H = 720, K = 1, DPR = 1;
+    const S = { on: false, t: 0, via: -1, testi: [], lettere: [], tempi: [], scritte: 0, blip: 0, dopo: 0, scelte: [], fuoco: 0, giu: -1, presa: 0, poi: null };
+    const L = { x: 32, y: 0, w: 0, h: 152 };
+    if (D.dialogoFont && window.FontFace) {
+      new FontFace("Dialoghi", "url(" + D.dialogoFont + ")").load().then((f) => { document.fonts.add(f); if (S.on) { impagina(); disegna_(); } }).catch(() => {});
+    }
+    function impagina() {
+      const q = campo.getBoundingClientRect(), cw = Math.max(1, q.width), ch = Math.max(1, q.height);
+      DPR = window.devicePixelRatio || 1;
+      K = Math.max(Math.min(cw / 1280, ch / 720), Math.min(0.62, cw / 520));       // sul telefono il testo resta leggibile
+      W = cw / K; H = ch / K;
+      foglio.width = Math.round(cw * DPR); foglio.height = Math.round(ch * DPR);
+      foglio.style.width = cw + "px"; foglio.style.height = ch + "px";
+      // le righe: ogni frase a capo da se', poi quando non ci sta; ogni lettera col suo posto (col kerning e un pixel in piu')
+      pg.font = font(CORPO);
+      L.w = W - 64; S.lettere = []; S.tempi = [];
+      const largo = L.w - 64 - 96, righe = [];
+      for (const testo of S.testi) {
+        let r = "";
+        for (const parola of testo.split(" ")) {
+          const q2 = r ? r + " " + parola : parola;
+          if (r && pg.measureText(q2).width + q2.length > largo) { righe.push(r); r = parola; } else r = q2;
+        }
+        righe.push(r);
+      }
+      let t = 0;
+      righe.forEach((r, i) => {
+        for (let k = 0; k < r.length; k++) {
+          S.lettere.push([r[k], pg.measureText(r.slice(0, k)).width + k, i]);
+          t += 1 / AL_SECONDO; S.tempi.push(t);
+          if (k + 1 < r.length || i + 1 < righe.length) t += ".!?".includes(r[k]) ? 0.26 : ",;:".includes(r[k]) ? 0.1 : 0;
+        }
+      });
+      const u = righe.length - 1;
+      S.coda = [pg.measureText(righe[u]).width + righe[u].length + 12, u];
+      L.h = 26 + Math.max(96, righe.length * RIGA) + 8 + 22;
+      L.y = H - 32 - L.h;
+      pg.font = font(CORPO_SCELTA);
+      const h = Math.ceil(1.2 * CORPO_SCELTA) + 18;
+      S.scelte.forEach((c, i) => { c.lt = pg.measureText(c.testo).width; c.h = h; c.y = 128 + i * (h + 8); c.dx = 62 * INC * i; });
+    }
+    function apri(testi, scelte, poi) {
+      Object.assign(S, { on: true, t: 0, via: -1, testi, scritte: 0, blip: 0, dopo: 0, fuoco: 0, giu: -1, presa: -1, poi: poi || null });
+      S.scelte = (scelte || []).map((testo) => ({ testo }));
+      for (const k in tasti) tasti[k] = false;
+      impagina();
+      foglio.hidden = false;
+      disegna_();
+    }
+    const scritto = () => S.scritte >= S.lettere.length;
+    function completa() { S.scritte = S.lettere.length; S.dopo = 0; }
+    function scegli(i) {
+      if (S.via >= 0) return;
+      S.presa = i; S.via = 0;
+      suona(i < 0 ? "chiusura" : "pressione");
+    }
+    function fuoco(i) {
+      const n = S.scelte.length;
+      if (!n || !scritto() || S.via >= 0) return;
+      i = (i + n) % n;
+      if (i !== S.fuoco) { S.fuoco = i; suona("sfioro"); }
+    }
+    function avanti() {                                      // Invio, o il dito
+      if (!scritto()) completa();
+      else if (!S.scelte.length) scegli(-1);
+      else if (S.dopo > 0.12) scegli(S.fuoco);
+    }
+    function avanza(dt) {
+      if (!S.on) return;
+      if (S.via >= 0) {
+        S.via += dt;
+        if (S.via >= 0.15) { S.on = false; foglio.hidden = true; if (S.poi) S.poi(S.presa); return; }
+      } else {
+        S.t += dt;
+        if (!scritto()) {
+          while (S.scritte < S.lettere.length && S.tempi[S.scritte] <= S.t - 0.12) S.scritte++;
+          if (S.scritte - S.blip >= 3) { S.blip = S.scritte; suona("voce"); }
+        } else S.dopo += dt;
+      }
+      disegna_();
+    }
+    function poligono(p, colore) {
+      pg.fillStyle = colore; pg.beginPath(); pg.moveTo(p[0], p[1]);
+      for (let i = 2; i < p.length; i += 2) pg.lineTo(p[i], p[i + 1]);
+      pg.closePath(); pg.fill();
+    }
+    function formaScelta(c, i) {                             // dove sta adesso: [x, y, largo, alto, quanto si vede]
+      const acceso = i === S.fuoco, w = 34 + (acceso ? 26 : 0) + c.lt + 30;
+      const e = curva("entrata", (S.dopo - 0.03 * i) / 0.24);
+      return [W - 64 - c.dx - w + 40 * (1 - e), c.y, w, c.h, e, acceso];
+    }
+    function disegna_() {
+      pg.setTransform(1, 0, 0, 1, 0, 0);
+      pg.clearRect(0, 0, foglio.width, foglio.height);
+      pg.setTransform(DPR * K, 0, 0, DPR * K, 0, 0);
+      pg.textBaseline = "alphabetic";
+      const via = S.via >= 0 ? 1 - curva("uscita", S.via / 0.15) : 1;
+      const e = curva("entrata", S.t / 0.18), om = 10 * curva("entrata", (S.t - 0.08) / 0.2), s = L.h * INC;
+      pg.globalAlpha = lim(e * via, 0, 1);
+      pg.save();
+      pg.translate(L.x - 70 * (1 - e), L.y);
+      poligono([s - 16, 0, s - 10, 0, -10, L.h, -16, L.h], C.nero);
+      poligono([s + om, om, L.w + om, om, L.w - s + om, L.h + om, om, L.h + om], C.ombra);
+      poligono([s, 0, L.w, 0, L.w - s, L.h, 0, L.h], C.carta);
+      pg.fillStyle = C.retino; pg.beginPath();               // il retino: i puntini crescono verso destra
+      for (let y = 8, riga = 0; y < L.h - 4; y += 9 * 0.866, riga++) for (let x = riga % 2 ? 4.5 : 0; x < 420; x += 9) {
+        const r = 3.4 * x / 420, X = L.w - 420 + x;
+        if (r > 0.6 && X < L.w - s * y / L.h - 6 && X > s * (1 - y / L.h) + 6) { pg.moveTo(X + r, y); pg.arc(X, y, r, 0, 6.2832); }
+      }
+      pg.fill();
+      pg.font = font(CORPO); pg.fillStyle = C.nero;
+      const base = 26 + (RIGA - 1.2 * CORPO) / 2 + 0.93 * CORPO;
+      for (let r = 0, n = 0; n < S.scritte; r++) {           // il corsivo: il dritto inclinato, come nel gioco
+        pg.save(); pg.transform(1, 0, -PENDE, 1, 64, base + r * RIGA);
+        for (; n < S.scritte && S.lettere[n][2] === r; n++) pg.fillText(S.lettere[n][0], S.lettere[n][1], 0);
+        pg.restore();
+      }
+      if (scritto() && !S.scelte.length) {                   // il segno per andare avanti
+        const x = 64 + S.coda[0] + 3 * Math.sin(6.2832 * S.dopo / 0.85), y = 26 + S.coda[1] * RIGA + (RIGA - 18) / 2;
+        poligono([x, y, x + 15, y + 9, x, y + 18], C.accento);
+      }
+      pg.restore();
+      if (scritto()) S.scelte.forEach((c, i) => {
+        const [x, y, w, h, vis, acceso] = formaScelta(c, i), q = h * INC / 2;
+        if (vis <= 0) return;
+        pg.globalAlpha = lim(vis * via, 0, 1);
+        poligono([x + q + 6, y + 6, x + w + q + 6, y + 6, x + w - q + 6, y + h + 6, x - q + 6, y + h + 6], C.ombra);
+        poligono([x + q, y, x + w + q, y, x + w - q, y + h, x - q, y + h], acceso ? C.accento : C.spenta);
+        if (acceso) poligono([x + 34, y + h / 2 - 8, x + 34 + 13, y + h / 2, x + 34, y + h / 2 + 8], C.nero);
+        pg.fillStyle = C.nero; pg.font = font(CORPO_SCELTA);
+        pg.fillText(c.testo, x + 34 + (acceso ? 26 : 0), y + 9 + 0.93 * CORPO_SCELTA);
+      });
+      pg.globalAlpha = 1;
+    }
+    // ---- mouse, dita e tasti: col riquadro aperto gli altri comandi non sentono niente
+    function sotto(e) {
+      if (!scritto()) return -1;
+      const q = foglio.getBoundingClientRect(), x = (e.clientX - q.left) / K, y = (e.clientY - q.top) / K;
+      return S.scelte.findIndex((c, i) => { const [a, b, w, h] = formaScelta(c, i); return x >= a - 8 && x < a + w + 8 && y >= b - 4 && y < b + h + 4; });
+    }
+    foglio.addEventListener("pointermove", (e) => { const i = sotto(e); if (i >= 0) fuoco(i); foglio.style.cursor = i >= 0 ? "pointer" : "default"; });
+    foglio.addEventListener("pointerdown", (e) => { e.preventDefault(); S.giu = sotto(e); if (S.giu >= 0) fuoco(S.giu); });
+    foglio.addEventListener("pointerup", (e) => {
+      const i = sotto(e);
+      if (!scritto() || !S.scelte.length) avanti(); else if (i >= 0 && i === S.giu) scegli(i);
+      S.giu = -1; campo.focus({ preventScroll: true });
+    });
+    foglio.addEventListener("contextmenu", (e) => e.preventDefault());
+    addEventListener("keydown", (e) => {
+      if (!S.on || PAUSA.aperta() || e.target instanceof HTMLInputElement) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /^F\d/.test(e.key)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (e.repeat || S.via >= 0) return;
+      if (["Enter", "NumpadEnter", "Space"].includes(e.code)) avanti();
+      else if (e.code === "Escape") { if (!scritto()) completa(); else scegli(S.scelte.length - 1); }
+      else if (["ArrowUp", "KeyW", "ArrowLeft", "KeyA"].includes(e.code)) fuoco(S.fuoco - 1);
+      else if (["ArrowDown", "KeyS", "ArrowRight", "KeyD", "Tab"].includes(e.code)) fuoco(S.fuoco + 1);
+    }, true);
+    new ResizeObserver(() => { if (S.on) { const n = scritto(); impagina(); if (n) S.scritte = S.lettere.length; disegna_(); } }).observe(campo);
+    return { apri, avanza, scegli, aperto: () => S.on,
+      stato: () => ({ on: S.on, scritte: S.scritte, lettere: S.lettere.length, testo: S.testi.join(" "), scelte: S.scelte.map((c) => c.testo), fuoco: S.fuoco, W, H, K }) };
   })();
 
   let prima = performance.now(), inPausa = false, camera = [0, 0], guarda = null;   // guarda: per le prove
@@ -5023,6 +5350,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       avanzaPorte(dt);
       avanzaTele(dt);
       avanzaTappeto(dt);
+      DIALOGO.avanza(dt);
+      avanzaNascosta(dt);
+      avanzaCabina(dt);
       tastoUsa.classList.toggle("attivo", daUsare());
       avanzaTransizione(dt);
       avanzaProve(dt);
@@ -5063,15 +5393,17 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         accesi: () => PRATERIA.accesi, CAMM,
         tele: () => ({ stato: TELE.stato, t: TELE.t, vicino: davantiCilindro() }), usa,
         tappeto: () => ({ su: TAPPETO.su, k: TAPPETO.k, fase: TAPPETO.fase, vicino: vicinoTappeto() }),
+        dialogo: () => DIALOGO.stato(), uscitaAperta, CABINA, daCorse,
+        nascosta: () => ({ aperta: NASCOSTA.aperta, apre: NASCOSTA.apre, t: NASCOSTA.t, vicino: vicinoNascosta() }),
         porte: () => (IM.porte || []).map((d) => ({ nome: d.nome, t: d.t, k: fotPorta(d), davanti: davantiPorta(d) })),
         tubo: () => ({ fase: TUBO.fase, t: TUBO.t, dentro: dentroTubo(), porta: portaTubo() && portaTubo().t }),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaPG(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTappeto(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaPG(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTappeto(1 / 60); DIALOGO.avanza(1 / 60); avanzaNascosta(1 / 60); avanzaCabina(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }
-          disegna();
+          disegna(); scriviStato();
         } };
     }
     pronto = true;

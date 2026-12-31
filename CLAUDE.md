@@ -70,7 +70,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v230).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v231).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -80,7 +80,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   file://, so the checks run as before.
 - The artifact watch subscription never registers here (`mint_needs_approval`). Don't claim to be watching it.
 - Build the page:
-  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_scalone casa_ballatoio casa_corridoio_alto casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_corridoio_sx casa_peluche casa_bagno casa_corridoio_dx casa_camera casa_bagno_genitori casa_ripostiglio casa_soffitta base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino cunicoli_varco cunicoli_corridoio cunicoli_fossa cunicoli_raccolto cunicoli_lamento cunicoli_ponte cunicoli_bivio cunicoli_sinistra cunicoli_destra cunicoli_piazza cunicoli_cargo cunicoli_cripta cunicoli_altare cunicoli_trono meridia_varco meridia_periferia meridia_ingresso meridia_complessi meridia_struttura meridia_garage_1 meridia_garage_2 meridia_garage_3 meridia_garage_4 meridia_parco meridia_strada meridia_supermercato meridia_officina meridia_edicola meridia_vicolo meridia_quartieri meridia_viale meridia_piazza meridia_jazz squarcio_varco squarcio_corridoi_stretti squarcio_sala_vetrata squarcio_corridoio_tubi squarcio_corridoi_infiniti squarcio_sorveglianza squarcio_deposito squarcio_valvole squarcio_sala_schede squarcio_centro_controllo squarcio_nastro squarcio_cuore squarcio_discarica squarcio_padiglione vuoto_inizio vuoto_dune vuoto_arroyo vuoto_riva vuoto_lanterne vuoto_radura vuoto_patio vuoto_toril vuoto_specchi vuoto_carovana vuoto_giostra vuoto_baraccone vuoto_proscenio vuoto_palco vuoto_callejon vuoto_travi vuoto_ruedo`
+  `/usr/bin/python3 strumenti/prova_corsa/costruisci.py strumenti/prova_corsa/modello.html OUT/prova_pianure.html OUT comparsa guida pasto ruscello albero caverna masso pozze pianura salita cima palude_ingresso palude_rane palude_tartaruga valle arena base_corridoio base_proiezione base_combattimento base_infermeria base_degenza base_corridoi base_hall base_sotto base_ala_destra base_svolta base_porta_rossa base_ala_sinistra base_stanza casa_arrivo casa_atrio casa_scalone casa_ballatoio casa_corridoio_alto casa_corridoio casa_porta casa_angolo casa_macerie casa_biblioteca casa_salotto casa_sala_pranzo casa_cucina casa_piano_sopra casa_corridoio_sx casa_peluche casa_bagno casa_corridoio_dx casa_camera casa_bagno_genitori casa_ripostiglio casa_soffitta casa_ascensore casa_cantina base_armeria base_laboratorio base_comando base_alloggi base_mensa base_magazzino cunicoli_varco cunicoli_corridoio cunicoli_fossa cunicoli_raccolto cunicoli_lamento cunicoli_ponte cunicoli_bivio cunicoli_sinistra cunicoli_destra cunicoli_piazza cunicoli_cargo cunicoli_cripta cunicoli_altare cunicoli_trono meridia_varco meridia_periferia meridia_ingresso meridia_complessi meridia_struttura meridia_garage_1 meridia_garage_2 meridia_garage_3 meridia_garage_4 meridia_parco meridia_strada meridia_supermercato meridia_officina meridia_edicola meridia_vicolo meridia_quartieri meridia_viale meridia_piazza meridia_jazz squarcio_varco squarcio_corridoi_stretti squarcio_sala_vetrata squarcio_corridoio_tubi squarcio_corridoi_infiniti squarcio_sorveglianza squarcio_deposito squarcio_valvole squarcio_sala_schede squarcio_centro_controllo squarcio_nastro squarcio_cuore squarcio_discarica squarcio_padiglione vuoto_inizio vuoto_dune vuoto_arroyo vuoto_riva vuoto_lanterne vuoto_radura vuoto_patio vuoto_toril vuoto_specchi vuoto_carovana vuoto_giostra vuoto_baraccone vuoto_proscenio vuoto_palco vuoto_callejon vuoto_travi vuoto_ruedo`
   `OUT` is a work folder that must hold the water data: in a fresh session first run the three `acqua/` steps of
   `strumenti/prova_corsa/fai.sh` into it (about 1 minute). The page is about 12.9 MB (the cap is 16 MiB): since v144 the
   maps are embedded as lossless WebP (`uri_mappa` in costruisci.py, checked pixel-exact, cached in `OUT/mappe_webp/`).
@@ -141,7 +141,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     dark. Since v227 (Bru, 29 December, with two drawings) casa_piano_sopra is the hall with the double staircase: from the
     galleries, the left door leads to casa_corridoio_sx (going left: casa_bagno, then casa_peluche at the far end), the right
     one to casa_corridoio_dx (casa_camera, the parents' room with its own casa_bagno_genitori; casa_ripostiglio; the stairs at
-    its end up to casa_soffitta). casa_cameretta is gone.
+    its end up to casa_soffitta). casa_cameretta is gone. Since v231 (Bru, 31 December) a hidden door in that hall, under the
+    left gallery beside the stairs' pillar: the text and Yes / No, then casa_ascensore (the lift, rides by itself), then
+    casa_cantina (the cellar, a labyrinth of barrels).
   - Lo Squarcio Industriale and Il Vuoto Ardente (v206): two more settings with their Ambientazione buttons
     (`VAI.squarcio`, `VAI.vuoto`), see the code map.
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
@@ -176,6 +178,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   `errori []`.
 - `node tappeto.js PAGE [DIR]` (v228): the rug over the trapdoor lifts and lies down again, Lei steps aside first: expect all
   `ok`, `tutto ok`, `errori []`.
+- `node ascensore.js PAGE [DIR]` (v231, 8 s): the hidden door (closed, No, Esc, Yes), the lift down, up and from its buttons,
+  every cell of the cellar on foot: expect all `ok`, `tutto ok`, `errori []`. `uscite.js` skips these exits (`nascosta`, `piano`).
 - `node vuoto.js PAGE` (Il Vuoto Ardente): every exit reachable on foot, the slabs give way and bring Lei back, the
   vents burn, the torches open the gate, the mirrors lead on: expect `chiuse []`, 5 `ok` and `errori []`.
 - `node uscite.js PAGE zone|prefix_ ...` (v216): every exit of those zones is reachable on foot, leads to its zone, and Lei
@@ -188,7 +192,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - The artifact tool counts the distinct embedded images: above about 510 it warns that people outside the
   organization can't open the page (v175 hit it at 513). Since v176 costruisci.py writes each duplicate data URI once
   (the data are a JavaScript object: copies become `U[i]`) and packs every `pezzi/base/`, `pezzi/casa/` and Yhvina
-  piece into the pieces atlas (`atlantePezzi`, cut into canvases at load): 503 distinct images in v227 (each new zone adds 2 or 3: pack something before adding many more). Pack new strips into an
+  piece into the pieces atlas (`atlantePezzi`, cut into canvases at load). Since v231 the walk masks are text, not images
+  (`corse_di` in costruisci.py, `daCorse` in the page, checked equal in all 123 zones): 386 distinct images (each new zone adds 2). Pack new strips into an
   atlas too (`atlante_scaffali`).
 - `/usr/bin/python3 -I strumenti/prova_corsa/controlli/grana.py [--doppio] IMAGE...` measures how thick a drawing's strokes
   are (see the fixed size of Bru's drawings).
@@ -799,9 +804,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     polygon (`GIOCHI`), reduced so that the dark lines win (`riduci`) and given its own small palette: crisp faces. Covered
     furniture (`TELI`) from the sheets drawn in casa_ballatoio and casa_scalone, stretched or narrowed by seam carving, with a
     clean 1-px outline (`orlo`). The trapdoor is closed and walkable. Moon from the window in the left wall: `luna_lato`.
-  - `casa_pupazzi.py CANDY CAT DOG BEAR [preview_dir]` (2 s), v230 (Bru: "aggiungi queste bambole nei mucchi"): four 64x64
-    drawings (16 px squares), one square = one pixel, never shrunk; dark background out, tones a tenth darker (`POLVERE`) to sit
-    among the dusty toys. Into `pezzi/casa/pupazzi/`; `PUPAZZI` in casa_peluche.py puts one in each heap.
+  - `casa_pupazzi.py [preview_dir]` (1 s), v230-v231 (Bru: "aggiungi queste bambole nei mucchi", then "i peluche nuovi piu'
+    piccoli come gli altri"): their four 64x64 drawings at 0.6, finished by hand as letter maps in the script (outlines, faces),
+    tones a tenth darker (`POLVERE`). Into `pezzi/casa/pupazzi/`; `PUPAZZI` in casa_peluche.py puts one in each heap.
   - `casa_tappeto.py [preview_dir]` (7 s; casa_peluche.py runs it too), v228 (Bru: "adesso copri la botola con un tappeto", "il
     tappeto interagendoci puo' essere sollevato"): the rug over the trapdoor, from the house's runners (trim and cloth copied,
     mitred corners); the trapdoor stays in the map under it. Lifting: a chain of nodes pulled by its front edge and folded
@@ -817,6 +822,20 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     `strumenti/livelli/guide/mobili_casa.txt`, one fixed text and 4 lists of 8 pieces with their size at Lei's scale (1 and 2
     replace the 12 placeholders left in the house). When a sheet arrives: green out, each piece to its size, traced together.
   - The two prompts Bru asked for the toy room stay in `strumenti/livelli/guide/stanza_giochi*.txt`.
+- The hidden door, the lift and the cellar (v231, Bru: "dietro alla scale col bivio sotto, mettiamo una porta se ci interagisci
+  esce scritto ... poi dentro c'e' l'interno di un ascensore che porta alla cantina, la cantina e' un labirinto pieno di botti e
+  altri arnesi da cantine dei ricchi mi serve un prompt per crearti le botti"). Order: cantina_pezzi.py, casa_stanze.py,
+  `casa_rampa.py --passi`, casa_cantina.py, casa_stanze.py (exits), notte.py for casa_ascensore and casa_piano_sopra.
+  - The door: `NASCOSTA` in casa_rampa.py (json `porta_nascosta`): the house's door seen from under the gallery beam, as dark as
+    the wall, a brass glint on the handle; its light is added to the night layer (never a blue veil over the wood).
+  - `DIALOGO` in `modello.html`: the game's narration box (BoxTesto.gd, Lastra.gd) with choices, for any text:
+    `DIALOGO.apri([lines], [choices], callback)`; its font `dialoghi.ttf` from font_pausa.py (needs `fonttools`).
+  - The lift: `casa_ascensore` in casa_stanze.py (`ante`), `CABINA` in the page; its exits carry `piano`.
+  - The cellar: `casa_cantina.py [preview_dir]` (5 s): a seeded maze of 12x8 cells of 132 px, barrels as walls, 14 dead ends with
+    broken barrels, stone wall from casa_scalone's blocks, `buio` with the ghost candles (`buio.spettri`); every cell asserted
+    reachable. The barrels are ours for now (`cantina_pezzi.py`, `pezzi/casa/cantina/`): Bru has the prompt
+    (`guide/botti_cantina.txt`, one object per image, 64x64 squares of 16 px: one square = one pixel); when the drawings come,
+    replace the files (same sizes, foot at the bottom centre) and rerun casa_cantina.py.
 - The dining hall (v219, Bru: "una stanza con un lungo e grosso tavolo da pranzo, una sala proprio dove si pranza e andando
   avanti si accede alle cucine"): `/usr/bin/python3 -I strumenti/livelli/casa_pranzo.py [preview_dir]` (3 s, from the maps
   of casa_cucina and casa_porta and the pieces), then casa_stanze.py, then `notte.py --zona casa_sala_pranzo`. Nothing is
@@ -1261,7 +1280,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones; v227 upstairs: the double staircase, two corridors, the plush room with covered furniture, the parents' bathroom, the closet and the attic; v228 the rug over the plush room's trapdoor, which Lei can lift; v229 the plush room smaller ("mi piace"), the parents' bed bigger, prompts for 32 pieces of furniture (sheets awaited); v230 four of Bru's own plushes in the heaps. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones; v227 upstairs: the double staircase, two corridors, the plush room with covered furniture, the parents' bathroom, the closet and the attic; v228 the rug over the plush room's trapdoor, which Lei can lift; v229 the plush room smaller ("mi piace"), the parents' bed bigger, prompts for 32 pieces of furniture (sheets awaited); v230 four of Bru's own plushes in the heaps; v231 those plushes as small as the others, the hidden door under the forked stairs, the lift and the cellar labyrinth (barrel drawings awaited). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

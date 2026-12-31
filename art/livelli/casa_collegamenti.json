@@ -269,6 +269,24 @@
      0,
      -1
     ]
+   },
+   {
+    "rett": [
+     456,
+     328,
+     492,
+     336
+    ],
+    "zona": "casa_ascensore",
+    "entrata": [
+     512,
+     428
+    ],
+    "verso": [
+     0,
+     -1
+    ],
+    "nascosta": true
    }
   ],
   "casa_biblioteca": [
@@ -637,6 +655,63 @@
     "verso": [
      -1,
      0
+    ]
+   }
+  ],
+  "casa_ascensore": [
+   {
+    "rett": [
+     488,
+     460,
+     536,
+     472
+    ],
+    "zona": "casa_piano_sopra",
+    "entrata": [
+     474,
+     354
+    ],
+    "verso": [
+     0,
+     1
+    ],
+    "piano": "casa_piano_sopra"
+   },
+   {
+    "rett": [
+     488,
+     460,
+     536,
+     472
+    ],
+    "zona": "casa_cantina",
+    "entrata": [
+     252,
+     192
+    ],
+    "verso": [
+     0,
+     1
+    ],
+    "piano": "casa_cantina"
+   }
+  ],
+  "casa_cantina": [
+   {
+    "rett": [
+     234,
+     146,
+     270,
+     156
+    ],
+    "zona": "casa_ascensore",
+    "entrata": [
+     512,
+     428
+    ],
+    "verso": [
+     0,
+     -1
     ]
    }
   ]

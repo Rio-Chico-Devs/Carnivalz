@@ -1,0 +1,92 @@
+{
+ "_nota": "L'ascensore della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "L'ascensore",
+ "mappa": "casa_ascensore.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_ascensore_pezzi.json",
+ "passi": "casa_ascensore_passi.png",
+ "prato": "casa_ascensore_prato.png",
+ "fiori": "casa_ascensore_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  382
+ ],
+ "verso": [
+  0,
+  1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 318,
+  "finestre": [],
+  "varchi": {
+   "sotto": [
+    482,
+    542
+   ]
+  },
+  "chiaro": 1.75,
+  "stanza": [
+   440,
+   168,
+   584,
+   418
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "L'ascensore",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "ascensore": {
+  "file": "pezzi/casa/ascensore/ante.png",
+  "x": 482,
+  "y": 418,
+  "w": 60,
+  "h": 54,
+  "quadrante": {
+   "file": "pezzi/casa/ascensore/quadrante.png",
+   "x": 496,
+   "y": 193,
+   "w": 33,
+   "h": 19,
+   "n": 9
+  },
+  "tasti": [
+   526,
+   318,
+   574,
+   352
+  ],
+  "mezzo": [
+   512,
+   382
+  ],
+  "dentro": [
+   440,
+   172,
+   584,
+   418
+  ]
+ },
+ "fondo": [
+  0,
+  2,
+  3
+ ]
+}

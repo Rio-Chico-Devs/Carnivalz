@@ -200,6 +200,18 @@ STANZE = {
                      ('libri', 146, 236, (24, 8)), ('gabbia', 346, 340, (24, 8))],
         'partenza': (216, 372), 'verso': (0, -1),
     },
+    # dietro la porta nascosta sotto la scala col bivio (Bru: "poi dentro c'e' l'interno di un ascensore che porta alla
+    # cantina"): una cabina di legno con lo specchio; 'ante': le due ante che chiudono l'apertura in basso (la pagina le fa
+    # scorrere e fa il viaggio, vedi ASCENSORE in modello.html)
+    'casa_ascensore': {
+        'titolo': "L'ascensore", 'W': 252, 'H': 304, 'muro': 150, 'lato': 22, 'seme': 131, 'tela': (1024, 640), 'chiaro': 1.75,
+        'pavimento': 'parquet', 'rotte': 0.0, 'carta': 'carta_cella', 'strappi': 0,
+        'varchi': {'sotto': (96, 156)}, 'ante': True,
+        'sul_muro': [('specchio', 126, 46)], 'legno_sano': True,
+        'in_piedi': [('candelabro', 74, 166, (22, 8)), ('candelabro', 178, 166, (22, 8))],
+        'partenza': (126, 214), 'verso': (0, 1),
+    },
+    'casa_cantina': {'disegno': ('casa_cantina', lambda m: m.USCITE)},
 }
 
 # Le uscite fra le stanze: (zona, varco o porta) <-> (zona, varco o porta). Le porte per chiave ('cucina', 'camera'),
@@ -220,7 +232,9 @@ LEGAMI = [(('casa_atrio', 'destra'), ('casa_scalone', 'sinistra')),
           (('casa_corridoio_dx', 'genitori'), ('casa_camera', 'sotto')),
           (('casa_camera', 'bagno'), ('casa_bagno_genitori', 'sotto')),
           (('casa_corridoio_dx', 'ripostiglio'), ('casa_ripostiglio', 'sotto')),
-          (('casa_corridoio_dx', 'soffitta'), ('casa_soffitta', 'sinistra'))]
+          (('casa_corridoio_dx', 'soffitta'), ('casa_soffitta', 'sinistra')),
+          (('casa_piano_sopra', 'nascosta'), ('casa_ascensore', 'sotto')),
+          (('casa_ascensore', 'cantina'), ('casa_cantina', 'ascensore'))]
 # la porta intagliata di casa_porta (nel disegno a 0,72: il rientro davanti alla porta, righe 250-266) e il varco a
 # destra dell'atrio (casa_interni.DESTRA_APERTA)
 FISSI = {('casa_porta', 'porta'): {'rett': [430, 249, 540, 262], 'entrata': [484, 292], 'verso': [0, 1]},
@@ -321,7 +335,7 @@ def parete(M, S, el, rng):
         assert c.shape[:2] == (y_lb - y0c, W), (c.shape, y_lb - y0c, W)
         M[y0c:y_lb] = c
     for x in range(0, W, bois.shape[1]):
-        t = bois_v if rng.random() < 0.3 else bois
+        t = bois_v if rng.random() < 0.3 and not S.get('legno_sano') else bois
         M[muro - hb:muro, x:x + t.shape[1]] = t[:, :W - x]
     strappi = sorted(k for k in el if k.startswith('strappo_'))
     for k in range(S['strappi']):
@@ -339,6 +353,23 @@ def parete(M, S, el, rng):
     M[ci.CORNICE - 1] = scuro
     M[:4] = scuro
     return toni
+
+
+def ante_ascensore(el, varco, H):
+    """le due ante dell'ascensore, chiuse: un pannello della boiserie per anta, visto dall'alto come i muri, col filo
+    d'ottone dove si toccano (pezzi/casa/ascensore/ante.png)"""
+    b = ci._carica(el, 'boiserie')[..., :3]
+    w, h = varco[1] - varco[0], ci.MURI
+    q = np.zeros((h, w, 4), np.uint8); q[..., 3] = 255
+    m = w // 2
+    q[:, :m, :3], q[:, m:, :3] = b[64 - h:64, 0:m], b[64 - h:64, 79 - m:79]
+    for x, c in ((m - 2, (150, 112, 54)), (m - 1, (38, 26, 18)), (m, (196, 154, 82)), (m + 1, (116, 84, 40)), (0, (46, 32, 22)), (w - 1, (46, 32, 22))):
+        q[:, x, :3] = c
+    q[0, :, :3] = (46, 32, 22)
+    f = 'pezzi/casa/ascensore/ante.png'
+    os.makedirs(os.path.dirname(os.path.join(ART, f)), exist_ok=True)
+    Image.fromarray(q).save(os.path.join(ART, f))
+    return {'file': f, 'x': varco[0], 'y': H - h, 'w': w, 'h': h}
 
 
 def stanza(nome, S, el, prove=None):
@@ -471,6 +502,9 @@ def stanza(nome, S, el, prove=None):
     for x0, y0, x1, y1 in S.get('ombre', []):    # sotto i mobili grandi il pavimento e' in ombra (netta, come nei disegni)
         M[y0:y1, x0:x1] = (M[y0:y1, x0:x1] * 0.42).astype(np.uint8)
     ci.muri_carta(M, S.get('varchi', {}), el, S['carta'], toni)
+    ante = ante_ascensore(el, S['varchi']['sotto'], H) if S.get('ante') else None
+    if ante:                                     # accanto allo specchio i due pulsanti d'ottone (cantina_pezzi.py)
+        ci._metti(M, np.asarray(Image.open(os.path.join(ART, 'pezzi/casa/ascensore/pulsanti.png'))), 158, 78)
     for x0, y0, x1, y1 in ostacoli:
         ok[max(0, y0):y1, max(0, x0):x1] = False
     # solo il pavimento raggiungibile dal punto di partenza (niente tasche chiuse fra i mobili)
@@ -481,9 +515,9 @@ def stanza(nome, S, el, prove=None):
     varchi, partenza, stanza_luce = S.get('varchi', {}), list(S['partenza']), None
     if S.get('tela'):                            # attorno il buio (l'uscita in basso resta sul bordo della mappa)
         W2, H2 = S['tela']
-        ox, oy = (W2 - W) // 2, H2 - H
-        N = np.zeros((H2, W2, 3), np.uint8); N[:] = cs.NERO; N[oy:, ox:ox + W] = M
-        o2 = np.zeros((H2, W2), bool); o2[oy:, ox:ox + W] = ok
+        ox, oy = (W2 - W) // 2, (H2 - H) // 2 if ante else H2 - H        # la cabina sta in mezzo: Lei esce fra le ante
+        N = np.zeros((H2, W2, 3), np.uint8); N[:] = cs.NERO; N[oy:oy + H, ox:ox + W] = M
+        o2 = np.zeros((H2, W2), bool); o2[oy:oy + H, ox:ox + W] = ok
         M, ok = N, o2
         pezzi = [[f, x + ox, y + oy, px_, py_] for f, x, y, px_, py_ in pezzi]
         finestre = [[f, x + ox, y + oy] for f, x, y in finestre]
@@ -491,9 +525,14 @@ def stanza(nome, S, el, prove=None):
             u['rett'] = [v_ + (ox, oy)[i % 2] for i, v_ in enumerate(u['rett'])]
             u['entrata'] = [v_ if v_ is None else v_ + d_ for v_, d_ in zip(u['entrata'], (ox, oy))]
         varchi = {k: [a + ox, b + ox] if k == 'sotto' else [a + oy, b + oy] for k, (a, b) in varchi.items()}
-        stanza_luce = [ox + ci.MURI, oy, ox + W - ci.MURI, H2 - ci.MURI]
+        stanza_luce = [ox + ci.MURI, oy, ox + W - ci.MURI, oy + H - ci.MURI]
         partenza = [px + ox, py + oy]
         px, py, muro, W, H = px + ox, py + oy, muro + oy, W2, H2
+        if ante:
+            # il quadrante dei piani sopra lo specchio: la lancetta la muove la pagina
+            ante['quadrante'] = {'file': 'pezzi/casa/ascensore/quadrante.png', 'x': ox + 110, 'y': oy + 25, 'w': 33, 'h': 19, 'n': 9}
+            ante['tasti'] = [ox + 140, muro, ox + 188, muro + 34]        # davanti ai pulsanti
+            ante.update({'x': ante['x'] + ox, 'y': ante['y'] + oy, 'mezzo': partenza, 'dentro': [stanza_luce[0], oy + 4, stanza_luce[2], stanza_luce[3]]})
     M = ci.riduci_colori(M)
     Image.fromarray(M).save(os.path.join(ART, nome + '.png'))
     im = np.zeros((H, W, 4), np.uint8); im[ok] = 255
@@ -522,6 +561,8 @@ def stanza(nome, S, el, prove=None):
             'verso': list(S['verso']), 'nuvole': False, 'grotta': True,
             'interno': dict({'muro': muro, 'finestre': finestre, 'varchi': varchi}, **luce),
             'stanze': [{'nome': S['titolo'], 'rett': [0, 0, W, H]}]}
+    if ante:
+        meta['ascensore'] = ante
     if stanza_luce:
         meta['interno']['stanza'] = stanza_luce
         meta['fondo'] = list(cs.NERO)
@@ -557,6 +598,7 @@ def main():
             d = d[1](importlib.import_module(d[0]))
         for chiave, u in (d or stanza(nome, S, el, prove)).items():
             uscite[(nome, chiave)] = u
+    uscite[('casa_ascensore', 'cantina')] = uscite[('casa_ascensore', 'sotto')]
     coll = {}
     for a, b in LEGAMI:
         for da, a_ in ((a, b), (b, a)):
@@ -571,6 +613,11 @@ def main():
                 entrata[1] = [q[1], q[3], r[1], r[3]]
             coll.setdefault(da[0], []).append({'rett': u['rett'], 'zona': a_[0], 'entrata': entrata,
                                                'verso': v['verso']})
+    for u in coll['casa_ascensore']:              # la stessa apertura per i due piani
+        u['piano'] = u['zona']
+    for u in coll['casa_piano_sopra']:
+        if u['zona'] == 'casa_ascensore':
+            u['nascosta'] = True
     with open(os.path.join(ART, 'casa_collegamenti.json'), 'w') as f:
         json.dump({'_nota': NOTA + " Le uscite delle stanze della grande casa, aggiunte a quelle di costruisci.py.",
                    'uscite': coll}, f, indent=1, ensure_ascii=False)
