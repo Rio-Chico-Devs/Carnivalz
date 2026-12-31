@@ -27,6 +27,7 @@ from PIL import Image
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import cantina_pezzi as cp  # noqa: E402
+import casa_cella as ce  # noqa: E402
 import casa_cantina as cc  # noqa: E402
 import casa_interni as ci  # noqa: E402
 import casa_scale as sc  # noqa: E402
@@ -41,6 +42,7 @@ PARTENZA = (10, 1)
 SEME = 947                                        # il migliore di 1400: ai tesori 40 e 42 caselle, 66 fra loro, alla tana 16 (4 porte)
 SX, SY = 849, 8                                   # dove va lo scalone: quanto si sposta dalla sua sala
 ARCO = 853 + SX
+CELLA = 1266                                      # la cella di contenimento distrutta (casa_cella.py), a sinistra della scala da cui si arriva
 SEGNAPOSTO = {191: ('Rechazado', 'El Rechazado: il nemico del labirinto allagato', 62, 104, 'in_piedi'),
               192: ('tesoro', 'Il primo tesoro del labirinto allagato', 40, 34, 'in_piedi'),
               193: ('tesoro', 'Il secondo tesoro del labirinto allagato', 40, 34, 'in_piedi')}
@@ -417,12 +419,14 @@ def main():
     for i in range(0, NX + 1, 3):
         x = min(max(X(i), FASCIA + 12), W - FASCIA - 12)
         M[MURO + 1 - pil.shape[0]:MURO + 1, x - 11:x + 12] = pil
+    ci._metti(M, ce.cella(), CELLA, MURO - GIU + 1 - ce.A)
     # la parete di fondo nel vino: le ultime righe sotto, il filo chiaro, il riflesso
     M[MURO - GIU + 1:MURO] = FONDO[0]
     muro = np.dstack([M[MURO - 30:MURO - GIU + 1], np.full((31 - GIU, W), 255)]).astype(np.uint8)
     vino[MURO - GIU + 1:MURO] = True
     specchia(M, muro, 0, MURO - 30, vino)
     M[MURO - GIU + 1] = [cp.SPECCHI[2 if (x * 7) % 31 < 3 else 1] for x in range(W)]
+    M[MURO - GIU + 1, CELLA + 72:CELLA + 124] = FONDO[0]               # dal davanzale rotto il vino entra nella cella
     fermo = M.copy()                                                   # i muri di lato non prendono le ombre sul vino
     cc.muri(M, F)
     M[MURO - GIU:H - FASCIA, FASCIA:W - FASCIA] = fermo[MURO - GIU:H - FASCIA, FASCIA:W - FASCIA]
@@ -444,6 +448,10 @@ def main():
     fine, tesori = arreda(C, aperti, sale, A, B, rng)
     assert all(q in fine for q in RIFUGI), 'una botte per nascondersi non e\' piu\' in un vicolo cieco'
     nascondigli, tana = rifugi(C), sala('tana')
+    # davanti alla cella: la porta strappata, stesa nel vino, e il vetro scoppiato in fuori
+    C.metti(CANT + 'cella_porta.png', CELLA + 66, MURO + 58, (72, 26), asciutto=True)
+    for k, x, y in ((1, 24, 24), (2, 150, 18), (3, 130, 40)):
+        C.metti(CANT + 'cella_vetro_%d.png' % k, CELLA + x, MURO + y, None, asciutto=True)
     # quello che galleggia nei corridoi
     for _ in range(95):
         i, j = int(rng.integers(NX)), int(rng.integers(NY))

@@ -1076,6 +1076,45 @@
     163
    ],
    "tipo": "in_piedi"
+  },
+  "letto_vecchia": {
+   "file": "pezzi/casa/interni/letto_vecchia.png",
+   "w": 147,
+   "h": 167,
+   "tipo": "in_piedi"
+  },
+  "scrittoio": {
+   "file": "pezzi/casa/interni/scrittoio.png",
+   "w": 100,
+   "h": 87,
+   "tipo": "in_piedi"
+  },
+  "tappeto_vecchia": {
+   "file": "pezzi/casa/interni/tappeto_vecchia.png",
+   "w": 286,
+   "h": 128,
+   "tipo": "parete"
+  },
+  "carta_vecchia": {
+   "file": "pezzi/casa/interni/carta_vecchia.png",
+   "w": 80,
+   "h": 59,
+   "tipo": "parete"
+  },
+  "carta_vecchia_muro": {
+   "file": "pezzi/casa/interni/carta_vecchia_muro.png",
+   "w": 1120,
+   "h": 147,
+   "tipo": "parete"
+  },
+  "finestra_alta": {
+   "file": "pezzi/casa/interni/finestra_alta.png",
+   "w": 53,
+   "h": 119,
+   "piede": [
+    26,
+    118
+   ]
   }
  }
 }

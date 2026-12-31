@@ -189,9 +189,9 @@ MOBILI = {
                    (900, 269), (900, 373), (868, 373)]],
         'piede': 372, 'pianta': [(862, 292), (900, 292), (900, 374), (862, 374)], 'alto': 30},
     'vaso_lavello': {
-        'forma': [[(877, 370), (878, 367), (884, 365), (889, 367), (890, 373), (892, 376), (894, 381), (892, 389), (888, 396),
-                   (889, 402), (878, 402), (877, 396), (874, 387), (873, 379), (877, 375)]],
-        'piede': 401, 'pianta': [(873, 390), (900, 390), (900, 403), (873, 403)], 'alto': 32},
+        'forma': [[(863, 370), (864, 367), (870, 365), (875, 367), (876, 373), (878, 376), (880, 381), (878, 389), (874, 396),
+                   (875, 402), (864, 402), (863, 396), (860, 387), (859, 379), (863, 375)]],     # VASO px piu' a sinistra
+        'piede': 401, 'pianta': [(859, 390), (880, 390), (880, 403), (859, 403)], 'alto': 32},
     'bancone': {
         'forma': [[(622, 518), (709, 518), (709, 512), (714, 511), (717, 508), (720, 509), (722, 512), (727, 513), (729, 518),
                    (734, 518), (734, 577), (623, 577), (622, 546)]],
@@ -221,18 +221,39 @@ MOBILI = {
         'forma': [[(74, 554), (89, 541), (93, 541), (110, 546), (112, 550), (112, 569), (101, 580), (91, 580), (75, 573)]],
         'piede': 580, 'pianta': [(74, 572), (90, 560), (113, 566), (113, 580), (74, 580)], 'alto': 20},
 }
-# ---- dove si cammina: il pavimento davanti ai mobili della parete (i loro piedi), i due lati aperti, il varco in basso
+# ---- dove si cammina: il pavimento davanti ai mobili della parete (i loro piedi), il varco in basso
 PAVIMENTO = [
     [(42, 268), (164, 268), (164, 274), (226, 274), (226, 269), (339, 269), (339, 251), (577, 251), (577, 269), (690, 269),
-     (690, 274), (757, 274), (757, 271), (796, 271), (796, 268), (862, 268), (862, 400), (900, 400), (900, 502), (877, 502),
-     (877, 577), (22, 577), (22, 502), (0, 502), (0, 368), (27, 366), (34, 350), (42, 330)],
+     (690, 274), (757, 274), (757, 271), (796, 271), (796, 268), (862, 268), (862, 400), (877, 400),
+     (877, 577), (22, 577), (22, 366), (27, 366), (34, 350), (42, 330)],
     [(411, 575), (490, 575), (490, 600), (411, 600)]]
 PARTENZA = (450, 540)
-# i varchi per casa_stanze.py: in basso la sala da pranzo, a destra la scala per il piano di sopra (fuori dal disegno);
-# il lato sinistro per ora non porta da nessuna parte
-CHIUSI = [[0, 104, 360, 505]]      # l'apertura a sinistra non porta ancora da nessuna parte: si perde nel buio
-VARCHI = {'sotto': {'rett': [411, 588, 490, 600], 'entrata': [450, 556], 'verso': [0, -1]},
-          'su': {'rett': [886, 408, 900, 498], 'entrata': [866, 453], 'verso': [-1, 0]}}
+# il varco per casa_stanze.py: solo quello in basso, sulla sala da pranzo. I due lati aperti del disegno sono chiusi (v234,
+# Bru: "dalle pareti della cucina non si deve arrivare da nessuna parte, chiudile"): il muro davanti, col suo listello, sale
+# fino al mobile che sta sopra; il vaso accanto al lavello si sposta di VASO pixel per fargli posto
+VARCHI = {'sotto': {'rett': [411, 588, 490, 600], 'entrata': [450, 556], 'verso': [0, -1]}}
+VASO = 14
+LATI = {'sinistra': (0, 20, 506, 357), 'destra': (880, 900, 505, 373)}   # colonne, la cima del muro nel disegno, dove sale
+
+
+def chiudi_lati(M):
+    """i due lati chiusi, coi pixel del muro del disegno; una mappa gia' chiusa resta com'e'"""
+    if (M[420:500, 11] == M[540, 11]).all():                             # il filo chiaro del listello
+        return M
+    M = M.copy()
+    v = [(x + VASO, y) for x, y in MOBILI['vaso_lavello']['forma'][0]]
+    m = poligoni([v])
+    vaso = M.copy()
+    M[373:404, 863:881] = M[373:404, 793:811]                            # la piastrella scura sotto il vaso: la sua gemella
+    M[365:373, 877:893] = M[365:373, 893 + np.arange(16) % 7]              # il davanti del lavello dietro il vaso
+    for x0, x1, su, a in LATI.values():
+        cima, tronco = M[su:su + 12, x0:x1].copy(), M[su + 14:su + 62, x0:x1].copy()
+        M[a:a + 12, x0:x1] = cima
+        for y in range(a + 12, su + 14):
+            M[y, x0:x1] = tronco[(y - a) % 48]
+    ys, xs = np.nonzero(m)
+    M[ys, xs - VASO] = vaso[ys, xs]
+    return M
 
 
 def poligoni(forme):
@@ -501,8 +522,6 @@ def scrivi_passi(mappa, prove):
     cart = os.path.join(ART, CART)
     os.makedirs(cart, exist_ok=True)
     ok = poligoni(PAVIMENTO)
-    for xb, xf, y0, y1 in CHIUSI:
-        ok[y0 - 20:y1 + 20, min(xb, xf):min(xb, xf) + 34] = False
     pezzi, usati = [], set()
     for nome, m in MOBILI.items():
         f = sagoma(m, mappa)
@@ -547,7 +566,7 @@ def scrivi_passi(mappa, prove):
             'prato': ZONA + '_prato.png', 'fiori': ZONA + '_fiori.json', 'limiti': [0, 0, W, H],
             'partenza': list(PARTENZA), 'verso': [0, -1], 'nuvole': False, 'grotta': True,
             'interno': {'muro': MURO, 'finestre': [['mappa', min(xs), min(ys), max(xs), max(ys)]],
-                        'vetri': ZONA + '_vetri.png', 'chiaro': 1.08, 'forza': 0.88, 'luna': luna, 'chiusi': CHIUSI},
+                        'vetri': ZONA + '_vetri.png', 'chiaro': 1.08, 'forza': 0.88, 'luna': luna},
             'vento': {k: v for k, v in vento.items() if k != '_nota'},
             'stanze': [{'nome': 'La cucina', 'rett': [0, 0, W, H]}]}
     with open(os.path.join(ART, ZONA + '.json'), 'w') as f:
@@ -569,7 +588,8 @@ def scrivi_passi(mappa, prove):
 
 def main():
     if sys.argv[1] == '--passi':
-        mappa = np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB'))
+        mappa = chiudi_lati(np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB')))
+        Image.fromarray(mappa).save(os.path.join(ART, ZONA + '.png'))
         return scrivi_passi(mappa, sys.argv[2] if len(sys.argv) > 2 else None)
     if sys.argv[1] == '--vento':                 # il quadro com'e' scritto: si rifanno solo le masse
         mappa = np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB'))
@@ -595,6 +615,7 @@ def main():
     f = fuori[y0:y1, x0:x1]
     mappa = telaio(a, mappa.copy(), fuori, vetri, tende, pal)
     mappa[y0:y1, x0:x1][f] = q[f]
+    mappa = chiudi_lati(mappa)
     colori = len(np.unique(mappa.reshape(-1, 3), axis=0))
     print('colori: interno', n, 'fuori', len(pal), 'in tutto', colori)
     assert colori <= 254, colori                 # l'editor tiene 254 colori per scena

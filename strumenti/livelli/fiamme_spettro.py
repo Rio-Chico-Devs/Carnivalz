@@ -111,6 +111,8 @@ PEZZI = {
     CASA + 'credenza.png': [{'cime': [(37, 6), (45, 0), (54, 7)], 'k': 'grande', 'avanti': 0, 'forza': 0.7, 'raggio': 56}],
     CASA + 'credenza_specchio.png': [{'cime': [(6, 7), (15, 0), (23, 6)], 'k': 'grande', 'avanti': 0, 'forza': 0.7,
                                       'raggio': 56}],
+    # la scrivania della vecchia (casa_vecchia.py)
+    CASA + 'scrittoio.png': [{'cime': [(73, 18), (81, 12), (90, 19)], 'k': 'grande', 'avanti': 0, 'forza': 0.9, 'raggio': 58}],
 }
 # le candele disegnate nelle mappe: qui 'terra' e' la riga del pavimento sotto le fiamme e 'piede' chi sta davanti
 MAPPE = {

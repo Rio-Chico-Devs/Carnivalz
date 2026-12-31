@@ -1,0 +1,67 @@
+{
+ "_nota": "Il bagno della vecchia della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "Il bagno della vecchia",
+ "mappa": "casa_bagno_vecchia.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_bagno_vecchia_pezzi.json",
+ "passi": "casa_bagno_vecchia_passi.png",
+ "prato": "casa_bagno_vecchia_prato.png",
+ "fiori": "casa_bagno_vecchia_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1024,
+  640
+ ],
+ "partenza": [
+  512,
+  574
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 364,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    477,
+    178
+   ]
+  ],
+  "varchi": {
+   "sotto": [
+    480,
+    544
+   ]
+  },
+  "chiaro": 1.1,
+  "stanza": [
+   254,
+   144,
+   770,
+   586
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "Il bagno della vecchia",
+   "rett": [
+    0,
+    0,
+    1024,
+    640
+   ]
+  }
+ ],
+ "fondo": [
+  0,
+  2,
+  3
+ ]
+}

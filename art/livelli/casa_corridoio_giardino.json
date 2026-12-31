@@ -1,0 +1,92 @@
+{
+ "_nota": "La galleria sul giardino della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "La galleria sul giardino",
+ "mappa": "casa_corridoio_giardino.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_corridoio_giardino_pezzi.json",
+ "passi": "casa_corridoio_giardino_passi.png",
+ "prato": "casa_corridoio_giardino_prato.png",
+ "fiori": "casa_corridoio_giardino_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1440,
+  540
+ ],
+ "partenza": [
+  100,
+  400
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 224,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_alta.png",
+    124,
+    30
+   ],
+   [
+    "pezzi/casa/interni/finestra_alta.png",
+    364,
+    30
+   ],
+   [
+    "pezzi/casa/interni/finestra_alta.png",
+    604,
+    30
+   ],
+   [
+    "pezzi/casa/interni/finestra_alta.png",
+    844,
+    30
+   ],
+   [
+    "pezzi/casa/interni/finestra_alta.png",
+    1084,
+    30
+   ],
+   [
+    "pezzi/casa/interni/finestra_alta.png",
+    1264,
+    30
+   ]
+  ],
+  "varchi": {
+   "sinistra": [
+    224,
+    474
+   ],
+   "sotto": [
+    1248,
+    1344
+   ]
+  },
+  "chiaro": 1.12,
+  "fuori": [
+   [
+    1254,
+    1338,
+    0.75
+   ]
+  ]
+ },
+ "stanze": [
+  {
+   "nome": "La galleria sul giardino",
+   "rett": [
+    0,
+    0,
+    1440,
+    540
+   ]
+  }
+ ]
+}

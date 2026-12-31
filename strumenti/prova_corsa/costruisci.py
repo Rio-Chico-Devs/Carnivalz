@@ -576,7 +576,7 @@ def zona(nome):
         if z[c]:
             for q in (z[c], z[c][k]):
                 immagini[q['file']] = uri(os.path.join(LIV, q['file']))
-    for f in {q['file'] for q in (z['luce_prova'], z['vino'], z['rechazado'], z['nascondigli'], *(z['tesori'] or [])) if q} | {q[0] for q in (z['vino'] or {}).get('galleggia', [])}:
+    for f in {q['file'] for q in (z['luce_prova'], z['vino'], (z['vino'] or {}).get('luna'), z['rechazado'], z['nascondigli'], *(z['tesori'] or [])) if q} | {q[0] for q in (z['vino'] or {}).get('galleggia', [])}:
         immagini[f] = uri(os.path.join(LIV, f))
     # l'acqua (solo al ruscello): i dati per pixel, la tessera, il filo del ruscello; i pezzi con l'acqua a
     # fotogrammi e la pozza

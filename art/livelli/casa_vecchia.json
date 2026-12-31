@@ -1,0 +1,73 @@
+{
+ "_nota": "La stanza della vecchia della grande casa, fatto da strumenti/livelli/casa_stanze.py coi pezzi dei fogli di Bru e i segnaposto degli elementi che mancano.",
+ "nome": "La stanza della vecchia",
+ "mappa": "casa_vecchia.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_vecchia_pezzi.json",
+ "passi": "casa_vecchia_passi.png",
+ "prato": "casa_vecchia_prato.png",
+ "fiori": "casa_vecchia_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1120,
+  600
+ ],
+ "partenza": [
+  540,
+  550
+ ],
+ "verso": [
+  0,
+  -1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "interno": {
+  "muro": 240,
+  "finestre": [
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    357,
+    44
+   ],
+   [
+    "pezzi/casa/interni/finestra_viola.png",
+    653,
+    44
+   ]
+  ],
+  "varchi": {
+   "sotto": [
+    508,
+    572
+   ]
+  },
+  "chiaro": 1.3
+ },
+ "stanze": [
+  {
+   "nome": "La stanza della vecchia",
+   "rett": [
+    0,
+    0,
+    1120,
+    600
+   ]
+  }
+ ],
+ "diario": {
+  "zona": [
+   140,
+   420,
+   252,
+   456
+  ],
+  "testo": [
+   "Qui il testo del libro."
+  ],
+  "cosa": "il libro"
+ }
+}

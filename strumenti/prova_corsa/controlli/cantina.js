@@ -76,6 +76,11 @@ const { chromium } = require('playwright');
   await tieni('ArrowRight', 700); s = await st(); ok(s.x > 1585 && s.zona === 'casa_cantina', 'fuori dalla buca tenendo destra', s);
   await p.click('#inizio'); await passa(200); await metti('casa_cantina_sotto', 1702, 210, [0, 1]);
   s = await st(); ok(!s.c.buio && s.c.restano === 2, 'Dall\'inizio: luce e tesori come prima', s);
+  // ---- il libro della vecchia, su al primo piano: lo stesso gesto del diario
+  await metti('casa_vecchia', 160, 448, [0, -1]); await passa(100, 'libro');
+  s = await st(); ok(/leggi il libro/.test(s.testo), 'sulla scrivania della vecchia: il libro', s);
+  await invio(1500); await passa(100, 'libro'); s = await st(); ok(s.d, 'Invio: il testo', s);
+  s = await chiudi(); ok(!s.d, 'Invio: si chiude', s);
   console.log(tutto ? 'tutto ok' : 'NON VA', 'errori', JSON.stringify(err));
   await b.close();
 })();

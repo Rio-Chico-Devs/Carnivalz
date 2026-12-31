@@ -388,8 +388,10 @@ ALTRI = ['sedia_dondolo', 'dormeuse', 'tavolino_lume', 'pianta_secca', 'mappamon
          'tavolata', 'sedia_fondo_1', 'sedia_fondo_2', 'sedia_fondo_3', 'sedia_spalle_1', 'sedia_spalle_2',
          'sedia_fondo_1_specchio', 'sedia_fondo_2_specchio', 'sedia_fondo_3_specchio', 'sedia_spalle_1_specchio',
          'sedia_spalle_2_specchio', 'vetrina_piatti', 'vetrina_piatti_2', 'credenza', 'credenza_specchio',
-         'lampadario_catena',
-         'carta_damasco', 'carta_damasco_muro', 'passatoia_cucina']
+         'lampadario_catena', 'finestra_alta',      # (casa_giardino.py)
+         'carta_damasco', 'carta_damasco_muro', 'passatoia_cucina',
+         # casa_vecchia.py: la stanza della vecchia
+         'letto_vecchia', 'scrittoio', 'tappeto_vecchia', 'carta_vecchia', 'carta_vecchia_muro']
 
 
 def scrivi_elenco(elenco):

@@ -1027,7 +1027,7 @@ kbd {
     return true;
   }
   function vicinoDiario() { return !!(Z && Z.diario) && dentroRett(Z.diario.zona); }
-  function usaDiario() {                                           // il testo lo scrivera' Bru (casa_cantina.py, 'testo')
+  function usaDiario() {                                           // e il libro della vecchia: i testi li scrivera' Bru
     if (!vicinoDiario() || TRANS.fase || DIALOGO.aperto()) return false;
     fermaLei("su");
     DIALOGO.apri(Z.diario.testo, []);
@@ -1099,22 +1099,30 @@ kbd {
     g.beginPath();
     for (const [a, b, c, d] of V.rett) g.rect(ox + a, oy + b, c - a, d - b);
     g.clip();
-    const specchia = (x, y, figura) => {                           // la figura (col piede in 0, 0) capovolta sulla riga del vino
-      if (!VINO.c) { VINO.c = document.createElement("canvas"); VINO.c.width = 140; VINO.c.height = 64; VINO.g = VINO.c.getContext("2d"); }
+    // la figura (col piede in 0, 0) capovolta sulla riga del vino; 'imm': quanto e' immersa, 'n': quante righe se ne vedono
+    const specchia = (x, y, figura, imm = IMMERSA, n = 54, forza = 0.62) => {
+      if (!VINO.c) { VINO.c = document.createElement("canvas"); VINO.c.width = 140; VINO.c.height = 96; VINO.g = VINO.c.getContext("2d"); }
       const q = VINO.g;
       q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.imageSmoothingEnabled = false;
-      q.clearRect(0, 0, 140, 64);
+      q.clearRect(0, 0, 140, 96);
       q.setTransform(1, 0, 0, -1, 0, 0);
-      figura(q, 70, IMMERSA - 1);
+      figura(q, 70, imm - 1);
       q.setTransform(1, 0, 0, 1, 0, 0);
-      q.globalCompositeOperation = "source-atop"; q.fillStyle = "rgba(84, 20, 36, 0.62)"; q.fillRect(0, 0, 140, 64);
-      for (let k = 0; k < 54; k++) {
-        g.globalAlpha = 0.62 * Math.pow(1 - k / 54, 1.2);
-        g.drawImage(VINO.c, 0, k, 140, 1, x - cx - 70 + Math.round(Math.sin(k * 0.5 - t * 2.1) * Math.min(1.6, k * 0.09)), y - cy - IMMERSA + 1 + k, 140, 1);
+      q.globalCompositeOperation = "source-atop"; q.fillStyle = V.tinta || "rgba(84, 20, 36, 0.62)"; q.fillRect(0, 0, 140, 96);
+      for (let k = 0; k < n; k++) {
+        g.globalAlpha = forza * Math.pow(1 - k / n, 1.2);
+        g.drawImage(VINO.c, 0, k, 140, 1, x - cx - 70 + Math.round(Math.sin(k * 0.5 - t * 2.1) * Math.min(1.6, k * 0.09)), y - cy - imm + 1 + k, 140, 1);
       }
       g.globalAlpha = 1;
     };
     if (!leiNascosta() && nelGuado(lei.x, lei.y)) specchia(lx, ly, disegnaLeiTutta);
+    // la piscina del giardino: chi cammina sulla riva a nord, capovolto piu' in basso (il bordo sta piu' su dell'acqua)
+    if (V.riva && !leiNascosta() && V.rett.some(([a, b, c, d]) => lx - LX0 > a - 24 && lx - LX0 < c + 24 && ly - LY0 + V.riva + 84 > b && ly - LY0 + V.riva < d))
+      specchia(lx, ly + V.riva, disegnaLeiTutta, 1, 104, 0.95);
+    if (V.luna) {                                                  // la luna spezzata nell'acqua
+      const L = V.luna, im = IM.pezzi[L.file];
+      g.drawImage(im, (Math.floor(t * 1000 / L.ms) % L.n) * L.w, 0, L.w, im.height, ox + L.x, oy + L.y, L.w, im.height);
+    }
     if (Z.rechazado && RECH.z === Z && Math.abs(RECH.x - cx - gw / 2) < gw / 2 + 70 && Math.abs(RECH.y - cy - gh / 2) < gh / 2 + 70) {
       const im = IM.pezzi[Z.rechazado.file];
       specchia(Math.round(RECH.x), Math.round(RECH.y), (q, x, y) => q.drawImage(im, x - (im.width >> 1), y - im.height + 1));
@@ -1127,7 +1135,7 @@ kbd {
     (V.galleggia || []).forEach(([file, x, y], i) => {
       const im = IM.pezzi[file], px = ox + x + Math.round(2.4 * Math.sin(t * 0.31 + i * 1.7)), py = oy + y + Math.round(0.9 * Math.sin(t * 1.15 + i * 2.3));
       if (px > gw || py > gh || px + im.width < 0 || py + im.height + 2 < 0) return;
-      g.fillStyle = "#24070f"; g.fillRect(px + 2, py + im.height, im.width - 4, 1);
+      g.fillStyle = V.sotto || "#24070f"; g.fillRect(px + 2, py + im.height, im.width - 4, 1);
       g.drawImage(im, px, py);
     });
     g.restore();
@@ -4634,6 +4642,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       m.fillRect(0, 0, gw, LY0 + B.da[0] - cy);
       m.globalAlpha = 0.5;
       m.fillRect(0, LY0 + B.da[0] - cy, gw, B.da[1] - B.da[0]);
+      for (const [a, b, c, d, k] of B.meno || []) {          // sull'acqua della piscina piu' rada: e' piu' in basso, fa specchio
+        m.globalAlpha = k; m.fillRect(LX0 + a - cx, LY0 + b - cy, c - a, d - b);
+      }
       m.globalAlpha = 1;
       m.globalCompositeOperation = "source-over";
       g.drawImage(NOTTE_C.n, 0, 0);
@@ -5031,7 +5042,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (vicinoNascosta()) t += "<span>· Invio: guarda nel buio sotto la scala</span>";
     if (vicinoPulsanti()) t += "<span>· Invio: " + (CABINA.piano ? "torna su" : "scendi in cantina") + "</span>";
     if (vicinoLuce()) t += "<span>· Invio: " + (PESTO.si.has(Z) ? "accendi" : "spegni") + " la luce</span>";
-    if (vicinoDiario()) t += "<span>· Invio: leggi il diario</span>";
+    if (vicinoDiario()) t += "<span>· Invio: leggi " + (Z.diario.cosa || "il diario") + "</span>";
     if (vicinoTesoro()) t += "<span>· Invio: raccogli il tesoro</span>";
     if (RIPARO.q) t += "<span>· Invio: esci dalla botte</span>"; else if (vicinaBotte()) t += "<span>· Invio: nasconditi nella botte</span>";
     if (Z.rechazado && RECH.z === Z) t += "<span>· El Rechazado " + (RECH.presa ? "ti ha presa" : RECH.fase === "insegue" ? "ti insegue, al " + Math.round(

@@ -1,0 +1,137 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_giardino.py: non toccare a mano.",
+ "nome": "Il giardino con la piscina",
+ "mappa": "casa_giardino.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_giardino_pezzi.json",
+ "passi": "casa_giardino_passi.png",
+ "prato": "casa_giardino_prato.png",
+ "fiori": "casa_giardino_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1920,
+  1480
+ ],
+ "partenza": [
+  960,
+  290
+ ],
+ "verso": [
+  0,
+  1
+ ],
+ "nuvole": false,
+ "animati": {
+  "pezzi/casa/fontana.png": {
+   "file": "pezzi/casa/giardino/fontana_acqua.png",
+   "n": 8,
+   "ms": 80
+  }
+ },
+ "aperto": [
+  [
+   542,
+   702,
+   1378,
+   1082
+  ]
+ ],
+ "luna_acqua": [
+  846,
+  899
+ ],
+ "vino": {
+  "file": "pezzi/casa/giardino/onde_acqua.png",
+  "w": 192,
+  "h": 128,
+  "n": 16,
+  "ms": 270,
+  "rett": [
+   [
+    634,
+    749,
+    1286,
+    1066
+   ],
+   [
+    558,
+    825,
+    634,
+    990
+   ],
+   [
+    1286,
+    825,
+    1362,
+    990
+   ]
+  ],
+  "galleggia": [
+   [
+    "pezzi/casa/giardino/ninfee_1.png",
+    692,
+    916
+   ],
+   [
+    "pezzi/casa/giardino/ninfee_2.png",
+    898,
+    964
+   ],
+   [
+    "pezzi/casa/giardino/ninfee_3.png",
+    1182,
+    830
+   ],
+   [
+    "pezzi/casa/giardino/ninfee_4.png",
+    1264,
+    938
+   ],
+   [
+    "pezzi/casa/giardino/ninfea_5.png",
+    1102,
+    1002
+   ],
+   [
+    "pezzi/casa/giardino/ninfee_2.png",
+    630,
+    880
+   ],
+   [
+    "pezzi/casa/giardino/ninfea_5.png",
+    842,
+    1018
+   ],
+   [
+    "pezzi/casa/giardino/ninfee_3.png",
+    1012,
+    1032
+   ]
+  ],
+  "sotto": "#0e1c20",
+  "tinta": "rgba(34, 70, 80, 0.42)",
+  "riva": 62,
+  "luna": {
+   "file": "pezzi/casa/giardino/luna_acqua.png",
+   "x": 790,
+   "y": 820,
+   "w": 112,
+   "n": 16,
+   "ms": 190
+  }
+ },
+ "stanze": [
+  {
+   "nome": "Il giardino con la piscina",
+   "rett": [
+    0,
+    0,
+    1920,
+    1480
+   ]
+  }
+ ]
+}

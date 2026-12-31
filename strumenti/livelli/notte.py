@@ -27,6 +27,7 @@ from PIL import Image
 QUI = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.join(QUI, '..', '..', 'art', 'livelli')
 ZONA = 'casa_arrivo'
+FUORI = {'casa_arrivo': {}, 'casa_giardino': {'da': (474, 506)}}       # le scene all'aperto: 'da', le righe della nebbia
 
 NOTTE = np.array([0.43, 0.51, 0.74])           # la luce della luna: quanto resta di ogni canale (e il blu)
 ALZO = (9, 12, 22)                             # poi il buio alzato un poco (screen): le ombre blu, non nere
@@ -40,6 +41,8 @@ LUMI = {
     'pezzi/casa/lampione_acceso.png': (80, 0.88, 22, 0.9, 0.16),
     'pezzi/casa/lanterna_pietra.png': (50, 0.8, 14, 0.82, 0.22),
     'pezzi/casa/lanterna_pietra_2.png': (50, 0.8, 14, 0.82, 0.22),
+    'pezzi/casa/lanterna_muro_accesa.png': (74, 0.8, 18, 0.88, 0.18),
+    'pezzi/casa/giardino/lanterna_muro_specchio.png': (74, 0.8, 18, 0.88, 0.18),
 }
 SCHIACCIA = 0.5                                # per terra le luci sono ellissi schiacciate (vista 3/4)
 NEBBIA = {'lato': 256, 'semi': [7171, 9393], 'ottave': [[3, 14, 0.55], [6, 28, 0.3], [12, 56, 0.15]],
@@ -73,7 +76,7 @@ def aperto(passi, sigma):
 # nebbia
 ATRIO = {'luce': {'sigma': 70, 'f0': 0.12, 'f1': 0.85, 'lo': 0.26, 'hi': 0.56}, 'parete': 0.40, 'muri': 0.52, 'figura': 0.56,
          'finestre': ['pezzi/casa/interni/finestra_viola.png', 'pezzi/casa/interni/finestra_oro.png',
-                      'pezzi/casa/interni/finestra_arco.png'],
+                      'pezzi/casa/interni/finestra_arco.png', 'pezzi/casa/interni/finestra_alta.png'],
          'luna': [0.80, 0.88, 1.0], 'lungo': 300, 'pende': 0.36, 'forza': 0.9, 'sfuma': 12}
 
 
@@ -466,6 +469,10 @@ def notte_atrio(zona, prove):
         vetri |= T > 0
         alone = gaussian_filter(T, 14)
         luna = np.maximum(luna_lato(P, T, H, W), P.get('alone', 0.45) * alone / alone.max())
+    for x0, x1, k in (interno or {}).get('fuori', []):   # un'uscita all'aperto in basso: la notte entra dal varco e sfuma
+        d = H - 1 - yy
+        m = np.where((xx >= x0 - 0.22 * d) & (xx <= x1 - 0.08 * d), np.clip(1 - d / 190.0, 0, 1) ** 1.4, 0.0)
+        luna = np.maximum(luna, k * gaussian_filter(m, 13, mode='nearest'))
     forza = interno.get('forza', C['forza']) if interno else C['forza']
     scala_luna = forza / max(1e-6, luna.max())
     luna = np.clip(luna * scala_luna, 0, 1)
@@ -568,14 +575,18 @@ def main():
     if args[:1] == ['--zona']:
         zona, args = args[1], args[2:]
     prove = args[0] if args else None
-    if zona != ZONA:
+    if zona not in FUORI:
         return notte_atrio(zona, prove)
-    mappa = np.asarray(Image.open(os.path.join(ART, ZONA + '.png')).convert('RGB'))
+    mappa = np.asarray(Image.open(os.path.join(ART, zona + '.png')).convert('RGB'))
     H, W = mappa.shape[:2]
-    pezzi = json.load(open(os.path.join(ART, ZONA + '_pezzi.json')))['pezzi']
+    pezzi = json.load(open(os.path.join(ART, zona + '_pezzi.json')))['pezzi']
     yy, xx = np.mgrid[0:H, 0:W]
     # la luce della scena: chiara dove il prato e' aperto, buia verso i bordi, senza confini
-    passi = np.asarray(Image.open(os.path.join(ART, ZONA + '_passi.png')).convert('RGBA'))[..., 3] > 127
+    passi = np.asarray(Image.open(os.path.join(ART, zona + '_passi.png')).convert('RGBA'))[..., 3] > 127
+    with open(os.path.join(ART, zona + '.json'), encoding='utf-8') as f:
+        J = json.load(f)
+    for x0, y0, x1, y1 in J.get('aperto', []):     # la piscina: non ci si cammina, ma la luna ci arriva
+        passi[y0:y1, x0:x1] = True
     F = aperto(passi, LUCE['sigma'])
     t = np.clip((F - LUCE['f0']) / (LUCE['f1'] - LUCE['f0']), 0, 1)
     livello = LUCE['lo'] + (LUCE['hi'] - LUCE['lo']) * t * t * (3 - 2 * t)
@@ -603,6 +614,10 @@ def main():
         bx1, by1 = int(min(W, max(p[1] + R, gx + R) + 1)), int(min(H, max(p[2] + R * SCHIACCIA, gy + R) + 1))
         tremi.append((p[0], trema, (bx0, by0, bx1, by1), w))
         lumi.append({'pezzo': p[0], 'vetro': [round(float(gx), 1), round(float(gy), 1)], 'piede': [p[1], p[2]]})
+    if J.get('luna_acqua'):                        # attorno alla luna riflessa l'acqua e' piu' chiara, e sfuma
+        lx, ly = J['luna_acqua']
+        k = campana(np.hypot((xx - lx) / 1.0, (yy - ly) / 1.2), 96, 1.0)[..., None]
+        base = base + (np.array([0.80, 0.90, 1.0])[None, None, :] - base) * 0.42 * k
     # la luce calda dei lumi sopra la luna (dove si sovrappongono la piu' forte), i vetri bianchi
     luce = base + (CALDA[None, None, :] - base) * peso[..., None]
     luce[vetri] = 1.0
@@ -623,11 +638,11 @@ def main():
         tela[H:H + t.shape[0], x:x + t.shape[1]] = t
         voci.append(dict(lu, x=bx0, y=by0, w=t.shape[1], h=t.shape[0], ax=x, ay=H, trema=LUMI[nome][4]))
         x += t.shape[1]
-    Image.fromarray(tela).save(os.path.join(ART, ZONA + '_notte.png'), optimize=True)
-    dati = {'_nota': 'Scritto da strumenti/livelli/notte.py: non toccare a mano.', 'file': ZONA + '_notte.png',
-            'w': W, 'h': H, 'alzo': list(ALZO), 'lumi': voci, 'nebbia': NEBBIA,
+    Image.fromarray(tela).save(os.path.join(ART, zona + '_notte.png'), optimize=True)
+    dati = {'_nota': 'Scritto da strumenti/livelli/notte.py: non toccare a mano.', 'file': zona + '_notte.png',
+            'w': W, 'h': H, 'alzo': list(ALZO), 'lumi': voci, 'nebbia': dict(NEBBIA, **FUORI[zona], **({'meno': [q + [0.62] for q in J['vino']['rett']]} if J.get('vino') else {})),
             'fuori': [int(v) for v in np.round(NOTTE * LUCE['lo'] * 255)]}   # fuori dalla mappa
-    with open(os.path.join(ART, ZONA + '_notte.json'), 'w') as f:
+    with open(os.path.join(ART, zona + '_notte.json'), 'w') as f:
         json.dump(dati, f)
     print('notte', tela.shape, 'lumi', [(v['pezzo'].split('/')[-1], v['vetro']) for v in voci])
     # nessun confine: fuori dai vetri, fra due pixel vicini la luce cambia al massimo di pochi livelli
@@ -636,7 +651,7 @@ def main():
         (np.abs(np.diff(L, axis=1)).max(2) * ~(vetri[:, 1:] | vetri[:, :-1])).max()
     print('salto massimo fra pixel vicini (righe, colonne):', salti)
     if prove:
-        anteprima(alto.astype(float) / 255, prove)
+        anteprima(alto.astype(float) / 255, prove, zona)
 
 
 def anteprima(luce, out, zona=ZONA):

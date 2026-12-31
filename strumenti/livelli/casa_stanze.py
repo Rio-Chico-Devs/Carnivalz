@@ -136,7 +136,7 @@ STANZE = {
     'casa_biblioteca': {
         'titolo': 'La biblioteca', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 101,
         'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 5,
-        'varchi': {'sinistra': (240, 540)},
+        'varchi': {'sinistra': (240, 540), 'destra': (240, 540)},
         'sul_muro': [('finestra_viola', 512, 44)],
         'in_piedi': [('libreria', 84, 250, (54, 12)), ('libreria_2', 142, 250, (54, 12)),
                      ('libreria_vecchia', 204, 252, (60, 12)), ('libreria', 266, 250, (54, 12)),
@@ -149,6 +149,22 @@ STANZE = {
                      ('statua_stella', 424, 262, (40, 12)), ('statua_anelli', 600, 262, (38, 12))],
         'appesi': [('lampadario_2', 512, 330, 421)],
         'segnaposto': [(13, 512, 420), (16, 374, 262)],
+        'partenza': (100, 400), 'verso': (1, 0),
+    },
+    # Bru (31 dicembre): "nel piano terra oltre le scale che portano su, continuando a destra dobbiamo finire in un altro
+    # corridoio che pero' porta fuori in un grande giardino con piscina": una galleria di statue con le finestre ad arco; in
+    # fondo, in basso, l'uscita (casa_giardino.py), da cui entra la luce della notte
+    'casa_corridoio_giardino': {
+        'titolo': 'La galleria sul giardino', 'W': 1440, 'H': 540, 'muro': 224, 'lato': 22, 'seme': 173, 'chiaro': 1.12,
+        'pavimento': 'lastre', 'carta': 'carta_cella_verde', 'strappi': 5,
+        'varchi': {'sinistra': (224, 474), 'sotto': (1248, 1344)},
+        'corsia': (0, 1180, 352), 'fuori': [(1254, 1338, 0.75)],
+        'sul_muro': [('finestra_alta', x, 30) for x in (150, 390, 630, 870, 1110, 1290)],
+        'in_piedi': [('pezzi/casa/statua_donna.png', 270, 242, (40, 12)), ('pezzi/casa/statua_uomo.png', 510, 242, (40, 12)),
+                     ('pezzi/casa/statua_donna.png', 750, 242, (40, 12)), ('pezzi/casa/statua_uomo.png', 990, 242, (40, 12)),
+                     ('colonna', 1210, 240, (34, 12)), ('colonna', 1364, 240, (34, 12)),
+                     ('dormeuse', 390, 458, (74, 14)), ('pianta_secca', 250, 470, (26, 10)), ('pianta_secca', 536, 470, (26, 10)),
+                     ('vaso', 1196, 470, (30, 10)), ('pianta_secca', 850, 470, (26, 10)), ('sedia_spalle_1', 950, 462, (24, 10))],
         'partenza': (100, 400), 'verso': (1, 0),
     },
     # di sopra (30 dicembre 2026, Bru): la sala con la rampa (casa_rampa.py), i due corridoi dietro le porte delle balconate
@@ -200,6 +216,42 @@ STANZE = {
                      ('libri', 146, 236, (24, 8)), ('gabbia', 346, 340, (24, 8))],
         'partenza': (216, 372), 'verso': (0, -1),
     },
+    # a sinistra della scala col bivio (31 dicembre 2026, Bru: "fai il corridoio di destra che avra' una porta che porta alla
+    # stanza della vecchia, qui c'e' una scrivania con un libro, il suo letto di lusso il suo bagno personale e librerie"): il
+    # corridoio e' in casa_corridoi_sopra.py, dove finisce crollato in casa_crollo.py, i mobili nuovi in casa_vecchia.py.
+    # 'libro': si legge come il diario della cantina; il testo lo scrivera' Bru
+    'casa_corridoio_vecchia': {'disegno': ('casa_corridoi_sopra', lambda m: m.uscite('casa_corridoio_vecchia'))},
+    'casa_crollo': {'disegno': ('casa_crollo', lambda m: m.USCITE)},
+    'casa_vecchia': {
+        'titolo': 'La stanza della vecchia', 'W': 1120, 'H': 600, 'muro': 240, 'lato': 22, 'seme': 151, 'chiaro': 1.3,
+        'pavimento': 'parquet', 'rotte': 0.03, 'carta': 'carta_vecchia', 'carta_muro': 'carta_vecchia_muro', 'strappi': 0,
+        'varchi': {'sotto': (508, 572)}, 'legno_sano': True,
+        'porte': [('porta_arco', 1024, 'bagno')],                      # il suo bagno
+        'tappeti': [('tappeto_vecchia', 397, 352)],
+        'sul_muro': [('finestra_viola', 392, 44), ('finestra_viola', 688, 44)],
+        'camino': ('camino', 540, 22, 'ritratto_vecchia'),
+        'in_piedi': [('libreria', 84, 250, (54, 12)), ('libreria_2', 141, 250, (54, 12)), ('libreria', 198, 250, (54, 12)),
+                     ('libreria_2', 255, 250, (54, 12)), ('libreria', 312, 250, (54, 12)),
+                     ('letto_vecchia', 836, 352, (142, 118)), ('tavolino_lume', 744, 258, (22, 8)), ('tavolino_lume', 928, 258, (22, 8)),
+                     ('baule', 836, 392, (46, 10)), ('pendolo', 964, 258, (34, 12)),
+                     ('scrittoio', 196, 420, (96, 26)), ('sedia_spalle_2', 200, 440, (24, 10)), ('mappamondo', 96, 432, (34, 12)),
+                     ('libri', 290, 300, (26, 8)), ('libri', 118, 520, (26, 8)),
+                     ('dormeuse', 486, 452, (74, 14)), ('tavolino_lume', 566, 448, (22, 8)), ('sedia_dondolo', 640, 330, (38, 12)),
+                     ('statua_stella', 446, 262, (38, 12)), ('statua_anelli', 634, 262, (38, 12)),
+                     ('pianta_secca', 1040, 512, (26, 10)), ('vaso', 1040, 400, (30, 10))],
+        'appesi': [('lampadario_catena', 196, 196, 470), ('lampadario_catena', 700, 196, 470)],
+        'libro': {'zona': [140, 420, 252, 456], 'testo': ['Qui il testo del libro.']},
+        'partenza': (540, 550), 'verso': (0, -1),
+    },
+    'casa_bagno_vecchia': {
+        'titolo': 'Il bagno della vecchia', 'W': 624, 'H': 496, 'muro': 220, 'lato': 22, 'seme': 157, 'tela': (1024, 640), 'chiaro': 1.1,
+        'pavimento': 'caselle', 'carta': 'carta_vecchia', 'strappi': 0,
+        'varchi': {'sotto': (280, 344)}, 'legno_sano': True,
+        'sul_muro': [('finestra_viola', 312, 34), ('specchio', 486, 74), ('quadro_vecchia', 132, 78)],
+        'in_piedi': [('vaso', 540, 420, (24, 10)), ('vaso_2', 90, 440, (24, 10)), ('pianta_secca', 90, 268, (26, 10))],
+        'segnaposto': [(26, 200, 320), (27, 486, 262), (28, 400, 262)],
+        'partenza': (312, 430), 'verso': (0, -1),
+    },
     # dietro la porta nascosta sotto la scala col bivio (Bru: "poi dentro c'e' l'interno di un ascensore che porta alla
     # cantina"): una cabina di legno con lo specchio; 'ante': le due ante che chiudono l'apertura in basso (la pagina le fa
     # scorrere e fa il viaggio, vedi ASCENSORE in modello.html)
@@ -211,6 +263,7 @@ STANZE = {
         'in_piedi': [('candelabro', 74, 166, (22, 8)), ('candelabro', 178, 166, (22, 8))],
         'partenza': (126, 214), 'verso': (0, 1),
     },
+    'casa_giardino': {'disegno': ('casa_giardino', lambda m: m.USCITE)},
     'casa_cantina': {'disegno': ('casa_cantina', lambda m: m.USCITE)},
     'casa_cantina_sotto': {'disegno': ('casa_cantina_sotto', lambda m: m.USCITE)},
 }
@@ -223,9 +276,14 @@ LEGAMI = [(('casa_atrio', 'destra'), ('casa_scalone', 'sinistra')),
           (('casa_ballatoio', 'porta'), ('casa_corridoio_alto', 'sotto')),
           (('casa_corridoio_alto', 'sinistra'), ('casa_piano_sopra', 'destra')),
           (('casa_salotto', 'destra'), ('casa_biblioteca', 'sinistra')),
+          (('casa_biblioteca', 'destra'), ('casa_corridoio_giardino', 'sinistra')),
+          (('casa_corridoio_giardino', 'sotto'), ('casa_giardino', 'casa')),
           (('casa_porta', 'porta'), ('casa_sala_pranzo', 'sotto')),
           (('casa_sala_pranzo', 'cucina'), ('casa_cucina', 'sotto')),
-          (('casa_cucina', 'su'), ('casa_piano_sopra', 'sinistra')),
+          (('casa_piano_sopra', 'sinistra'), ('casa_corridoio_vecchia', 'destra')),
+          (('casa_corridoio_vecchia', 'vecchia'), ('casa_vecchia', 'sotto')),
+          (('casa_vecchia', 'bagno'), ('casa_bagno_vecchia', 'sotto')),
+          (('casa_corridoio_vecchia', 'crollo'), ('casa_crollo', 'destra')),
           (('casa_piano_sopra', 'porta_sx'), ('casa_corridoio_sx', 'sotto')),
           (('casa_corridoio_sx', 'peluche'), ('casa_peluche', 'sotto')),
           (('casa_corridoio_sx', 'bagno'), ('casa_bagno', 'sotto')),
@@ -387,9 +445,25 @@ def stanza(nome, S, el, prove=None):
             q = mezzo if k % 2 == 0 else mezzo[::-1]
             ci._metti(M, q, W // 2 - q.shape[1] // 2, y)
             y += q.shape[0]; k += 1
+    if S.get('corsia'):                          # la passatoia lungo tutto il corridoio, da x0 al suo capo strappato
+        x0, x1, y = S['corsia']
+        p = ci._carica(el, S.get('corsia_pezzo', 'passatoia'))
+        capo, oriz = np.rot90(p, -1)[:, ::-1][:, -90:], np.rot90(p[16:-16], -1)
+        x, k = x0, 0
+        while x < x1 - 90:
+            q = (oriz if k % 2 == 0 else oriz[:, ::-1])[:, :x1 - 90 - x]
+            ci._metti(M, q, x, y - q.shape[0] // 2)
+            x += q.shape[1]; k += 1
+        ci._metti(M, capo, x1 - 90, y - capo.shape[0] // 2)
     if S.get('coda'):                            # la coda della passatoia dell'atrio, col suo capo strappato
         q = np.rot90(ci._carica(el, 'passatoia'), -1)[:, ::-1][:, -S['coda']:]
         ci._metti(M, q, 0, ci.RACCORDO - q.shape[0] // 2)
+    for nome_p, x, y in S.get('tappeti', []):    # per terra, con l'ombra sottile del bordo
+        t = ci._carica(el, nome_p)
+        h_, w_ = t.shape[:2]
+        for x0, y0, x1, y1 in ((x + 2, y + h_, x + w_ + 2, y + h_ + 2), (x + w_, y + 2, x + w_ + 2, y + h_)):
+            M[y0:y1, x0:x1] = (M[y0:y1, x0:x1] * 0.5).astype(np.uint8)
+        ci._metti(M, t, x, y)
     toni = parete(M, S, el, rng)
     finestre, pezzi, ostacoli, uscite = [], [], [], {}
     ok = np.zeros((H, W), bool)
@@ -548,7 +622,7 @@ def stanza(nome, S, el, prove=None):
     if S.get('luna'):                            # la luna coi riquadri delle finestre e le ombre dei mobili (notte.py)
         L = dict(S['luna'])
         luce = {'chiaro': L.pop('chiaro'), 'forza': L.pop('forza'), 'luna': L}
-    for k in ('cose', 'chiaro'):
+    for k in ('cose', 'chiaro', 'fuori'):
         if S.get(k):
             luce[k] = S[k]
     if S.get('arco'):                            # oltre l'arco si perde nel buio
@@ -565,6 +639,8 @@ def stanza(nome, S, el, prove=None):
             'stanze': [{'nome': S['titolo'], 'rett': [0, 0, W, H]}]}
     if ante:
         meta['ascensore'] = ante
+    if S.get('libro'):                           # si legge come il diario della cantina (usaDiario in modello.html)
+        meta['diario'] = dict(S['libro'], cosa='il libro')
     if stanza_luce:
         meta['interno']['stanza'] = stanza_luce
         meta['fondo'] = list(cs.NERO)
