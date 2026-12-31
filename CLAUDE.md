@@ -70,7 +70,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v232).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v233).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -144,7 +144,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
     its end up to casa_soffitta). casa_cameretta is gone. Since v231 (Bru, 31 December) a hidden door in that hall, under the
     left gallery beside the stairs' pillar: the text and Yes / No, then casa_ascensore (the lift, rides by itself), then
     casa_cantina (the cellar, a labyrinth of barrels); since v232 its stairs lead down to casa_cantina_sotto (the last
-    labyrinth, flooded with wine).
+    labyrinth, flooded with wine, where El Rechazado chases her since v233).
   - Lo Squarcio Industriale and Il Vuoto Ardente (v206): two more settings with their Ambientazione buttons
     (`VAI.squarcio`, `VAI.vuoto`), see the code map.
 - Test hooks: open the page with `?prova=1` to get `window.provaErba`:
@@ -183,6 +183,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   every cell of the cellar on foot: expect all `ok`, `tutto ok`, `errori []`. `uscite.js` skips these exits (`nascosta`, `piano`).
 - `node cantina.js PAGE [DIR]` (v232, 12 s): both cellar labyrinths: light buttons, diary, stairs both ways with the keys, every
   cell on foot, the two treasures, "Dall'inizio": expect all `ok`, `tutto ok`, `errori []`.
+- `node rechazado.js PAGE [veronica|yhvina]` (v233, 13 s): El Rechazado reaches every cell, starts, speeds up, stays off the stairs,
+  catches her (the text with the 20%), loses her at each of the six barrels, sees her enter if he is on top of her: expect all
+  `ok`, `tutto ok`, `errori []`. Other checks in that zone hold him still first: `provaErba.rechazado(false)`.
 - `node vuoto.js PAGE` (Il Vuoto Ardente): every exit reachable on foot, the slabs give way and bring Lei back, the
   vents burn, the torches open the gate, the mirrors lead on: expect `chiuse []`, 5 `ok` and `errori []`.
 - `node uscite.js PAGE zone|prefix_ ...` (v216): every exit of those zones is reachable on foot, leads to its zone, and Lei
@@ -196,7 +199,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   organization can't open the page (v175 hit it at 513). Since v176 costruisci.py writes each duplicate data URI once
   (the data are a JavaScript object: copies become `U[i]`) and packs every `pezzi/base/`, `pezzi/casa/` and Yhvina
   piece into the pieces atlas (`atlantePezzi`, cut into canvases at load). Since v231 the walk masks are text, not images
-  (`corse_di` in costruisci.py, `daCorse` in the page, checked equal in all 123 zones): 386 distinct images (each new zone adds 2). Pack new strips into an
+  (`corse_di` in costruisci.py, `daCorse` in the page, checked equal in all 123 zones): 388 distinct images (each new zone adds 2). Pack new strips into an
   atlas too (`atlante_scaffali`).
 - `/usr/bin/python3 -I strumenti/prova_corsa/controlli/grana.py [--doppio] IMAGE...` measures how thick a drawing's strokes
   are (see the fixed size of Bru's drawings).
@@ -846,8 +849,17 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - casa_cantina: the stairs down at the bottom right (`scale_giu`), the hole in the back wall at the end of a dead end at the top
     right (`buco`, the diary's text in its `diario.testo`: Bru will write it). The blue candles are gone.
   - casa_cantina_sotto: 22x15 cells (330 against 96), casa_scalone's own staircase coming down into the wine, stone walls round
-    the lair and the treasures' rooms, landmarks (big casks, colonnade, statues, deposit). Placeholders 191 El Rechazado (in the
-    lair), 192-193 the treasures (`cantina_segnaposto.json`); the enemy's look and behaviour are still to be decided.
+    the lair and the treasures' rooms, landmarks (big casks, colonnade, statues, deposit). Placeholders 191 El Rechazado, 192-193
+    the treasures (`cantina_segnaposto.json`): their looks are still to be decided.
+  - The chase (v233, Bru: "el rechazado insegue la protagonista, se la prende il combattimento inizia con 20% di vita in meno, lui
+    e' lento, puoi nasconderti in alcune botti speciali, mettine poche giustamente, lui e' piu' lento di lei, ma piu' la insegue
+    piu' diventa veloce"): numbers in `CACCIA` (casa_cantina_sotto.py -> json `rechazado`): 0.5 of her speed at the start, hers
+    after 45 s, 1.15 at most, 0.42 when he has lost her; he starts 4 s after she is in the wine. `RECH` in the page: a 12 px net
+    of the wine (`reteRech`), shortest way, phases tana / insegue / cerca / ronda; `prendeLei`: flash, shake, black, the text;
+    the demo has no fight, so she goes on from there with him far away. In the dark his red eyes show (`occhiRech`).
+  - The hiding barrels: `RIFUGI` (6, in dead ends near the roads to the treasures), `rifugio()` in cantina_pezzi.py: cherry wood,
+    brass hoops, the lid raised (5 frames; the last one is the slit's mask). `RIPARO` in the page: Enter jumps in and out, the eyes
+    in the slit, a brass glint in the dark (`luccicaBotti`). With him within 2 cells and in sight (`addosso`) he sees her.
   - Light: json `buio` (lit, what they see now) and `buio_pesto` (ambient 0, only Lei's light), `luce_prova` the buttons: by the
     lift and by the stairs above, by the arch below. In the page `PESTO`, `usaLuce`, `spiaLuce`; it stays as left in each zone.
   - Wine: json `vino` (`vino()` in the page: crest strokes from `onde_vino.png`, Lei's reflection, floating bottles and staves);
@@ -1296,7 +1308,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones; v227 upstairs: the double staircase, two corridors, the plush room with covered furniture, the parents' bathroom, the closet and the attic; v228 the rug over the plush room's trapdoor, which Lei can lift; v229 the plush room smaller ("mi piace"), the parents' bed bigger, prompts for 32 pieces of furniture (sheets awaited); v230 four of Bru's own plushes in the heaps; v231 those plushes as small as the others, the hidden door under the forked stairs, the lift and the cellar labyrinth (barrel drawings awaited); v232 the stairs down to the last labyrinth, flooded with wine, the diary's hole, two treasures, the light buttons (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones; v227 upstairs: the double staircase, two corridors, the plush room with covered furniture, the parents' bathroom, the closet and the attic; v228 the rug over the plush room's trapdoor, which Lei can lift; v229 the plush room smaller ("mi piace"), the parents' bed bigger, prompts for 32 pieces of furniture (sheets awaited); v230 four of Bru's own plushes in the heaps; v231 those plushes as small as the others, the hidden door under the forked stairs, the lift and the cellar labyrinth (barrel drawings awaited); v232 the stairs down to the last labyrinth, flooded with wine, the diary's hole, two treasures, the light buttons; v233 El Rechazado chases Lei there, six barrels to hide in (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

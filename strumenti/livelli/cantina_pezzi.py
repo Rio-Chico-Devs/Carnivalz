@@ -20,30 +20,35 @@ ORLO = (35, 24, 19)
 LEGNO = [(56, 38, 28), (79, 54, 38), (103, 72, 49), (130, 93, 62), (158, 118, 79)]
 FERRO = [(33, 33, 38), (54, 54, 60), (82, 82, 86), (122, 120, 116)]
 DENTRO = [(24, 17, 16), (38, 26, 21), (55, 38, 28)]
+OTTONE = [(74, 50, 22), (124, 86, 34), (176, 130, 54), (222, 184, 98)]
 VINO = [(62, 14, 28), (94, 24, 40), (126, 36, 54)]
 RUGGINE = [(44, 27, 24), (72, 42, 32), (104, 62, 42), (142, 92, 62)]
-W, H, CX = 44, 60, 21.5
-YT, YB, RY = 8.0, 51.5, 6.4                       # il centro dell'ellisse di sopra e di quella di sotto, quanto e' alta
 
 
-def mezza(v):
-    u = min(1.0, max(0.0, (v - YT) / (YB - YT)))
-    return 17.2 + 4.0 * math.sin(math.pi * u) ** 0.75
+class Forma:
+    """la sagoma di una botte in piedi: la tela, il centro, le ellissi di sopra e di sotto (yt, yb, alte ry), quanto e' larga
+    alla bocca e quanto in piu' nella pancia; i cerchi: da che altezza, quanto alti"""
+    def __init__(self, w, h, cx, yt, yb, ry, bocca, pancia, cerchi):
+        self.w, self.h, self.cx, self.yt, self.yb, self.ry, self.bocca, self.pancia = w, h, cx, yt, yb, ry, bocca, pancia
+        self.cerchi = [((yt if d >= 0 else yb) + d, q) for d, q in cerchi]
+
+    def mezza(self, v):
+        u = min(1.0, max(0.0, (v - self.yt) / (self.yb - self.yt)))
+        return self.bocca + self.pancia * math.sin(math.pi * u) ** 0.75
+
+    def superficie(self, x, y, dietro=False):
+        """il punto della botte sotto il pixel: (angolo da -90 a 90, altezza sull'asse) o None"""
+        v = y
+        for _ in range(8):
+            q = (x - self.cx) / self.mezza(v)
+            if abs(q) > 1:
+                return None
+            v = y + (self.ry if dietro else -self.ry) * math.sqrt(1 - q * q)
+        return math.asin(q), v
 
 
-def superficie(x, y, dietro=False):
-    """il punto della botte sotto il pixel: (angolo da -90 a 90, altezza sull'asse) o None"""
-    v = y
-    for _ in range(8):
-        q = (x - CX) / mezza(v)
-        if abs(q) > 1:
-            return None
-        v = y + (RY if dietro else -RY) * math.sqrt(1 - q * q)
-    return math.asin(q), v
-
-
+SOLITA = Forma(44, 60, 21.5, 8.0, 51.5, 6.4, 17.2, 4.0, ((3.6, 3.2), (12.5, 2.8), (-14.5, 2.8), (-5.4, 3.2)))
 DOGHE = np.array([-90, -66, -44, -24, -5, 15, 34, 53, 71, 90]) * math.pi / 180
-CERCHI = [(YT + 3.6, 3.2), (YT + 12.5, 2.8), (YB - 14.5, 2.8), (YB - 5.4, 3.2)]
 TONI = {1: [1, 3, 3, 2, 3, 2, 2, 1, 0], 2: [1, 2, 3, 3, 2, 2, 1, 1, 0], 3: [0, 2, 2, 1, 2, 1, 1, 0, 0]}
 
 
@@ -55,27 +60,29 @@ def ferro(v, a, da, h, F=FERRO):
     return F[max(0, base - 1)] if k > h - 1.0 else F[base]
 
 
-def botte(alto=None, vino=False, toni=1, assi=1, F=FERRO, vene=()):
+def botte(alto=None, vino=False, toni=1, assi=1, F=FERRO, vene=(), forma=SOLITA, LEGNO=LEGNO, bocca=None):
     """la botte in piedi; alto: per ogni doga da che altezza c'e' (la botte rotta), None intera; assi: da che parte vanno
-    le assi del coperchio; vene: (doga, riga, lunga) i nodi del legno"""
-    a = np.zeros((H, W, 4), np.uint8)
-    for y in range(H):
-        for x in range(W):
+    le assi del coperchio; vene: (doga, riga, lunga) i nodi del legno; bocca: che cosa c'e' in cima al posto del coperchio
+    (una funzione di (x, y, e): il colore)"""
+    q = forma
+    a = np.zeros((q.h, q.w, 4), np.uint8)
+    for y in range(q.h):
+        for x in range(q.w):
             px = None
-            e = ((x - CX) / 17.2) ** 2 + ((y - YT) / RY) ** 2
-            s = superficie(x, y)
+            e = ((x - q.cx) / q.bocca) ** 2 + ((y - q.yt) / q.ry) ** 2
+            s = q.superficie(x, y)
             if alto is not None:
-                d = superficie(x, y, True)                      # dentro: la parete di dietro, poi il fondo al buio
-                if d is not None and s is not None and s[1] <= YB:
+                d = q.superficie(x, y, True)                    # dentro: la parete di dietro, poi il fondo al buio
+                if d is not None and s is not None and s[1] <= q.yb:
                     k = min(8, int(np.searchsorted(DOGHE, -d[0], 'right')) - 1)
                     su = alto[(k + 5) % 9]
                     if d[1] >= su:
-                        px = LEGNO[2] if d[1] < su + 1.2 else DENTRO[2] if d[1] < su + 7 and k % 2 else DENTRO[1] if d[1] < YB - 20 else DENTRO[0]
+                        px = LEGNO[2] if d[1] < su + 1.2 else DENTRO[2] if d[1] < su + 7 and k % 2 else DENTRO[1] if d[1] < q.yb - 20 else DENTRO[0]
                         if d[1] >= su + 1.2 and abs(-d[0] - DOGHE[k]) < 0.05:
                             px = DENTRO[0]
             elif e <= 1:
-                px = coperchio(x, y, e, vino, assi)
-            if s is not None and YT <= s[1] <= YB and (e > 1 or alto is not None):
+                px = bocca(x, y, e) if bocca else coperchio(x - q.cx, y - q.yt, e, vino, assi, q, LEGNO)
+            if s is not None and q.yt <= s[1] <= q.yb and (e > 1 or alto is not None):
                 k = min(8, int(np.searchsorted(DOGHE, s[0], 'right')) - 1)
                 if alto is None or s[1] >= alto[k]:
                     t = TONI[toni][k]
@@ -85,7 +92,7 @@ def botte(alto=None, vino=False, toni=1, assi=1, F=FERRO, vene=()):
                     for kv, yv, n in vene:
                         if k == kv and yv <= y < yv + n and abs(s[0] - DOGHE[k] - 0.19) < 0.05:
                             px = LEGNO[max(0, t - 1)]
-                    for da, h in CERCHI:
+                    for da, h in q.cerchi:
                         if da <= s[1] < da + h and (alto is None or da > alto[k] + 1):
                             px = ferro(s[1], s[0], da, h, F)
                         elif da + h <= s[1] < da + h + 1:        # la sua ombra sul legno
@@ -97,15 +104,16 @@ def botte(alto=None, vino=False, toni=1, assi=1, F=FERRO, vene=()):
     return contorno(a)
 
 
-def coperchio(x, y, e, vino, assi):
-    dx, dy = (x - CX) / 17.2, (y - YT) / RY
+def coperchio(x, y, e, vino, assi, q=SOLITA, LEGNO=LEGNO):
+    """x e y dal centro della bocca"""
+    dx, dy = x / q.bocca, y / q.ry
     if e > 0.79:                                                 # la testa delle doghe
         return LEGNO[4] if dx + dy < -0.35 else LEGNO[3] if dx + dy < 0.75 else LEGNO[2]
     if e > 0.66:
         return LEGNO[0] if dx + dy < 0.3 else LEGNO[1]             # l'incavo: in ombra in alto a sinistra
     if vino:
         return VINO[0] if e > 0.5 and dx + dy < 0 else VINO[2] if -0.5 < dx + 0.3 * dy < -0.18 and dy > -0.2 else VINO[1]
-    u = x + assi * 0.45 * (y - YT)
+    u = x + q.cx + assi * 0.45 * y
     if u % 6.0 < 1.0:
         return LEGNO[0]
     return LEGNO[2 if int(math.floor(u / 6.0)) % 3 == 1 else 3]
@@ -117,6 +125,67 @@ def contorno(a, col=ORLO):
     orlo = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1))
     a[orlo[1:-1, 1:-1], :3] = col
     return a
+
+
+# ------------------------------------------------------------------------- la botte dove ci si nasconde
+# Bru: "puoi nasconderti in alcune botti speciali, mettine poche giustamente". Piu' alta delle altre, di ciliegio chiaro coi
+# cerchi d'ottone, e il coperchio alzato: si riconosce da lontano. Fotogrammi: aperta, il coperchio che scende, chiusa, il
+# coperchio appena sollevato (dalla fessura Lei guarda fuori: la faccia la disegna la pagina), la sola fessura
+CILIEGIO = [(70, 34, 26), (102, 52, 34), (138, 76, 44), (174, 106, 58), (208, 146, 86)]
+RIFUGIO = Forma(56, 98, 27.5, 31.0, 87.5, 7.4, 21.4, 4.4, ((4.2, 3.6), (15.5, 3.2), (-17.0, 3.2), (-6.2, 3.6)))
+ALZA = 13                                                        # quanto si solleva il coperchio sopra la testa di Lei
+
+
+def tondo(a, cy, ry, taglio, q=RIFUGIO):
+    """il coperchio visto un po' da sopra: assi, il bordo chiaro, il taglio di sotto alto 'taglio'"""
+    rx = q.bocca + 0.6
+    for y in range(q.h):
+        for x in range(q.w):
+            dx = (x - q.cx) / rx
+            if abs(dx) >= 1:
+                continue
+            m = ry * math.sqrt(1 - dx * dx)
+            if cy - m <= y <= cy + m:
+                e = dx * dx + ((y - cy) / ry) ** 2
+                u = x + 0.5
+                px = CILIEGIO[1] if (u % 7.0) < 1.0 else CILIEGIO[2 if int(u // 7) % 3 == 1 else 3]
+                if e > 0.80:
+                    px = CILIEGIO[4] if dx + (y - cy) / ry < -0.3 else CILIEGIO[3] if dx + (y - cy) / ry < 0.8 else CILIEGIO[2]
+                a[y, x] = (*px, 255)
+            elif cy < y <= cy + m + taglio:
+                a[y, x] = (*CILIEGIO[1 if y > cy + m + taglio - 1 or dx > 0.55 else 2], 255)
+
+
+def rifugio():
+    q = RIFUGIO
+
+    def buio(x, y, e):                                             # la bocca aperta: la testa delle doghe, poi il nero
+        dx, dy = (x - q.cx) / q.bocca, y - q.yt
+        if e > 0.83 or dx * dx + ((abs(dy) + 2.0) / q.ry) ** 2 > 1:
+            return CILIEGIO[4 if dx < 0.15 else 3]
+        return CILIEGIO[0] if dy < 0 and dx * dx + ((abs(dy) + 4.6) / q.ry) ** 2 > 1 else DENTRO[0]
+    vene = ((2, 60, 7), (4, 50, 6), (6, 66, 5), (1, 48, 5))
+    vuota = botte(forma=q, LEGNO=CILIEGIO, F=OTTONE, vene=vene, bocca=buio, toni=1)
+    chiusa = botte(forma=q, LEGNO=CILIEGIO, F=OTTONE, vene=vene, toni=1)
+    out = []
+    for cy, ry, dietro in ((14.0, 13.0, True), (19.5, 9.4, True), (None, 0, False), (q.yt - ALZA, q.ry + 0.4, False)):
+        a = np.zeros((q.h, q.w, 4), np.uint8)
+        if cy is None:
+            a = chiusa.copy()
+        elif dietro:                                             # il coperchio sta dietro la bocca
+            tondo(a, cy, ry, 2)
+            a = contorno(a)
+            m = vuota[..., 3] > 0
+            a[m] = vuota[m]
+        else:
+            tondo(a, cy, ry, 4)
+            a = contorno(a)
+            m = (vuota[..., 3] > 0) & (a[..., 3] == 0)
+            a[m] = vuota[m]
+        out.append(a)
+    fessura = np.zeros_like(a)
+    fessura[(a[..., 3] > 0) & (a[..., :3] == DENTRO[0]).all(-1)] = 255
+    return np.concatenate(out + [fessura], 1)
 
 
 # ------------------------------------------------------------------------- la botte grande, sdraiata col fondo verso di noi
@@ -251,7 +320,6 @@ def doghe():
 
 
 # --------------------------------------------------------------------------- l'ascensore: il quadrante e i pulsanti
-OTTONE = [(74, 50, 22), (124, 86, 34), (176, 130, 54), (222, 184, 98)]
 
 
 def quadrante(n=9):
@@ -397,7 +465,7 @@ def main():
          'botte_rotta': botte(alto=[33, 27, 20, 29, 36, 41, 35, 24, 30], vene=((2, 34, 5),)),
          'botte_rotta_2': botte(alto=[24, 30, 38, 43, 33, 27, 36, 29, 22], toni=3, F=RUGGINE), 'doghe': doghe(), 'botte_grande': botte_grande(), 'rastrelliera': rastrelliera(4),
          'tavolino_diario': tavolino(), 'interruttore': interruttore(), 'bottiglia': BOTTIGLIA,
-         'doga_1': doga(3, 5, 34, 10, 2), 'doga_2': doga(3, 9, 30, 5, 1), 'onde_vino': onde_vino()}
+         'botte_rifugio': rifugio(), 'doga_1': doga(3, 5, 34, 10, 2), 'doga_2': doga(3, 9, 30, 5, 1), 'onde_vino': onde_vino()}
     os.makedirs(os.path.join(ART, CART), exist_ok=True)
     for n, a in P.items():
         Image.fromarray(a).save(os.path.join(ART, CART, n + '.png'))

@@ -11,6 +11,7 @@ const { chromium } = require('playwright');
   p.on('console', (m) => { if (m.type() === 'error' && !/fonts/.test(m.text())) err.push(m.text()); });
   await p.goto('file://' + pagina + '?prova=1');
   await p.waitForFunction(() => window.provaErba, null, { timeout: 60000 });
+  await p.evaluate(() => window.provaErba.rechazado(false));       // lui sta fermo: ha il suo controllo (rechazado.js)
   await p.click('[data-z="1"]'); await p.click('#campo');
   const el = await p.$('#campo');
   let tutto = true, n = 0;

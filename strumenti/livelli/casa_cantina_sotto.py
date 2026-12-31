@@ -9,7 +9,12 @@ allagati nel vino ... nel secondo labirinto ci sono due tesori da raccogliere sc
 da casa_scalone.png) e scende nel vino. Il vino: il pavimento di sopra in quattro toni rossi scuri, i riflessi nella mappa,
 le creste che si muovono nella pagina (vino in modello.html); i pezzi hanno i piedi sotto (bagna). Attorno alla tana di El
 Rechazado e alle due stanze dei tesori i muri sono di pietra (i blocchi dello scalone), altrove file di botti: chi vede la
-pietra e' vicino. Segnaposto 191-193 (cantina_segnaposto.json): El Rechazado e i due tesori."""
+pietra e' vicino. Segnaposto 191-193 (cantina_segnaposto.json): El Rechazado e i due tesori.
+
+Poi (v233): "el rechazado insegue la protagonista, se la prende il combattimento inizia con 20% di vita in meno, lui e'
+lento, puoi nasconderti in alcune botti speciali, mettine poche giustamente, lui e' piu' lento di lei, ma piu' la insegue
+piu' diventa veloce". Qui i numeri (CACCIA), da dove parte e dove sono le botti (RIFUGI); si muove nella pagina (RECH e
+RIPARO in modello.html)."""
 import json
 import math
 import os
@@ -39,6 +44,16 @@ ARCO = 853 + SX
 SEGNAPOSTO = {191: ('Rechazado', 'El Rechazado: il nemico del labirinto allagato', 62, 104, 'in_piedi'),
               192: ('tesoro', 'Il primo tesoro del labirinto allagato', 40, 34, 'in_piedi'),
               193: ('tesoro', 'Il secondo tesoro del labirinto allagato', 40, 34, 'in_piedi')}
+# El Rechazado. Le velocita' sono parti di quella di Lei: in giro a cercarla, quando comincia a inseguirla, quanto cresce a ogni
+# secondo di inseguimento, dove si ferma (pari a lei dopo 45 secondi, poi la riprende). 'vita': quanta ne toglie prendendola
+CACCIA = {'ronda': 0.42, 'parte': 0.5, 'cresce': 0.0111, 'massimo': 1.15, 'vita': 20,
+          'sveglia': 4,          # secondi che lei e' nel vino prima che si muova dalla tana
+          'vede': 6 * P,         # da quanto lontano la vede, se non ci sono muri in mezzo
+          'addosso': 2 * P,      # piu' vicino di cosi' la vede entrare nella botte
+          'cerca': 2.4,          # quanto resta a guardarsi attorno dove l'ha persa
+          'ritrova': 22}         # dopo quanto ritrova la traccia, se lei e' uscita
+# le botti dove nascondersi: vicoli ciechi a un passo dalle strade fra le scale e i due tesori; la casella e dove si apre
+RIFUGI = [((8, 0), (0, 1)), ((8, 6), (0, 1)), ((15, 4), (0, 1)), ((21, 3), (0, 1)), ((1, 11), (-1, 0)), ((11, 12), (-1, 0))]
 SEGNA = 'pezzi/casa/segnaposto/'
 BAGNATI = CANT + 'vino/'
 GIU = 7                                           # quanto sta sotto il vino (IMMERSA in modello.html: i piedi di Lei)
@@ -55,12 +70,19 @@ _fatti = {}
 
 
 def bagna(f):
-    """il pezzo coi piedi nel vino: di ogni colonna che arriva in fondo non si vedono piu' le ultime GIU righe (le armature
-    sedute: tutte tagliate alla stessa riga); dove entra, il filo chiaro del vino, che sporge un poco ai lati. Due pixel in
-    piu' a destra e a sinistra"""
+    """il pezzo coi piedi nel vino, in BAGNATI"""
     if f in _fatti:
         return _fatti[f]
     a = np.asarray(Image.open(os.path.join(cs.ART, f)).convert('RGBA'))
+    nome = BAGNATI + os.path.basename(f)
+    cc.salva(nome, coi_piedi_nel_vino(a, f))
+    _fatti[f] = nome
+    return nome
+
+
+def coi_piedi_nel_vino(a, f):
+    """di ogni colonna che arriva in fondo non si vedono piu' le ultime GIU righe (le armature sedute: tutte tagliate alla
+    stessa riga); dove entra, il filo chiaro del vino, che sporge un poco ai lati. Due pixel in piu' a destra e a sinistra"""
     a = np.pad(a, ((0, 0), (2, 2), (0, 0))).copy()
     a[a[..., 3] < 128] = 0; a[a[..., 3] > 0, 3] = 255
     h, w = a.shape[:2]
@@ -83,10 +105,7 @@ def bagna(f):
             v = [riga[q] for q in (x - 2, x - 1, x + 1, x + 2) if 0 <= q < w and riga[q] > 0]
             if v and not a[v[0], x, 3]:
                 a[v[0], x] = (*cp.SPECCHI[0], 255)
-    nome = BAGNATI + os.path.basename(f)
-    cc.salva(nome, a)
-    _fatti[f] = nome
-    return nome
+    return a
 
 
 class Allagata(cc.Cantina):
@@ -106,8 +125,9 @@ class Allagata(cc.Cantina):
     def rifletti(self, vino):
         """i riflessi nella mappa: il pezzo capovolto in tre toni piatti, che si spezza e finisce in 22 righe"""
         for y, f, x0, y0 in sorted(self.specchi, key=lambda s: s[0]):
-            a = self.immagini.setdefault(f, np.asarray(Image.open(os.path.join(cs.ART, f)).convert('RGBA')))
-            specchia(self.M, a, x0, y0, vino)
+            if f not in self.immagini:
+                self.immagini[f] = np.asarray(Image.open(os.path.join(cs.ART, f)).convert('RGBA'))
+            specchia(self.M, self.immagini[f], x0, y0, vino)
 
 
 def specchia(M, a, x0, y0, vino):
@@ -298,6 +318,27 @@ def piedistallo(A, B, rng):
     return CANT + 'piedistallo.png'
 
 
+def rifugi(C):
+    """le botti dove nascondersi: le disegna la pagina (il coperchio si muove); qui dove stanno, l'ingombro e il riflesso"""
+    q, f = cp.RIFUGIO, CANT + 'botte_rifugio.png'
+    a = np.asarray(Image.open(os.path.join(cs.ART, f)).convert('RGBA'))
+    n = a.shape[1] // q.w
+    a = [a[:, k * q.w:(k + 1) * q.w] for k in range(n)]
+    a = np.concatenate([coi_piedi_nel_vino(b, f) for b in a[:-1]] + [np.pad(a[-1], ((0, 0), (2, 2), (0, 0)))], 1)
+    cc.salva(BAGNATI + 'botte_rifugio.png', a)
+    w, h = q.w + 4, q.h
+    C.immagini['rifugio'] = a[:, :w]
+    posti = []
+    for (i, j), (dx, dy) in RIFUGI:
+        x, y = X(i) + P // 2 - 14 * dx, Y(j) + 62
+        posti.append([x, y])
+        C.chiusi.append((x - 26, y - 24, x + 26, y + 3))
+        C.specchi.append((y, 'rifugio', x - w // 2, y - h + 1))
+    return {'file': BAGNATI + 'botte_rifugio.png', 'w': w, 'h': h, 'n': n, 'px': w // 2, 'py': h - 1, 'posti': posti,
+            # la bocca dal piede: quanto sopra sta il centro, quanto e' larga e alta (meta'); quanto si alza il coperchio
+            'bocca': [h - 1 - q.yt, q.bocca, q.ry], 'alza': cp.ALZA}
+
+
 def arreda(C, aperti, sale, A, B, rng):
     # la parete di fondo: rastrelliere e botti grandi, coi piedi nel vino
     giro = ['rastrelliera', 'botte_grande', None, 'rastrelliera', 'rastrelliera', None, 'botte_grande', 'botte_grande', 'rastrelliera', None]
@@ -314,7 +355,6 @@ def arreda(C, aperti, sale, A, B, rng):
         C.metti(CANT + n + '.png', x + dx, y + dy, (44, 20))
         for _ in range(3):
             C.galleggia.append([CANT + 'doga_%d.png' % rng.integers(1, 3), int(x + dx + rng.integers(-46, 46)), int(y + dy + rng.integers(14, 40))])
-    C.metti(segnaposto(191), x, y + 24, (62, 26))
     # le stanze dei tesori: il piedistallo in mezzo, due colonne dietro
     ped, tesori = piedistallo(A, B, rng), []
     for n, num in (('tesoro_1', 192), ('tesoro_2', 193)):
@@ -343,6 +383,8 @@ def arreda(C, aperti, sale, A, B, rng):
              (INT + 'baule.png', (46, 14)), None, None, (SOF + 'casse_dx.png', (76, 24)), None, (INT + 'armatura.png', (30, 14))]
     for k, ((i, j), (a, b)) in enumerate(fine):
         x, y = X(i) + P // 2 - a * 16, Y(j) + (50 if b > 0 else 62)
+        if ((i, j), (a, b)) in RIFUGI:
+            continue
         c = altri[k % len(altri)]
         if c and j > 0:
             C.metti(c[0], x, y, c[1])
@@ -400,6 +442,8 @@ def main():
     cc.file_di_botti(C, [m for m in muri_ if not pietra(m)], nodi - np_, rng, casse=0.12)
     muri_di_pietra(C, di_pietra, np_, muretti(A, B, rng), rng)
     fine, tesori = arreda(C, aperti, sale, A, B, rng)
+    assert all(q in fine for q in RIFUGI), 'una botte per nascondersi non e\' piu\' in un vicolo cieco'
+    nascondigli, tana = rifugi(C), sala('tana')
     # quello che galleggia nei corridoi
     for _ in range(95):
         i, j = int(rng.integers(NX)), int(rng.integers(NY))
@@ -413,7 +457,9 @@ def main():
                    vino=dict(cc.ONDE, rett=[[FASCIA, MURO - GIU + 2, 612 + SX, 363 + SY], [1031 + SX, MURO - GIU + 2, W - FASCIA, 363 + SY], [FASCIA, 363 + SY, W - FASCIA, H - FASCIA]],
                              galleggia=C.galleggia),
                    luce_prova=dict(cc.INTERRUTTORE, posti=[cc.pulsante(ARCO + 56, 116 + SY, 178 + SY, [ARCO - 30, 170 + SY, ARCO + 110, 270 + SY])]),
-                   rechazado=[int(v) for v in sala('tana')], labirinto={'seme': SEME, 'ciechi': [list(c) for c, _ in fine]})
+                   nascondigli=nascondigli,
+                   rechazado=dict(CACCIA, file=bagna(segnaposto(191)), x=tana[0], y=tana[1] + 24,
+                                  altrove=[list(sala(n)) for n in ('statue', 'deposito', 'colonne', 'tini')]), labirinto={'seme': SEME, 'ciechi': [list(c) for c, _ in fine]})
     im = np.zeros((H, W, 4), np.uint8); im[ok & ~asciutto] = 255
     cc.salva(ZONA + '_guado.png', im)
     with open(os.path.join(cs.ART, 'cantina_segnaposto.json'), 'w') as f:

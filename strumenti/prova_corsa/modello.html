@@ -624,6 +624,7 @@ kbd {
     APPARE.on = false;
     if (TUBO.fase !== "buio") TUBO.fase = null;     // (la corsa nel tubo cambia zona solo al buio)
     ATTENDI.clear();
+    RECH.z = RECH.presa = RIPARO.q = RIPARO.fase = null; RIPARO.k = 0;
     usaZona(n);
     [lei.x, lei.y] = liberoVicino(x, y);
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
@@ -1048,6 +1049,8 @@ kbd {
     if (PESTO.z !== Z) { PESTO.z = Z; PESTO.k = m; }
     PESTO.k = m > PESTO.k ? Math.min(1, PESTO.k + dt / 0.35) : Math.max(m, PESTO.k - dt / 0.35);
     if (TESORI.lampo && (TESORI.lampo.t += dt) > 0.9) TESORI.lampo = null;
+    avanzaRiparo(dt);
+    avanzaRech(dt);
   }
   function pezziCantina(g, cx, cy, lista) {                        // il pulsante e i tesori, fra le cose in piedi
     const I = Z.luce_prova, metti = (piede, x, y, w, h, disegna1) => {
@@ -1057,6 +1060,12 @@ kbd {
       PESTO.si.has(Z) ? I.w : 0, 0, I.w, I.h, LX0 + p.x - cx, LY0 + p.y - cy, I.w, I.h));
     for (const q of Z.tesori || []) if (!TESORI.presi.has(q.file))
       metti(q.piede, q.x, q.y, q.w, q.h, () => g.drawImage(IM.pezzi[q.file], LX0 + q.x - cx, LY0 + q.y - cy));
+    const N = Z.nascondigli, R = RECH;
+    if (N) for (const q of N.posti) metti(q[1], q[0] - N.px, q[1] - N.py, N.w, N.h, () => disegnaBotte(g, q, LX0 + q[0] - cx, LY0 + q[1] - cy));
+    if (Z.rechazado && R.z === Z) {
+      const im = IM.pezzi[Z.rechazado.file], x = Math.round(R.x), y = Math.round(R.y), su = R.vel > 0 && R.passi % 40 < 14 ? 1 : 0;
+      metti(y - LY0, x - LX0 - (im.width >> 1), y - LY0 - im.height, im.width, im.height, () => g.drawImage(im, x - (im.width >> 1) - cx, y - im.height + 1 - su - cy));
+    }
   }
   function spiaLuce(g, cx, cy) {                                   // al buio il tondo rosso del pulsante resta acceso
     const I = Z.luce_prova;
@@ -1090,20 +1099,25 @@ kbd {
     g.beginPath();
     for (const [a, b, c, d] of V.rett) g.rect(ox + a, oy + b, c - a, d - b);
     g.clip();
-    if (!leiNascosta() && nelGuado(lei.x, lei.y)) {
+    const specchia = (x, y, figura) => {                           // la figura (col piede in 0, 0) capovolta sulla riga del vino
       if (!VINO.c) { VINO.c = document.createElement("canvas"); VINO.c.width = 140; VINO.c.height = 64; VINO.g = VINO.c.getContext("2d"); }
       const q = VINO.g;
       q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.imageSmoothingEnabled = false;
       q.clearRect(0, 0, 140, 64);
       q.setTransform(1, 0, 0, -1, 0, 0);
-      disegnaLeiTutta(q, 70, IMMERSA - 1);                         // capovolta sulla riga del vino
+      figura(q, 70, IMMERSA - 1);
       q.setTransform(1, 0, 0, 1, 0, 0);
       q.globalCompositeOperation = "source-atop"; q.fillStyle = "rgba(84, 20, 36, 0.62)"; q.fillRect(0, 0, 140, 64);
       for (let k = 0; k < 54; k++) {
         g.globalAlpha = 0.62 * Math.pow(1 - k / 54, 1.2);
-        g.drawImage(VINO.c, 0, k, 140, 1, lx - cx - 70 + Math.round(Math.sin(k * 0.5 - t * 2.1) * Math.min(1.6, k * 0.09)), ly - cy - IMMERSA + 1 + k, 140, 1);
+        g.drawImage(VINO.c, 0, k, 140, 1, x - cx - 70 + Math.round(Math.sin(k * 0.5 - t * 2.1) * Math.min(1.6, k * 0.09)), y - cy - IMMERSA + 1 + k, 140, 1);
       }
       g.globalAlpha = 1;
+    };
+    if (!leiNascosta() && nelGuado(lei.x, lei.y)) specchia(lx, ly, disegnaLeiTutta);
+    if (Z.rechazado && RECH.z === Z && Math.abs(RECH.x - cx - gw / 2) < gw / 2 + 70 && Math.abs(RECH.y - cy - gh / 2) < gh / 2 + 70) {
+      const im = IM.pezzi[Z.rechazado.file];
+      specchia(Math.round(RECH.x), Math.round(RECH.y), (q, x, y) => q.drawImage(im, x - (im.width >> 1), y - im.height + 1));
     }
     const f = Math.floor(t * 1000 / V.ms) % V.n, vx = cx - LX0, vy = cy - LY0;
     for (let j = Math.floor(vy / V.h); j * V.h < vy + gh; j++) {
@@ -1115,6 +1129,300 @@ kbd {
       if (px > gw || py > gh || px + im.width < 0 || py + im.height + 2 < 0) return;
       g.fillStyle = "#24070f"; g.fillRect(px + 2, py + im.height, im.width - 4, 1);
       g.drawImage(im, px, py);
+    });
+    g.restore();
+  }
+  // ---------------------------------------------------------------- El Rechazado e le botti dove ci si nasconde
+  // Bru: "el rechazado insegue la protagonista, se la prende il combattimento inizia con 20% di vita in meno, lui e' lento,
+  // puoi nasconderti in alcune botti speciali, mettine poche giustamente, lui e' piu' lento di lei, ma piu' la insegue piu'
+  // diventa veloce". I numeri sono in Z.rechazado (CACCIA in casa_cantina_sotto.py). Sta nella tana; appena lei e' nel vino
+  // le va dietro per la strada piu' corta, piano, poi sempre piu' svelto. Se lei si nasconde la perde: arriva dove l'ha vista
+  // sparire, si guarda attorno e se ne va in giro, di nuovo lento, finche' non la rivede o ritrova la traccia. Chi si nasconde
+  // con lui addosso e' vista: la tira fuori. Sta solo nel vino: sulle scale non sale.
+  const RECH = { z: null, vivo: true, x: 0, y: 0, vx: 0, vy: 0, vel: 0, fase: "tana", t: 0, caccia: 0, passi: 0, onda: 0,
+    traccia: -1, vista: false, piano: [], meta: -1, rete: null, presa: null };
+  const RIPARO = { q: null, fase: null, t: 0, k: 0 };              // q: la botte dov'e' Lei; k: quanto e' spenta la sua luce
+  const MAGLIA = 12, OTTO = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  function reteRech() {                                            // dove passa coi suoi piedi: un punto ogni 12 pixel
+    const w = Math.ceil(LW / MAGLIA), h = Math.ceil(LH / MAGLIA), m = new Uint8Array(w * h);
+    for (let a = 0; a < m.length; a++) {
+      const x = xMaglia(a, w), y = yMaglia(a, w);
+      m[a] = [-6, 0, 6].every((b) => [-12, 0, 12].every((c) => nelGuado(x + c, y + b))) ? 1 : 0;
+    }
+    return { w, h, m, D: new Int32Array(w * h), coda: new Int32Array(w * h), per: -1 };
+  }
+  function xMaglia(a, w = RECH.rete.w) { return LX0 + (a % w) * MAGLIA + MAGLIA / 2; }
+  function yMaglia(a, w = RECH.rete.w) { return LY0 + Math.floor(a / w) * MAGLIA + MAGLIA / 2; }
+  function maglia(x, y) {
+    const { w, h } = RECH.rete, i = Math.floor((x - LX0) / MAGLIA), j = Math.floor((y - LY0) / MAGLIA);
+    return i < 0 || j < 0 || i >= w || j >= h ? -1 : j * w + i;
+  }
+  const passaRech = (x, y) => RECH.rete.m[maglia(x, y)] === 1;
+  function magliaVicina(x, y, r = 4) {                             // il punto libero piu' vicino; -1 se non c'e'
+    let meglio = -1, dm = 1e9;
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+      const a = maglia(x + i * MAGLIA, y + j * MAGLIA);
+      if (a < 0 || !RECH.rete.m[a]) continue;
+      const d = Math.hypot(xMaglia(a) - x, yMaglia(a) - y);
+      if (d < dm) { dm = d; meglio = a; }
+    }
+    return meglio;
+  }
+  function distanzeRech(a) {                                       // da ogni punto, quanti passi della maglia fino ad a
+    const { w, m, D, coda } = RECH.rete;
+    D.fill(-1); D[a] = 0; coda[0] = a;
+    for (let n = 0, c = 1; n < c; n++) {
+      const q = coda[n], d = D[q] + 1;
+      for (const k of [q - 1, q + 1, q - w, q + w]) if (m[k] && D[k] < 0) { D[k] = d; coda[c++] = k; }
+    }
+    RECH.rete.per = a;
+  }
+  function drittoRech(x0, y0, x1, y1) {                            // in linea d'aria senza muri in mezzo
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6);
+    for (let k = 1; k <= n; k++) if (!passaRech(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n)) return false;
+    return true;
+  }
+  function lontanoRech(a) {                                        // quanta strada fino ad a, in pixel
+    if (RECH.rete.per !== a) distanzeRech(a);
+    const k = magliaVicina(RECH.x, RECH.y);
+    return k < 0 || RECH.rete.D[k] < 0 ? 1e9 : RECH.rete.D[k] * MAGLIA;
+  }
+  function vaiRech(a, parte, dt) {                                 // verso a, tagliando dritto fin dove si puo'
+    const R = RECH, { w, m, D } = R.rete;
+    if (R.rete.per !== a) distanzeRech(a);
+    let q = magliaVicina(R.x, R.y), meta = -1;
+    if (q < 0) return;
+    for (let n = 0; n < 16 && D[q] > 0; n++) {
+      let b = q;
+      for (const [i, j] of OTTO) {
+        const z = q + j * w + i;
+        if (m[z] && D[z] >= 0 && D[z] < D[b] && (!i || !j || m[q + i] && m[q + j * w])) b = z;
+      }
+      if (b === q) break;
+      q = b;
+      if (meta < 0 || drittoRech(R.x, R.y, xMaglia(q), yMaglia(q))) meta = q;
+    }
+    const [tx, ty] = meta < 0 ? [xMaglia(a), yMaglia(a)] : [xMaglia(meta), yMaglia(meta)];
+    muoviRech(tx, ty, parte, dt);
+  }
+  function muoviRech(tx, ty, parte, dt) {
+    const R = RECH, l = Math.hypot(tx - R.x, ty - R.y), s = Math.min(l, parte * velocita * velPG() * dt);
+    if (l < 0.5) return;
+    const dx = (tx - R.x) / l, dy = (ty - R.y) / l, f = Math.min(1, dt * 9);
+    R.vx += (dx - R.vx) * f; R.vy += (dy - R.vy) * f;              // si gira piano, senza scatti
+    const curva = passaRech(R.x + R.vx * s, R.y + R.vy * s);
+    R.x += (curva ? R.vx : dx) * s; R.y += (curva ? R.vy : dy) * s;
+    R.vel = parte; R.passi += s;
+    if (R.passi - R.onda > 32) {                                   // le onde dei suoi passi
+      R.onda = R.passi;
+      const lato = Math.floor(R.passi / 32) % 2 ? 11 : -11;
+      cerchio(R.x + lato, R.y - IMMERSA + 2, 10, 27, 1.1);
+    }
+  }
+  function nelVino() { return !RIPARO.q && nelGuado(lei.x, lei.y); }
+  function vedeLei() {
+    const d = Math.hypot(lei.x - RECH.x, lei.y - RECH.y);
+    return d < 150 || d < Z.rechazado.vede && drittoRech(RECH.x, RECH.y, lei.x, lei.y);
+  }
+  function faseRech(f) { RECH.fase = f; RECH.t = 0; }
+  function mettiRech(x, y, attesa) {
+    const a = magliaVicina(x, y, 9);
+    Object.assign(RECH, { x: xMaglia(a), y: yMaglia(a), vx: 0, vy: 0, vel: 0, caccia: 0, vista: false, piano: [], meta: -1, traccia: -1 });
+    faseRech("tana"); RECH.t = -attesa;
+  }
+  function insegueRech() { faseRech("insegue"); RECH.caccia = 0; RECH.vista = false; }
+  function metaRech() {                                            // un punto a caso, lontano da lei
+    const { m } = RECH.rete;
+    for (let n = 0; n < 400; n++) {
+      const a = Math.floor(Math.random() * m.length);
+      if (!m[a]) continue;
+      const d = Math.hypot(xMaglia(a) - RECH.x, yMaglia(a) - RECH.y);
+      if (d > 400 && d < 1300 && Math.hypot(xMaglia(a) - lei.x, yMaglia(a) - lei.y) > 700) return a;
+    }
+    return magliaVicina(Z.rechazado.x, Z.rechazado.y, 9);
+  }
+  function avanzaRech(dt) {
+    const Q = Z.rechazado, R = RECH;
+    if (!Q) { R.z = null; return; }
+    if (R.z !== Z) { R.z = Z; R.rete = reteRech(); R.presa = null; mettiRech(Q.x, Q.y, 0); }
+    if (R.presa) { avanzaPresa(dt); return; }
+    R.vel = 0;
+    if (!R.vivo || TRANS.fase || DIALOGO.aperto()) return;
+    const qui = nelVino(), dx = lei.x - R.x, dy = lei.y - R.y;
+    if (R.fase !== "tana" || qui) R.t += dt;
+    if (R.fase === "tana") {
+      if (qui && R.t > 0 && (R.t > Q.sveglia || vedeLei())) insegueRech();
+    } else if (R.fase === "insegue") {
+      R.caccia += dt;
+      const v = Math.min(Q.massimo, Q.parte + Q.cresce * R.caccia);
+      if (qui) { const a = magliaVicina(lei.x, lei.y); if (a >= 0) R.traccia = a; }
+      const manca = R.traccia < 0 ? 1e9 : lontanoRech(R.traccia);
+      if (qui && manca <= 3 * MAGLIA && nelGuado(R.x + Math.sign(dx) * 4, R.y + Math.sign(dy) * 4)) muoviRech(lei.x, lei.y, v, dt);
+      else if (qui || R.vista || manca > 60) vaiRech(R.traccia, v, dt);
+      else { faseRech("cerca"); R.piano = [Q.cerca, giroRech(), 1.1]; return; }
+      if (qui && Math.abs(dx) < 27 && Math.abs(dy) < 15 || R.vista && manca <= 2 * MAGLIA) prendeLei();
+    } else {
+      if (qui && (vedeLei() || R.fase === "ronda" && R.t > Q.ritrova)) { insegueRech(); return; }
+      if (R.fase === "cerca") {                                    // sta fermo, fa due passi, sta fermo, poi se ne va
+        if (!R.piano.length) { faseRech("ronda"); R.meta = -1; return; }
+        const p = R.piano[0];
+        if (typeof p === "number") { R.piano[0] = p - dt; if (p <= dt) R.piano.shift(); }
+        else if (lontanoRech(p[0]) <= MAGLIA) R.piano.shift();
+        else vaiRech(p[0], Q.ronda, dt);
+      } else {
+        if (R.meta < 0 || lontanoRech(R.meta) <= 2 * MAGLIA || lontanoRech(R.meta) === 1e9) R.meta = metaRech();
+        vaiRech(R.meta, Q.ronda, dt);
+      }
+    }
+  }
+  function giroRech() {                                            // due passi piu' in la', per guardarsi attorno
+    distanzeRech(magliaVicina(RECH.x, RECH.y));
+    const { D } = RECH.rete, v = [];
+    for (let a = 0; a < D.length; a++) if (D[a] >= 12 && D[a] <= 18) v.push(a);
+    return [v.length ? v[Math.floor(Math.random() * v.length)] : RECH.rete.per];
+  }
+  // presa: il lampo bianco, la scossa, il buio, il testo; poi si continua da li', con lui di nuovo lontano (nella demo il
+  // combattimento non c'e')
+  function prendeLei() {
+    fermaLei();
+    RECH.presa = { fase: "colpo", t: 0 }; RECH.vel = 0;
+  }
+  const PRESA_LAMPO = [1, 0.25, 0.8, 0.5, 0.3, 0.12];
+  function avanzaPresa(dt) {
+    const P = RECH.presa, Q = Z.rechazado;
+    P.t += dt;
+    if (P.fase === "colpo" && P.t >= 0.95) {
+      P.fase = "testo"; P.t = 0;
+      DIALOGO.apri([RIPARO.q ? "El Rechazado ti ha vista entrare nella botte!" : "El Rechazado ti ha presa!",
+        "Il combattimento inizia con il " + Q.vita + "% di vita in meno."], [], () => {
+        if (RECH.presa !== P) return;
+        RIPARO.q = RIPARO.fase = null; P.fase = "torna"; P.t = 0; fermaLei("giu");
+        const qui = magliaVicina(lei.x, lei.y, 9), posti = [[Q.x, Q.y], ...Q.altrove].map(([x, y]) => {
+          distanzeRech(qui); const a = magliaVicina(x, y, 9); return [RECH.rete.D[a] * MAGLIA, x, y]; });
+        const p = posti.find((v) => v[0] > 1500) || posti.sort((a, b) => b[0] - a[0])[0];
+        mettiRech(p[1], p[2], 5);
+      });
+    } else if (P.fase === "torna" && P.t >= 0.4) RECH.presa = null;
+  }
+  function buioPresa() {
+    const { fase, t } = RECH.presa;
+    return fase === "testo" ? 1 : fase === "torna" ? Math.max(0, 1 - t / 0.4) : Math.min(1, Math.max(0, (t - 0.55) / 0.35));
+  }
+  function tremaPresa() {
+    const P = RECH.presa;
+    if (!P || P.fase !== "colpo" || P.t > 0.55) return [0, 0];
+    const i = Math.floor(P.t / 0.04), a = Math.ceil(8 * (1 - P.t / 0.55)), th = i * 2.39996;
+    return [Math.round(a * Math.cos(th)), Math.round(a * Math.sin(th))];
+  }
+  function lampoPresa() { const P = RECH.presa; return P && P.fase === "colpo" ? PRESA_LAMPO[Math.floor(P.t / 0.05)] || 0 : 0; }
+  // al buio si vedono i suoi occhi da lontano (e' alto: spuntano sopra le botti); quando la insegue sono accesi
+  function occhiRech(g, cx, cy) {
+    const R = RECH, a = R.fase === "insegue", gira = R.fase === "cerca" ? Math.round(3 * Math.sin(OROLOGIO * 2.2)) : Math.round(2 * R.vx);
+    if (OROLOGIO % 4.3 < 0.12) return;
+    const x = Math.round(R.x) - cx + gira, y = Math.round(R.y) - cy - 86;
+    if (x < -40 || x > gw + 40 || y < -40 || y > gh + 40) return;
+    if (!RECH.alone) {
+      const c = RECH.alone = document.createElement("canvas"); c.width = c.height = 97;
+      const k = c.getContext("2d"), im = k.createImageData(97, 97);
+      for (let i = 0; i < 97 * 97; i++) {                          // un'ombra di rosso che si perde nel nero, senza bordo
+        const u = Math.min(1, Math.hypot(i % 97 - 48, Math.floor(i / 97) - 48) / 48);
+        im.data.set([255, 56, 30, Math.round(255 * Math.pow(1 - u, 3))], i * 4);
+      }
+      k.putImageData(im, 0, 0);
+    }
+    g.save();
+    g.globalAlpha = PESTO.k * (a ? 0.17 : 0.07); g.globalCompositeOperation = "lighter"; g.drawImage(RECH.alone, x - 48, y - 48);
+    g.globalAlpha = PESTO.k; g.globalCompositeOperation = "source-over";
+    for (const d of [-9, 6]) {
+      g.fillStyle = a ? "#c8281a" : "#6e2a1c"; g.fillRect(x + d, y - 1, 4, 3);
+      g.fillStyle = a ? "#ffc27a" : "#b06a3a"; g.fillRect(x + d + 1, y, 2, 1);
+    }
+    g.restore();
+  }
+  // ---- le botti: Invio, un salto dentro e il coperchio si chiude; dalla fessura guarda fuori, e quando lui e' vicino si
+  // abbassa. Invio di nuovo: esce
+  const AVANTI = 18, SALTO_B = 0.42, SCENDE = 0.16, CHIUDE = 0.14, OCCHI = { lei: 38, veronica: 41, yhvina: 49 };
+  function vicinaBotte() {
+    const N = Z && Z.nascondigli;
+    return N && !RIPARO.q && N.posti.find(([x, y]) => Math.abs(lei.x - LX0 - x) < 46 && lei.y - LY0 > y - 14 && lei.y - LY0 < y + 50) || null;
+  }
+  function usaBotte() {
+    const R = RIPARO;
+    if (R.q) { if (R.fase === "dentro" && !RECH.presa) { R.fase = "esce"; R.t = 0; lei.verso = "giu"; } return true; }
+    const q = vicinaBotte();
+    if (!q || TRANS.fase || DIALOGO.aperto() || RECH.presa) return false;
+    const dx = lei.x - RECH.x, dy = lei.y - RECH.y;
+    if (RECH.fase === "insegue") {
+      RECH.vista = Math.hypot(dx, dy) < Z.rechazado.addosso && drittoRech(RECH.x, RECH.y, lei.x, lei.y);
+      RECH.traccia = magliaVicina(lei.x, lei.y, 9);
+    }
+    fermaLei();
+    Object.assign(R, { q, fase: "va", t: 0 });
+    return true;
+  }
+  function avanzaRiparo(dt) {
+    const R = RIPARO, dentro = R.fase === "chiude" || R.fase === "dentro";
+    R.k = dentro ? Math.min(1, R.k + dt / 0.3) : Math.max(0, R.k - dt / 0.3);
+    if (!R.q || RECH.presa) return;
+    const x = LX0 + R.q[0], y = LY0 + R.q[1] + AVANTI, passa = (f) => { R.fase = f; R.t = 0; };
+    R.t += dt;
+    if (R.fase === "va") {
+      if (camminaVerso(x, y, dt, 190)) { passa("salta"); cerchio(x, y - IMMERSA + 1, 6, 18, 0.9); lei.verso = "su"; lei.corre = true; lei.tempo = 160; }
+    } else if (R.fase === "salta" && R.t >= SALTO_B) passa("scende");
+    else if (R.fase === "scende" && R.t >= SCENDE) passa("chiude");
+    else if (R.fase === "chiude" && R.t >= CHIUDE) { passa("dentro"); fermaLei("giu"); }
+    else if (R.fase === "esce") {
+      lei.corre = true; lei.tempo = 160;
+      if (R.t >= 0.08 + SCENDE + SALTO_B) { R.q = R.fase = null; fermaLei("giu"); schizzo(x, y); }
+    }
+  }
+  function disegnaBotte(g, q, x, y) {
+    const N = Z.nascondigli, R = RIPARO, im = IM.pezzi[N.file], qui = R.q === q && R.fase !== "va", presa = qui && RECH.presa;
+    const vicino = RECH.z === Z && RECH.vivo && Math.hypot(RECH.x - lei.x, RECH.y - lei.y) < 230;
+    const f = !qui || presa ? 0 : R.fase === "chiude" ? (R.t < 0.07 ? 1 : 2) : R.fase === "dentro" ? (vicino || R.t < 0.4 ? 2 : 3) : R.fase === "esce" && R.t < 0.08 ? 1 : 0;
+    if (presa) x += Math.floor(RECH.presa.t / 0.05) % 2 ? 2 : -2;
+    g.drawImage(im, f * N.w, 0, N.w, N.h, x - N.px, y - N.py, N.w, N.h);
+    if (!qui) return;
+    const [su, rx, ry] = N.bocca, ym = y - su;
+    // la tela dove Lei si taglia sul bordo della bocca (la bocca in (70, 110))
+    const tela = (piede) => {
+      if (!RIPARO.c) { RIPARO.c = document.createElement("canvas"); RIPARO.c.width = 140; RIPARO.c.height = 200; }
+      const k = RIPARO.c.getContext("2d");
+      k.globalCompositeOperation = "source-over"; k.imageSmoothingEnabled = false; k.clearRect(0, 0, 140, 200);
+      if (piede != null) {
+        disegnaLeiTutta(k, 70, 110 + piede);
+        for (let i = 0; i < 140; i++) { const dx = (i - 70) / rx; k.clearRect(i, 110 + (Math.abs(dx) < 1 ? Math.round(ry * Math.sqrt(1 - dx * dx)) - 1 : 0), 1, 200); }
+        g.drawImage(RIPARO.c, x - 70, ym - 110);
+      }
+      return k;
+    };
+    const aria = (u) => disegnaLeiTutta(g, x, Math.round(y + AVANTI + (ym - y - AVANTI) * u - 104 * u * (1 - u)));
+    if (presa) { tela(46); return; }
+    if (R.fase === "salta") aria(Math.min(1, R.t / SALTO_B));
+    else if (R.fase === "scende") tela(Math.round(80 * Math.pow(Math.min(1, R.t / SCENDE), 1.4)));
+    else if (R.fase === "esce" && R.t >= 0.08) {
+      const t = R.t - 0.08;
+      if (t < SCENDE) tela(Math.round(80 * Math.pow(1 - t / SCENDE, 1.4))); else aria(Math.max(0, 1 - (t - SCENDE) / SALTO_B));
+    } else if (f === 3 && OROLOGIO % 3.7 > 0.12) {                 // gli occhi nella fessura, girati verso di lui; ogni tanto un battito
+      const k = tela(null), v = VISTE.giu, P = PG === "lei" ? null : D.pg[PG].ferma.giu;
+      const gira = RECH.z === Z ? Math.max(-3, Math.min(3, Math.round((RECH.x - lei.x) / 90))) : 0, yo = 110 + 3 + OCCHI[PG];
+      if (P) k.drawImage(IM.pezzi[P.file], 0, 0, P.fw, P.fh, 70 + gira - P.px, yo - P.py, P.fw, P.fh);
+      else k.drawImage(IM[v.ferma[0]], v.ferma[1] * 40, 0, 40, v.ferma[2], 50 + gira, yo - v.ferma[2] + 3, 40, v.ferma[2]);
+      k.globalCompositeOperation = "destination-in";
+      k.drawImage(im, 4 * N.w, 0, N.w, N.h, 70 - N.px, 110 + su - N.py, N.w, N.h);
+      k.globalCompositeOperation = "source-atop"; k.fillStyle = "rgba(24, 10, 20, 0.28)"; k.fillRect(0, 0, 140, 200);
+      g.drawImage(RIPARO.c, x - 70, ym - 110);
+    }
+  }
+  function luccicaBotti(g, cx, cy) {                               // al buio l'ottone manda un guizzo ogni tanto: si trovano cosi'
+    const N = Z.nascondigli;
+    g.save(); g.fillStyle = "#e8c27a";
+    N.posti.forEach((q, i) => {
+      const e = (OROLOGIO + i * 1.3) % 3.4, v = e < 0.55 ? Math.sin(Math.PI * e / 0.55) * PESTO.k : 0;
+      if (v < 0.05 || RIPARO.q === q || Math.abs(lei.x - q[0]) < 22 && lei.y > q[1] && lei.y - q[1] < 40) return;
+      const x = LX0 + q[0] - 13 - cx, y = LY0 + q[1] - 51 - cy;
+      g.globalAlpha = v; g.fillRect(x, y, 1, 1);
+      g.globalAlpha = v * 0.55; g.fillRect(x - 2, y, 5, 1); g.fillRect(x, y - 2, 1, 5);
     });
     g.restore();
   }
@@ -1199,8 +1507,8 @@ kbd {
     return !(u.nascosta && !(NASCOSTA.aperta && premuti().has("su"))) && !(u.piano && (CABINA.fase || u.piano !== PIANI[CABINA.piano]));
   }
   // ---------------------------------------------------------------- il tasto per usare le cose: Invio, Spazio, Usa
-  function daUsare() { return davantiCilindro() || vicinoTappeto() || vicinoNascosta() || vicinoPulsanti() || vicinoLuce() || vicinoDiario() || !!vicinoTesoro(); }
-  function usa() { return usaCilindro() || usaTappeto() || usaNascosta() || usaCabina() || usaLuce() || usaDiario() || usaTesoro(); }
+  function daUsare() { return !!RIPARO.q || !!vicinaBotte() || davantiCilindro() || vicinoTappeto() || vicinoNascosta() || vicinoPulsanti() || vicinoLuce() || vicinoDiario() || !!vicinoTesoro(); }
+  function usa() { return usaBotte() || usaCilindro() || usaTappeto() || usaNascosta() || usaCabina() || usaLuce() || usaDiario() || usaTesoro(); }
   const tastoUsa = document.getElementById("tastoUsa");
   tastoUsa.addEventListener("click", (e) => { e.preventDefault(); usa(); campo.focus(); });
   addEventListener("keydown", (e) => {
@@ -1269,10 +1577,10 @@ kbd {
     while (k + 1 < T.length && T[k + 1] <= t) k++;
     return k;
   }
-  function leiNascosta() { return APPARE.on && apLampoT() < 0; }
+  function leiNascosta() { return APPARE.on && apLampoT() < 0 || !!RIPARO.q && RIPARO.fase !== "va"; }
   function leiFerma() {
     const lei_ = PG === "lei";                           // il rialzo e le animazioni del pannello sono solo di Lei
-    return (lei_ && !!ANIMA.a) || !!TUBO.fase || !!PROVE.fine || !!TAPPETO.fase || DIALOGO.aperto() || NASCOSTA.apre || !!CABINA.fase ||
+    return (lei_ && !!ANIMA.a) || !!TUBO.fase || !!PROVE.fine || !!TAPPETO.fase || DIALOGO.aperto() || NASCOSTA.apre || !!CABINA.fase || !!RIPARO.q || !!RECH.presa ||
       (APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, lei_ ? rialzoDurata() : 0));
   }
   function apparizioneLampo() {
@@ -2821,7 +3129,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (E) {
       if (!E.luce) E.luce = luceFonte(E.r, E.schiaccia, E.colore, B, E.anelli);
       const sp = E.luce;
-      c.globalAlpha = forza;
+      c.globalAlpha = forza * (1 - 0.7 * RIPARO.k);                // nella botte la sua luce quasi si spegne
       c.drawImage(sp, Math.round(lx - cx) - (sp.width >> 1), Math.round(ly - cy) - (sp.height >> 1));
       c.globalAlpha = 1;
     }
@@ -2834,7 +3142,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       c.globalCompositeOperation = "lighter";
     }
     // e lei stessa appena accesa dalla sua luce (la sua sagoma, del colore della luce), sopra a qualunque cosa stia
-    if (E) {
+    if (E && !leiNascosta()) {
       const sg = GROTTA.sag, sx = GROTTA.sc, [ar, ag, ab] = B.ambiente, k1 = B.tinta;
       sx.globalCompositeOperation = "source-over";
       sx.clearRect(0, 0, sg.width, sg.height);
@@ -3538,7 +3846,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         r += v & 255; gg += (v >>> 8) & 255; b += (v >>> 16) & 255; n++;
       }
     }
-    const base = n ? [r / n, gg / n, b / n].map((c) => Math.round(c / 12) * 12) : [48, 96, 90];
+    const base = n ? [r / n, gg / n, b / n].map((c) => Math.round(c / 12) * 12) : Z.vino ? [60, 12, 24] : [48, 96, 90];
     const k = base.join(",");
     if (k === GUADO.chiave) return GUADO.toni;
     const schiuma = Z.vino ? [238, 150, 156] : [228, 250, 240];             // il vino schiuma rosa
@@ -3578,7 +3886,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     GUADO.gocce = GUADO.gocce.filter((d) => !d.giu);
     const dentro = nelGuado(lei.x, lei.y);
     GUADO.t += dt;
-    if (dentro && !lei.corre) {                // da ferma: ogni tanto un cerchio lento dalle gambe
+    if (dentro && !lei.corre && !leiNascosta()) {                // da ferma: ogni tanto un cerchio lento dalle gambe
       GUADO.fermo += dt;
       if (GUADO.fermo >= 1.6) { GUADO.fermo = 0; const k = scalaLei(lei.y);
         cerchio(lei.x, lei.y - Math.round((IMMERSA - 1) * k), 8 * k, 17 * k, 1.4); }
@@ -4565,6 +4873,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     const lx = Math.round(lei.x), ly = Math.round(lei.y);
     const trema = apparizioneTrema();
     trema[1] += cabinaTrema();
+    if (RECH.presa) { const [a, b] = tremaPresa(); trema[0] += a; trema[1] += b; }
     const [tx, ox] = telecamera(guarda ? guarda[0] : lx, gw, LW, LX0, TW), cx = tx + trema[0];
     const [ty, oy] = telecamera(guarda ? guarda[1] : ly, gh, LH, LY0, TH), cy = ty + trema[1];
     g.drawImage(IM.mappa, LX0 - cx, LY0 - cy);
@@ -4670,6 +4979,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
     if (Z.buio && Z.buio.spettri) spettri(g, cx, cy, Z.buio.spettri, OROLOGIO);
     if (Z.luce_prova && LUCI.on && PESTO.k > 0) spiaLuce(g, cx, cy);
+    if (Z.nascondigli && LUCI.on && PESTO.k > 0) luccicaBotti(g, cx, cy);
+    if (Z.rechazado && RECH.z === Z && LUCI.on && PESTO.k > 0) occhiRech(g, cx, cy);
     if (TESORI.lampo && Z.tesori) lampoTesoro(g, cx, cy);
     if (Z.prove) luciProve(g, cx, cy);
     if (Z.getti) getti(g, cx, cy);                               // lo Squarcio: il vapore che esce dalle giunture
@@ -4684,7 +4995,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       if (by0 > 0) g.fillRect(0, 0, gw, by0);
       if (by1 < gh) g.fillRect(0, by1, gw, gh - by1);
     }
-    const lampo = apparizioneLampo();
+    const lampo = apparizioneLampo() || lampoPresa();
     if (lampo > 0) {
       g.fillStyle = "rgba(255, 255, 255, " + lampo + ")";
       g.fillRect(0, 0, gw, gh);
@@ -4722,6 +5033,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (vicinoLuce()) t += "<span>· Invio: " + (PESTO.si.has(Z) ? "accendi" : "spegni") + " la luce</span>";
     if (vicinoDiario()) t += "<span>· Invio: leggi il diario</span>";
     if (vicinoTesoro()) t += "<span>· Invio: raccogli il tesoro</span>";
+    if (RIPARO.q) t += "<span>· Invio: esci dalla botte</span>"; else if (vicinaBotte()) t += "<span>· Invio: nasconditi nella botte</span>";
+    if (Z.rechazado && RECH.z === Z) t += "<span>· El Rechazado " + (RECH.presa ? "ti ha presa" : RECH.fase === "insegue" ? "ti insegue, al " + Math.round(
+      Math.min(Z.rechazado.massimo, Z.rechazado.parte + Z.rechazado.cresce * RECH.caccia) * 100) + "% della tua velocità" : { tana: "è fermo", cerca: "ti ha persa", ronda: "ti cerca" }[RECH.fase]) + "</span>";
     if (t !== scritto) { stato.innerHTML = t; scritto = t; }
   }
 
@@ -4774,6 +5088,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   }
   function buio() {
     if (PROVE.fine || PROVE.torna > 0) return buioProve();
+    if (RECH.presa) return buioPresa();
     if (!TRANS.fase) return 0;
     const f = Math.min(1, TRANS.t / BUIO);
     return TRANS.fase === "esce" ? f : 1 - f;
@@ -5520,6 +5835,9 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         tappeto: () => ({ su: TAPPETO.su, k: TAPPETO.k, fase: TAPPETO.fase, vicino: vicinoTappeto() }),
         dialogo: () => DIALOGO.stato(), uscitaAperta, CABINA, daCorse,
         luce: () => { if (!PESTO.si.delete(Z)) PESTO.si.add(Z); },
+        RECH, RIPARO, rechazado: (v) => { if (v !== undefined) RECH.vivo = v; return { fase: RECH.fase, x: Math.round(RECH.x), y: Math.round(RECH.y), vel: RECH.vel,
+          caccia: RECH.caccia, presa: RECH.presa && RECH.presa.fase, vista: RECH.vista, riparo: RIPARO.fase, botte: !!vicinaBotte(),
+          lontano: RECH.z === Z && magliaVicina(lei.x, lei.y) >= 0 ? lontanoRech(magliaVicina(lei.x, lei.y)) : -1 }; },
         cantina: () => ({ buio: PESTO.si.has(Z), k: PESTO.k, luce: vicinoLuce(), diario: vicinoDiario(), tesoro: !!vicinoTesoro(),
           restano: (Z.tesori || []).filter((q) => !TESORI.presi.has(q.file)).length }),
         nascosta: () => ({ aperta: NASCOSTA.aperta, apre: NASCOSTA.apre, t: NASCOSTA.t, vicino: vicinoNascosta() }),
