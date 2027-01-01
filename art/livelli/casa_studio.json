@@ -1,0 +1,463 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_studio.py: non toccare a mano.",
+ "nome": "La stanza di studio",
+ "mappa": "casa_studio.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_studio_pezzi.json",
+ "passi": "casa_studio_passi.png",
+ "prato": "casa_studio_prato.png",
+ "fiori": "casa_studio_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1240,
+  860
+ ],
+ "partenza": [
+  356,
+  284
+ ],
+ "verso": [
+  0,
+  1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "fondo": [
+  0,
+  2,
+  3
+ ],
+ "stanze": [
+  {
+   "nome": "La stanza di studio",
+   "rett": [
+    0,
+    0,
+    1240,
+    860
+   ]
+  }
+ ],
+ "candele": [
+  {
+   "x": 227,
+   "y": 366,
+   "piede": 400,
+   "cime": [
+    [
+     219,
+     332,
+     "grande"
+    ],
+    [
+     227,
+     326,
+     "grande"
+    ],
+    [
+     236,
+     333,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    62,
+    0.62
+   ],
+   "accese": true
+  },
+  {
+   "x": 519,
+   "y": 366,
+   "piede": 400,
+   "cime": [
+    [
+     511,
+     326,
+     "grande"
+    ],
+    [
+     519,
+     319,
+     "grande"
+    ],
+    [
+     528,
+     326,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    62,
+    0.62
+   ],
+   "accese": true
+  },
+  {
+   "x": 835,
+   "y": 362,
+   "piede": 396,
+   "cime": [
+    [
+     827,
+     322,
+     "grande"
+    ],
+    [
+     835,
+     315,
+     "grande"
+    ],
+    [
+     844,
+     322,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    62,
+    0.62
+   ],
+   "accese": true
+  },
+  {
+   "x": 546,
+   "y": 526,
+   "piede": 560,
+   "cime": [
+    [
+     538,
+     486,
+     "grande"
+    ],
+    [
+     546,
+     479,
+     "grande"
+    ],
+    [
+     555,
+     486,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    62,
+    0.62
+   ],
+   "accese": true
+  },
+  {
+   "x": 494,
+   "y": 682,
+   "piede": 716,
+   "cime": [
+    [
+     486,
+     642,
+     "grande"
+    ],
+    [
+     494,
+     635,
+     "grande"
+    ],
+    [
+     503,
+     642,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    62,
+    0.62
+   ],
+   "accese": true
+  },
+  {
+   "x": 809,
+   "y": 678,
+   "piede": 712,
+   "cime": [
+    [
+     801,
+     634,
+     "grande"
+    ],
+    [
+     809,
+     627,
+     "grande"
+    ],
+    [
+     818,
+     634,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    62,
+    0.62
+   ],
+   "accese": true
+  },
+  {
+   "x": 1038,
+   "y": 670,
+   "piede": 704,
+   "cime": [
+    [
+     1030,
+     630,
+     "grande"
+    ],
+    [
+     1038,
+     623,
+     "grande"
+    ],
+    [
+     1047,
+     630,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    62,
+    0.62
+   ],
+   "accese": true
+  },
+  {
+   "x": 250,
+   "y": 786,
+   "piede": 786,
+   "cime": [
+    [
+     250,
+     771,
+     "piccola"
+    ],
+    [
+     241,
+     772,
+     "piccola"
+    ],
+    [
+     257,
+     770,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 1000,
+   "y": 786,
+   "piede": 786,
+   "cime": [
+    [
+     997,
+     773,
+     "piccola"
+    ],
+    [
+     1001,
+     769,
+     "piccola"
+    ],
+    [
+     985,
+     775,
+     "piccola"
+    ],
+    [
+     1010,
+     776,
+     "grande"
+    ],
+    [
+     998,
+     782,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    46,
+    0.64
+   ],
+   "accese": true
+  },
+  {
+   "x": 690,
+   "y": 470,
+   "piede": 470,
+   "cime": [
+    [
+     686,
+     454,
+     "grande"
+    ],
+    [
+     697,
+     459,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 540,
+   "y": 640,
+   "piede": 640,
+   "cime": [
+    [
+     543,
+     606,
+     "grande"
+    ],
+    [
+     530,
+     620,
+     "piccola"
+    ],
+    [
+     536,
+     611,
+     "grande"
+    ],
+    [
+     553,
+     619,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    43,
+    0.58
+   ],
+   "accese": true
+  },
+  {
+   "x": 1030,
+   "y": 590,
+   "piede": 590,
+   "cime": [
+    [
+     1026,
+     574,
+     "grande"
+    ],
+    [
+     1037,
+     579,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 420,
+   "y": 262,
+   "piede": 262,
+   "cime": [
+    [
+     429,
+     249,
+     "piccola"
+    ],
+    [
+     417,
+     249,
+     "grande"
+    ],
+    [
+     425,
+     258,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 906,
+   "y": 262,
+   "piede": 262,
+   "cime": [
+    [
+     904,
+     235,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    31,
+    0.4
+   ],
+   "accese": true
+  }
+ ],
+ "leggere": [
+  {
+   "x": 196,
+   "y": 406,
+   "r": 66,
+   "cosa": "il fascicolo",
+   "testo": [
+    "Un fascicolo lasciato aperto, come se qualcuno l'avesse richiuso in fretta, tanti anni fa.",
+    "«...sbalzi di umore frequenti, episodi depressivi persistenti. Livelli di disallineamento anomali per l'età. Salute generale carente.» La firma in fondo è illeggibile."
+   ]
+  },
+  {
+   "x": 596,
+   "y": 236,
+   "r": 60,
+   "cosa": "il pannello",
+   "testo": [
+    "Fotografie, appunti, filo rosso: tutto torna sempre alla stessa bambola."
+   ]
+  },
+  {
+   "x": 762,
+   "y": 236,
+   "r": 56,
+   "cosa": "la lavagna",
+   "testo": [
+    "Tre figure girate una dentro l'altra, coi numeri accanto. È la pianta di un altare."
+   ]
+  }
+ ]
+}

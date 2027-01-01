@@ -314,6 +314,7 @@ kbd {
         <button type="button" data-vai="palude" aria-pressed="false">La palude</button>
         <button type="button" data-vai="base" aria-pressed="false">Edge III headquarters</button>
         <button type="button" data-vai="casa" aria-pressed="false">La grande casa</button>
+        <button type="button" data-vai="botola" aria-pressed="false">La botola</button>
         <button type="button" data-vai="cunicoli" aria-pressed="false">Cunicoli di Jondoh</button>
         <button type="button" data-vai="meridia" aria-pressed="false">Meridia</button>
         <button type="button" data-vai="squarcio" aria-pressed="false">Lo Squarcio Industriale</button>
@@ -630,6 +631,7 @@ kbd {
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
     lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1; ANIMA.a = null;
     for (const d of IM.porte) { d.t = !d.tubo && davantiPorta(d) ? 1 : 0; d.forza = null; }
+    CAND.z = null; avanzaCandele(0);               // le candele di nuovo spente, gli occhi chiusi
     segnaAmbiente();
     misura();                                      // la finestra segue la misura della scena
   }
@@ -934,38 +936,72 @@ kbd {
   // casa_tappeto.py). Li' vicino Invio o Spazio (sul telefono il tasto Usa): il lembo davanti si alza, si ripiega e cade
   // all'indietro, e sotto c'e' la botola; di nuovo, torna steso. Se Lei ci sta sopra, o dove ricade, prima si sposta di
   // fianco; mentre si muove Lei sta ferma, girata verso il tappeto. Resta come lo si lascia.
-  const TAPPETO = { su: false, k: 0, fase: null, meta: null };      // k: a che punto e' (0 steso, 1 sollevato)
+  // Poi (Bru: "una lunga scala che si collega alla botola") di nuovo Invio apre la botola (casa_botola.py): l'anta gira sui
+  // cardini e cade sul pavimento, Lei si scosta se e' in mezzo; camminando nel vano si scende. Ancora Invio: chiude e stende.
+  const TAPPETO = { su: false, k: 0, fase: null, meta: null, poi: null };   // k: a che punto e' (0 steso, 1 sollevato)
+  const BOTOLA = { k: 0, tonfo: 9 };                               // k: 0 chiusa, 1 aperta; tonfo: da quanto l'anta e' caduta
   const dentroRett = ([a, b, c, d]) => lei.x >= a && lei.x < c && lei.y >= b && lei.y < d;
   function vicinoTappeto() { return !!(Z && Z.tappeto) && dentroRett(Z.tappeto.zona); }
+  const botolaAperta = () => TAPPETO.su && BOTOLA.k === 1;
+  function scostaDa(via, mete) {                                  // se Lei ci sta in mezzo, il posto libero piu' vicino
+    if (!dentroRett(via)) return null;
+    return mete.slice().sort((a, b) => Math.hypot(a[0] - lei.x, a[1] - lei.y) - Math.hypot(b[0] - lei.x, b[1] - lei.y))[0];
+  }
   function usaTappeto() {
     if (!vicinoTappeto() || TRANS.fase) return false;
     if (TAPPETO.fase) return true;                                 // si sta gia' muovendo
-    const T = Z.tappeto;
-    TAPPETO.meta = dentroRett(T.via) ? [T.lato[0], Math.max(T.lato[1], Math.min(T.lato[2], lei.y))] : null;
-    TAPPETO.fase = TAPPETO.meta ? "scosta" : "muove";
+    const T = Z.tappeto, B = Z.botola;
+    TAPPETO.poi = TAPPETO.su && B ? (BOTOLA.k ? "chiude" : "apre") : "muove";
+    TAPPETO.meta = TAPPETO.poi === "muove" ? scostaDa(T.via, [[T.lato[0], Math.max(T.lato[1], Math.min(T.lato[2], lei.y))]])
+      : scostaDa(B.via, [[B.lati[0], Math.max(460, Math.min(530, lei.y))], [B.lati[1], lei.y], [Math.max(700, Math.min(745, lei.x)), B.lati[2]]]);
+    TAPPETO.fase = TAPPETO.meta ? "scosta" : TAPPETO.poi;
     lei.speciale = null; lei.quieta = 0;
     if (!TAPPETO.meta) guardaTappeto();
     return true;
   }
   function guardaTappeto() {              // Lei ferma, girata verso il tappeto
-    const [a, b, c, d] = Z.tappeto.via;
+    const [a, b, c, d] = TAPPETO.poi === "muove" ? Z.tappeto.via : Z.botola.via;
     lei.verso = lei.x < a ? "destra" : lei.x >= c ? "sinistra" : lei.y < b ? "giu" : "su";
     lei.corre = false; lei.tempo = 0; lei.posaPrima = -1;
   }
   function avanzaTappeto(dt) {
+    BOTOLA.tonfo += dt;
     if (!TAPPETO.fase) return;
     if (TAPPETO.fase === "scosta") {
-      if (camminaVerso(TAPPETO.meta[0], TAPPETO.meta[1], dt, velocita)) { TAPPETO.fase = "muove"; guardaTappeto(); }
+      if (camminaVerso(TAPPETO.meta[0], TAPPETO.meta[1], dt, velocita)) { TAPPETO.fase = TAPPETO.poi; guardaTappeto(); }
       return;
     }
     lei.quieta += dt * 1000;                                       // ferma: respira
+    if (TAPPETO.fase !== "muove") {
+      const B = Z.botola, d = dt * 1000 / (B.ms * (B.n - 1)), apre = TAPPETO.fase === "apre", p = BOTOLA.k;
+      BOTOLA.k = apre ? Math.min(1, p + d) : Math.max(0, p - d * 1.15);
+      const cade = (B.n - 3) / (B.n - 1);                          // il fotogramma in cui l'anta tocca terra
+      if (apre && p < cade && BOTOLA.k >= cade || !apre && BOTOLA.k === 0) BOTOLA.tonfo = 0;
+      if (BOTOLA.k === (apre ? 1 : 0)) TAPPETO.fase = apre ? null : "muove";     // chiusa: il tappeto torna steso
+      return;
+    }
     const T = Z.tappeto, d = dt * 1000 / (T.ms * (T.n - 1));
     TAPPETO.k = TAPPETO.su ? Math.max(0, TAPPETO.k - d) : Math.min(1, TAPPETO.k + d);
     if (TAPPETO.k === (TAPPETO.su ? 0 : 1)) { TAPPETO.su = !TAPPETO.su; TAPPETO.fase = null; }
   }
   function disegnaTappeto(g, cx, cy) {
-    const T = Z.tappeto, k = Math.round(TAPPETO.k * (T.n - 1));
-    g.drawImage(IM.pezzi[T.file], k * T.w, 0, T.w, T.h, LX0 + T.x - cx, LY0 + T.y - cy, T.w, T.h);
+    const T = Z.tappeto, k = Math.round(TAPPETO.k * (T.n - 1)), B = Z.botola;
+    const tappeto = () => g.drawImage(IM.pezzi[T.file], k * T.w, 0, T.w, T.h, LX0 + T.x - cx, LY0 + T.y - cy, T.w, T.h);
+    const botola = () => g.drawImage(IM.pezzi[B.file], Math.round(BOTOLA.k * (B.n - 1)) * B.w, 0, B.w, B.h, LX0 + B.x - cx, LY0 + B.y - cy, B.w, B.h);
+    if (B && !BOTOLA.k) botola();                                  // chiusa sta sotto il tappeto, mentre gira davanti
+    tappeto();
+    if (B && BOTOLA.k) botola();
+  }
+  function spiaBotola(g, cx, cy) {                                 // sopra la notte: la spia che "continua a lampeggiare piano"
+    if (TAPPETO.k < 0.6) return;
+    const [x, y] = Z.botola.spia, v = BOTOLA.k ? 1 : Math.pow(0.5 + 0.5 * Math.sin(OROLOGIO * 2.4), 2);
+    if (v < 0.06 || Math.abs(lei.x - x) < 17 && lei.y > y && lei.y - y < 72) return;       // Lei davanti la copre
+    const a = LX0 + x - cx, b = LY0 + y - cy;
+    g.save();
+    g.globalAlpha = v; g.fillStyle = "#ff5a48"; g.fillRect(a, b, 1, 2);
+    g.fillStyle = "#ffc4b0"; g.fillRect(a, b, 1, 1);
+    g.globalAlpha = v * 0.4; g.fillStyle = "#d83a30"; g.fillRect(a - 1, b, 1, 2); g.fillRect(a + 1, b, 1, 2); g.fillRect(a, b - 1, 1, 1); g.fillRect(a, b + 2, 1, 1);
+    g.restore();
   }
   // ---------------------------------------------------------------- la porta nascosta sotto la scala col bivio
   // Bru: "dietro alla scale col bivio sotto, mettiamo una porta se ci interagisci esce scritto, 'It seems there was a door
@@ -1008,6 +1044,108 @@ kbd {
     g.globalAlpha = v; g.fillRect(x, y, 1, 1);
     g.globalAlpha = v * 0.5; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3);
     g.restore();
+  }
+  // ---------------------------------------------------------------- sotto la botola: le candele, gli occhi, cosa si legge
+  // Bru: "lungo cammino verso l'altare, al passaggio si accendono le candele sparse ai lati della stanza, sono sparse in modo
+  // disordinato come in un luogo di culto" (casa_altare.py). Z.candele: i gruppi, ognuno con le sue fiammelle; quelli accesi
+  // da prima hanno 'accese', gli altri prendono fuoco quando Lei passa vicino (r), o quando arriva a un punto (da: ai piedi
+  // dell'altare), dopo un poco (dopo): una fiammella dopo l'altra, con un guizzo. Rientrando nella stanza sono di nuovo spente.
+  const CAND = { z: null };
+  const LUCE_SPETTRO = [0.46, 0.64, 1];                            // come notte.py
+  function avanzaCandele(dt) {
+    if (CAND.z !== Z) { CAND.z = Z; for (const q of Z.candele || []) q.t = q.accese ? 99 : null; for (const o of Z.occhi || []) { o.k = 0; o.s = 1; o.a = 0; } }
+    for (const q of Z.candele || []) {
+      const aspetta = q.t == null || q.t < -0.3;
+      if (aspetta && q.r && Math.hypot((lei.x - q.x) * 0.72, lei.y - q.y) < q.r) q.t = -0.28 * casoB(q.x, q.y);
+      else if (q.t == null && q.da && Math.hypot(lei.x - q.da[0], lei.y - q.da[1]) < q.da[2]) q.t = -q.dopo;
+      else if (q.t != null && q.t < 99) q.t += dt;
+    }
+    avanzaOcchi(dt);
+  }
+  const SCATTO = 0.11;                                             // quanto passa fra una fiammella e la prossima
+  function vivaCandela(q, i) {                                     // quanta luce fa: cresce, un guizzo, poi respira
+    if (q.t == null || q.t <= 0) return 0;
+    const n = q.cime.length, k = Math.min(1, q.t / (0.35 + SCATTO * n)), e = (q.t - 0.3 - SCATTO * n) / 0.16;
+    return k * k * (3 - 2 * k) * (0.84 + 0.16 * respiro(OROLOGIO, i)) * (1 + 0.3 * Math.exp(-e * e));
+  }
+  function campanaCandela(dx, dy, R) {                             // la stessa di casa_sotto.py: senza bordo
+    const d = (dx * dx + 1.4884 * dy * dy) / (R * R), t = Math.max(0, 1 - d / 6.25);
+    return t * t / Math.pow(1 + d, 1.5);
+  }
+  const CAMPANE = new Map();
+  function lumeCandela(R, colore) {
+    const k = R + colore;
+    if (!CAMPANE.has(k)) {
+      const w = Math.ceil(R * 2.5), h = Math.ceil(w / 1.22), c = document.createElement("canvas"); c.width = 2 * w + 1; c.height = 2 * h + 1;
+      const q = c.getContext("2d"), d = q.createImageData(c.width, c.height), v = colore.split(",").map((n) => Math.round(255 * n));
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+        const j = (y * c.width + x) * 4;
+        d.data[j] = v[0]; d.data[j + 1] = v[1]; d.data[j + 2] = v[2]; d.data[j + 3] = 255 * campanaCandela(x - w, y - h, R);
+      }
+      q.putImageData(d, 0, 0);
+      CAMPANE.set(k, { c, w, h });
+    }
+    return CAMPANE.get(k);
+  }
+  function luciCandele(q, cx, cy) {                                // nello strato della notte: il pavimento attorno
+    const ox = LX0 - cx, oy = LY0 - cy;
+    (Z.candele || []).forEach((v, i) => {
+      const a = vivaCandela(v, i);
+      if (!a) return;
+      const L = lumeCandela(v.luce[0], LUCE_SPETTRO.join()), x = v.x - L.w + ox, y = v.y - 6 - L.h + oy;
+      if (x > gw || y > gh || x + L.c.width < 0 || y + L.c.height < 0) return;
+      q.globalAlpha = Math.min(1, v.luce[1] * a);
+      q.drawImage(L.c, x, y);
+    });
+    for (const o of Z.occhi || []) if (o.k > 0) {                  // l'occhio si vede da se', appena
+      const L = lumeCandela(17, "0.86,0.8,0.84");
+      q.globalAlpha = 0.62 * o.k;
+      q.drawImage(L.c, Math.round(o.cx) - L.w + ox, Math.round(o.cy) - L.h + oy);
+    }
+    q.globalAlpha = 1;
+  }
+  function luceCandele(c) {                                        // e addosso a chi cammina: c la luce di dove ha i piedi
+    (Z.candele || []).forEach((v, i) => {
+      if (Math.abs(lei.x - v.x) > v.luce[0] * 2.5 || Math.abs(lei.y - v.y) > v.luce[0] * 2.5) return;
+      const m = Math.min(1, v.luce[1] * vivaCandela(v, i)) * campanaCandela(lei.x - v.x, lei.y - v.y + 6, v.luce[0]);
+      for (let j = 0; j < 3; j++) c[j] += (LUCE_SPETTRO[j] * 255 - c[j]) * m;
+    });
+  }
+  // il cammino (casa_tunnel.py): dietro i vetri delle finestre, quando Lei passa, si apre un occhio; la segue, sbatte le
+  // palpebre, e quando si allontana si richiude. I fotogrammi: 0 chiuso, 1 e 2 si apre, 3-5 aperto che guarda a sinistra,
+  // dritto, a destra (della finestra, che e' girata col corridoio)
+  function avanzaOcchi(dt) {
+    for (const o of Z.occhi || []) {
+      const vede = Math.hypot(lei.x - o.cx, lei.y - o.cy) < o.r;
+      o.k = vede ? Math.min(1, o.k + dt / 0.55) : Math.max(0, o.k - dt / 0.35);
+      const v = (lei.x - o.cx) * o.dx + (lei.y - o.cy) * o.dy, s = v < -38 ? 0 : v > 38 ? 2 : 1;
+      o.a = s === o.s ? 0 : o.a + dt;
+      if (o.a > 0.14) { o.s = s; o.a = 0; }                        // lo sguardo scatta, con un attimo di ritardo
+    }
+  }
+  function fotOcchio(o) {
+    if (o.k < 1) return o.k <= 0 ? 0 : o.k < 0.45 ? 1 : 2;
+    const T = 2.6 + 3.2 * casoB(o.x, o.y), e = (OROLOGIO + 7 * casoB(o.y, o.x)) % T;
+    return e < 0.06 || e > 0.12 && e < 0.18 ? 2 : e <= 0.12 ? 1 : 3 + o.s;
+  }
+  function disegnaOcchi(g, cx, cy) {                               // chiusi sono la mappa
+    for (const o of Z.occhi || []) {
+      const k = fotOcchio(o), im = IM.pezzi[o.file];
+      if (k && im) g.drawImage(im, k * o.w, 0, o.w, im.height, LX0 + o.x - cx, LY0 + o.y - cy, o.w, im.height);
+    }
+  }
+  function vicinoScritto() {                                       // Z.leggere: la cosa piu' vicina fra quelle che si guardano
+    let m = null, d0 = 1e9;
+    for (const q of (Z && Z.leggere) || []) { const d = Math.hypot(lei.x - q.x, lei.y - q.y); if (d < q.r && d < d0) { m = q; d0 = d; } }
+    return m;
+  }
+  function usaScritto() {
+    const q = vicinoScritto();
+    if (!q || TRANS.fase || DIALOGO.aperto()) return false;
+    const dx = (q.gx != null ? q.gx : q.x) - lei.x, dy = (q.gy != null ? q.gy : q.y - 20) - lei.y;
+    fermaLei(Math.abs(dx) > Math.abs(dy) * 1.4 ? (dx > 0 ? "destra" : "sinistra") : dy < 0 ? "su" : "giu");
+    DIALOGO.apri(q.testo, []);
+    return true;
   }
   // ---------------------------------------------------------------- le cantine: la luce, il diario, i tesori, il vino
   // Bru: "nel labirinto non c'e' luce e' buio pesto per ora lo renderemo visibile, mettimi un pulsante con cui interagire
@@ -1512,11 +1650,12 @@ kbd {
     q.restore();
   }
   function uscitaAperta(u) {                       // la porta nascosta, andandole incontro; della cabina, il piano dov'e'
-    return !(u.nascosta && !(NASCOSTA.aperta && premuti().has("su"))) && !(u.piano && (CABINA.fase || u.piano !== PIANI[CABINA.piano]));
+    return !(u.nascosta && !(NASCOSTA.aperta && premuti().has("su"))) && !(u.piano && (CABINA.fase || u.piano !== PIANI[CABINA.piano]))
+      && !(u.botola && !(botolaAperta() && !TAPPETO.fase));
   }
   // ---------------------------------------------------------------- il tasto per usare le cose: Invio, Spazio, Usa
-  function daUsare() { return !!RIPARO.q || !!vicinaBotte() || davantiCilindro() || vicinoTappeto() || vicinoNascosta() || vicinoPulsanti() || vicinoLuce() || vicinoDiario() || !!vicinoTesoro(); }
-  function usa() { return usaBotte() || usaCilindro() || usaTappeto() || usaNascosta() || usaCabina() || usaLuce() || usaDiario() || usaTesoro(); }
+  function daUsare() { return !!RIPARO.q || !!vicinaBotte() || davantiCilindro() || vicinoTappeto() || vicinoNascosta() || vicinoPulsanti() || vicinoLuce() || vicinoDiario() || !!vicinoScritto() || !!vicinoTesoro(); }
+  function usa() { return usaBotte() || usaCilindro() || usaTappeto() || usaNascosta() || usaCabina() || usaLuce() || usaDiario() || usaScritto() || usaTesoro(); }
   const tastoUsa = document.getElementById("tastoUsa");
   tastoUsa.addEventListener("click", (e) => { e.preventDefault(); usa(); campo.focus(); });
   addEventListener("keydown", (e) => {
@@ -1998,6 +2137,7 @@ kbd {
   const VAI = { base: { zona: "base_corridoi", entrata: [672, 224], verso: [0, -1] }, radenna: null,
     palude: { zona: "pozze", entrata: null, verso: [0, -1] },
     casa: { zona: "casa_arrivo", entrata: null, verso: [0, 1], appare: true },
+    botola: { zona: "casa_peluche", entrata: [624, 500], verso: [1, 0] },       // accanto al tappeto: la strada per l'altare
     cunicoli: { zona: "cunicoli_varco", entrata: null, verso: [0, -1], appare: true },
     meridia: { zona: "meridia_varco", entrata: null, verso: [0, -1], appare: true },
     squarcio: { zona: "squarcio_varco", entrata: null, verso: [0, -1], appare: true },
@@ -4604,6 +4744,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const p = (x, y) => F.a[((v0 + y) * R + k * F.w + u0 + x) * 4 + j];
       c[j] += vive[k] * ((p(0, 0) * (1 - a) + p(1, 0) * a) * (1 - b) + (p(0, 1) * (1 - a) + p(1, 1) * a) * b);
     }
+    if (Z.candele) luceCandele(c);
     h.imageSmoothingEnabled = false;
     h.globalCompositeOperation = "source-over";
     h.clearRect(0, 0, 128, 144);
@@ -4678,6 +4819,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       q.imageSmoothingEnabled = false;
     }
     q.globalCompositeOperation = "source-over";
+    if (Z.candele) luciCandele(q, cx, cy);
     if (Q.figure && !leiNascosta()) luceAddosso(q, cx, cy, Q.figure, vive);
     q.globalCompositeOperation = "lighter";
     if (Z.porta_nascosta && NASCOSTA.t > 0) {                    // la luce della cabina dalla porta sotto la scala
@@ -4696,6 +4838,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.fillRect(0, 0, gw, gh);
     g.restore();
     if (N.spettri) spettri(g, cx, cy, N.spettri, t);
+    if (Z.candele) spettri(g, cx, cy, Z.candele, t);
   }
   // ---------------------------------------------------------------- le candele della grande casa
   // Bru (v220): "le fiamme delle candele sono blu in tutta la casa effetto spettro". notte.py scrive dove sono (spettri: un
@@ -4736,21 +4879,30 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     g.save();
     S.forEach((q, i) => {
+      if (q.t !== undefined && !(q.t > 0)) return;                          // le candele ancora spente
+      const X = q.cime[0][0] + ox, Y = q.cime[0][1] + oy;
+      if (X < -260 || X > gw + 260 || Y < -260 || Y > gh + 260) return;     // l'alone si fa solo quando serve
       if (!q._alone) q._alone = aloneSpettro(q);
       const a = q._alone;
       if (a.x + ox > gw || a.x + a.c.width + ox < 0 || a.y + oy > gh || a.y + a.c.height + oy < 0) return;
-      g.globalCompositeOperation = "screen"; g.globalAlpha = 0.66 + 0.34 * respiro(t, i);
+      g.globalCompositeOperation = "screen"; g.globalAlpha = q.t !== undefined ? 0.8 * Math.min(1, vivaCandela(q, i)) : 0.66 + 0.34 * respiro(t, i);
       g.drawImage(a.c, a.x + ox, a.y + oy);
     });
     const lx = Math.round(lei.x), ly = Math.round(lei.y);
     S.forEach((q, i) => {
+      if (q.t !== undefined && !(q.t > 0)) return;
       const fiammelle = (k, dx, dy) => q.cime.forEach(([x, y, forma], j) => {
+        const e = q.t !== undefined ? q.t - SCATTO * j : 99;
+        if (e < 0) return;
+        if (e < 0.07) { k.fillStyle = "#cfe8ff"; k.fillRect(x + dx, y - 2 + dy, 1, 3); k.fillRect(x - 1 + dx, y - 1 + dy, 3, 1); return; }    // la scintilla
+        if (e < 0.26) forma = "piccola";
         const f = F.forme[forma], h = casoB(x, y + 31 * j), n = Math.floor(t * 1000 / F.ms * (0.9 + 0.2 * h) + 97 * h) % F.n;
         k.drawImage(casoB(y, x) < 0.5 ? im : SPETTRI.specchio, n * f[0], f[2], f[0], f[1], x - (f[0] >> 1) + dx, y - f[1] + 1 + dy, f[0], f[1]);
       });
       // ogni tanto l'anima: un filo chiaro, la testa piu' viva e la coda che si perde
       const anima = (k, dx, dy) => {
-        const h = casoB(q.x, q.y), T = 5 + 4 * h, giro = Math.floor(t / T + h), e = (t / T + h - giro) * T, L = 2.8;
+        if (q.t !== undefined && q.t < 4) return;
+        const h = casoB(q.x, q.y), T = (q.t !== undefined ? 11 : 5) + 4 * h, giro = Math.floor(t / T + h), e = (t / T + h - giro) * T, L = 2.8;
         if (e > L) return;
         const [ax, ay, forma] = q.cime[Math.floor(casoB(giro, q.x) * q.cime.length)], s = casoB(q.y, giro) * 6.283, su = forma === "grande" ? 15 : 10;
         const viva = Math.pow(Math.sin(Math.PI * Math.min(1, (e + 0.2) / (L + 0.2))), 0.7);
@@ -4876,6 +5028,12 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       }
     }
   }
+  function alzaVista(y) {              // verso l'altare la vista sale piano, cosi' lo si vede intero con la bambola ai suoi piedi
+    const A = Z.alza;                  // [da che y comincia, dove e' tutta su, di quanti pixel]
+    if (!A) return 0;
+    const k = Math.max(0, Math.min(1, (A[0] - y) / (A[0] - A[1])));
+    return Math.round(A[2] * k * k * (3 - 2 * k));
+  }
   function disegna() {
     const g = mctx;
     g.imageSmoothingEnabled = false;
@@ -4886,7 +5044,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     trema[1] += cabinaTrema();
     if (RECH.presa) { const [a, b] = tremaPresa(); trema[0] += a; trema[1] += b; }
     const [tx, ox] = telecamera(guarda ? guarda[0] : lx, gw, LW, LX0, TW), cx = tx + trema[0];
-    const [ty, oy] = telecamera(guarda ? guarda[1] : ly, gh, LH, LY0, TH), cy = ty + trema[1];
+    if (Z.botola && BOTOLA.tonfo < 0.16) trema[1] += Math.floor(BOTOLA.tonfo * 25) % 2 ? -1 : 2;       // l'anta cade: un tonfo
+    const [ty, oy] = telecamera(guarda ? guarda[1] : ly - alzaVista(ly), gh, LH, LY0, TH), cy = ty + trema[1];
     g.drawImage(IM.mappa, LX0 - cx, LY0 - cy);
     if (IM.vento) vento(g, cx, cy);                              // la cucina: le foglie fuori dalla finestra
     const torto = apparizioneFot();               // l'apparizione: il prato che si torce sopra la mappa
@@ -4925,6 +5084,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (IM.porte && IM.porte.length) disegnaPorte(g, cx, cy);    // le porte della base, aperte quanto serve
     if (IM.tele) disegnaTele(g, cx, cy);                         // la sala teletrasporto: lente, computer, disco
     if (Z.tappeto) disegnaTappeto(g, cx, cy);                    // la stanza dei peluche: il tappeto sulla botola
+    if (Z.occhi) disegnaOcchi(g, cx, cy);                        // il cammino: gli occhi dietro le finestre
     if (Z.porta_nascosta) disegnaNascosta(g, cx, cy);            // la sala con la rampa: la porta sotto la scala
     if (Z.ascensore) disegnaCabina(g, cx, cy);                   // la lancetta dei piani e le ante
     if (Z.bitume) bitume(g, cx, cy);                             // i Cunicoli di Jondoh: il bitume cola, gocciola, bolle
@@ -4986,6 +5146,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     }
     if (IM.notte) notte(g, cx, cy);                              // la grande casa di notte, sopra tutto
     if (Z.porta_nascosta) guizzoNascosta(g, cx, cy);
+    if (Z.botola) spiaBotola(g, cx, cy);
     if (luci) nuvole(g, cx, cy);
     if (Z.buio && LUCI.on) buioGrotta(g, cx, cy, lx, ly);     // sotto terra: il buio, la luce dei cristalli e di Lei
     if (Z.buio && Z.buio.spettri) spettri(g, cx, cy, Z.buio.spettri, OROLOGIO);
@@ -5038,11 +5199,12 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     let t = "<b>" + v.nome + "</b><span>· " + p + "</span><span>· " + stanza(lei.x, lei.y) + "</span>";
     if (davantiCilindro()) t += "<span>· Invio: " + (TELE.stato === "spento" || TELE.stato === "spegne" ? "accendi" : "spegni")
       + " il teletrasporto</span>";
-    if (vicinoTappeto()) t += "<span>· Invio: " + (TAPPETO.su ? "stendi" : "solleva") + " il tappeto</span>";
+    if (vicinoTappeto()) t += "<span>· Invio: " + (!TAPPETO.su ? "solleva il tappeto" : !Z.botola ? "stendi il tappeto" : BOTOLA.k ? "chiudi la botola" : "apri la botola") + "</span>";
     if (vicinoNascosta()) t += "<span>· Invio: guarda nel buio sotto la scala</span>";
     if (vicinoPulsanti()) t += "<span>· Invio: " + (CABINA.piano ? "torna su" : "scendi in cantina") + "</span>";
     if (vicinoLuce()) t += "<span>· Invio: " + (PESTO.si.has(Z) ? "accendi" : "spegni") + " la luce</span>";
     if (vicinoDiario()) t += "<span>· Invio: leggi " + (Z.diario.cosa || "il diario") + "</span>";
+    if (vicinoScritto()) t += "<span>· Invio: guarda " + vicinoScritto().cosa + "</span>";
     if (vicinoTesoro()) t += "<span>· Invio: raccogli il tesoro</span>";
     if (RIPARO.q) t += "<span>· Invio: esci dalla botte</span>"; else if (vicinaBotte()) t += "<span>· Invio: nasconditi nella botte</span>";
     if (Z.rechazado && RECH.z === Z) t += "<span>· El Rechazado " + (RECH.presa ? "ti ha presa" : RECH.fase === "insegue" ? "ti insegue, al " + Math.round(
@@ -5084,6 +5246,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const da = zonaOra();
       entraZona(u.zona, tieni(u.entrata[0], lei.x), tieni(u.entrata[1], lei.y), u.verso);
       if (Z.ascensore) arrivaCabina(da);
+      if (Z.botola && da === "casa_discesa") { TAPPETO.su = true; TAPPETO.k = BOTOLA.k = 1; TAPPETO.fase = null; }   // risale: e' aperta
       if (u.fermo) for (const k of premuti()) ATTENDI.add(k);
       if (u.tubo && TUBO.fase === "buio") {       // di la': dentro l'altro tubo, a ante chiuse
         const p = portaTubo();
@@ -5804,6 +5967,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       avanzaNascosta(dt);
       avanzaCabina(dt);
       avanzaCantina(dt);
+      avanzaCandele(dt);
       tastoUsa.classList.toggle("attivo", daUsare());
       avanzaTransizione(dt);
       avanzaProve(dt);
@@ -5843,7 +6007,10 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         livelloFinito, speciale: avviaSpeciale, rialzo: () => avviaAnima("rialzo", "si rialza"), ANIMA,
         accesi: () => PRATERIA.accesi, CAMM,
         tele: () => ({ stato: TELE.stato, t: TELE.t, vicino: davantiCilindro() }), usa,
-        tappeto: () => ({ su: TAPPETO.su, k: TAPPETO.k, fase: TAPPETO.fase, vicino: vicinoTappeto() }),
+        tappeto: () => ({ su: TAPPETO.su, k: TAPPETO.k, fase: TAPPETO.fase, vicino: vicinoTappeto(), botola: BOTOLA.k }),
+        candele: () => (Z.candele || []).map((q, i) => ({ x: q.x, y: q.y, accesa: q.t > 0, luce: vivaCandela(q, i) })),
+        scritti: () => (Z.leggere || []).map((q) => ({ x: q.x, y: q.y, r: q.r, cosa: q.cosa })),
+        occhi: () => (Z.occhi || []).map((o) => ({ x: o.cx, y: o.cy, aperto: o.k, sguardo: o.s })),
         dialogo: () => DIALOGO.stato(), uscitaAperta, CABINA, daCorse,
         luce: () => { if (!PESTO.si.delete(Z)) PESTO.si.add(Z); },
         RECH, RIPARO, rechazado: (v) => { if (v !== undefined) RECH.vivo = v; return { fase: RECH.fase, x: Math.round(RECH.x), y: Math.round(RECH.y), vel: RECH.vel,
@@ -5856,7 +6023,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         tubo: () => ({ fase: TUBO.fase, t: TUBO.t, dentro: dentroTubo(), porta: portaTubo() && portaTubo().t }),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaPG(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTappeto(1 / 60); DIALOGO.avanza(1 / 60); avanzaNascosta(1 / 60); avanzaCabina(1 / 60); avanzaCantina(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaPG(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTappeto(1 / 60); DIALOGO.avanza(1 / 60); avanzaNascosta(1 / 60); avanzaCabina(1 / 60); avanzaCantina(1 / 60); avanzaCandele(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

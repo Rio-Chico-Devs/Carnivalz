@@ -566,12 +566,17 @@ def zona(nome):
         # le cantine (casa_cantina.py, casa_cantina_sotto.py): il buio pesto e il pulsante della luce per le prove, il
         # diario nel buco, il vino che si muove, i due tesori, El Rechazado e le botti dove ci si nasconde
         **{k: pianta.get(k) for k in ('buio_pesto', 'luce_prova', 'diario', 'vino', 'tesori', 'rechazado', 'nascondigli')},
+        # sotto la botola (casa_botola.py, casa_altare.py e le altre): l'anta, le candele che si accendono al passaggio, gli occhi
+        # dietro le finestre del cammino, le cose da leggere, la vista che sale verso l'altare
+        **{k: pianta.get(k) for k in ('botola', 'candele', 'occhi', 'leggere', 'alza')},
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'lato_sx', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}
                                                                | {p['file'] for c in CAMMINATORI.get(nome, []) for p in c.get('pose', [])})}
     if z['tappeto']:
         immagini[z['tappeto']['file']] = uri(os.path.join(LIV, z['tappeto']['file']))
+    for q in (z['occhi'] or []) + ([z['botola']] if z['botola'] else []):
+        immagini[q['file']] = uri(os.path.join(LIV, q['file']))
     for c, k in (('porta_nascosta', 'luce'), ('ascensore', 'quadrante')):
         if z[c]:
             for q in (z[c], z[c][k]):

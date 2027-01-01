@@ -266,6 +266,11 @@ STANZE = {
     'casa_giardino': {'disegno': ('casa_giardino', lambda m: m.USCITE)},
     'casa_cantina': {'disegno': ('casa_cantina', lambda m: m.USCITE)},
     'casa_cantina_sotto': {'disegno': ('casa_cantina_sotto', lambda m: m.USCITE)},
+    # sotto la botola della stanza dei peluche: la lunga scala, la stanza di studio, il cammino, l'altare
+    'casa_discesa': {'disegno': ('casa_discesa', lambda m: m.USCITE)},
+    'casa_studio': {'disegno': ('casa_studio', lambda m: m.USCITE)},
+    'casa_tunnel': {'disegno': ('casa_tunnel', lambda m: m.USCITE)},
+    'casa_altare': {'disegno': ('casa_altare', lambda m: m.USCITE)},
 }
 
 # Le uscite fra le stanze: (zona, varco o porta) <-> (zona, varco o porta). Le porte per chiave ('cucina', 'camera'),
@@ -294,7 +299,11 @@ LEGAMI = [(('casa_atrio', 'destra'), ('casa_scalone', 'sinistra')),
           (('casa_corridoio_dx', 'soffitta'), ('casa_soffitta', 'sinistra')),
           (('casa_piano_sopra', 'nascosta'), ('casa_ascensore', 'sotto')),
           (('casa_ascensore', 'cantina'), ('casa_cantina', 'ascensore')),
-          (('casa_cantina', 'scale'), ('casa_cantina_sotto', 'scale'))]
+          (('casa_cantina', 'scale'), ('casa_cantina_sotto', 'scale')),
+          (('casa_peluche', 'botola'), ('casa_discesa', 'su')),
+          (('casa_discesa', 'giu'), ('casa_studio', 'su')),
+          (('casa_studio', 'buco'), ('casa_tunnel', 'inizio')),
+          (('casa_tunnel', 'porta'), ('casa_altare', 'porta'))]
 # la porta intagliata di casa_porta (nel disegno a 0,72: il rientro davanti alla porta, righe 250-266) e il varco a
 # destra dell'atrio (casa_interni.DESTRA_APERTA)
 FISSI = {('casa_porta', 'porta'): {'rett': [430, 249, 540, 262], 'entrata': [484, 292], 'verso': [0, 1]},
@@ -696,6 +705,9 @@ def main():
     for u in coll['casa_piano_sopra']:
         if u['zona'] == 'casa_ascensore':
             u['nascosta'] = True
+    for u in coll['casa_peluche']:                # si scende solo con la botola aperta
+        if u['zona'] == 'casa_discesa':
+            u['botola'] = True
     with open(os.path.join(ART, 'casa_collegamenti.json'), 'w') as f:
         json.dump({'_nota': NOTA + " Le uscite delle stanze della grande casa, aggiunte a quelle di costruisci.py.",
                    'uscite': coll}, f, indent=1, ensure_ascii=False)

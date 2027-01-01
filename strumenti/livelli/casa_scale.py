@@ -595,6 +595,8 @@ def scrivi(zona, M, forme, prove):
             'stanze': [{'nome': S['nome'], 'rett': [0, 0, W, H]}]}
     if zona != 'casa_scalone':
         meta['fondo'] = list(NERO)
+    if S.get('botola'):                                                 # l'anta della botola che si apre (casa_botola.py)
+        meta['botola'] = S['botola'](prove)
     if S.get('tappeto'):                                                # quello sopra la botola (casa_tappeto.py)
         meta['tappeto'] = S['tappeto']()
     with open(os.path.join(ART, zona + '.json'), 'w') as f:

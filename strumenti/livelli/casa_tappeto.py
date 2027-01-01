@@ -233,7 +233,7 @@ def fai(prove=None):
             v.convert('RGB').crop((518, 336, 848, 576)).resize((990, 720), 0).save(os.path.join(prove, 'tappeto_%s.png' % nome))
     # 'zona': dove Lei lo puo' usare; 'via': dove non puo' stare mentre si muove (sopra, e dove ricade); 'lato': dove si sposta
     return {'file': FILE, 'n': len(F), 'w': w, 'h': h, 'x': x0, 'y': y0, 'ms': MS,
-            'zona': [X - 36, Y - 34, X + L + 24, Y + P + 14], 'via': [X - 8, Y - 78, X + L + 5, Y + P + 3],
+            'zona': [X - 54, Y - 34, X + L + 24, Y + P + 14], 'via': [X - 8, Y - 78, X + L + 5, Y + P + 3],
             'lato': [X - 15, Y + 20, Y + P - 6]}
 
 

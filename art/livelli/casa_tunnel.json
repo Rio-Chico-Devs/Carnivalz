@@ -1,0 +1,891 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_tunnel.py: non toccare a mano.",
+ "nome": "Il cammino",
+ "mappa": "casa_tunnel.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_tunnel_pezzi.json",
+ "passi": "casa_tunnel_passi.png",
+ "prato": "casa_tunnel_prato.png",
+ "fiori": "casa_tunnel_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1830,
+  1830
+ ],
+ "partenza": [
+  968,
+  301
+ ],
+ "verso": [
+  1,
+  0
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "fondo": [
+  0,
+  2,
+  3
+ ],
+ "stanze": [
+  {
+   "nome": "Il cammino",
+   "rett": [
+    0,
+    0,
+    1830,
+    1830
+   ]
+  }
+ ],
+ "candele": [
+  {
+   "x": 1021,
+   "y": 359,
+   "piede": 359,
+   "cime": [
+    [
+     1017,
+     343,
+     "grande"
+    ],
+    [
+     1028,
+     348,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 1289,
+   "y": 391,
+   "piede": 391,
+   "cime": [
+    [
+     1289,
+     380,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    31,
+    0.4
+   ],
+   "accese": true
+  },
+  {
+   "x": 1374,
+   "y": 653,
+   "piede": 653,
+   "cime": [
+    [
+     1374,
+     638,
+     "piccola"
+    ],
+    [
+     1365,
+     639,
+     "piccola"
+    ],
+    [
+     1381,
+     637,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 1518,
+   "y": 872,
+   "piede": 872,
+   "cime": [
+    [
+     1527,
+     859,
+     "piccola"
+    ],
+    [
+     1515,
+     859,
+     "grande"
+    ],
+    [
+     1523,
+     868,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 1384,
+   "y": 1076,
+   "piede": 1076,
+   "cime": [
+    [
+     1380,
+     1060,
+     "grande"
+    ],
+    [
+     1391,
+     1065,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 1333,
+   "y": 1301,
+   "piede": 1301,
+   "cime": [
+    [
+     1330,
+     1288,
+     "piccola"
+    ],
+    [
+     1334,
+     1284,
+     "piccola"
+    ],
+    [
+     1318,
+     1290,
+     "piccola"
+    ],
+    [
+     1343,
+     1291,
+     "grande"
+    ],
+    [
+     1331,
+     1297,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    46,
+    0.64
+   ],
+   "accese": true
+  },
+  {
+   "x": 1115,
+   "y": 1333,
+   "piede": 1333,
+   "cime": [
+    [
+     1115,
+     1322,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    31,
+    0.4
+   ],
+   "accese": true
+  },
+  {
+   "x": 961,
+   "y": 1451,
+   "piede": 1451,
+   "cime": [
+    [
+     961,
+     1436,
+     "piccola"
+    ],
+    [
+     952,
+     1437,
+     "piccola"
+    ],
+    [
+     968,
+     1435,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 746,
+   "y": 1304,
+   "piede": 1304,
+   "cime": [
+    [
+     755,
+     1291,
+     "piccola"
+    ],
+    [
+     743,
+     1291,
+     "grande"
+    ],
+    [
+     751,
+     1300,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 539,
+   "y": 1224,
+   "piede": 1224,
+   "cime": [
+    [
+     535,
+     1208,
+     "grande"
+    ],
+    [
+     546,
+     1213,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 551,
+   "y": 999,
+   "piede": 999,
+   "cime": [
+    [
+     551,
+     988,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    31,
+    0.4
+   ],
+   "accese": true
+  },
+  {
+   "x": 504,
+   "y": 790,
+   "piede": 790,
+   "cime": [
+    [
+     501,
+     777,
+     "piccola"
+    ],
+    [
+     505,
+     773,
+     "piccola"
+    ],
+    [
+     489,
+     779,
+     "piccola"
+    ],
+    [
+     514,
+     780,
+     "grande"
+    ],
+    [
+     502,
+     786,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    46,
+    0.64
+   ],
+   "accese": true
+  },
+  {
+   "x": 697,
+   "y": 683,
+   "piede": 683,
+   "cime": [
+    [
+     693,
+     667,
+     "grande"
+    ],
+    [
+     704,
+     672,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 828,
+   "y": 548,
+   "piede": 548,
+   "cime": [
+    [
+     837,
+     535,
+     "piccola"
+    ],
+    [
+     825,
+     535,
+     "grande"
+    ],
+    [
+     833,
+     544,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 1013,
+   "y": 665,
+   "piede": 665,
+   "cime": [
+    [
+     1013,
+     650,
+     "piccola"
+    ],
+    [
+     1004,
+     651,
+     "piccola"
+    ],
+    [
+     1020,
+     649,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 1194,
+   "y": 755,
+   "piede": 755,
+   "cime": [
+    [
+     1190,
+     739,
+     "grande"
+    ],
+    [
+     1201,
+     744,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 1139,
+   "y": 944,
+   "piede": 944,
+   "cime": [
+    [
+     1136,
+     931,
+     "piccola"
+    ],
+    [
+     1140,
+     927,
+     "piccola"
+    ],
+    [
+     1124,
+     933,
+     "piccola"
+    ],
+    [
+     1149,
+     934,
+     "grande"
+    ],
+    [
+     1137,
+     940,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    46,
+    0.64
+   ],
+   "accese": true
+  },
+  {
+   "x": 765,
+   "y": 895,
+   "piede": 895,
+   "cime": [
+    [
+     770,
+     877,
+     "piccola"
+    ],
+    [
+     778,
+     872,
+     "piccola"
+    ],
+    [
+     756,
+     881,
+     "piccola"
+    ],
+    [
+     779,
+     868,
+     "piccola"
+    ],
+    [
+     765,
+     876,
+     "piccola"
+    ],
+    [
+     755,
+     884,
+     "grande"
+    ],
+    [
+     771,
+     876,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    53,
+    0.72
+   ],
+   "accese": true
+  },
+  {
+   "x": 819,
+   "y": 1017,
+   "piede": 1017,
+   "cime": [
+    [
+     816,
+     1004,
+     "piccola"
+    ],
+    [
+     820,
+     1000,
+     "piccola"
+    ],
+    [
+     804,
+     1006,
+     "piccola"
+    ],
+    [
+     829,
+     1007,
+     "grande"
+    ],
+    [
+     817,
+     1013,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    46,
+    0.64
+   ],
+   "accese": true
+  },
+  {
+   "x": 1043,
+   "y": 859,
+   "piede": 859,
+   "cime": [
+    [
+     1052,
+     846,
+     "piccola"
+    ],
+    [
+     1040,
+     846,
+     "grande"
+    ],
+    [
+     1048,
+     855,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 845,
+   "y": 813,
+   "piede": 813,
+   "cime": [
+    [
+     845,
+     798,
+     "piccola"
+    ],
+    [
+     836,
+     799,
+     "piccola"
+    ],
+    [
+     852,
+     797,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 967,
+   "y": 797,
+   "piede": 797,
+   "cime": [
+    [
+     963,
+     781,
+     "grande"
+    ],
+    [
+     974,
+     786,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 763,
+   "y": 969,
+   "piede": 969,
+   "cime": [
+    [
+     759,
+     953,
+     "grande"
+    ],
+    [
+     770,
+     958,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  }
+ ],
+ "occhi": [
+  {
+   "file": "pezzi/casa/sotto/occhio_01.png",
+   "x": 989,
+   "y": 77,
+   "w": 94,
+   "n": 6,
+   "cx": 1033,
+   "cy": 133,
+   "dx": 0.989,
+   "dy": 0.148,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_02.png",
+   "x": 1287,
+   "y": 213,
+   "w": 120,
+   "n": 6,
+   "cx": 1345,
+   "cy": 279,
+   "dx": 0.832,
+   "dy": 0.555,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_03.png",
+   "x": 1519,
+   "y": 519,
+   "w": 120,
+   "n": 6,
+   "cx": 1579,
+   "cy": 580,
+   "dx": 0.46,
+   "dy": 0.888,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_04.png",
+   "x": 1587,
+   "y": 833,
+   "w": 102,
+   "n": 6,
+   "cx": 1639,
+   "cy": 879,
+   "dx": 0.062,
+   "dy": 0.998,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_05.png",
+   "x": 1533,
+   "y": 1025,
+   "w": 99,
+   "n": 6,
+   "cx": 1583,
+   "cy": 1069,
+   "dx": -0.211,
+   "dy": 0.977,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_06.png",
+   "x": 1293,
+   "y": 1356,
+   "w": 115,
+   "n": 6,
+   "cx": 1349,
+   "cy": 1408,
+   "dx": -0.744,
+   "dy": 0.668,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_07.png",
+   "x": 1004,
+   "y": 1342,
+   "w": 87,
+   "n": 6,
+   "cx": 1044,
+   "cy": 1396,
+   "dx": -0.964,
+   "dy": 0.265,
+   "r": 64
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_08.png",
+   "x": 813,
+   "y": 1332,
+   "w": 73,
+   "n": 6,
+   "cx": 852,
+   "cy": 1390,
+   "dx": -0.991,
+   "dy": -0.134,
+   "r": 64
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_09.png",
+   "x": 307,
+   "y": 848,
+   "w": 112,
+   "n": 6,
+   "cx": 360,
+   "cy": 895,
+   "dx": 0.053,
+   "dy": -0.999,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_10.png",
+   "x": 323,
+   "y": 748,
+   "w": 123,
+   "n": 6,
+   "cx": 382,
+   "cy": 801,
+   "dx": 0.225,
+   "dy": -0.974,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_11.png",
+   "x": 356,
+   "y": 655,
+   "w": 132,
+   "n": 6,
+   "cx": 421,
+   "cy": 713,
+   "dx": 0.394,
+   "dy": -0.919,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_12.png",
+   "x": 407,
+   "y": 572,
+   "w": 135,
+   "n": 6,
+   "cx": 474,
+   "cy": 633,
+   "dx": 0.552,
+   "dy": -0.834,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_13.png",
+   "x": 473,
+   "y": 502,
+   "w": 136,
+   "n": 6,
+   "cx": 542,
+   "cy": 564,
+   "dx": 0.695,
+   "dy": -0.719,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_14.png",
+   "x": 554,
+   "y": 447,
+   "w": 131,
+   "n": 6,
+   "cx": 621,
+   "cy": 508,
+   "dx": 0.817,
+   "dy": -0.576,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_15.png",
+   "x": 1036,
+   "y": 434,
+   "w": 114,
+   "n": 6,
+   "cx": 1089,
+   "cy": 499,
+   "dx": 0.925,
+   "dy": 0.379,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_16.png",
+   "x": 1247,
+   "y": 695,
+   "w": 116,
+   "n": 6,
+   "cx": 1306,
+   "cy": 759,
+   "dx": 0.389,
+   "dy": 0.921,
+   "r": 205
+  },
+  {
+   "file": "pezzi/casa/sotto/occhio_17.png",
+   "x": 1233,
+   "y": 972,
+   "w": 128,
+   "n": 6,
+   "cx": 1299,
+   "cy": 1021,
+   "dx": -0.243,
+   "dy": 0.97,
+   "r": 205
+  }
+ ]
+}

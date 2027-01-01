@@ -671,6 +671,24 @@
      0,
      1
     ]
+   },
+   {
+    "rett": [
+     696,
+     465,
+     746,
+     515
+    ],
+    "zona": "casa_discesa",
+    "entrata": [
+     530,
+     152
+    ],
+    "verso": [
+     0,
+     1
+    ],
+    "botola": true
    }
   ],
   "casa_bagno": [
@@ -950,6 +968,133 @@
     "verso": [
      1,
      0
+    ]
+   }
+  ],
+  "casa_discesa": [
+   {
+    "rett": [
+     513,
+     109,
+     547,
+     134
+    ],
+    "zona": "casa_peluche",
+    "entrata": [
+     720,
+     452
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     474,
+     1811,
+     570,
+     1829
+    ],
+    "zona": "casa_studio",
+    "entrata": [
+     356,
+     278
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   }
+  ],
+  "casa_studio": [
+   {
+    "rett": [
+     339,
+     145,
+     373,
+     168
+    ],
+    "zona": "casa_discesa",
+    "entrata": [
+     522,
+     1777
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   },
+   {
+    "rett": [
+     1070,
+     220,
+     1122,
+     233
+    ],
+    "zona": "casa_tunnel",
+    "entrata": [
+     973,
+     294
+    ],
+    "verso": [
+     1,
+     0
+    ]
+   }
+  ],
+  "casa_tunnel": [
+   {
+    "rett": [
+     913,
+     247,
+     947,
+     341
+    ],
+    "zona": "casa_studio",
+    "entrata": [
+     1096,
+     264
+    ],
+    "verso": [
+     0,
+     1
+    ]
+   },
+   {
+    "rett": [
+     896,
+     933,
+     934,
+     949
+    ],
+    "zona": "casa_altare",
+    "entrata": [
+     755,
+     2560
+    ],
+    "verso": [
+     0,
+     -1
+    ]
+   }
+  ],
+  "casa_altare": [
+   {
+    "rett": [
+     721,
+     2586,
+     789,
+     2602
+    ],
+    "zona": "casa_tunnel",
+    "entrata": [
+     915,
+     973
+    ],
+    "verso": [
+     0,
+     1
     ]
    }
   ]

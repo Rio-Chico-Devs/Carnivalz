@@ -1,0 +1,642 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_sotto_pezzi.py: non toccare a mano.",
+ "elementi": {
+  "candele_01": {
+   "file": "pezzi/casa/sotto/candele_01.png",
+   "w": 17,
+   "h": 16,
+   "piede": [
+    8,
+    12
+   ],
+   "cime": [
+    [
+     8,
+     1,
+     "piccola"
+    ]
+   ]
+  },
+  "candele_02": {
+   "file": "pezzi/casa/sotto/candele_02.png",
+   "w": 25,
+   "h": 21,
+   "piede": [
+    13,
+    17
+   ],
+   "cime": [
+    [
+     9,
+     1,
+     "grande"
+    ],
+    [
+     20,
+     6,
+     "grande"
+    ]
+   ]
+  },
+  "candele_03": {
+   "file": "pezzi/casa/sotto/candele_03.png",
+   "w": 30,
+   "h": 21,
+   "piede": [
+    14,
+    17
+   ],
+   "cime": [
+    [
+     14,
+     2,
+     "piccola"
+    ],
+    [
+     5,
+     3,
+     "piccola"
+    ],
+    [
+     21,
+     1,
+     "grande"
+    ]
+   ]
+  },
+  "candele_04": {
+   "file": "pezzi/casa/sotto/candele_04.png",
+   "w": 27,
+   "h": 16,
+   "piede": [
+    9,
+    14
+   ],
+   "cime": [
+    [
+     18,
+     1,
+     "piccola"
+    ],
+    [
+     6,
+     1,
+     "grande"
+    ],
+    [
+     14,
+     10,
+     "piccola"
+    ]
+   ]
+  },
+  "candele_05": {
+   "file": "pezzi/casa/sotto/candele_05.png",
+   "w": 36,
+   "h": 27,
+   "piede": [
+    21,
+    18
+   ],
+   "cime": [
+    [
+     18,
+     5,
+     "piccola"
+    ],
+    [
+     22,
+     1,
+     "piccola"
+    ],
+    [
+     6,
+     7,
+     "piccola"
+    ],
+    [
+     31,
+     8,
+     "grande"
+    ],
+    [
+     19,
+     14,
+     "piccola"
+    ]
+   ]
+  },
+  "candele_06": {
+   "file": "pezzi/casa/sotto/candele_06.png",
+   "w": 47,
+   "h": 27,
+   "piede": [
+    23,
+    18
+   ],
+   "cime": [
+    [
+     25,
+     1,
+     "grande"
+    ],
+    [
+     17,
+     10,
+     "piccola"
+    ],
+    [
+     38,
+     6,
+     "piccola"
+    ],
+    [
+     9,
+     5,
+     "piccola"
+    ],
+    [
+     37,
+     5,
+     "grande"
+    ]
+   ]
+  },
+  "candele_07": {
+   "file": "pezzi/casa/sotto/candele_07.png",
+   "w": 38,
+   "h": 37,
+   "piede": [
+    17,
+    28
+   ],
+   "cime": [
+    [
+     22,
+     10,
+     "piccola"
+    ],
+    [
+     30,
+     5,
+     "piccola"
+    ],
+    [
+     8,
+     14,
+     "piccola"
+    ],
+    [
+     31,
+     1,
+     "piccola"
+    ],
+    [
+     17,
+     9,
+     "piccola"
+    ],
+    [
+     7,
+     17,
+     "grande"
+    ],
+    [
+     23,
+     9,
+     "grande"
+    ]
+   ]
+  },
+  "candele_08": {
+   "file": "pezzi/casa/sotto/candele_08.png",
+   "w": 62,
+   "h": 33,
+   "piede": [
+    31,
+    22
+   ],
+   "cime": [
+    [
+     37,
+     3,
+     "piccola"
+    ],
+    [
+     15,
+     5,
+     "piccola"
+    ],
+    [
+     27,
+     1,
+     "grande"
+    ],
+    [
+     53,
+     6,
+     "grande"
+    ],
+    [
+     7,
+     16,
+     "piccola"
+    ],
+    [
+     37,
+     17,
+     "piccola"
+    ],
+    [
+     29,
+     7,
+     "grande"
+    ],
+    [
+     20,
+     19,
+     "piccola"
+    ]
+   ]
+  },
+  "candele_09": {
+   "file": "pezzi/casa/sotto/candele_09.png",
+   "w": 66,
+   "h": 45,
+   "piede": [
+    37,
+    36
+   ],
+   "cime": [
+    [
+     36,
+     1,
+     "grande"
+    ],
+    [
+     26,
+     22,
+     "piccola"
+    ],
+    [
+     13,
+     10,
+     "grande"
+    ],
+    [
+     61,
+     23,
+     "piccola"
+    ],
+    [
+     7,
+     11,
+     "grande"
+    ],
+    [
+     50,
+     28,
+     "piccola"
+    ],
+    [
+     43,
+     20,
+     "piccola"
+    ],
+    [
+     25,
+     26,
+     "piccola"
+    ],
+    [
+     44,
+     24,
+     "piccola"
+    ],
+    [
+     36,
+     16,
+     "piccola"
+    ],
+    [
+     51,
+     28,
+     "piccola"
+    ]
+   ]
+  },
+  "candele_10": {
+   "file": "pezzi/casa/sotto/candele_10.png",
+   "w": 71,
+   "h": 41,
+   "piede": [
+    35,
+    30
+   ],
+   "cime": [
+    [
+     36,
+     15,
+     "piccola"
+    ],
+    [
+     61,
+     10,
+     "piccola"
+    ],
+    [
+     16,
+     1,
+     "piccola"
+    ],
+    [
+     7,
+     10,
+     "grande"
+    ],
+    [
+     36,
+     17,
+     "piccola"
+    ],
+    [
+     61,
+     1,
+     "piccola"
+    ],
+    [
+     65,
+     19,
+     "piccola"
+    ],
+    [
+     18,
+     12,
+     "piccola"
+    ],
+    [
+     26,
+     7,
+     "piccola"
+    ],
+    [
+     7,
+     19,
+     "grande"
+    ],
+    [
+     41,
+     29,
+     "piccola"
+    ],
+    [
+     62,
+     25,
+     "piccola"
+    ],
+    [
+     50,
+     26,
+     "piccola"
+    ],
+    [
+     29,
+     21,
+     "piccola"
+    ]
+   ]
+  },
+  "candele_11": {
+   "file": "pezzi/casa/sotto/candele_11.png",
+   "w": 37,
+   "h": 38,
+   "piede": [
+    17,
+    35
+   ],
+   "cime": [
+    [
+     20,
+     1,
+     "grande"
+    ],
+    [
+     7,
+     15,
+     "piccola"
+    ],
+    [
+     13,
+     6,
+     "grande"
+    ],
+    [
+     30,
+     14,
+     "piccola"
+    ]
+   ]
+  },
+  "candele_12": {
+   "file": "pezzi/casa/sotto/candele_12.png",
+   "w": 28,
+   "h": 32,
+   "piede": [
+    14,
+    28
+   ],
+   "cime": [
+    [
+     12,
+     1,
+     "piccola"
+    ]
+   ]
+  },
+  "candele_13": {
+   "file": "pezzi/casa/sotto/candele_13.png",
+   "w": 28,
+   "h": 43,
+   "piede": [
+    14,
+    39
+   ],
+   "cime": [
+    [
+     16,
+     1,
+     "piccola"
+    ]
+   ]
+  },
+  "candele_14": {
+   "file": "pezzi/casa/sotto/candele_14.png",
+   "w": 10,
+   "h": 5,
+   "piede": [
+    3,
+    6
+   ],
+   "cime": [
+    [
+     5,
+     1,
+     "piccola"
+    ]
+   ]
+  },
+  "ritratto_vecchia_cucito": {
+   "file": "pezzi/casa/sotto/ritratto_vecchia_cucito.png",
+   "w": 59,
+   "h": 99,
+   "piede": [
+    29,
+    99
+   ]
+  },
+  "ritratto_signore_cucito": {
+   "file": "pezzi/casa/sotto/ritratto_signore_cucito.png",
+   "w": 57,
+   "h": 104,
+   "piede": [
+    28,
+    104
+   ]
+  },
+  "ritratto_fanciulla_cucito": {
+   "file": "pezzi/casa/sotto/ritratto_fanciulla_cucito.png",
+   "w": 59,
+   "h": 99,
+   "piede": [
+    29,
+    99
+   ]
+  },
+  "ritratto_famiglia_cucito": {
+   "file": "pezzi/casa/sotto/ritratto_famiglia_cucito.png",
+   "w": 59,
+   "h": 99,
+   "piede": [
+    29,
+    99
+   ]
+  },
+  "foto": {
+   "file": "pezzi/casa/sotto/foto.png",
+   "w": 59,
+   "h": 99,
+   "piede": [
+    29,
+    99
+   ]
+  },
+  "lettere": {
+   "file": "pezzi/casa/sotto/lettere.png",
+   "w": 39,
+   "h": 17,
+   "piede": [
+    19,
+    17
+   ]
+  },
+  "lettere_2": {
+   "file": "pezzi/casa/sotto/lettere_2.png",
+   "w": 28,
+   "h": 20,
+   "piede": [
+    14,
+    20
+   ]
+  },
+  "lettera_1": {
+   "file": "pezzi/casa/sotto/lettera_1.png",
+   "w": 13,
+   "h": 8,
+   "piede": [
+    6,
+    8
+   ]
+  },
+  "lettera_2": {
+   "file": "pezzi/casa/sotto/lettera_2.png",
+   "w": 14,
+   "h": 8,
+   "piede": [
+    7,
+    8
+   ]
+  },
+  "lettera_3": {
+   "file": "pezzi/casa/sotto/lettera_3.png",
+   "w": 13,
+   "h": 9,
+   "piede": [
+    6,
+    9
+   ]
+  },
+  "gabbia_bambola": {
+   "file": "pezzi/casa/sotto/gabbia_bambola.png",
+   "w": 25,
+   "h": 42,
+   "piede": [
+    12,
+    42
+   ]
+  },
+  "bambola": {
+   "file": "pezzi/casa/sotto/bambola.png",
+   "w": 60,
+   "h": 36,
+   "piede": [
+    30,
+    36
+   ]
+  },
+  "colonna_storta_1": {
+   "file": "pezzi/casa/sotto/colonna_storta_1.png",
+   "w": 70,
+   "h": 155,
+   "piede": [
+    35,
+    155
+   ]
+  },
+  "colonna_storta_2": {
+   "file": "pezzi/casa/sotto/colonna_storta_2.png",
+   "w": 70,
+   "h": 155,
+   "piede": [
+    35,
+    155
+   ]
+  },
+  "colonna_storta_3": {
+   "file": "pezzi/casa/sotto/colonna_storta_3.png",
+   "w": 72,
+   "h": 155,
+   "piede": [
+    36,
+    155
+   ]
+  },
+  "colonna_storta_4": {
+   "file": "pezzi/casa/sotto/colonna_storta_4.png",
+   "w": 84,
+   "h": 155,
+   "piede": [
+    42,
+    155
+   ]
+  },
+  "bottiglia_vino": {
+   "file": "pezzi/casa/sotto/bottiglia_vino.png",
+   "w": 9,
+   "h": 19,
+   "piede": [
+    4,
+    19
+   ]
+  }
+ }
+}

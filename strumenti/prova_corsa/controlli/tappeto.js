@@ -1,4 +1,4 @@
-// il tappeto sulla botola (la stanza dei peluche): vicino, Invio o Spazio lo solleva e lo stende; lontano non fa niente; se
+// il tappeto sulla botola (la stanza dei peluche): vicino, Invio o Spazio lo solleva, poi apre la botola, poi chiude e stende; lontano non fa niente; se
 // Lei ci sta sopra, o dove ricade, prima si sposta; resta come lo si lascia. Con una cartella: i fotogrammi (zoom 1).
 const { chromium } = require('playwright');
 (async () => {
@@ -33,20 +33,22 @@ const { chromium } = require('playwright');
   s = await st(); ok(s.x === 624, 'mentre si muove Lei sta ferma', s);
   await p.keyboard.up('ArrowRight'); await passa(550, 'su');
   s = await st(); ok(s.su && s.k === 1 && !s.fase && s.x === 624, 'sollevato', s);
-  await p.keyboard.press('Space'); await passa(990, 'giu');
-  s = await st(); ok(!s.su && s.k === 0 && !s.fase, 'Spazio: di nuovo steso', s);
+  await p.keyboard.press('Space'); await passa(1300, 'apre');
+  s = await st(); ok(s.su && s.botola === 1 && !s.fase && s.x === 603, 'Spazio: la botola si apre, Lei si scosta da dove cade l\'anta', s);
+  await p.keyboard.press('Space'); await passa(1700, 'giu');
+  s = await st(); ok(!s.su && s.k === 0 && s.botola === 0 && !s.fase && s.x === 603, 'Spazio: la botola si chiude e il tappeto torna steso', s);
   await metti(718, 486, [0, -1]); await p.keyboard.press('Enter'); await passa(110, 'sopra');
   s = await st(); ok(s.fase === 'scosta' && s.k === 0, 'Lei sopra: prima si sposta', s);
   await passa(1500, 'sopra');
   s = await st(); ok(s.su && s.x === 629 && s.verso === 'destra', 'poi si solleva', s);
   await metti(718, 401, [0, 1]); s = await st();
-  ok(s.su, 'uscita e rientrata: resta sollevato', s);
-  await metti(718, 416, [0, 1]); await p.keyboard.press('Enter'); await passa(1700, 'ricade');
-  s = await st(); ok(!s.su && s.k === 0 && s.x === 629, 'Lei dove ricade: si sposta e lo stende', s);
+  ok(s.su && s.botola === 0, 'uscita e rientrata: resta sollevato', s);
+  await metti(718, 526, [0, 1]); await p.keyboard.press('Enter'); await passa(1700, 'sopra_apre');
+  s = await st(); ok(s.su && s.botola === 1 && s.y === 541 && s.verso === 'su', 'Lei sulla botola: si sposta davanti e si apre', s);
   await metti(782, 496, [0, -1]); await p.keyboard.press('Enter'); await passa(110, 'destra');
-  s = await st(); ok(s.fase === 'muove' && s.verso === 'sinistra', 'da destra', s);
-  await passa(880, 'destra');
-  s = await st(); ok(s.su && !s.fase, 'da destra: sollevato', s);
+  s = await st(); ok(s.fase === 'chiude' && s.verso === 'sinistra', 'da destra: si chiude', s);
+  await passa(1600, 'destra');
+  s = await st(); ok(!s.su && s.botola === 0 && !s.fase && s.x === 782, 'da destra: steso', s);
   const libero = await p.evaluate(() => { const g = window.provaErba; let n = 0; for (let y = 376; y < 540; y += 8) for (let x = 636; x < 778; x += 8) if (!g.libero(x, y)) n++; return n; });
   ok(libero === 0, 'ci si cammina sopra dappertutto', libero);
   console.log(tutto ? 'tutto ok' : 'NON VA', 'errori', JSON.stringify(err));

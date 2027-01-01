@@ -28,6 +28,7 @@ sys.path.insert(0, QUI)
 import casa_interni as ci    # noqa: E402
 import casa_scale as cs      # noqa: E402
 import casa_stanze as st     # noqa: E402
+import casa_botola           # noqa: E402
 import casa_tappeto          # noqa: E402
 
 ZONA = 'casa_peluche'
@@ -756,10 +757,11 @@ def stanza(pezzi):
             'chiusi_passi': chiusi, 'altri': pezzi, 'partenza': (sum(VARCO) // 2, H - 60), 'verso': (0, -1),
             'interno': {'muro': SU, 'varchi': {'sotto': list(VARCO)}, 'stanza': [SX, 0, DX, GIU], 'vetri': ZONA + '_vetri.png',
                         'forza': 0.8, 'chiaro': 1.3, 'luna_lato': dict(MURO_SX, cose=cose)},
-            'uscite': USCITE, 'tappeto': casa_tappeto.fai}
+            'uscite': USCITE, 'tappeto': casa_tappeto.fai, 'botola': casa_botola.fai}
 
 
-USCITE = {'sotto': {'rett': [VARCO[0] + 10, H - 12, VARCO[1] - 10, H], 'entrata': [sum(VARCO) // 2, H - 44], 'verso': [0, -1]}}
+USCITE = {'sotto': {'rett': [VARCO[0] + 10, H - 12, VARCO[1] - 10, H], 'entrata': [sum(VARCO) // 2, H - 44], 'verso': [0, -1]},
+          'botola': {'rett': [696, 465, 746, 515], 'entrata': [720, 452], 'verso': [0, -1]}}          # il vano, quando e' aperta (casa_botola.py)
 
 
 def main():

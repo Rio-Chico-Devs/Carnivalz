@@ -1,0 +1,357 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_discesa.py: non toccare a mano.",
+ "nome": "La scala sotto la botola",
+ "mappa": "casa_discesa.png",
+ "scala": 1,
+ "pixel": 1,
+ "ingrandimento": 2,
+ "pezzi": "casa_discesa_pezzi.json",
+ "passi": "casa_discesa_passi.png",
+ "prato": "casa_discesa_prato.png",
+ "fiori": "casa_discesa_fiori.json",
+ "limiti": [
+  0,
+  0,
+  1060,
+  1900
+ ],
+ "partenza": [
+  530,
+  244
+ ],
+ "verso": [
+  0,
+  1
+ ],
+ "nuvole": false,
+ "grotta": true,
+ "fondo": [
+  0,
+  2,
+  3
+ ],
+ "stanze": [
+  {
+   "nome": "La scala sotto la botola",
+   "rett": [
+    0,
+    0,
+    1060,
+    1900
+   ]
+  }
+ ],
+ "candele": [
+  {
+   "x": 686,
+   "y": 442,
+   "piede": 442,
+   "cime": [
+    [
+     682,
+     426,
+     "grande"
+    ],
+    [
+     693,
+     431,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 634,
+   "y": 592,
+   "piede": 592,
+   "cime": [
+    [
+     634,
+     581,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    31,
+    0.4
+   ],
+   "accese": true
+  },
+  {
+   "x": 733,
+   "y": 712,
+   "piede": 712,
+   "cime": [
+    [
+     742,
+     699,
+     "piccola"
+    ],
+    [
+     730,
+     699,
+     "grande"
+    ],
+    [
+     738,
+     708,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 620,
+   "y": 877,
+   "piede": 877,
+   "cime": [
+    [
+     616,
+     861,
+     "grande"
+    ],
+    [
+     627,
+     866,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 626,
+   "y": 1012,
+   "piede": 1012,
+   "cime": [
+    [
+     626,
+     997,
+     "piccola"
+    ],
+    [
+     617,
+     998,
+     "piccola"
+    ],
+    [
+     633,
+     996,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 420,
+   "y": 1147,
+   "piede": 1147,
+   "cime": [
+    [
+     417,
+     1134,
+     "piccola"
+    ],
+    [
+     421,
+     1130,
+     "piccola"
+    ],
+    [
+     405,
+     1136,
+     "piccola"
+    ],
+    [
+     430,
+     1137,
+     "grande"
+    ],
+    [
+     418,
+     1143,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    46,
+    0.64
+   ],
+   "accese": true
+  },
+  {
+   "x": 447,
+   "y": 1267,
+   "piede": 1267,
+   "cime": [
+    [
+     447,
+     1256,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    31,
+    0.4
+   ],
+   "accese": true
+  },
+  {
+   "x": 326,
+   "y": 1387,
+   "piede": 1387,
+   "cime": [
+    [
+     322,
+     1371,
+     "grande"
+    ],
+    [
+     333,
+     1376,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    35,
+    0.46
+   ],
+   "accese": true
+  },
+  {
+   "x": 410,
+   "y": 1522,
+   "piede": 1522,
+   "cime": [
+    [
+     419,
+     1509,
+     "piccola"
+    ],
+    [
+     407,
+     1509,
+     "grande"
+    ],
+    [
+     415,
+     1518,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  },
+  {
+   "x": 345,
+   "y": 1657,
+   "piede": 1657,
+   "cime": [
+    [
+     345,
+     1646,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    31,
+    0.4
+   ],
+   "accese": true
+  },
+  {
+   "x": 446,
+   "y": 278,
+   "piede": 278,
+   "cime": [
+    [
+     443,
+     265,
+     "piccola"
+    ],
+    [
+     447,
+     261,
+     "piccola"
+    ],
+    [
+     431,
+     267,
+     "piccola"
+    ],
+    [
+     456,
+     268,
+     "grande"
+    ],
+    [
+     444,
+     274,
+     "piccola"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    46,
+    0.64
+   ],
+   "accese": true
+  },
+  {
+   "x": 612,
+   "y": 252,
+   "piede": 252,
+   "cime": [
+    [
+     612,
+     237,
+     "piccola"
+    ],
+    [
+     603,
+     238,
+     "piccola"
+    ],
+    [
+     619,
+     236,
+     "grande"
+    ]
+   ],
+   "r": 150,
+   "luce": [
+    39,
+    0.52
+   ],
+   "accese": true
+  }
+ ]
+}
