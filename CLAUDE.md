@@ -70,7 +70,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v239).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v240).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -1314,9 +1314,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   commit 07236b5, about 1.5 ms more per frame) and v109 (all grass one tone lighter in the crest core, commit
   cf64709). Bru: "no dai meglio come all'inizio", "quello che non costava 1,5 ms di piu'": v111 is v107 again.
 
-## Defects of our own drawings (v239; Bru: "possiamo risolvere questi difetti?")
+## Defects of our own drawings (v239-v240; Bru: "possiamo risolvere questi difetti?")
 - Lei's sheets: never repeat or drop a pixel row to stretch a part. `/usr/bin/python3 -I strumenti/protagonisti/righe_giuste.py`
-  (1 s, idempotent) redraws the frames that did (idles 2-4, sleep 7-10, get-up 13, 18, 23, 24): hem and legs stay still, the
+  (1 s, idempotent) redraws the frames that did (idles 2-4, sleep 7-10, get-up 13, 18, 23, 24, rope 3 and 8): hem and legs stay still, the
   extra pixel goes into a fold of the dark shorts; `jojo_davanti.py` does the same. Rerun it after importing Lei's frames.
 - Mirrored pieces keep the light on the left: `strumenti/protagonisti/specchia_luce.py` (crown, trunk; `mobile` for furniture), used
   by `adatta_ritocchi.py` (the mirrored tree, always from the original), casa_pranzo.py and casa_peluche.py.

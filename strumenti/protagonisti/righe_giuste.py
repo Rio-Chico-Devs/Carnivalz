@@ -3,6 +3,7 @@ poi "possiamo risolvere questi difetti?"). Prima, quando il corpo saliva di un p
 riga di pelle; adesso l'orlo e le gambe stanno fermi e il pixel in piu' si perde in una piega del pantaloncino scuro,
 disegnata (attesa di fronte, di spalle e di lato, sonno, posa JoJo). Nel rialzo i fotogrammi schiacciati perdevano due o
 quattro righe: 13 e 18 adesso hanno la testa intera che scende davanti al corpo, 23 e 24 le ginocchia piegate del salto.
+Nella corda la striscia di pelle sotto il corpetto raddoppiava quando stacca (3) e spariva quando atterra (8).
 Tocca solo quei fotogrammi e quei pixel (il resto sono ritocchi di Bru); rifarlo non cambia niente.
 uso: righe_giuste.py   (dopo gli script che rifanno quei fogli, e dopo un'importazione dall'editor che li riporta indietro)"""
 import os
@@ -12,7 +13,8 @@ from PIL import Image
 
 LEI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lei_chibi')
 TONI = {'S': (6, 7, 15), 'F': (22, 37, 52), 'G': (49, 59, 70), 'H': (69, 79, 85),                # stoffa e lattice scuri
-        'V': (127, 86, 89), 'Q': (160, 114, 107), 'R': (185, 145, 108)}                          # pelle
+        'V': (127, 86, 89), 'Q': (160, 114, 107), 'R': (185, 145, 108),                          # pelle
+        'l': (148, 136, 190), 'v': (114, 91, 145), 'u': (87, 66, 125), 'j': (74, 26, 52)}         # il corpetto viola
 
 
 def leggi(nome):
@@ -92,6 +94,15 @@ def rialzo():
     scrivi('davanti_rialzo', a)
 
 
+def corda():
+    """la pancia si allunga e si accorcia nella stoffa del corpetto, ridisegnata; la pelle sotto resta di una riga"""
+    a = leggi('davanti_corda')
+    f = fot(a, 64, 3); riga(f, 58, 26, 'uvuHvvvvvu..'); riga(f, 59, 26, 'uuuHuuuvuuV.')
+    f = fot(a, 64, 8); riga(f, 63, 26, 'uvuHlllvvuV.'); riga(f, 64, 26, 'jRRRRRRRRQuS')
+    scrivi('davanti_corda', a)
+
+
 if __name__ == '__main__':
     attese()
     rialzo()
+    corda()
