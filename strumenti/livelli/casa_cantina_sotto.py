@@ -118,7 +118,7 @@ class Allagata(cc.Cantina):
 
     def metti(self, f, x, y, osta=None, ombra=True, piede=None, asciutto=False, specchio=True):
         if not asciutto:
-            f = bagna(f)
+            f = bagna(cc.varia(f, x, y))
         super().metti(f, x, y, osta, False, piede)
         if specchio and not asciutto:
             p = self.pezzi[-1]

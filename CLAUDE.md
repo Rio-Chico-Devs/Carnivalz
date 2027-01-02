@@ -70,7 +70,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v238).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v239).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -156,11 +156,13 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - `guarda([x, y])`, `pausa(bool)`, `avanti(ms)`.
 
   Buttons: `[data-z="1"]` sets zoom 1, `[data-luci="0"]` turns lights off.
-- The GBA screen (v238, a trial; Bru, 2 January: "proviamo un overlay che mascheri i pixel? ... e' troppo netto tutto, vorrei un
-  vibe piu' da game boy advance, facciamo una prova su una scena"): `GBA`, `schermoGBA` in `modello.html`, a WebGL canvas over
-  `tela` drawn from `mondo` as the very last step; drawings and maps don't change. Soft pixel edges, the dark mesh between cells
-  (always whole screen pixels), libretro's GBA colour matrix, lifted blacks, a short trail. "Schermo" Netto / GBA and "Forza" under
-  the window (starts on Netto; GBA goes to 2x at least), "Prova GBA" goes to the big tree with it on. Hook `provaErba.gba(on, k)`.
+- The screens (v238-v239; Bru, 2 January: "proviamo un overlay che mascheri i pixel? ... e' troppo netto tutto, vorrei un vibe
+  piu' da game boy advance", then "i colori sono un po smorti con il filtro appena messo possiamo migliorarlo?"): `GBA`,
+  `schermoGBA`, `SCHERMO_F` in `modello.html`, a WebGL canvas over `tela` drawn from `mondo` as the very last step; drawings and
+  maps don't change. "Schermo" under the window: Netto (at the start) / GBA (soft pixel edges, the mesh, a short trail) / Liscio
+  (near-equal tones merged, the pixel steps cut along slanted lines: it hides noise and softens thick pixels, it can't make them
+  finer). "Forza"; "Colori": 50 = the drawing's, default 60, 0 = libretro's dull GBA matrix. "Prova GBA" goes to the big tree.
+  Hook `provaErba.gba(0|1|2, k, colori)`.
 - The view (v215, Bru: "vorrei poter scegliere con piu' liberta' la view, tipo con una barra"): the "Vista" slider under
   the window, 0.5 to 4 in steps of 0.05 (`scegliZoom`, `misura`, hook `provaErba.vista(z)`); it starts at 1 and "Dall'inizio"
   goes back to 1. Whole scales are square pixels as before; in between `sulloSchermo` enlarges by squares to the next whole
@@ -190,7 +192,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   all `ok`, `tutto ok`, `errori []`.
 - `node altare.js PAGE [DIR]` (v237, 37 s): with the keys from the rug down to the boss room and back: the descent from three sides
   and the ascent, the visions, eyes and candles in passing, everything to read: expect 39 `ok`, `tutto ok`, `errori []`.
-- `node schermo.js PAGE [DIR]` (v238, 20 s): the GBA screen with its buttons: expect all `ok`, `tutto ok`, `errori []`.
+- `node schermo.js PAGE [DIR]` (20 s): the GBA and Liscio screens with their buttons and sliders: expect all `ok`, `tutto ok`, `errori []`.
 - `node ascensore.js PAGE [DIR]` (v231, 8 s): the hidden door (closed, No, Esc, Yes), the lift down, up and from its buttons,
   every cell of the cellar on foot: expect all `ok`, `tutto ok`, `errori []`. `uscite.js` skips these exits (`nascosta`, `piano`).
 - `node cantina.js PAGE [DIR]` (v232, 12 s): both cellar labyrinths: light buttons, diary, stairs both ways with the keys, every
@@ -836,6 +838,12 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - `casa_soffitta.py` (3 s): the attic, our layout, from casa_ballatoio's timber wall, slanted roof beam and floor planks.
   - casa_stanze.py: casa_camera's new door, casa_bagno_genitori and casa_ripostiglio (`tela`: a small room on a dark 1024x640
     canvas, so the game's window keeps its size). `disegno` may name the script that holds a room's exits.
+  - `casa_mobili.py ARMADIO QUATTRO DIVANO PIANO COMODINO [preview_dir]` (3 s), v239 (Bru, 2 January, five images on a transparent
+    background, about 7 times Lei's scale, thin outlines: "ecco anche altri oggetti da inserire nella grande casa"): eight wavy
+    pieces. The way that works for this kind of drawing: dark lines reduced to their axis and carried over one by one, 1 px wide;
+    flat tones per material between them; dial, keys, handles, vase by hand. Sofa, two armchairs, marble piano and clock in
+    casa_salotto; desk with its armchair and two open bookcases in casa_biblioteca; wardrobe and nightstand in casa_camera. They
+    replaced the placeholders 1, 2, 3, 13 and the ladder 16; left in the house: 4, 20, 21, 26-29.
   - Furniture still to be drawn (v229, Bru: "le stanze sono un po' spoglie dammi dei mobili da creare"):
     `strumenti/livelli/guide/mobili_casa.txt`, one fixed text and 4 lists of 8 pieces with their size at Lei's scale (1 and 2
     replace the 12 placeholders left in the house). When a sheet arrives: green out, each piece to its size, traced together.
@@ -1306,6 +1314,20 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   commit 07236b5, about 1.5 ms more per frame) and v109 (all grass one tone lighter in the crest core, commit
   cf64709). Bru: "no dai meglio come all'inizio", "quello che non costava 1,5 ms di piu'": v111 is v107 again.
 
+## Defects of our own drawings (v239; Bru: "possiamo risolvere questi difetti?")
+- Lei's sheets: never repeat or drop a pixel row to stretch a part. `/usr/bin/python3 -I strumenti/protagonisti/righe_giuste.py`
+  (1 s, idempotent) redraws the frames that did (idles 2-4, sleep 7-10, get-up 13, 18, 23, 24): hem and legs stay still, the
+  extra pixel goes into a fold of the dark shorts; `jojo_davanti.py` does the same. Rerun it after importing Lei's frames.
+- Mirrored pieces keep the light on the left: `strumenti/protagonisti/specchia_luce.py` (crown, trunk; `mobile` for furniture), used
+  by `adatta_ritocchi.py` (the mirrored tree, always from the original), casa_pranzo.py and casa_peluche.py.
+- No identical copies side by side: bottles drawn one by one, 11 barrels (`VARIANTI`, `variante` in cantina_pezzi.py: the place
+  decides, so the mazes don't change).
+- No stripes along round shapes: few large tones, folds, cast shadows (the doll, the hand in casa_visioni.py).
+- Noise: `/usr/bin/python3 -I strumenti/livelli/pulizia.py ZONE...` (2 s a room) on every indoor room of the house, always the last
+  step: casa_stanze.py and the other generators write the maps anew, so rerun it for the rooms they wrote. Near-equal tones merged,
+  lone pixels removed on plain surfaces only, the pieces cut from the map follow. Not on the base, Squarcio, Meridia, Vuoto.
+- Thick pixels (plains, valle, cima, swamp) come from the drawings: only finer drawings fix them.
+
 ## Rules learned the hard way
 - Frame strips for animated pieces must stay under about 30000 px wide or the browser fails. Split big overlays into
   pieces, as `pezzi_riva` does.
@@ -1378,7 +1400,9 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   shown at 2x (rejected); v215 the view slider and a
   window as big as the page allows, the hall's runner also to the right; v216 the hall without the two silver armours, purple curtains and the wall
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
-  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones; v227 upstairs: the double staircase, two corridors, the plush room with covered furniture, the parents' bathroom, the closet and the attic; v228 the rug over the plush room's trapdoor, which Lei can lift; v229 the plush room smaller ("mi piace"), the parents' bed bigger, prompts for 32 pieces of furniture (sheets awaited); v230 four of Bru's own plushes in the heaps; v231 those plushes as small as the others, the hidden door under the forked stairs, the lift and the cellar labyrinth (barrel drawings awaited); v232 the stairs down to the last labyrinth, flooded with wine, the diary's hole, two treasures, the light buttons; v233 El Rechazado chases Lei there, six barrels to hide in; v234 the kitchen closed, the old lady's corridor, room and bathroom, the collapsed end, the gallery and the garden with the pool, the broken cell (no feedback yet); v235 the same window with purple curtains in the whole house; v236 the trapdoor opens: the long stair, the study, the spiral with the eyes, the boss room with the altar ("il tutto e' carino"); v237 the boss room straight, the spiral's joints under ribs, scientific blackboards, the whole entrance, an armoured door, stairs that match the trapdoor, the visions in the dark (no feedback yet); v238 the GBA screen trial (Bru judges it by playing). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones; v227 upstairs: the double staircase, two corridors, the plush room with covered furniture, the parents' bathroom, the closet and the attic; v228 the rug over the plush room's trapdoor, which Lei can lift; v229 the plush room smaller ("mi piace"), the parents' bed bigger, prompts for 32 pieces of furniture (sheets awaited); v230 four of Bru's own plushes in the heaps; v231 those plushes as small as the others, the hidden door under the forked stairs, the lift and the cellar labyrinth (barrel drawings awaited); v232 the stairs down to the last labyrinth, flooded with wine, the diary's hole, two treasures, the light buttons; v233 El Rechazado chases Lei there, six barrels to hide in; v234 the kitchen closed, the old lady's corridor, room and bathroom, the collapsed end, the gallery and the garden with the pool, the broken cell (no feedback yet); v235 the same window with purple curtains in the whole house; v236 the trapdoor opens: the long stair, the study, the spiral with the eyes, the boss room with the altar ("il tutto e' carino"); v237 the boss room straight, the spiral's joints under ribs, scientific blackboards, the whole entrance, an armoured door, stairs that match the trapdoor, the visions in the dark (no feedback yet); v238 the GBA screen trial ("i colori sono un po smorti"); v239 livelier colours, the Liscio screen, the
+  defects of our drawings fixed (rows, light, copies, stripes, noise), Bru's eight wavy pieces of furniture in the house (no
+  feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

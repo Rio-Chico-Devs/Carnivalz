@@ -25,7 +25,9 @@ from PIL import Image
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
+sys.path.insert(0, os.path.join(QUI, '..', 'protagonisti'))
 import casa_interni as ci    # noqa: E402
+import specchia_luce as spl    # noqa: E402
 import casa_scale as cs      # noqa: E402
 import casa_stanze as st     # noqa: E402
 import casa_botola           # noqa: E402
@@ -800,7 +802,7 @@ def main():
         w, h = Image.open(os.path.join(cs.ART, CART_PUPAZZI, nome + '.png')).size
         pezzi.append([CART_PUPAZZI + nome + '.png', x, y, w // 2, h - 1])
     for nome, x, y, sp in POSTI_TELI:
-        metti(nome + ('_specchio' if sp else ''), T[nome][:, ::-1] if sp else T[nome], x, y)
+        metti(nome + ('_specchio' if sp else ''), spl.soli(spl.mobile(T[nome])) if sp else T[nome], x, y)
     M, stoffa = tende(componi(D, R, el, G, sagoma, T))
     M = cs.salva(M, ZONA)
     # i vetri della finestra: restano chiari di notte, e da li' entra la luna

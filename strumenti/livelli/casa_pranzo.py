@@ -27,7 +27,9 @@ from PIL import Image
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
+sys.path.insert(0, os.path.join(QUI, '..', 'protagonisti'))
 import casa_interni as ci         # noqa: E402
+import specchia_luce as spl       # noqa: E402
 
 ART, CART = ci.ART, ci.CART
 LUM = np.array([0.3, 0.59, 0.11])
@@ -303,6 +305,15 @@ def carta():
     return K[62:62 + 59, 93:173], M
 
 
+def scambiata(c):
+    """la seconda credenza: lo stesso mobile, la zuppiera e il candelabro scambiati di posto (non un ribaltamento: la luce resta
+    da sinistra)"""
+    o = c.copy(); W = c.shape[1]; o[:33] = c[:33, ::-1]
+    for x0, x1, y1 in ((3, 29, 33), (34, 59, 33)):
+        o[:y1, W - x1:W - x0] = c[:y1, x0:x1]
+    return o
+
+
 def lampadario():
     """la catena ripetuta fino a 150 px sopra il lampadario"""
     t = pezzo('lampadario')
@@ -319,11 +330,12 @@ def main():
     fatti = {'tavolata': tavolata(rng)}
     for nome, f in {**SEDIE_FONDO, **SEDIE_SPALLE}.items():
         fatti[nome] = ritaglia(tav, f)
-        fatti[nome + '_specchio'] = fatti[nome][:, ::-1]
+        # specchiate, ma con la luce ancora da sinistra (v239)
+        fatti[nome + '_specchio'] = spl.soli(spl.mobile(fatti[nome])) if nome in SEDIE_SPALLE else fatti[nome][:, ::-1]
     fatti['vetrina_piatti'] = ritaglia(K, VETRINA)
     fatti['vetrina_piatti_2'] = ritaglia(K, VETRINA_2)
     fatti['credenza'] = apparecchiata(legno_della_cucina(ritaglia(P, CREDENZA), fatti['vetrina_piatti']), K)
-    fatti['credenza_specchio'] = fatti['credenza'][:, ::-1]
+    fatti['credenza_specchio'] = scambiata(fatti['credenza'])
     fatti['passatoia_cucina'] = passatoia(K)
     fatti['lampadario_catena'] = lampadario()
     cella, muro = carta()

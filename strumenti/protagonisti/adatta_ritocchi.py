@@ -9,7 +9,7 @@ Bru ha cambiato nel primo fotogramma va al pezzo che in quel punto sta sopra, e 
   - i sassi volanti (pezzi/volante/volante_*_fotogrammi.png, sasso_levita) sono il masso e i sassolini che si spostano:
     il pixel cambiato si sposta col suo pezzo e si mette dove quel pezzo si vede (un pixel aggiunto fuori dai pezzi va
     col pezzo piu' vicino);
-  - l'albero a specchio (piante138/albero_alto_138_specchio.png) e' l'albero ribaltato;
+  - l'albero a specchio (piante138/albero_alto_138_specchio.png) e' l'albero ribaltato, con la luce da sinistra (specchia_luce.py);
   - preda.png, goblin.png e volante_*.png (il pezzo fermo) sono il primo fotogramma del loro foglio.
 Il primo fotogramma rifatto e' identico a quello di Bru (controllato). Gli altri fotogrammi di questi fogli si rifanno:
 se Bru ne ha ritoccato uno, si reimporta dopo.
@@ -129,8 +129,9 @@ def main():
     scrivi(g[:, :leggi('pasto/goblin.png').shape[1]], 'pasto/goblin.png')
     for v in sl.VARIANTI:
         sassi(v)
-    scrivi(leggi('piante138/albero_alto_138.png')[:, ::-1], 'piante138/albero_alto_138_specchio.png')
-    print('albero a specchio: ribaltato')
+    import specchia_luce as spl                  # ribaltato, ma con la luce ancora da sinistra (v239)
+    scrivi(spl.soli(spl.albero(leggi('piante138/albero_alto_138.png'))), 'piante138/albero_alto_138_specchio.png')
+    print('albero a specchio: ribaltato, la luce da sinistra')
 
 
 if __name__ == '__main__':

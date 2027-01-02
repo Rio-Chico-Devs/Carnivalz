@@ -266,12 +266,20 @@ class Cantina:
     def metti(self, f, x, y, osta=None, ombra=True, piede=None):
         """un pezzo col piede in (x, y); osta: (largo, fondo) quanto ingombra; piede: la riga del pezzo che tocca terra"""
         w, h = self.apri(f)
+        f = varia(f, x, y)
         self.pezzi.append([f, int(x), int(y), w // 2, h - 1 if piede is None else piede])
         if osta:
             a, b = osta
             self.chiusi.append((int(x - a // 2), int(y - b), int(x + a // 2), int(y + 3)))
             if ombra:
                 self.ombra(x, y, a, b)
+
+
+def varia(f, x, y):
+    """botti e rastrelliere non tutte uguali (v239): quale, lo decide il posto"""
+    if f.startswith(CANT) and f.count('/') == CANT.count('/'):
+        return CANT + cp.variante(f[len(CANT):-4], int(x), int(y)) + '.png'
+    return f
 
 
 def botte(rng):

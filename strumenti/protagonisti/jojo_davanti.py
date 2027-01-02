@@ -5,7 +5,8 @@ corto, lungo come quello della ferma: Bru, "il braccio destro nella ref e' tropp
 come nel disegno: l'avambraccio perde 3 righe, il braccio fra spalla e gomito 2, il gomito resta in fuori).
 L'animazione, 16 fotogrammi da 90 ms (le ゴ "menacing" ai lati c'erano e Bru le ha tolte):
 - l'aura: un alone viola intorno a lei, piu' chiaro attaccato al corpo, e fuori lingue di fiamma che salgono;
-- il respiro: il corpo sale di 1 pixel e torna giu', i piedi restano a terra (si allunga la coscia);
+- il respiro: il corpo sale di 1 pixel e torna giu'; l'orlo e le gambe stanno fermi e il pixel in piu' si perde in una
+  piega del pantaloncino scuro (v239: prima si ripeteva una riga della coscia e dello stivale);
 - il ciuffo sventola nel vento dell'aura: le punte salgono di 1 pixel ogni due fotogrammi.
 Tela 48x84: lei sta a x 4, y 10 (le suole alla riga 82), intorno c'e' posto per l'aura.
 uso: jojo_davanti.py davanti_jojo_posa.png striscia.png anteprima.gif foglio.png"""
@@ -61,7 +62,8 @@ def punte(regione, origine, frazione):
 
 op = src[..., 3] > 0
 Y, X = np.mgrid[0:H, 0:W]
-gambe = op & (Y >= 58)                         # la mano sul fianco finisce alla riga 57
+TONI = {'S': (6, 7, 15), 'F': (22, 37, 52), 'G': (49, 59, 70), 'H': (69, 79, 85), 'Q': (160, 114, 107), 'V': (127, 86, 89)}
+gambe = op & (Y >= 57) & ~((Y <= 58) & (X >= 24))      # la mano sul fianco finisce alla riga 56
 T = laccio()
 ciuffo = op & (Y < T)
 punta = punte(ciuffo, ciuffo & (Y == T - 1), 0.5)
@@ -125,7 +127,12 @@ for k in range(N):
     b = CORPO[k]
     p = b + VENTO[k]
     out = np.zeros((TH, TW, 4), np.uint8)
-    posa(out, gambe, lambda r, x: lineare(r, 58, b, 63, 0))       # i piedi a terra
+    # dalla riga dell'orlo in giu' sta tutto fermo; la fibbia (x 24-27) sale intera e scopre l'orlo e un po' di coscia
+    posa(out, op & (Y >= 57) & ~((Y <= 58) & (X >= 24)), lambda r, x: 0)
+    if b:
+        for y, x, toni in ((56, 10, 'SSSGHHGFFGGGGG'), (58, 24, 'SSQV')):
+            for i, c in enumerate(toni): out[y + OY, x + i + OX] = TONI[c] + (255,)
+    else: posa(out, op & (Y >= 57), lambda r, x: 0)
     posa(out, resto, lambda r, x: p if punta[r, x] else b)
     aura(out, k)
     fot.append(out)

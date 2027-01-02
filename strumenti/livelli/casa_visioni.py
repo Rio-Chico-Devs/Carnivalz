@@ -39,21 +39,28 @@ class Foglio:
         self.rgb = np.zeros((h, w, 3), np.uint8); self.a = np.zeros((h, w), bool)
         self.yy, self.xx = np.mgrid[0:h, 0:w] + 0.5
 
-    def parte(self, punti, toni, contorno=True, luce=(-0.55, -0.62), sposta=0.0):
+    def parte(self, punti, toni, contorno=True, luce=(-0.55, -0.62), sposta=0.0, carne=False):
         """punti [(x, y, raggio)]: il tubo che ci passa; toni dal contorno alla luce"""
         punti = [(x, y + self.su, r_) for x, y, r_ in punti]
-        d = np.full(self.a.shape, 1e9); N = np.zeros(self.a.shape + (2,))
-        for (x0, y0, r0), (x1, y1, r1) in zip(punti[:-1], punti[1:]):
+        d = np.full(self.a.shape, 1e9); N = np.zeros(self.a.shape + (2,)); lungo = np.zeros(self.a.shape)
+        for i, ((x0, y0, r0), (x1, y1, r1)) in enumerate(zip(punti[:-1], punti[1:])):
             vx, vy = x1 - x0, y1 - y0; l2 = vx * vx + vy * vy + 1e-9
             k = np.clip(((self.xx - x0) * vx + (self.yy - y0) * vy) / l2, 0, 1)
             ax, ay = self.xx - x0 - k * vx, self.yy - y0 - k * vy
             r = r0 + (r1 - r0) * k; q = np.hypot(ax, ay) - r
-            m = q < d; d[m] = q[m]; N[m] = np.stack([ax / r, ay / r], -1)[m]
+            m = q < d; d[m] = q[m]; N[m] = np.stack([ax / r, ay / r], -1)[m]; lungo[m] = (i + k)[m]
         dentro = d <= 0
         z = np.sqrt(np.clip(1 - (N ** 2).sum(-1), 0, 1))
         L = N[..., 0] * luce[0] + N[..., 1] * luce[1] + z * 0.56 + sposta
         n = len(toni) - 1
-        t = np.clip(((L + 0.42) / 1.36 * n).astype(int), 0, n - 1) + 1
+        if carne:                                            # v239: poche tinte grandi, non strisce lungo il dito: l'ombra si
+            L = L + 0.15 * np.cos(2 * np.pi * lungo) * (1 - z * 0.4) + 0.05 * np.sin(lungo * 9.1 + 1.3)      # allarga fra una nocca e l'altra
+            t = np.select([L > 0.74, L > 0.24, L > -0.16], [5, 4, 3], 2)
+            s = np.roll(dentro, (4, 3), (0, 1)) & self.a & ~dentro                    # e cade su quello che sta dietro
+            for k in range(3, 6):
+                m = s & (self.rgb == np.array(toni[k], np.uint8)).all(-1); self.rgb[m] = toni[k - 1]
+        else:
+            t = np.clip(((L + 0.42) / 1.36 * n).astype(int), 0, n - 1) + 1
         c = np.array(toni, np.uint8)[t]
         self.rgb[dentro] = c[dentro]
         if contorno: self.rgb[dentro & (d > -1.05)] = toni[0]
@@ -81,18 +88,18 @@ def mano():
     f.parte([(77, 44, 18), (76, 52, 17.5)], CAMICIA)                                             # il polsino
     f.riga([(60, 46), (76, 50), (93, 44)], CAMICIA[1]); f.riga([(61, 54), (76, 58), (92, 53)], CAMICIA[1])
     f.parte([(66, 53, 2.2), (66.2, 53, 2.2)], FERRO[1:])                                          # il gemello
-    f.parte([(75, 62, 13.5), (73, 74, 16), (70, 88, 17.5)], PELLE)                                 # il dorso
+    f.parte([(75, 62, 13.5), (73, 74, 16), (70, 88, 17.5)], PELLE, carne=True)                                 # il dorso
     # mignolo, anulare, medio: piegati sotto, uno dietro l'altro
-    f.parte([(86, 92, 6.2), (90, 104, 5.8), (84, 111, 5.2)], PELLE, sposta=-0.20)
-    f.parte([(80, 96, 7), (84, 111, 6.6), (77, 118, 5.8)], PELLE, sposta=-0.10)
-    f.parte([(71, 99, 7.4), (74, 116, 7), (66, 123, 6.2)], PELLE)
+    f.parte([(86, 92, 6.2), (90, 104, 5.8), (84, 111, 5.2)], PELLE, sposta=-0.20, carne=True)
+    f.parte([(80, 96, 7), (84, 111, 6.6), (77, 118, 5.8)], PELLE, sposta=-0.10, carne=True)
+    f.parte([(71, 99, 7.4), (74, 116, 7), (66, 123, 6.2)], PELLE, carne=True)
     for a, b in (((87, 100), (92, 100)), ((80, 106), (88, 106)), ((70, 110), (78, 110))): f.riga([a, b], PELLE[2])
     # l'indice, teso: tre falangi
-    f.parte([(60, 92, 8), (55, 116, 7), (53, 133, 6.2), (52, 146, 5.0)], PELLE, sposta=0.06)
+    f.parte([(60, 92, 8), (55, 116, 7), (53, 133, 6.2), (52, 146, 5.0)], PELLE, sposta=0.06, carne=True)
     for y, x0, x1 in ((115, 50, 60), (117, 51, 59), (132, 48, 58)): f.riga([(x0, y), (x1, y)], PELLE[2])
     f.parte([(51, 144.5, 2.9), (51, 149, 2.5)], [(36, 20, 30), (74, 44, 56), (116, 78, 84), (160, 120, 118)])    # l'unghia
     # il pollice, di traverso sul medio
-    f.parte([(62, 76, 8), (50, 92, 7.4), (47, 106, 6.2)], PELLE, sposta=0.04)
+    f.parte([(62, 76, 8), (50, 92, 7.4), (47, 106, 6.2)], PELLE, sposta=0.04, carne=True)
     f.riga([(43, 98), (53, 101)], PELLE[2]); f.parte([(45, 107, 2.6), (46, 110, 2.2)], [(36, 20, 30), (74, 44, 56), (116, 78, 84), (160, 120, 118)])
     for a, b in (((72, 72), (66, 90)), ((78, 74), (76, 92)), ((84, 74), (84, 88))): f.riga([a, b], PELLE[3])       # i tendini
     for x, y in ((62, 90), (72, 96), (81, 93)): f.riga([(x - 2, y), (x + 3, y - 1)], PELLE[2])                     # le nocche

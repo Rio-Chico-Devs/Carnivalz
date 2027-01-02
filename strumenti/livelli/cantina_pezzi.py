@@ -49,7 +49,8 @@ class Forma:
 
 SOLITA = Forma(44, 60, 21.5, 8.0, 51.5, 6.4, 17.2, 4.0, ((3.6, 3.2), (12.5, 2.8), (-14.5, 2.8), (-5.4, 3.2)))
 DOGHE = np.array([-90, -66, -44, -24, -5, 15, 34, 53, 71, 90]) * math.pi / 180
-TONI = {1: [1, 3, 3, 2, 3, 2, 2, 1, 0], 2: [1, 2, 3, 3, 2, 2, 1, 1, 0], 3: [0, 2, 2, 1, 2, 1, 1, 0, 0]}
+TONI = {1: [1, 3, 3, 2, 3, 2, 2, 1, 0], 2: [1, 2, 3, 3, 2, 2, 1, 1, 0], 3: [0, 2, 2, 1, 2, 1, 1, 0, 0],
+        4: [1, 3, 2, 3, 3, 1, 2, 1, 0], 5: [1, 2, 3, 2, 3, 3, 1, 1, 0], 6: [0, 1, 2, 2, 1, 2, 1, 0, 0], 7: [1, 3, 3, 3, 2, 3, 1, 1, 0]}
 
 
 def ferro(v, a, da, h, F=FERRO):
@@ -249,16 +250,33 @@ def botte_grande():
     return contorno(a)
 
 
+# v239: prima ogni casella aveva la stessa bottiglia, pixel per pixel. I fondi visti di faccia, la luce in alto a sinistra:
+# 0-3 i toni del vetro (3 il riflesso), d D la polvere, c C la ceralacca, s il sughero
+FONDI = [["..111..", ".12221.", "1232221", "1220021", "1220021", ".12221.", "..111.."],
+         ["..111..", ".13321.", "1322221", "1320012", "1220011", ".12221.", "..111.."],
+         ["..111..", ".12211.", "1233221", "1230021", "1120021", ".11221.", "..111.."],
+         ["..dDd..", ".dDDdd.", "1ddd221", "1220021", "1220021", ".12221.", "..111.."],
+         ["..dd1..", ".dDD21.", "1Dd2221", "12d0021", "1220021", ".12221.", "..111.."],
+         ["..111..", ".12221.", "13cCc21", "12Cc.21", "12c..21", ".12221.", "..111.."],
+         ["..111..", ".13221.", "12sss21", "12sSs21", "12sss21", ".12221.", "..111.."],
+         [".......", "..111..", ".13221.", ".12021.", ".12221.", "..111..", "......."]]
+GROSSA = ["..1111..", ".133221.", "13322221", "12300221", "12200221", "12222221", ".122221.", "..1111.."]
+VETRI = [[(20, 34, 26), (34, 58, 42), (56, 88, 62), (150, 186, 150)], [(38, 18, 24), (66, 28, 38), (98, 40, 52), (196, 140, 146)],
+         [(26, 26, 34), (44, 44, 58), (68, 70, 88), (160, 166, 184)], [(36, 34, 18), (62, 58, 30), (94, 86, 46), (186, 178, 124)],
+         [(44, 28, 16), (78, 50, 26), (116, 78, 40), (206, 168, 110)]]
+CERA = [((92, 26, 32), (140, 48, 48)), ((104, 78, 34), (160, 126, 60)), ((30, 32, 40), (60, 62, 72)), ((44, 66, 54), (78, 106, 84))]
+TELA = [(0, 0), (1, 0), (2, 0), (4, 0), (0, 1), (1, 1), (3, 1), (0, 2), (2, 2), (0, 3), (1, 3), (0, 5)]
+
+
 def rastrelliera(seme=0, larga=88):
-    """la rastrelliera delle bottiglie, 88 x 104: un telaio a caselle quadrate, in ognuna il fondo di una bottiglia"""
+    """la rastrelliera delle bottiglie, 88 x 104: un telaio a caselle quadrate, in ognuna una bottiglia diversa dalle vicine: il
+    vetro, il riflesso, la polvere, la ceralacca, le magnum e le mezze; qualche casella vuota con la ragnatela"""
     rng = np.random.default_rng(seme)
     w, h, c = larga, 104, 12
     a = np.zeros((h, w, 4), np.uint8); a[..., 3] = 255
     a[...,:3] = LEGNO[2]
     a[0:7, :, :3] = LEGNO[3]; a[0, :, :3] = LEGNO[4]; a[6, :, :3] = LEGNO[1]; a[7, :, :3] = LEGNO[0]      # il piano di sopra
-    vetri = [[(20, 34, 26), (34, 58, 42), (56, 88, 62), (150, 186, 150)], [(38, 18, 24), (66, 28, 38), (98, 40, 52), (196, 140, 146)],
-             [(26, 26, 34), (44, 44, 58), (68, 70, 88), (160, 166, 184)]]
-    nx = (w - 4) // c
+    nx = (w - 4) // c; messe = {}
     for r in range(7):
         for i in range(nx):
             x, y = 2 + i * c, 10 + r * c
@@ -266,19 +284,63 @@ def rastrelliera(seme=0, larga=88):
             a[y:y + c - 2, x + 1:x + c - 1, :3] = DENTRO[0]
             a[y + c - 2, x:x + c, :3] = LEGNO[3]; a[y + c - 1, x:x + c, :3] = LEGNO[0]
             a[y:y + c - 2, x, :3] = LEGNO[2]
-            if rng.random() < 0.16:
-                continue                                          # vuota
-            v = vetri[int(rng.choice(3, p=(0.55, 0.3, 0.15)))]
-            f = ["..111..", ".12221.", "1233221", "1230021", "1220021", ".12221.", "..111.."]
+            if rng.random() < 0.17:                               # vuota
+                if rng.random() < 0.5:
+                    for dx, dy in TELA: a[y + dy, x + 1 + dx, :3] = (84, 78, 80) if (dx + dy) % 2 else (62, 56, 58)
+                continue
+            vicine = [messe.get(q) for q in ((i - 1, r), (i, r - 1), (i - 1, r - 1), (i + 1, r - 1), (i - 2, r))]
+            while True:                                           # mai la stessa accanto
+                v = int(rng.choice(5, p=(0.38, 0.22, 0.14, 0.15, 0.11)))
+                k = int(rng.choice(9, p=(0.20, 0.17, 0.15, 0.09, 0.08, 0.11, 0.06, 0.07, 0.07)))
+                if (v, k) not in vicine: break
+            messe[(i, r)] = (v, k); f = GROSSA if k == 8 else FONDI[k]; V = VETRI[v]; ce = CERA[int(rng.integers(0, 4))]
+            x0 = x + (2 if k == 8 else 3 + int(rng.choice((-1, 0, 0, 1)))); y0 = y + (2 if k == 8 else 4 if k == 7 else 3)
             for j, riga in enumerate(f):
-                for k, ch in enumerate(riga):
-                    if ch != '.':
-                        a[y + 2 + j, x + 3 + k, :3] = v[{'0': 0, '1': 0, '2': 1, '3': 3 if (j, k) == (2, 2) else 2}[ch]]
+                for q, ch in enumerate(riga):
+                    if ch == '.' and not (k == 5 and 1 < j < 5 and 1 < q < 5): continue
+                    col = (ce[1] if ch == 'C' else ce[0] if ch in 'c.' else (150, 118, 82) if ch == 's' else (110, 82, 56) if ch == 'S'
+                           else (104, 98, 92) if ch == 'D' else (74, 70, 68) if ch == 'd' else V[int(ch)])
+                    a[y0 + j, x0 + q, :3] = col
     a[h - 10:, :, :3] = LEGNO[1]; a[h - 10, :, :3] = LEGNO[3]; a[h - 1, :, :3] = ORLO                       # lo zoccolo
     for x in (0, w - 1):
         a[:, x, :3] = ORLO
     a[8:h - 1, 1, :3] = LEGNO[3]; a[8:h - 1, w - 2, :3] = LEGNO[0]
+    for i, r in ((1, 2), (4, 4)) if seme % 2 else ((3, 1), (5, 5), (0, 4)):                       # i cartellini appesi alle assi
+        x, y = 6 + i * c, 10 + r * c + c - 3
+        a[y:y + 2, x + 1, :3] = (60, 46, 36); a[y + 2:y + 7, x:x + 4, :3] = (176, 158, 122); a[y + 6, x:x + 4, :3] = (128, 108, 78)
+        a[y + 3, x + 1:x + 3, :3] = (96, 78, 58); a[y + 5, x + 1, :3] = (96, 78, 58)
     return contorno(a)
+
+
+# ------------------------------------------------------------------------------------------- quello che hanno addosso le botti
+RUBINETTO = ("..kk..", ".kOOk.", ".kOok.", "kkOokk", "kOoook", ".kkook", "...kok", "...kkk")
+MARCHIO = ("..b.b..", ".b.b.b.", "b.bbb.b", ".bb.bb.", "b.bbb.b", ".b.b.b.", "..b.b..")
+GESSO = {'XII': ("g.g.g.g", "g.g.g.g", ".g..g.g", ".g..g.g", "g.g.g.g", "g.g.g.g"), 'V': ("g...g", "g...g", ".g.g.", ".g.g.", "..g..", "..g..")}
+
+
+def addosso(a, che, x, y):
+    """rubinetto, marchio a fuoco, gesso o una colata di vino sul davanti della botte"""
+    a = a.copy(); T = {'k': ORLO, 'O': OTTONE[3], 'o': OTTONE[2], 'b': LEGNO[0], 'g': (176, 164, 146)}
+    if che == 'vino':
+        for dx, n in ((0, 15), (1, 19), (2, 9), (4, 6)):
+            for j in range(n):
+                p = a[y + j, x + dx, :3].astype(int)
+                if p.sum() > 150: a[y + j, x + dx, :3] = VINO[2] if dx == 0 and j < 5 else VINO[1]
+        return a
+    for j, r in enumerate({'rubinetto': RUBINETTO, 'marchio': MARCHIO}.get(che) or GESSO[che]):
+        for i, ch in enumerate(r):
+            if ch in T: a[y + j, x + i, :3] = T[ch]
+    return a
+
+
+# quali pezzi si danno il cambio: casa_cantina.py sceglie dal posto, non a caso (il labirinto resta quello)
+VARIANTI = {'botte': ('botte', 'botte_b', 'botte_c', 'botte_d', 'botte_e'), 'botte_2': ('botte_2', 'botte_2b', 'botte_2c', 'botte_2d'),
+            'botte_3': ('botte_3', 'botte_3b'), 'rastrelliera': ('rastrelliera', 'rastrelliera_2', 'rastrelliera_3')}
+
+
+def variante(nome, x, y):
+    v = VARIANTI.get(nome)
+    return v[int((x * 0.7548776662 + y * 0.5698402910) % 1 * len(v))] if v else nome
 
 
 # ------------------------------------------------------------------------------------------- i rottami
@@ -463,7 +525,16 @@ def main():
          'botte_2': botte(toni=2, assi=-1, vene=((1, 33, 5), (3, 25, 4), (5, 41, 5))),
          'botte_3': botte(toni=3, F=RUGGINE, vene=((2, 38, 6), (5, 26, 5))), 'botte_aperta': botte(vino=True, toni=2),
          'botte_rotta': botte(alto=[33, 27, 20, 29, 36, 41, 35, 24, 30], vene=((2, 34, 5),)),
-         'botte_rotta_2': botte(alto=[24, 30, 38, 43, 33, 27, 36, 29, 22], toni=3, F=RUGGINE), 'doghe': doghe(), 'botte_grande': botte_grande(), 'rastrelliera': rastrelliera(4),
+         'botte_rotta_2': botte(alto=[24, 30, 38, 43, 33, 27, 36, 29, 22], toni=3, F=RUGGINE), 'doghe': doghe(), 'botte_grande': botte_grande(),
+         'rastrelliera': rastrelliera(4), 'rastrelliera_2': rastrelliera(11), 'rastrelliera_3': rastrelliera(26),
+         'botte_b': addosso(botte(toni=4, vene=((1, 30, 6), (5, 36, 4))), 'rubinetto', 18, 34),
+         'botte_c': addosso(botte(toni=5, assi=-1, vene=((2, 41, 4), (6, 33, 6))), 'XII', 13, 33),
+         'botte_d': addosso(botte(toni=7, vene=((3, 34, 7), (5, 24, 3))), 'vino', 25, 31),
+         'botte_e': botte(toni=1, assi=-1, vene=((1, 40, 5), (4, 24, 4), (4, 35, 6))),
+         'botte_2b': addosso(botte(toni=5, vene=((2, 32, 4), (4, 41, 5))), 'marchio', 17, 33),
+         'botte_2c': botte(toni=4, assi=-1, vene=((3, 40, 5), (5, 30, 5), (2, 25, 3))),
+         'botte_2d': addosso(botte(toni=2, vene=((1, 35, 6), (5, 25, 4))), 'V', 15, 33),
+         'botte_3b': addosso(botte(toni=6, assi=-1, F=RUGGINE, vene=((1, 30, 5), (4, 35, 7))), 'vino', 15, 31),
          'tavolino_diario': tavolino(), 'interruttore': interruttore(), 'bottiglia': BOTTIGLIA,
          'botte_rifugio': rifugio(), 'doga_1': doga(3, 5, 34, 10, 2), 'doga_2': doga(3, 9, 30, 5, 1), 'onde_vino': onde_vino()}
     os.makedirs(os.path.join(ART, CART), exist_ok=True)

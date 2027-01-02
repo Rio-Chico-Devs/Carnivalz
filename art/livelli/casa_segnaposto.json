@@ -2,51 +2,11 @@
  "_nota": "Scritto da strumenti/livelli/casa_stanze.py: non toccare a mano. I segnaposto: gli elementi da procurare.",
  "segnaposto": [
   {
-   "numero": 1,
-   "nome": "divano coperto da un telo bianco impolverato",
-   "stanza": "salotto",
-   "larghezza": 130,
-   "altezza": 62,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 2,
-   "nome": "poltrona coperta da un telo",
-   "stanza": "salotto",
-   "larghezza": 56,
-   "altezza": 62,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 3,
-   "nome": "pianoforte a coda coperto da un telo (si vede una gamba)",
-   "stanza": "salotto",
-   "larghezza": 150,
-   "altezza": 96,
-   "dove": "in_piedi"
-  },
-  {
    "numero": 4,
    "nome": "tavolino basso da salotto",
    "stanza": "salotto",
    "larghezza": 72,
    "altezza": 36,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 13,
-   "nome": "scrivania con libri, carte e calamaio",
-   "stanza": "biblioteca",
-   "larghezza": 122,
-   "altezza": 70,
-   "dove": "in_piedi"
-  },
-  {
-   "numero": 16,
-   "nome": "scala a pioli da biblioteca, appoggiata alla libreria",
-   "stanza": "biblioteca",
-   "larghezza": 40,
-   "altezza": 112,
    "dove": "in_piedi"
   },
   {

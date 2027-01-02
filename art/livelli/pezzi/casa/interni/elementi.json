@@ -1106,6 +1106,86 @@
    "w": 1120,
    "h": 147,
    "tipo": "parete"
+  },
+  "armadio_onda": {
+   "file": "pezzi/casa/interni/armadio_onda.png",
+   "w": 93,
+   "h": 118,
+   "piede": [
+    46,
+    117
+   ],
+   "tipo": "in_piedi"
+  },
+  "pendolo_onda": {
+   "file": "pezzi/casa/interni/pendolo_onda.png",
+   "w": 33,
+   "h": 104,
+   "piede": [
+    16,
+    103
+   ],
+   "tipo": "in_piedi"
+  },
+  "poltrona_righe": {
+   "file": "pezzi/casa/interni/poltrona_righe.png",
+   "w": 36,
+   "h": 59,
+   "piede": [
+    18,
+    58
+   ],
+   "tipo": "in_piedi"
+  },
+  "scrittoio_onda": {
+   "file": "pezzi/casa/interni/scrittoio_onda.png",
+   "w": 64,
+   "h": 58,
+   "piede": [
+    32,
+    57
+   ],
+   "tipo": "in_piedi"
+  },
+  "libreria_onda": {
+   "file": "pezzi/casa/interni/libreria_onda.png",
+   "w": 47,
+   "h": 98,
+   "piede": [
+    23,
+    97
+   ],
+   "tipo": "in_piedi"
+  },
+  "divano_righe": {
+   "file": "pezzi/casa/interni/divano_righe.png",
+   "w": 126,
+   "h": 67,
+   "piede": [
+    63,
+    66
+   ],
+   "tipo": "in_piedi"
+  },
+  "pianoforte": {
+   "file": "pezzi/casa/interni/pianoforte.png",
+   "w": 96,
+   "h": 98,
+   "piede": [
+    48,
+    97
+   ],
+   "tipo": "in_piedi"
+  },
+  "comodino_onda": {
+   "file": "pezzi/casa/interni/comodino_onda.png",
+   "w": 43,
+   "h": 63,
+   "piede": [
+    21,
+    62
+   ],
+   "tipo": "in_piedi"
   }
  }
 }

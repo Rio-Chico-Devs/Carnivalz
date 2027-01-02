@@ -308,8 +308,10 @@ kbd {
       <span class="nome">Schermo</span>
       <button type="button" data-schermo="0" aria-pressed="true">Netto</button>
       <button type="button" data-schermo="1" aria-pressed="false">GBA</button>
+      <button type="button" data-schermo="2" aria-pressed="false">Liscio</button>
     </span>
     <label class="corta">Forza <input type="range" id="gba" min="10" max="100" step="5" value="65"> <output id="vGba">65%</output></label>
+    <label class="corta">Colori <input type="range" id="colori" min="0" max="100" step="5" value="60"> <output id="vColori">60%</output></label>
   </div>
   <div class="stato" id="stato" aria-live="off"></div>
 
@@ -2304,24 +2306,28 @@ kbd {
   }
   barraVista.addEventListener("input", () => scegliZoom(+barraVista.value));
   for (const t of ["pointerup", "change"]) barraVista.addEventListener(t, () => barraVista.blur());
-  // lo schermo GBA (v238): acceso va a 2x almeno, che' a 1x la trama quasi non si vede; spento la vista resta dov'e', cosi'
-  // si confronta la stessa scena
+  // lo schermo (v238-v239): 0 netto, 1 GBA, 2 liscio. Acceso va a 2x almeno, che' a 1x un pixel del gioco e' un pixel dello
+  // schermo e non c'e' niente da ammorbidire; spento la vista resta dov'e', cosi' si confronta la stessa scena
   const barraGba = document.getElementById("gba"), vGba = document.getElementById("vGba");
-  function accendiGBA(b) {
-    GBA.on = b; GBA.nuova = true;
-    if (GBA.c && !b) GBA.c.hidden = true;
-    for (const o of document.querySelectorAll("[data-schermo]")) o.setAttribute("aria-pressed", String((o.dataset.schermo === "1") === b));
-    if (b && zoom < 2) scegliZoom(2); else if (pronto) disegna();
-    if (b && GBA.rotto) accendiGBA(false);            // un computer senza WebGL: resta lo schermo netto
+  const barraColori = document.getElementById("colori"), vColori = document.getElementById("vColori");
+  function scegliSchermo(m) {
+    GBA.on = m > 0; GBA.liscio = m === 2; GBA.nuova = true;
+    if (GBA.c && !m) GBA.c.hidden = true;
+    for (const o of document.querySelectorAll("[data-schermo]")) o.setAttribute("aria-pressed", String(+o.dataset.schermo === m));
+    if (m && zoom < 2) scegliZoom(2); else if (pronto) disegna();
+    if (m && GBA.rotto) scegliSchermo(0);             // un computer senza WebGL: resta lo schermo netto
   }
+  const accendiGBA = (b) => scegliSchermo(b ? 1 : 0);
   for (const b of document.querySelectorAll("[data-schermo]")) {
-    b.addEventListener("click", () => { accendiGBA(b.dataset.schermo === "1"); b.blur(); alGioco(); });
+    b.addEventListener("click", () => { scegliSchermo(+b.dataset.schermo); b.blur(); alGioco(); });
   }
-  barraGba.addEventListener("input", () => {
-    GBA.k = barraGba.value / 100; vGba.textContent = barraGba.value + "%";
-    if (!GBA.on) accendiGBA(true);
-  });
-  for (const t of ["pointerup", "change"]) barraGba.addEventListener(t, () => barraGba.blur());
+  for (const [barra, v, fa] of [[barraGba, vGba, (q) => { GBA.k = q; }], [barraColori, vColori, (q) => { GBA.colori = q; }]]) {
+    barra.addEventListener("input", () => {
+      fa(barra.value / 100); v.textContent = barra.value + "%";
+      if (!GBA.on) scegliSchermo(1); else if (pronto) disegna();
+    });
+    for (const t of ["pointerup", "change"]) barra.addEventListener(t, () => barra.blur());
+  }
   function ricomincia() {
     const z0 = D.zone[D.inizio];
     TRANS.fase = null; ANIMA.a = null;
@@ -4172,32 +4178,95 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(k > 1 ? GRANDE : mondo, -ox, -oy, gw * sc, gh * sc);
   }
-  // ---------------------------------------------------------------- lo schermo GBA
+  // ---------------------------------------------------------------- lo schermo: GBA o liscio
   // Prova (v238, Bru: "proviamo un overlay che mascheri i pixel? che in qualche modo agisca sui pixel per modificare come si
-  // vedono? e' troppo netto tutto, vorrei un vibe piu' da game boy advance, facciamo una prova su una scena"). Il gioco si
-  // disegna come sempre; solo all'ultimo passo uno shader lo rifa' come lo mostrava quel display: il bordo di ogni pixel
-  // si scioglie un poco in quello accanto, fra le celle c'e' la trama scura, i colori sono un po' smorti (la matrice dei
-  // colori e' quella degli emulatori, libretro gba-color), i neri non sono mai neri, chi si muove lascia una scia breve.
-  // La trama sta a pixel interi dello schermo, se no alle viste di mezzo farebbe le onde. GBA.k = quanto, da 0 a 1.
-  const GBA = { on: false, k: 0.65, nuova: true, t: 0, gl: null, rotto: false, c: null, s: null, sg: null, u: {} };
-  const GBA_F = `precision highp float;
-uniform sampler2D uM;
+  // vedono? e' troppo netto tutto, vorrei un vibe piu' da game boy advance"), poi v239 ("i colori sono un po smorti ...
+  // applicare un altro filtro che serva a nasconderli?"). Il gioco si disegna come sempre; all'ultimo passo:
+  // 1. pulito, alla misura del gioco: i pixel vicini di colore quasi uguale prendono la loro media (il rumore sparisce, i
+  //    contrasti restano: i toni di Lei sono tutti piu' lontani della soglia);
+  // 2a. GBA: il bordo di ogni pixel si scioglie un poco in quello accanto e fra le celle c'e' la trama scura, a pixel interi
+  //    dello schermo, se no alle viste di mezzo farebbe le onde;
+  // 2b. liscio: dove i gradini dei pixel fanno una diagonale o una curva, l'angolo si taglia lungo quella linea (la regola
+  //    di xBR: le differenze di colore nelle due diagonali; lo fa `spigoli`, alla misura del gioco, `taglia` lo disegna);
+  // 3. i colori: la barra a meta' li lascia com'erano, sotto li smorza come il display vero (la matrice di libretro
+  //    gba-color), sopra li ravviva, di piu' quelli meno accesi.
+  // Chi si muove lascia una scia breve. GBA.k = quanto, GBA.colori = la barra dei colori, da 0 a 1.
+  const GBA = { on: false, liscio: false, k: 0.65, colori: 0.6, nuova: true, t: 0, gl: null, rotto: false, c: null, s: null, sg: null, p: {}, x: {} };
+  const SCHERMO_COMUNE = `precision highp float;
+uniform sampler2D uM, uE;
 uniform vec2 uG, uO;
-uniform float uS, uH, uP, uMor, uSpa, uFug, uLar, uMed, uCol, uLuc, uBuio;
+uniform float uS, uH, uP, uMor, uSpa, uFug, uLar, uMed, uCol, uViv, uLuc, uBuio, uSof;
 uniform vec3 uNero, uBianco;
 vec3 preso(vec2 p) { return texture2D(uM, p / uG).rgb; }
-void main() {
-  vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y), u = (px + uO) / uS, i = floor(u), d = u - i - 0.5;
-  vec2 q = i + 0.5 + sign(d) * max(vec2(0.0), abs(d) - (0.5 - uMor * 0.5));
-  vec3 c = 0.25 * (preso(q - uSpa) + preso(q + uSpa) + preso(q + vec2(uSpa, -uSpa)) + preso(q + vec2(-uSpa, uSpa)));
+vec3 tinta(vec3 c) {
   vec3 l = pow(c, vec3(2.2));
   vec3 a = vec3(dot(l, vec3(0.800, 0.275, -0.075)), dot(l, vec3(0.135, 0.640, 0.225)), dot(l, vec3(0.195, 0.155, 0.650)));
   c = pow(mix(l, clamp(a, 0.0, 1.0), uCol), vec3(uLuc / 2.2));
+  float y = dot(c, vec3(0.299, 0.587, 0.114)), q = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+  c = clamp(y + (c - y) * (1.0 + uViv * (1.15 - q)), 0.0, 1.0);
+  return mix(c, c * c * (3.0 - 2.0 * c), 0.3 * uViv);
+}
+vec3 fine(vec3 c) { return mix(uNero + clamp(c, 0.0, 1.0) * (uBianco - uNero), vec3(0.043, 0.055, 0.078), uBuio); }
+`;
+  const SCHERMO_F = {
+    pulito: SCHERMO_COMUNE + `void main() {
+  vec3 e = preso(gl_FragCoord.xy), s = e; float n = 1.0;
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
+    if (x == 0 && y == 0) continue;
+    vec3 v = preso(gl_FragCoord.xy + vec2(float(x), float(y))), d = v - e;
+    float w = 1.0 - smoothstep(0.07, 0.13, sqrt(dot(d * d, vec3(2.0, 4.0, 3.0))));
+    s += v * w; n += w;
+  }
+  gl_FragColor = vec4(s / n, 1.0);
+}`,
+    spigoli: SCHERMO_COMUNE + `
+float dis(vec3 a, vec3 b) { vec3 d = a - b; float y = dot(d, vec3(0.299, 0.587, 0.114)); return abs(y) + 0.25 * (abs(d.b - y) + abs(d.r - y)); }
+bool pari(vec3 a, vec3 b) { return dis(a, b) < 0.045; }
+float angolo(vec2 p, vec2 s) {
+  vec3 E = preso(p), B = preso(p + vec2(0.0, -s.y)), C = preso(p + vec2(s.x, -s.y)), D = preso(p + vec2(-s.x, 0.0)), F = preso(p + vec2(s.x, 0.0)), G = preso(p + vec2(-s.x, s.y)), H = preso(p + vec2(0.0, s.y)), I = preso(p + s);
+  if (pari(E, F) || pari(E, H)) return 0.0;
+  vec3 F4 = preso(p + vec2(2.0 * s.x, 0.0)), I4 = preso(p + vec2(2.0 * s.x, s.y)), H5 = preso(p + vec2(0.0, 2.0 * s.y)), I5 = preso(p + vec2(s.x, 2.0 * s.y));
+  float a = dis(E, C) + dis(E, G) + dis(I, H5) + dis(I, F4) + 4.0 * dis(H, F), b = dis(H, D) + dis(H, I5) + dis(F, I4) + dis(F, B) + 4.0 * dis(E, I);
+  if (a >= b) return 0.0;
+  if (!((!pari(F, B) && !pari(F, C)) || (!pari(H, D) && !pari(H, G)) || (pari(E, I) && ((!pari(F, F4) && !pari(F, I4)) || (!pari(H, H5) && !pari(H, I5)))) || pari(E, G) || pari(E, C))) return 0.0;
+  float n = 1.0, ke = dis(F, G), ki = dis(H, C);
+  if (2.0 * ke <= ki && !pari(E, G) && !pari(D, G)) n += 2.0;
+  if (ke >= 2.0 * ki && !pari(E, C) && !pari(B, C)) n += 4.0;
+  if (dis(E, F) > dis(E, H)) n += 8.0;
+  return n;
+}
+void main() {
+  vec2 p = gl_FragCoord.xy;
+  gl_FragColor = vec4(angolo(p, vec2(1.0, 1.0)), angolo(p, vec2(-1.0, 1.0)), angolo(p, vec2(1.0, -1.0)), angolo(p, vec2(-1.0, -1.0))) * 16.0 / 255.0;
+}`,
+    gba: SCHERMO_COMUNE + `void main() {
+  vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y), u = (px + uO) / uS, i = floor(u), d = u - i - 0.5;
+  vec2 q = i + 0.5 + sign(d) * max(vec2(0.0), abs(d) - (0.5 - uMor * 0.5));
+  vec3 c = tinta(0.25 * (preso(q - uSpa) + preso(q + uSpa) + preso(q + vec2(uSpa, -uSpa)) + preso(q + vec2(-uSpa, uSpa))));
   vec2 g = 1.0 - uFug * clamp(mod(px - 0.5, uP) + 1.0 - uP * (1.0 - uLar), 0.0, 1.0);
-  c *= g.x * g.y * uMed;
-  c = uNero + clamp(c, 0.0, 1.0) * (uBianco - uNero);
-  gl_FragColor = vec4(mix(c, vec3(0.043, 0.055, 0.078), uBuio), 1.0);
-}`;
+  gl_FragColor = vec4(fine(c * g.x * g.y * uMed), 1.0);
+}`,
+    liscio: SCHERMO_COMUNE + `
+float oltre(float v, float s) { return smoothstep(s - uSof, s + uSof, v); }
+vec3 taglia(vec3 c, float n, vec2 i, vec2 f, vec2 s) {
+  n = floor(n * 255.0 / 16.0 + 0.5);
+  if (n < 0.5) return c;
+  vec2 q = 0.5 + (f - 0.5) * s, v = vec2(s.x, 0.0);
+  if (n > 7.5) { n -= 8.0; v = vec2(0.0, s.y); }
+  float k = oltre(q.x + q.y, 1.5);
+  if (n > 3.5) { n -= 4.0; k = max(k, oltre(q.y + 2.0 * q.x, 2.0)); }
+  if (n > 1.5) k = max(k, oltre(q.y + 0.5 * q.x, 1.0));
+  return mix(c, preso(i + 0.5 + v), k * uMor);
+}
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y), u = (px + uO) / uS, i = floor(u), f = u - i;
+  vec4 n = texture2D(uE, (i + 0.5) / uG);
+  vec3 c = preso(i + 0.5);
+  c = taglia(c, n.r, i, f, vec2(1.0, 1.0)); c = taglia(c, n.g, i, f, vec2(-1.0, 1.0));
+  c = taglia(c, n.b, i, f, vec2(1.0, -1.0)); c = taglia(c, n.a, i, f, vec2(-1.0, -1.0));
+  gl_FragColor = vec4(fine(tinta(c)), 1.0);
+}` };
+  const SCHERMO_U = "uM uE uG uO uS uH uP uMor uSpa uFug uLar uMed uCol uViv uLuc uBuio uSof uNero uBianco".split(" ");
   function preparaGBA() {
     if (GBA.gl) return true;
     if (GBA.rotto) return false;
@@ -4210,50 +4279,83 @@ void main() {
       c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); GBA.gl = null; GBA.rotto = true; });
       c.addEventListener("webglcontextrestored", () => { GBA.rotto = false; });
     }
-    const p = gl.createProgram();
-    for (const [tipo, src] of [[gl.VERTEX_SHADER, "attribute vec2 aP; void main() { gl_Position = vec4(aP, 0.0, 1.0); }"], [gl.FRAGMENT_SHADER, GBA_F]]) {
-      const sh = gl.createShader(tipo);
-      gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(p, sh);
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { GBA.rotto = true; return false; }
-    gl.useProgram(p);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(gl.getAttribLocation(p, "aP"));
-    gl.vertexAttribPointer(gl.getAttribLocation(p, "aP"), 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    for (const [a, v] of [["MIN_FILTER", "LINEAR"], ["MAG_FILTER", "LINEAR"], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]])
-      gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + a], gl[v]);
-    for (const n of "uG uO uS uH uP uMor uSpa uFug uLar uMed uCol uLuc uBuio uNero uBianco".split(" ")) GBA.u[n] = gl.getUniformLocation(p, n);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    for (const nome of Object.keys(SCHERMO_F)) {
+      const p = gl.createProgram(), u = {};
+      for (const [tipo, src] of [[gl.VERTEX_SHADER, "attribute vec2 aP; void main() { gl_Position = vec4(aP, 0.0, 1.0); }"], [gl.FRAGMENT_SHADER, SCHERMO_F[nome]]]) {
+        const sh = gl.createShader(tipo);
+        gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(p, sh);
+      }
+      gl.bindAttribLocation(p, 0, "aP"); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { GBA.rotto = true; return false; }
+      for (const n of SCHERMO_U) u[n] = gl.getUniformLocation(p, n);
+      GBA.p[nome] = { p, u };
+    }
+    for (const n of ["gioco", "pulito", "spigoli"]) {          // le tre immagini alla misura del gioco
+      const t = gl.createTexture(), liscia = n === "spigoli" ? "NEAREST" : "LINEAR";
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      for (const [a, v] of [["MIN_FILTER", liscia], ["MAG_FILTER", liscia], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]])
+        gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + a], gl[v]);
+      GBA.x[n] = { t, f: n === "gioco" ? null : gl.createFramebuffer(), w: 0, h: 0 };
+    }
+    gl.disable(gl.BLEND);
     GBA.gl = gl;
     return true;
   }
+  // un passo: il programma, da quale immagine, dove (null = lo schermo)
+  function passoGBA(nome, da, su) {
+    const { gl } = GBA, { p, u } = GBA.p[nome], x = su && GBA.x[su];
+    gl.useProgram(p);
+    if (x) {
+      if (x.w !== gw || x.h !== gh) {
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gw, gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, x.f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x.t, 0);
+        x.w = gw; x.h = gh;
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, x.f); gl.viewport(0, 0, gw, gh);
+    } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, TW, TH); }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, GBA.x[da].t);
+    gl.uniform1i(u.uM, 0); gl.uniform2f(u.uG, gw, gh);
+    return u;
+  }
   function schermoGBA(ox, oy, buio) {
     if (!preparaGBA()) { if (GBA.c) GBA.c.hidden = true; return false; }
-    const { gl, c, s, sg, u, k } = GBA;
-    if (c.width !== TW || c.height !== TH) { c.width = TW; c.height = TH; gl.viewport(0, 0, TW, TH); }
+    const { gl, c, s, sg, k, liscio } = GBA;
+    if (c.width !== TW || c.height !== TH) { c.width = TW; c.height = TH; }
     c.style.width = tela.style.width; c.style.height = tela.style.height;
     // la scia: le celle dello schermo ci mettono un attimo a cambiare colore
     if (s.width !== gw || s.height !== gh) { s.width = gw; s.height = gh; GBA.nuova = true; }
     const dt = Math.max(0, OROLOGIO - GBA.t);
     GBA.t = OROLOGIO;
-    sg.globalAlpha = GBA.nuova ? 1 : Math.max(0.3, 1 - Math.pow(0.45 * k, dt * 60));
+    sg.globalAlpha = GBA.nuova ? 1 : Math.max(0.3, 1 - Math.pow((liscio ? 0.2 : 0.45) * k, dt * 60));
     sg.drawImage(mondo, 0, 0);
     GBA.nuova = false;
-    // la trama: una cella per pixel del gioco, ma mai piu' stretta di due pixel dello schermo
-    const fitta = sc < 1.5, passo = Math.max(2, Math.round(fitta ? 2 : sc)), larga = 0.28, fuga = 0.52 * k * (fitta ? 0.5 : passo > 2 ? 0.85 : 1);
-    let media = 0;
-    for (let i = 0; i < passo; i++) media += (1 - fuga * Math.max(0, Math.min(1, i + 1 - passo * (1 - larga)))) / passo;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, GBA.x.gioco.t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
-    gl.uniform2f(u.uG, gw, gh); gl.uniform2f(u.uO, ox, oy);
-    gl.uniform1f(u.uS, sc); gl.uniform1f(u.uH, TH); gl.uniform1f(u.uP, passo);
-    gl.uniform1f(u.uMor, intera ? Math.min(1, 1.23 * k) : 1);
-    gl.uniform1f(u.uSpa, Math.max(0.31 * k, intera ? 0 : 0.25 / sc));
-    gl.uniform1f(u.uFug, fuga); gl.uniform1f(u.uLar, larga); gl.uniform1f(u.uMed, Math.pow(media, -1.5));
-    gl.uniform1f(u.uCol, 0.54 * k); gl.uniform1f(u.uLuc, 1 - 0.092 * k); gl.uniform1f(u.uBuio, buio);
-    gl.uniform3f(u.uNero, 0.054 * k, 0.054 * k, 0.085 * k);
-    gl.uniform3f(u.uBianco, 1, 1 - 0.023 * k, 1 - 0.077 * k);
+    passoGBA("pulito", "gioco", "pulito"); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (liscio) { passoGBA("spigoli", "pulito", "spigoli"); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    const u = passoGBA(liscio ? "liscio" : "gba", "pulito", null), smorti = Math.max(0, 1 - 2 * GBA.colori), vivi = Math.max(0, 2 * GBA.colori - 1);
+    gl.uniform2f(u.uO, ox, oy); gl.uniform1f(u.uS, sc); gl.uniform1f(u.uH, TH); gl.uniform1f(u.uBuio, buio);
+    gl.uniform1f(u.uCol, 0.54 * smorti); gl.uniform1f(u.uViv, 0.85 * vivi); gl.uniform1f(u.uLuc, 1 - 0.092 * (liscio ? 0 : k));
+    const alzo = (liscio ? 0 : 0.012 * k) + 0.05 * smorti;
+    gl.uniform3f(u.uNero, alzo, alzo, 1.5 * alzo); gl.uniform3f(u.uBianco, 1, 1 - 0.02 * smorti, 1 - 0.07 * smorti);
+    if (liscio) {
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, GBA.x.spigoli.t); gl.uniform1i(u.uE, 1);
+      gl.uniform1f(u.uMor, Math.min(1, 1.54 * k)); gl.uniform1f(u.uSof, Math.min(0.49, (0.55 + 0.9 * k) / sc));
+    } else {
+      // la trama: una cella per pixel del gioco, ma mai piu' stretta di due pixel dello schermo
+      const fitta = sc < 1.5, passo = Math.max(2, Math.round(fitta ? 2 : sc)), larga = 0.28, fuga = 0.52 * k * (fitta ? 0.5 : passo > 2 ? 0.85 : 1);
+      let media = 0;
+      for (let i = 0; i < passo; i++) media += (1 - fuga * Math.max(0, Math.min(1, i + 1 - passo * (1 - larga)))) / passo;
+      gl.uniform1f(u.uP, passo); gl.uniform1f(u.uMor, intera ? Math.min(1, 1.23 * k) : 1);
+      gl.uniform1f(u.uSpa, Math.max(0.31 * k, intera ? 0 : 0.25 / sc));
+      gl.uniform1f(u.uFug, fuga); gl.uniform1f(u.uLar, larga); gl.uniform1f(u.uMed, Math.pow(media, -1.7));
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     c.hidden = false;
     return true;
@@ -6329,7 +6431,7 @@ void main() {
         tele: () => ({ stato: TELE.stato, t: TELE.t, vicino: davantiCilindro() }), usa,
         visioni: (rara) => { if (rara) VIS.rara = rara; return VIS.z === Z && Z.visioni ? { rara: VIS.rara, mani: VIS.mani.map((m) => [m.k, m.f]), video: VIS.video.map((v) => ({ k: v.k, acceso: v.acceso, n: v.n, sagoma: v.sagoma, s: v.s })), occhi: VIS.occhi.map((o) => o.k), figura: [VIS.fx, VIS.fy] } : null; },
         discesa: () => DISCESA.fase,
-        gba: (b, k) => { if (k) GBA.k = k; if (b !== undefined) accendiGBA(b); return { on: GBA.on, k: GBA.k, gl: !!GBA.gl, rotto: GBA.rotto, zoom }; },
+        gba: (b, k, colori) => { if (k) GBA.k = k; if (colori !== undefined) GBA.colori = colori; if (b !== undefined) scegliSchermo(+b); return { on: GBA.on, liscio: GBA.liscio, k: GBA.k, colori: GBA.colori, gl: !!GBA.gl, rotto: GBA.rotto, zoom }; },
         tappeto: () => ({ su: TAPPETO.su, k: TAPPETO.k, fase: TAPPETO.fase, vicino: vicinoTappeto(), botola: BOTOLA.k }),
         candele: () => (Z.candele || []).map((q, i) => ({ x: q.x, y: q.y, accesa: q.t > 0, luce: vivaCandela(q, i) })),
         scritti: () => (Z.leggere || []).map((q) => ({ x: q.x, y: q.y, r: q.r, cosa: q.cosa })),

@@ -84,15 +84,19 @@ SP_TERRA = (88, 82, 108)
 # in alto a sinistra (muro e terra). 'buchi': i buchi nel pavimento (nella mappa, non si calpestano).
 STANZE = {
     'casa_salotto': {
-        'titolo': 'Il salotto', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 31,
+        'titolo': 'Il salotto', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 31, 'chiaro': 1.35,
         'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 6,
         'varchi': {'sinistra': (240, 540), 'destra': (240, 540)},
         'sul_muro': [('finestra_viola', 132, 44), ('specchio', 300, 74), ('quadro_famiglia', 724, 80),
                      ('finestra_viola', 892, 44)],
         'camino': ('camino', 512, 22, 'ritratto_signore'),
+        # i mobili storti di Bru (casa_mobili.py): il divano davanti al camino fra le due poltrone, il pianoforte, il pendolo
         'in_piedi': [('vaso_2', 66, 292, (24, 10)), ('vaso', 958, 292, (30, 10)),
-                     ('sedia_dondolo', 404, 318, (38, 12))],
-        'segnaposto': [(3, 860, 400), (2, 372, 452), (2, 652, 452), (4, 512, 420), (1, 512, 520)],
+                     ('sedia_dondolo', 404, 318, (38, 12)),
+                     ('divano_righe', 512, 408, (118, 20)), ('poltrona_righe', 416, 424, (32, 12)),
+                     ('poltrona_righe', 608, 424, (32, 12)), ('pianoforte', 808, 268, (88, 24)),
+                     ('pendolo_onda', 216, 262, (32, 12))],
+        'segnaposto': [(4, 512, 470)],
         'partenza': (100, 400), 'verso': (1, 0),
     },
     # dalla porta intagliata di casa_porta; in fondo, oltre l'arco, la cucina. I pezzi sono di casa_pranzo.py
@@ -134,7 +138,7 @@ STANZE = {
     'casa_ballatoio': {'disegno': cs.STANZE['casa_ballatoio']['uscite']},
     'casa_corridoio_alto': {'disegno': cs.STANZE['casa_corridoio_alto']['uscite']},
     'casa_biblioteca': {
-        'titolo': 'La biblioteca', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 101,
+        'titolo': 'La biblioteca', 'W': 1024, 'H': 640, 'muro': 240, 'lato': 22, 'seme': 101, 'chiaro': 1.35,
         'pavimento': 'parquet', 'carta': 'carta_cella_verde', 'strappi': 5,
         'varchi': {'sinistra': (240, 540), 'destra': (240, 540)},
         'sul_muro': [('finestra_viola', 512, 44)],
@@ -144,11 +148,13 @@ STANZE = {
                      ('libreria', 758, 250, (54, 12)), ('libreria_vecchia', 820, 252, (60, 12)),
                      ('libreria_2', 882, 250, (54, 12)), ('libreria', 940, 250, (54, 12)),
                      ('libri', 300, 540, (26, 8)), ('libri', 760, 520, (26, 8)), ('libri', 680, 300, (26, 8)),
-                     ('dormeuse', 392, 440, (74, 14)), ('mappamondo', 640, 436, (34, 12)),
+                     ('dormeuse', 300, 440, (74, 14)), ('mappamondo', 640, 436, (34, 12)),
+                     # lo scrittoio con la poltrona dietro, le due librerie a giorno (casa_mobili.py)
+                     ('poltrona_righe', 512, 424, (30, 10)), ('scrittoio_onda', 512, 456, (62, 22)),
+                     ('libreria_onda', 375, 252, (44, 12)), ('libreria_onda', 648, 252, (44, 12)),
                      # le due statue di Bru (casa_armature.py) ai lati della finestra
                      ('statua_stella', 424, 262, (40, 12)), ('statua_anelli', 600, 262, (38, 12))],
         'appesi': [('lampadario_2', 512, 330, 421)],
-        'segnaposto': [(13, 512, 420), (16, 374, 262)],
         'partenza': (100, 400), 'verso': (1, 0),
     },
     # Bru (31 dicembre): "nel piano terra oltre le scale che portano su, continuando a destra dobbiamo finire in un altro
@@ -175,14 +181,14 @@ STANZE = {
     'casa_peluche': {'disegno': ('casa_peluche', lambda m: m.USCITE)},
     'casa_soffitta': {'disegno': ('casa_soffitta', lambda m: m.USCITE)},
     'casa_camera': {
-        'titolo': 'La camera dei genitori', 'W': 896, 'H': 576, 'muro': 220, 'lato': 22, 'seme': 71, 'chiaro': 1.18,
+        'titolo': 'La camera dei genitori', 'W': 896, 'H': 576, 'muro': 220, 'lato': 22, 'seme': 71, 'chiaro': 1.4,
         'pavimento': 'parquet', 'carta': 'carta_cella', 'strappi': 7,
         'varchi': {'sotto': (416, 480)},
         'porte': [('porta_arco', 286, 'bagno')],                       # il loro bagno
         'sul_muro': [('finestra_viola', 140, 40), ('ritratto_signore', 448, 24), ('specchio', 640, 80),
                      ('finestra_viola', 756, 40)],
-        'in_piedi': [('letto_grande', 448, 336, (112, 114)), ('armadio', 96, 262, (64, 20)), ('baule', 448, 380, (46, 10)),
-                     ('tavolino_lume', 366, 250, (22, 8)), ('tavolino_lume', 530, 250, (22, 8)),
+        'in_piedi': [('letto_grande', 448, 336, (112, 114)), ('armadio_onda', 84, 262, (86, 22)), ('baule', 448, 380, (46, 10)),
+                     ('tavolino_lume', 366, 250, (22, 8)), ('comodino_onda', 532, 252, (36, 10)),
                      ('pianta_secca', 820, 292, (26, 10))],
         'segnaposto': [(20, 652, 266), (21, 780, 430)],
         'partenza': (448, 520), 'verso': (0, -1),
