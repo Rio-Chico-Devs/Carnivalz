@@ -9,7 +9,8 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   the change in the game, run the checks, update the demo and say in a few lines what changed. Check your own work
   internally as much as needed, but don't send the pictures.
 - Follow their references exactly: shapes, structure and pixel layout. Only colours may shift to blend with the scene.
-  A drawing they send to trace is traced 1:1 at game scale.
+  A drawing they send to trace is traced 1:1 at game scale. Objects they send finished go in as they are, only brought to
+  Lei's size: never redraw, recolour or "clean" them (v243).
 - Pixel art must be crisp:
   - no blur, no dithering or checkerboard;
   - steps of 2–5 flat tones instead of gradients;
@@ -70,7 +71,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v242 = v240).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v243).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -838,10 +839,10 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   - `casa_soffitta.py` (3 s): the attic, our layout, from casa_ballatoio's timber wall, slanted roof beam and floor planks.
   - casa_stanze.py: casa_camera's new door, casa_bagno_genitori and casa_ripostiglio (`tela`: a small room on a dark 1024x640
     canvas, so the game's window keeps its size). `disegno` may name the script that holds a room's exits.
-  - `casa_mobili.py ARMADIO QUATTRO DIVANO PIANO COMODINO [preview_dir]` (3 s), v239 (Bru, 2 January, five images on a transparent
-    background, about 7 times Lei's scale, thin outlines: "ecco anche altri oggetti da inserire nella grande casa"): eight wavy
-    pieces. The way that works for this kind of drawing: dark lines reduced to their axis and carried over one by one, 1 px wide;
-    flat tones per material between them; dial, keys, handles, vase by hand. Sofa, two armchairs, marble piano and clock in
+  - `casa_mobili.py ARMADIO QUATTRO DIVANO PIANO COMODINO [preview_dir]` (1 s), v243: Bru's eight wavy pieces (2 January, five
+    images on a transparent background, about 7 times Lei's scale) as they are, only reduced to her scale (Lanczos, slightly crisp,
+    no colour the drawing doesn't have there). v239 had redrawn them in flat tones and 1-px lines: "i nuovi oggetti non mi
+    piacciono non modificarli e mettili cosi'". Sofa, two armchairs, marble piano and clock in
     casa_salotto; desk with its armchair and two open bookcases in casa_biblioteca; wardrobe and nightstand in casa_camera. They
     replaced the placeholders 1, 2, 3, 13 and the ladder 16; left in the house: 4, 20, 21, 26-29.
   - Furniture still to be drawn (v229, Bru: "le stanze sono un po' spoglie dammi dei mobili da creare"):
@@ -1404,7 +1405,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   defects of our drawings fixed (rows, light, copies, stripes, noise), Bru's eight wavy pieces of furniture in the house (no
   feedback yet); v241 the whole base redone by a program in 45 flat tones, lines and floor redrawn (commit 8b0cec7): "rimetti tutto
   come prima e' stato un fallimento", so v242 is v240 again. Never clean or redraw the base's maps by program: it stays as it is. The
-  halftone screen was dropped too. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  halftone screen was dropped too; v243 the eight pieces of furniture as Bru drew them, only reduced (no feedback yet). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

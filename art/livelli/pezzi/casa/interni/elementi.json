@@ -1180,10 +1180,10 @@
   "comodino_onda": {
    "file": "pezzi/casa/interni/comodino_onda.png",
    "w": 43,
-   "h": 63,
+   "h": 62,
    "piede": [
     21,
-    62
+    61
    ],
    "tipo": "in_piedi"
   }
