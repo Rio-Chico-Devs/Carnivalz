@@ -44,7 +44,7 @@ FORME = [["..HR..", ".H..R.", "H....R", "R....R", ".R..R.", "..RR.."],
          ["H"]]
 # per ogni bollicina: la forma, quante volte sale in un giro (le piccole piu' svelte)
 BOLLE = [(0, 1), (1, 1), (1, 1), (2, 2), (2, 1), (3, 2), (3, 2), (4, 2), (4, 2), (1, 1), (3, 2), (4, 2)]
-CHIARO = (154, 251, 253)         # il tono piu' chiaro delle bollicine disegnate
+CHIARO = (210, 240, 238)         # il tono piu' chiaro dei ciano della base (pixel_puri.py)
 
 
 def tavolozza(t, L):

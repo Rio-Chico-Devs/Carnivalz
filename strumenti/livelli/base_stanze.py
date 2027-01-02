@@ -25,6 +25,7 @@ from scipy import ndimage
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import casa_stanze as cs          # noqa: E402
+import pixel_puri as pp
 import bolle                       # noqa: E402
 
 ART = cs.ART
@@ -62,9 +63,7 @@ STANZE_SP = {30: 'armeria', 31: 'armeria', 32: 'armeria', 33: 'armeria', 34: 'la
 MURO = (167, 335)              # dalla cima del muro all'ombra in fondo al battiscopa (168 righe)
 COLONNA = 480                  # una colonna di muro liscio (fra il pilastro e il pannello)
 PILASTRO = (426, 462, 346)     # colonne del pilastro, e fin dove scende il suo piede sul pavimento
-PANNELLO = {'righe': (200, 300), 'sx': (1229, 1254), 'mezzo': 760, 'dx': (800, 828)}
-LAMPADA = (207, 205, 252, 300)  # x0, y0, x1, y1: la lampada col suo alone
-CITOFONO = (358, 276, 380, 304)
+LAMPADA, CITOFONO = 66, 115    # le loro righe dalla cima del muro
 CELLA = (335, 434)             # una piastrella liscia (84x56 con la sua fuga in alto e a sinistra)
 PIASTRELLA = (84, 56)
 FUGA_Y = 322                   # una fuga orizzontale del corridoio (le altre ogni 56 righe)
@@ -177,20 +176,22 @@ def kit():
     piano = k['colonna'][:, None, :].astype(int)
     diff = np.abs(A[y0:y1, x0:x1].astype(int) - piano).sum(2) > 18
     p[:y1 - y0, :, 3] = np.where(diff, 255, 0)
-    giu = A[y1:yp, x0:x1].astype(int).sum(2) > 190
+    giu = A[y1:yp, x0:x1].astype(int).sum(2) > 260
     p[y1 - y0:, :, 3] = np.where(giu, 255, 0)
     k['pilastro'] = p
-    r0, r1 = PANNELLO['righe']
-    k['pannello'] = (A[r0:r1, PANNELLO['sx'][0]:PANNELLO['sx'][1]].copy(), A[r0:r1, PANNELLO['mezzo']].copy(),
-                     A[r0:r1, PANNELLO['dx'][0]:PANNELLO['dx'][1]].copy())
-    a, b, c, d = LAMPADA
-    k['lampada'] = A[b:d, a:c].copy()
-    a, b, c, d = CITOFONO
-    k['citofono'] = A[b:d, a:c].copy()
+    k['lampada'], k['citofono'] = pp.disegno(pp.LAMPADA), pp.disegno(pp.PANNELLO)      # quelli disegnati a mano (pixel_puri.py)
     cx, cy = CELLA
     k['cella'] = A[cy:cy + PIASTRELLA[1], cx:cx + PIASTRELLA[0]].copy()
     k['bordo'] = A[BORDO[0]:BORDO[1], BORDO[2]].copy()          # dal pavimento al vuoto
     return k
+
+
+def riquadro(M, xa, xb, ya, yb):
+    """il pannello sul muro: due linee una dentro l'altra, quella interna con gli angoli tagliati, e il loro filo chiaro"""
+    s, l = pp.toni('7f8a98')[0], pp.toni('dadcd0')[0]
+    M[ya:yb, [xa, xb]] = s; M[ya:yb, [xa + 1, xb - 1]] = l
+    for k, y in enumerate(range(ya, yb)):
+        d = 9 + max(0, 12 - k, 12 - (yb - 1 - y)); M[y, [xa + d, xb - d]] = s; M[y, [xa + d + 1, xb - d - 1]] = l
 
 
 def mobili():
@@ -265,23 +266,17 @@ def stanza(nome, S, K, M_, prove=None):
     campate = [(bordi_campate[i] + (pil_w // 2 if i else pil_w), bordi_campate[i + 1] - (pil_w // 2 if i < nc - 1 else pil_w))
                for i in range(nc)]
     pezzi, ostacoli = [], []
-    for voce in S['muro']:
+    col_pannello = {v[1] for v in S['muro'] if v[0] == 'pannello'}
+    for voce in sorted(S['muro'], key=lambda v: v[0] != 'pannello'):       # i pannelli stanno sotto a lampade e citofoni
         c0, c1 = campate[voce[1]]
         cm = (c0 + c1) // 2
         if voce[0] == 'pannello':
-            sx, mz, dx_ = K['pannello']
-            r0 = top + PANNELLO['righe'][0] - MURO[0]
-            a0, a1 = c0 + 26, c1 - 26
-            M[r0:r0 + sx.shape[0], a0:a0 + sx.shape[1]] = sx
-            M[r0:r0 + mz.shape[0], a0 + sx.shape[1]:a1 - dx_.shape[1]] = mz[:, None, :]
-            M[r0:r0 + dx_.shape[0], a1 - dx_.shape[1]:a1] = dx_
+            riquadro(M, c0 + 26, c1 - 27, top + 50, top + 127)
         elif voce[0] == 'lampade':
-            t = K['lampada']; r0 = top + LAMPADA[1] - MURO[0]
-            for xc in (c0 + 40, c1 - 40):
-                M[r0:r0 + t.shape[0], xc - t.shape[1] // 2:xc - t.shape[1] // 2 + t.shape[1]] = t
+            q = 58 if voce[1] in col_pannello else 40
+            for xc in (c0 + q, c1 - q): cs.ci._metti(M, K['lampada'], xc - 7, top + LAMPADA)
         elif voce[0] == 'citofono':
-            t = K['citofono']; r0 = top + CITOFONO[1] - MURO[0]
-            M[r0:r0 + t.shape[0], cm - t.shape[1] // 2:cm - t.shape[1] // 2 + t.shape[1]] = t
+            cs.ci._metti(M, K['citofono'], cm - 17, top + CITOFONO)
         elif voce[0] == 'segnaposto':
             num = voce[2]
             corto, descr, w, h, dove = cs.SEGNAPOSTO[num]

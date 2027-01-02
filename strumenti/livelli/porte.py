@@ -21,11 +21,12 @@ import numpy as np
 from PIL import Image
 
 QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
 ART = os.path.join(QUI, '..', '..', 'art', 'livelli')
 CART = os.path.join(ART, 'pezzi', 'base', 'porte')
 N, MS = 10, 40                       # fotogrammi da chiusa ad aperta (0,4 s)
-BUIO = (16, 23, 28)                  # di la' dal vano: come l'arco aperto in cima al corridoio
-PAVIMENTO_OLTRE = (22, 29, 34)       # il pavimento di la' (le ultime righe del vano) e il suo riflesso
+BUIO = (12, 21, 28)                  # di la' dal vano: come l'arco aperto in cima al corridoio
+PAVIMENTO_OLTRE = (23, 35, 43)       # il pavimento di la' (le ultime righe del vano) e il suo riflesso
 OLTRE = 6                            # quante righe di pavimento di la' in fondo al vano
 SCURO = 70                           # il filo della cornice: luce sotto questa
 
@@ -67,6 +68,14 @@ def vano_rilevato(m, box):
         u = y if y in rig else max(v for v in rig if v < y)
         out[y] = (sx[u], dx[u])
     return out
+
+
+def ricalco(zona, m):
+    """la mappa com'era prima della pulizia dei pixel (pixel_puri.py, v241): la forma delle porte si misura li', i colori sono di adesso"""
+    import pixel_puri as pp
+    q = pp.mappa(zona)
+    assert q.shape == m.shape
+    return q
 
 
 def maschera(righe, shape):
@@ -270,8 +279,9 @@ def ante_di(m, righe, tipo):
 
 def tubo(p, m, prove):
     """le porte del tubo: i fotogrammi del vano, del riflesso e del vetro sopra Lei"""
+    import pixel_puri as pp
     T = TUBO
-    L = m.astype(int).sum(2)
+    L = ricalco(p['zona'], m).astype(int).sum(2)
     x0, x1, filo = T['x0'], T['x1'], T['filo']
     alto, basso = {}, {}
     for x in range(x0, x1):
@@ -332,7 +342,8 @@ def tubo(p, m, prove):
     q, n = np.unique(reg[zona_f].astype(int), axis=0, return_counts=True)
     moda = q[n.argmax()]
     lucido = zona_f & (np.abs(reg - moda).sum(2) > 20)
-    aperto = np.clip(np.round((fondo - a * G) / (1 - a)), 0, 255)       # l'interno senza il velo del vetro
+    aperto = np.clip(np.round((fondo - a * G) / (1 - a)), 0, 255)       # l'interno senza il velo del vetro, coi toni della base
+    aperto = pp.TONI[((pp.pesa(pp.lab(aperto))[:, :, None] - pp.PESI[None, None]) ** 2).sum(-1).argmin(-1)].astype(float)
     cols = np.arange(W) + x0
     ante = [(A & (cols <= filo)[None, :], -1), (A & (cols > filo)[None, :], 1)]
     larg = max(int(q.sum(1).max()) for q, _ in ante)
@@ -371,7 +382,8 @@ def tubo(p, m, prove):
         im = np.zeros((H, W, 4), np.uint8)
         im[..., :3] = f; im[..., 3] = np.where(A, 255, 0)
         fr.append(im)
-        g = np.round(rr * T['scuro_rif'])
+        k_ = (rr[:, :, None] == pp.TONI[None, None]).all(-1); k_ = np.where(k_.any(-1), k_.argmax(-1), 99)
+        g = np.where(((k_ > 1) & (k_ < 11))[..., None], pp.TONI[np.clip(k_ - 1, 0, 10)], np.round(rr * T['scuro_rif'])).astype(float)
         for q, verso in rante:
             ay, ax = np.nonzero(q)
             nx = ax + verso * off
@@ -421,9 +433,10 @@ def main():
             dati.setdefault(p['zona'], []).append(tubo(p, m, prove))
             continue
         v = p['vano']
-        righe = righe_corridoi(m) if v == 'corridoi' else righe_acciaio(v[1], v[2]) if v[0] == 'acciaio' \
-            else vano_rilevato(m, v)
-        ante, div = ante_di(m, righe, p['tipo'])
+        forma = ricalco(p['zona'], m)
+        righe = righe_corridoi(forma) if v == 'corridoi' else righe_acciaio(v[1], v[2]) if v[0] == 'acciaio' \
+            else vano_rilevato(forma, v)
+        ante, div = ante_di(forma, righe, p['tipo'])
         sp = specchio_di(p['zona'], m.shape[:2])
         fr, (x0, y0), A = fotogrammi(m, sp, righe, ante, p['riflesso'], p.get('asse', 0))
         ys = sorted(righe)
