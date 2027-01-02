@@ -499,6 +499,7 @@ kbd {
         specchio: z.specchio ? await immagine(z.specchio) : null,
         vapore: z.vapore ? await immagine(z.vapore.img) : null,
         velo: z.velo ? await immagine(z.velo) : null, prove: null,
+        vuoto: z.visioni ? await immagine(z.visioni.vuoto) : null,
         apparizione: z.apparizione ? await immagine(z.apparizione.img) : null };
       if (z.prove) {                // le prove del Vuoto: la lastra, la vampa, la torcia, il cancello
         q.prove = {};
@@ -583,7 +584,7 @@ kbd {
     const q = IM.zone[n];
     IM.mappa = q.mappa; passi = q.passi; PW = q.PW; prato = q.prato; mappaPx = q.mappaPx; IM.luce = q.luce;
     IM.specchio = q.specchio;
-    IM.vapore = q.vapore; IM.velo = q.velo; IM.prove = q.prove;
+    IM.vapore = q.vapore; IM.velo = q.velo; IM.prove = q.prove; IM.vuoto = q.vuoto;
     provePronte();
     IM.apparizione = q.apparizione;
     IM.porte = q.porte || [];
@@ -631,7 +632,7 @@ kbd {
     if (verso) lei.verso = VERSI[verso.join(",")] || lei.verso;
     lei.quieta = 0; lei.speciale = null; lei.posaPrima = -1; ANIMA.a = null;
     for (const d of IM.porte) { d.t = !d.tubo && davantiPorta(d) ? 1 : 0; d.forza = null; }
-    CAND.z = null; avanzaCandele(0);               // le candele di nuovo spente, gli occhi chiusi
+    CAND.z = null; VIS.z = null; DISCESA.fase = null; avanzaCandele(0);               // le candele di nuovo spente, gli occhi chiusi, niente visioni
     segnaAmbiente();
     misura();                                      // la finestra segue la misura della scena
   }
@@ -1003,6 +1004,43 @@ kbd {
     g.globalAlpha = v * 0.4; g.fillStyle = "#d83a30"; g.fillRect(a - 1, b, 1, 2); g.fillRect(a + 1, b, 1, 2); g.fillRect(a, b - 1, 1, 1); g.fillRect(a, b + 2, 1, 1);
     g.restore();
   }
+  // ---------------------------------------------------------------- scendere nella botola e risalire
+  // Bru: "l'ingresso alla stanza non e' coerente con la botola". Con la botola aperta, appena Lei ci mette piede va da sola: gira
+  // attorno fino in cima ai gradini (dalla parte di dietro), si volta e scende; l'orlo davanti del vano la copre a poco a poco e si fa
+  // buio. Di sotto sbuca da sotto lo stesso pavimento, visto da fuori. Risalendo il contrario: spunta dal vano, di spalle.
+  const DISCESA = { fase: null, u: null, via: [] }, VEL_DISCESA = 104;
+  function avviaDiscesa(u) {
+    const S = Z.botola.scende, [ax, ay] = S.alto, sin = lei.x < ax, fx = S.fianchi[sin ? 0 : 1], via = [];
+    if (lei.y > S.orlo[1]) {                                       // di fianco o davanti: prima ci gira attorno
+      if (sin ? lei.x > fx : lei.x < fx) via.push([fx, Math.max(lei.y, lei.y > S.filo - 8 ? S.orlo[3] + 4 : lei.y)]);
+      via.push([fx, ay]);
+    }
+    via.push([ax, ay]);
+    DISCESA.fase = "gira"; DISCESA.u = u; DISCESA.via = via;
+    lei.speciale = null; lei.quieta = 0;
+  }
+  function avanzaDiscesa(dt) {
+    const S = Z.botola && Z.botola.scende;
+    if (DISCESA.fase === "gira") {
+      const [x, y] = DISCESA.via[0];
+      if (camminaVerso(x, y, dt, velocita)) { DISCESA.via.shift(); if (!DISCESA.via.length) { DISCESA.fase = "scende"; lei.verso = "giu"; } }
+    } else if (DISCESA.fase === "scende") {
+      camminaVerso(S.alto[0], S.fondo, dt, VEL_DISCESA);
+      if (!TRANS.fase && lei.y > S.filo + 30) { TRANS.fase = "esce"; TRANS.t = 0; TRANS.u = DISCESA.u; }
+    } else if (DISCESA.fase === "sale") {
+      if (camminaVerso(S.alto[0], S.alto[1], dt, VEL_DISCESA)) DISCESA.fase = null;
+    } else if (DISCESA.fase === "sbuca") {                         // di sotto: viene fuori da sotto il pavimento
+      if (camminaVerso(Z.sbuca[0], Z.sbuca[1], dt, VEL_DISCESA)) DISCESA.fase = null;
+    }
+  }
+  function arrivaDallaBotola(da) {
+    if (Z.sbuca && da === "casa_peluche") { DISCESA.fase = "sbuca"; lei.verso = "giu"; }
+    if (Z.botola && da === "casa_discesa") {                       // risale: il tappeto e la botola sono aperti
+      TAPPETO.su = true; TAPPETO.k = BOTOLA.k = 1; TAPPETO.fase = null;
+      lei.x = Z.botola.scende.alto[0]; lei.y = Z.botola.scende.filo + 40; lei.verso = "su"; DISCESA.fase = "sale";
+    }
+  }
+  const nelVano = () => (DISCESA.fase === "scende" || DISCESA.fase === "sale") && Z.botola ? Z.botola.scende.filo : null;      // l'orlo che la copre
   // ---------------------------------------------------------------- la porta nascosta sotto la scala col bivio
   // Bru: "dietro alla scale col bivio sotto, mettiamo una porta se ci interagisci esce scritto, 'It seems there was a door
   // here hidden in the dark created by the stairs' you want to open it? poi dentro c'e' l'interno di un ascensore che porta
@@ -1060,7 +1098,8 @@ kbd {
       else if (q.t == null && q.da && Math.hypot(lei.x - q.da[0], lei.y - q.da[1]) < q.da[2]) q.t = -q.dopo;
       else if (q.t != null && q.t < 99) q.t += dt;
     }
-    avanzaOcchi(dt);
+    avanzaOcchi(dt, Z.occhi);
+    if (Z.visioni) avanzaVisioni(dt);
   }
   const SCATTO = 0.11;                                             // quanto passa fra una fiammella e la prossima
   function vivaCandela(q, i) {                                     // quanta luce fa: cresce, un guizzo, poi respira
@@ -1114,8 +1153,8 @@ kbd {
   // il cammino (casa_tunnel.py): dietro i vetri delle finestre, quando Lei passa, si apre un occhio; la segue, sbatte le
   // palpebre, e quando si allontana si richiude. I fotogrammi: 0 chiuso, 1 e 2 si apre, 3-5 aperto che guarda a sinistra,
   // dritto, a destra (della finestra, che e' girata col corridoio)
-  function avanzaOcchi(dt) {
-    for (const o of Z.occhi || []) {
+  function avanzaOcchi(dt, lista) {
+    for (const o of lista || []) {
       const vede = Math.hypot(lei.x - o.cx, lei.y - o.cy) < o.r;
       o.k = vede ? Math.min(1, o.k + dt / 0.55) : Math.max(0, o.k - dt / 0.35);
       const v = (lei.x - o.cx) * o.dx + (lei.y - o.cy) * o.dy, s = v < -38 ? 0 : v > 38 ? 2 : 1;
@@ -1133,6 +1172,162 @@ kbd {
       const k = fotOcchio(o), im = IM.pezzi[o.file];
       if (k && im) g.drawImage(im, k * o.w, 0, o.w, im.height, LX0 + o.x - cx, LY0 + o.y - cy, o.w, im.height);
     }
+  }
+  // ---------------------------------------------------------------- le visioni nel vuoto, lungo la scala sotto la botola
+  // Bru: "fai altre allucinazioni mentre scendi le scale nel buio, tipo una mano che preme un bottone, un video sgranato a
+  // intermittenza nel quale ogni tanto raramente appare una silouette nera, qualche occhio che ti guarda come nella discesa a
+  // chiocciola, dietro, una figura enorma che si muove nel buio molto indistinta" (casa_visioni.py). Stanno tutte dietro: si
+  // disegnano a parte, si tagliano con quello che hanno davanti (IM.vuoto: la scala e le cose appese; e Lei) e vanno sopra la
+  // notte e sotto le fiammelle. La mano esce dal buio quando Lei arriva a quell'altezza e preme: di la' si accende il vecchio
+  // televisore, che riprende Lei sulla scala, in quattro grigi e con la neve; va e viene. Di rado nel video, e solo li', dietro di
+  // lei c'e' qualcuno. Gli occhi si aprono passando. In fondo a tutto la figura enorme: un buio appena meno buio, che la segue.
+  const VIS = { z: null, f: null };
+  const TONI_VIDEO = [[11, 14, 18], [40, 48, 55], [84, 96, 102], [138, 150, 149], [198, 208, 199]];
+  function tintaFoglio(im, c) {                                    // il foglio moltiplicato per un colore: la luce che c'e' laggiu'
+    const k = document.createElement("canvas"); k.width = im.width; k.height = im.height;
+    const q = k.getContext("2d");
+    q.drawImage(im, 0, 0);
+    q.globalCompositeOperation = "multiply"; q.fillStyle = c; q.fillRect(0, 0, k.width, k.height);
+    q.globalCompositeOperation = "destination-in"; q.drawImage(im, 0, 0);
+    return k;
+  }
+  function visioniPronte() {
+    const V = Z.visioni, P = (f) => IM.pezzi[f];
+    VIS.z = Z;
+    if (!VIS.f) {
+      const tela = (w, h, o) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d", o)]; };
+      [VIS.c, VIS.g] = tela(8, 8); [VIS.fc, VIS.fg] = tela(8, 8); [VIS.sc, VIS.sg] = tela(V.tv.schermo[2], V.tv.schermo[3], { willReadFrequently: true });
+      VIS.f = { mano: tintaFoglio(P(V.mano.file), "rgb(138, 146, 184)"), manoLuce: tintaFoglio(P(V.mano.file), "rgb(214, 158, 158)"), tv: tintaFoglio(P(V.tv.file), "rgb(104, 112, 146)"),
+        tvLuce: tintaFoglio(P(V.tv.file), "rgb(138, 150, 176)"), occhi: V.fogli.map((q) => tintaFoglio(P(q.file), "rgb(206, 204, 220)")) };
+      for (const k of Object.keys(V.figura)) VIS.f[k] = P(V.figura[k]);
+      const q = VIS.f.manoLuce.getContext("2d"), d = q.createLinearGradient(0, V.mano.h - 130, 0, V.mano.h - 52);      // la luce del bottone sale e si perde
+      d.addColorStop(0, "rgba(0, 0, 0, 0)"); d.addColorStop(1, "rgba(0, 0, 0, 1)");
+      q.globalCompositeOperation = "destination-in"; q.fillStyle = d; q.fillRect(0, 0, VIS.f.manoLuce.width, V.mano.h);
+    }
+    VIS.mani = V.mani.map((m) => Object.assign({ k: 0, s: 0, f: 0 }, m));
+    VIS.video = V.video.map((v, i) => {
+      const c = document.createElement("canvas"); c.width = V.tv.schermo[2]; c.height = V.tv.schermo[3];
+      return Object.assign({ i, k: 0, s: -1, p: 0, n: 0, acceso: false, dura: 0, neve: 0, aspetta: 0, sagoma: 0, tacca: -1, c, g: c.getContext("2d") }, v);
+    });
+    VIS.occhi = V.occhi.map(([x, y, q, r]) => ({ x, y, q, r, cx: x, cy: y, dx: 1, dy: 0, k: 0, s: 1, a: 0, w: V.fogli[q].w, h: V.fogli[q].h }));
+    VIS.rara = [[0, 1], [1, 0], [1, 1]][Math.floor(Math.random() * 3)];       // in che video, e a quale ripresa, si vede la sagoma
+    VIS.fx = 700; VIS.fy = lei.y; VIS.t = 0;
+  }
+  function avanzaVisioni(dt) {
+    if (VIS.z !== Z) visioniPronte();
+    VIS.t += dt;
+    const liscio = (v, qui, su, giu) => Math.max(0, Math.min(1, v + (qui ? dt / su : -dt / giu)));
+    for (const m of VIS.mani) {
+      m.k = liscio(m.k, lei.y >= m.da && lei.y < m.a, 0.7, 0.9);
+      if (m.k <= 0) { m.s = 0; m.f = 0; continue; }
+      const e = m.s % 4.4, d = e + dt;
+      m.s += dt;
+      m.f = d < 1.05 ? 0 : d < 1.2 ? 1 : d < 1.34 ? 2 : d < 2.05 ? 3 : d < 2.2 ? 4 : 0;
+      if (e < 1.2 && d >= 1.2) {                                   // preme: di la' il televisore si accende, o cambia ripresa
+        const v = VIS.video[m.video];
+        if (v.s < 0) v.s = 0; else v.neve = 0.5;
+      }
+    }
+    for (const v of VIS.video) {
+      v.k = liscio(v.k, lei.y >= v.da && lei.y < v.a, 0.9, 0.9);
+      if (v.k <= 0) { v.s = -1; v.p = v.n = v.aspetta = v.sagoma = 0; v.acceso = false; v.tacca = -1; continue; }
+      if (v.s < 0) { v.aspetta += dt; if (v.aspetta < 2.4) continue; v.s = 0; }        // salendo la mano non c'e': si accende da se'
+      if (v.s === 0) { v.acceso = true; v.p = 0; v.dura = 1.9; v.neve = 0.3; }
+      v.s += dt; v.p += dt; v.neve = Math.max(0, v.neve - dt);
+      if (v.p >= v.dura) {                                         // va e viene
+        v.p = 0; v.acceso = !v.acceso;
+        if (v.acceso) { v.n++; v.neve = 0.16; v.dura = 1.1 + 1.7 * casoB(v.n * 13 + v.i, 5); } else v.dura = 0.14 + 0.5 * casoB(v.n * 7 + v.i, 9);
+      }
+      const rara = VIS.rara[0] === v.i && VIS.rara[1] === v.n || v.n > 3 && casoB(v.n * 31 + v.i * 5, 77) < 0.14;
+      v.sagoma = v.acceso && rara && v.p > 0.55 ? 1 : 0;
+      if (v.sagoma && v.p > 1.45) v.dura = v.p;                    // la si vede un attimo, e salta tutto
+      const T = Math.floor(v.s * 11);
+      if (T !== v.tacca) { v.tacca = T; if (v.acceso) riprendi(v); }
+    }
+    avanzaOcchi(dt, VIS.occhi);
+    VIS.fx += (700 + 250 * Math.sin(0.16 * VIS.t + 0.9) + 70 * Math.sin(0.41 * VIS.t) + 0.25 * (lei.x - 700) - VIS.fx) * Math.min(1, dt * 0.9);
+    VIS.fy += (lei.y - VIS.fy) * Math.min(1, dt * 0.55);           // la segue, in ritardo
+  }
+  function riprendi(v) {                                           // il video: Lei sulla scala a meta' grandezza, in grigi, con la neve
+    const s = VIS.sg, W = VIS.sc.width, H = VIS.sc.height, lx = Math.round(lei.x), ly = Math.round(lei.y), x0 = lx - W, y0 = ly - Math.round(1.34 * H);
+    s.globalCompositeOperation = "source-over"; s.imageSmoothingEnabled = false;
+    s.setTransform(1, 0, 0, 1, 0, 0); s.fillStyle = "#000"; s.fillRect(0, 0, W, H);
+    const strato = (d) => { s.setTransform(0.5, 0, 0, 0.5, 0, 0); d(); s.setTransform(1, 0, 0, 1, 0, 0); const a = s.getImageData(0, 0, W, H).data; s.clearRect(0, 0, W, H); return a; };
+    const vicini = Z.pezzi.filter((p) => { const im = IM.pezzi[p[0]], x = p[1] - p[3] - x0, y = p[2] - p[4] - y0; return im && x < 2 * W && y < 2 * H && x + im.width > 0 && y + im.height > 0; }).sort((a, b) => a[2] - b[2]);
+    const dis = (p) => s.drawImage(IM.pezzi[p[0]], p[1] - p[3] - x0, p[2] - p[4] - y0);
+    const dietro = strato(() => { s.drawImage(IM.mappa, x0, y0, 2 * W, 2 * H, 0, 0, 2 * W, 2 * H); vicini.filter((p) => p[2] <= ly).forEach(dis); });
+    const ombra = v.sagoma && strato(() => {                       // dietro di lei, piu' in alto sulla scala
+      const O = Z.visioni.ombra, dx = lei.verso === "sinistra" ? 46 : lei.verso === "destra" ? -46 : v.i ? -40 : 40;
+      s.drawImage(IM.pezzi[O.file], (v.p > 1.0 ? 1 : 0) * O.w, 0, O.w, O.h, lx + dx - (O.w >> 1) - x0, ly - 12 - O.h - y0, O.w, O.h);
+    });
+    const lei_ = strato(() => { if (!leiNascosta()) disegnaLeiTutta(s, lx - x0, ly - y0); }), davanti = strato(() => vicini.filter((p) => p[2] > ly).forEach(dis));
+    const d = s.createImageData(W, H), a = d.data, g = new Float32Array(W * H), grigio = (q, i) => (0.3 * q[i] + 0.59 * q[i + 1] + 0.11 * q[i + 2]) / 255;
+    for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = davanti[j + 3] > 127 ? 0.56 * grigio(davanti, j) : lei_[j + 3] > 127 ? 0.3 + 0.72 * grigio(lei_, j) : ombra && ombra[j + 3] > 127 ? -0.5 : 0.56 * grigio(dietro, j);
+    const banda = (v.s * 31) % (H + 40) - 20, strappo = Math.random() < (v.sagoma ? 0.55 : 0.3) ? Math.floor(Math.random() * H) : -99, di = Math.random() < 0.5 ? -7 : 7;
+    const neve = v.neve > 0 ? 0.85 : Math.random() < 0.05 ? 0.7 : 0;
+    for (let y = 0; y < H; y++) {
+      const su = (Math.abs(y - banda) < 8 ? 0.11 : 0) - (y & 1 ? 0.05 : 0), sx = Math.abs(y - strappo) < 5 ? di : 0;
+      for (let x = 0; x < W; x++) {
+        const q = g[y * W + Math.max(0, Math.min(W - 1, x + sx))], r = Math.random(), ex = (x + 0.5) / W - 0.5, ey = (y + 0.5) / H - 0.5;
+        let L = 0.19 + q + su - 0.45 * (ex * ex + ey * ey) + (r - 0.5) * 0.2 + (r > 0.985 ? 0.3 : 0);      // il nero del vetro non e' nero: solo la sagoma lo e'
+        if (neve) L = L * (1 - neve) + r * neve;
+        const c = TONI_VIDEO[L < 0.17 ? 0 : L < 0.34 ? 1 : L < 0.53 ? 2 : L < 0.74 ? 3 : 4], j = 4 * (y * W + x);
+        a[j] = c[0]; a[j + 1] = c[1]; a[j + 2] = c[2]; a[j + 3] = 255;
+      }
+    }
+    v.g.putImageData(d, 0, 0);
+  }
+  function figuraEnorme(q, ox, oy, t) {                            // tutta a un quarto, poi ingrandita morbida: non ha un contorno
+    const c = VIS.fc, f = VIS.fg, F = VIS.f, w = Math.ceil(gw / 4) + 2, h = Math.ceil(gh / 4) + 2;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = "source-over"; f.clearRect(0, 0, w, h); f.imageSmoothingEnabled = true;
+    const x = (VIS.fx + ox) / 4, y = (VIS.fy - 170 + 26 * Math.sin(0.33 * t) + oy) / 4;      // il mento
+    const parte = (im, X, Y, px, py, giro) => { f.setTransform(Math.cos(giro), Math.sin(giro), -Math.sin(giro), Math.cos(giro), X, Y); f.drawImage(im, -px, -py); };
+    const T = 13, e = (t + 4) % (2 * T), alza = (da) => { const v = Math.max(0, Math.min(1, (e - da) / 4)) * Math.max(0, Math.min(1, (da + 9.5 - e) / 4)); return v * v * (3 - 2 * v); };
+    parte(F.braccio, x - 62, y + 34, 35, 16, 0.12 + 0.10 * Math.sin(0.47 * t) + 2.1 * alza(1));       // le braccia: ogni tanto una si alza, piano
+    parte(F.braccio, x + 62, y + 34, 35, 16, -0.12 + 0.10 * Math.sin(0.39 * t + 2) - 2.1 * alza(1 + T));
+    parte(F.busto, x, y, 120, 8, 0.03 * Math.sin(0.27 * t));
+    parte(F.testa, x + 3 * Math.sin(0.31 * t), y + 6, 66, 96, 0.13 * Math.sin(0.23 * t + 1) + Math.max(-0.16, Math.min(0.16, (VIS.fx - lei.x) / 2600)));
+    f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = "source-in"; f.fillStyle = "rgb(27, 38, 62)"; f.fillRect(0, 0, w, h);
+    const giu = Math.max(0, Math.min(1, (lei.y - 420) / 500));
+    q.save(); q.imageSmoothingEnabled = true; q.globalAlpha = (0.32 + 0.42 * giu) * (0.8 + 0.2 * Math.sin(0.5 * t)) * Math.min(1, VIS.t / 2);
+    q.drawImage(c, 0, 0, w, h, 0, 0, w * 4, h * 4);
+    q.restore();
+  }
+  function visioni(g, cx, cy, t) {
+    if (VIS.z !== Z) return;
+    const V = Z.visioni, q = VIS.g, F = VIS.f, ox = LX0 - cx, oy = LY0 - cy, morbido = (v) => v * v * (3 - 2 * v);
+    if (VIS.c.width !== gw || VIS.c.height !== gh) { VIS.c.width = gw; VIS.c.height = gh; }
+    q.globalCompositeOperation = "source-over"; q.globalAlpha = 1; q.imageSmoothingEnabled = false; q.clearRect(0, 0, gw, gh);
+    figuraEnorme(q, ox, oy, VIS.t);
+    for (const o of VIS.occhi) {
+      const k = fotOcchio(o);
+      if (k) q.drawImage(F.occhi[o.q], k * o.w, 0, o.w, o.h, o.x - (o.w >> 1) + ox, o.y - (o.h >> 1) + oy, o.w, o.h);
+    }
+    for (const m of VIS.mani) if (m.k > 0) {
+      const M = V.mano, x = m.x + ox, y = m.y + oy + Math.round(2 * Math.sin(0.9 * t + m.x));
+      q.save(); q.globalAlpha = morbido(m.k);
+      if (m.specchio) { q.translate(2 * x + M.w, 0); q.scale(-1, 1); }
+      q.drawImage(F.mano, m.f * M.w, 0, M.w, M.h, x, y, M.w, M.h);
+      if (m.f === 2 || m.f === 3) q.drawImage(F.manoLuce, m.f * M.w, 0, M.w, M.h, x, y, M.w, M.h);      // il bottone acceso
+      q.restore();
+    }
+    for (const v of VIS.video) if (v.k > 0) {
+      const A = V.tv, [sx, sy, sw, sh] = A.schermo, x = v.x + ox + Math.round(2 * Math.sin(0.7 * t + v.i)), y = v.y + oy, X = x + sx, Y = y + sy;
+      q.globalAlpha = morbido(v.k);
+      if (v.acceso) q.drawImage(v.c, X, Y);
+      else {                                                       // spento: il vetro scuro con un riflesso, e il punto che muore
+        q.fillStyle = "rgb(14, 17, 25)"; q.fillRect(X, Y, sw, sh);
+        q.fillStyle = "rgb(20, 25, 36)"; for (let k = 0; k < sh; k++) q.fillRect(X + 20 + Math.round((sh - k) * 0.5), Y + k, 26, 1);
+        if (v.s > 0 && v.p < 0.2) { const l = Math.round(sw * 0.8 * Math.max(0, 1 - v.p / 0.07)); q.fillStyle = "rgb(206, 218, 214)"; q.fillRect(X + ((sw - l) >> 1), Y + (sh >> 1), Math.max(2, l), 2); }
+      }
+      q.drawImage(v.acceso ? F.tvLuce : F.tv, x, y);
+    }
+    q.globalAlpha = 1; q.globalCompositeOperation = "destination-out";     // davanti ci sono la scala, le cose appese e Lei
+    q.drawImage(IM.vuoto, ox, oy);
+    if (!leiNascosta()) disegnaLeiTutta(q, Math.round(lei.x) - cx, Math.round(lei.y) - cy);
+    q.globalCompositeOperation = "source-over";
+    g.drawImage(VIS.c, 0, 0);
   }
   function vicinoScritto() {                                       // Z.leggere: la cosa piu' vicina fra quelle che si guardano
     let m = null, d0 = 1e9;
@@ -1727,7 +1922,7 @@ kbd {
   function leiNascosta() { return APPARE.on && apLampoT() < 0 || !!RIPARO.q && RIPARO.fase !== "va"; }
   function leiFerma() {
     const lei_ = PG === "lei";                           // il rialzo e le animazioni del pannello sono solo di Lei
-    return (lei_ && !!ANIMA.a) || !!TUBO.fase || !!PROVE.fine || !!TAPPETO.fase || DIALOGO.aperto() || NASCOSTA.apre || !!CABINA.fase || !!RIPARO.q || !!RECH.presa ||
+    return (lei_ && !!ANIMA.a) || !!TUBO.fase || !!PROVE.fine || !!TAPPETO.fase || !!DISCESA.fase || DIALOGO.aperto() || NASCOSTA.apre || !!CABINA.fase || !!RIPARO.q || !!RECH.presa ||
       (APPARE.on && apLampoT() < Math.max(AP_LAMPO.length * AP_LAMPO_DT, lei_ ? rialzoDurata() : 0));
   }
   function apparizioneLampo() {
@@ -4745,13 +4940,16 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       c[j] += vive[k] * ((p(0, 0) * (1 - a) + p(1, 0) * a) * (1 - b) + (p(0, 1) * (1 - a) + p(1, 1) * a) * b);
     }
     if (Z.candele) luceCandele(c);
+    const orlo = nelVano();                                       // scendendo nella botola si fa buia, e l'orlo la copre
+    if (orlo != null) { const s = 1 - 0.8 * Math.max(0, Math.min(1, (lei.y - orlo + 50) / 110)); for (let j = 0; j < 3; j++) c[j] *= s; }
     h.imageSmoothingEnabled = false;
     h.globalCompositeOperation = "source-over";
     h.clearRect(0, 0, 128, 144);
     disegnaLeiTutta(h, PX, PY);
+    if (orlo != null) h.clearRect(0, orlo - ly + PY, 128, 144);
     h.globalCompositeOperation = "destination-out";
     for (const p of Z.pezzi) {
-      const im = p[2] > ly && IM.pezzi[p[0]];
+      const im = p[2] > (orlo != null ? Math.min(ly, orlo) : ly) && IM.pezzi[p[0]];
       if (!im) continue;
       const x = p[1] - p[3] - lx + PX, y = p[2] - p[4] - ly + PY;
       if (x < 128 && y < 144 && x + im.width > 0 && y + im.height > 0) h.drawImage(im, x, y);
@@ -4837,6 +5035,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     g.fillStyle = "rgb(" + N.alzo.join(",") + ")";
     g.fillRect(0, 0, gw, gh);
     g.restore();
+    if (Z.visioni) visioni(g, cx, cy, t);                         // le visioni nel vuoto, sotto le fiammelle
     if (N.spettri) spettri(g, cx, cy, N.spettri, t);
     if (Z.candele) spettri(g, cx, cy, Z.candele, t);
   }
@@ -5128,7 +5327,11 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
     if (IM.tele) artigliTele(g, cx, cy, lista);                   // gli artigli della pedana (Lei sul disco)
     if (Z.prove) disegnaProve(g, cx, cy, lista);
     if (Z.luce_prova) pezziCantina(g, cx, cy, lista);
-    if (!leiNascosta()) lista.push([ly, 1, 0, () => PROVE.fine ? leiCade(g, lx - cx, ly - cy) : dentroTubo() ? leiNelTubo(g, cx, cy, lx - cx, ly - cy)
+    const orlo = nelVano();                                       // nella botola: l'orlo davanti del vano la copre
+    if (!leiNascosta() && orlo != null) lista.push([Math.min(ly, orlo), 1, 0, () => {
+      g.save(); g.beginPath(); g.rect(0, 0, gw, LY0 + orlo - cy); g.clip(); disegnaLei(g, lx - cx, ly - cy); g.restore();
+    }]);
+    else if (!leiNascosta()) lista.push([ly, 1, 0, () => PROVE.fine ? leiCade(g, lx - cx, ly - cy) : dentroTubo() ? leiNelTubo(g, cx, cy, lx - cx, ly - cy)
       : disegnaLei(g, lx - cx, ly - cy)]);
     if (ERBA.on) {
       for (const c of ERBA.ciuffi) lista.push([c.y, 2, 0, () => ciuffo(g, c, cx, cy)]);
@@ -5217,11 +5420,12 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
   const TRANS = { fase: null, t: 0, u: null }, BUIO = 0.3;
   function avanzaTransizione(dt) {
     if (!TRANS.fase) {
-      if (TUBO.fase) return;            // la corsa nel tubo va da sola
+      if (TUBO.fase || DISCESA.fase) return;            // la corsa nel tubo e la discesa nella botola vanno da sole
       for (const u of Z.uscite || []) {
-        const [a, b, c, d] = u.rett;
+        const [a, b, c, d] = u.botola ? Z.botola.scende.orlo : u.rett;
         if (lei.x >= a && lei.x < c && lei.y >= b && lei.y < d) {
           if (!uscitaAperta(u)) continue;
+          if (u.botola) { avviaDiscesa(u); break; }
           if (u.tubo) {                 // nel vano del tubo con le ante aperte: comincia la corsa
             const p = portaTubo();
             if (p && p.t >= 1) avviaTubo(u, p);
@@ -5246,7 +5450,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       const da = zonaOra();
       entraZona(u.zona, tieni(u.entrata[0], lei.x), tieni(u.entrata[1], lei.y), u.verso);
       if (Z.ascensore) arrivaCabina(da);
-      if (Z.botola && da === "casa_discesa") { TAPPETO.su = true; TAPPETO.k = BOTOLA.k = 1; TAPPETO.fase = null; }   // risale: e' aperta
+      arrivaDallaBotola(da);
       if (u.fermo) for (const k of premuti()) ATTENDI.add(k);
       if (u.tubo && TUBO.fase === "buio") {       // di la': dentro l'altro tubo, a ante chiuse
         const p = portaTubo();
@@ -5963,6 +6167,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
       avanzaPorte(dt);
       avanzaTele(dt);
       avanzaTappeto(dt);
+      avanzaDiscesa(dt);
       DIALOGO.avanza(dt);
       avanzaNascosta(dt);
       avanzaCabina(dt);
@@ -6007,6 +6212,8 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         livelloFinito, speciale: avviaSpeciale, rialzo: () => avviaAnima("rialzo", "si rialza"), ANIMA,
         accesi: () => PRATERIA.accesi, CAMM,
         tele: () => ({ stato: TELE.stato, t: TELE.t, vicino: davantiCilindro() }), usa,
+        visioni: (rara) => { if (rara) VIS.rara = rara; return VIS.z === Z && Z.visioni ? { rara: VIS.rara, mani: VIS.mani.map((m) => [m.k, m.f]), video: VIS.video.map((v) => ({ k: v.k, acceso: v.acceso, n: v.n, sagoma: v.sagoma, s: v.s })), occhi: VIS.occhi.map((o) => o.k), figura: [VIS.fx, VIS.fy] } : null; },
+        discesa: () => DISCESA.fase,
         tappeto: () => ({ su: TAPPETO.su, k: TAPPETO.k, fase: TAPPETO.fase, vicino: vicinoTappeto(), botola: BOTOLA.k }),
         candele: () => (Z.candele || []).map((q, i) => ({ x: q.x, y: q.y, accesa: q.t > 0, luce: vivaCandela(q, i) })),
         scritti: () => (Z.leggere || []).map((q) => ({ x: q.x, y: q.y, r: q.r, cosa: q.cosa })),
@@ -6023,7 +6230,7 @@ void main() { colore = vec4(vec3(texelFetch(uAQ, ivec2(vCol, 0), 0).rgb) / 255.0
         tubo: () => ({ fase: TUBO.fase, t: TUBO.t, dentro: dentroTubo(), porta: portaTubo() && portaTubo().t }),
         avanti: (ms) => {
           for (let t = 0; t < ms - 1e-6; t += 1000 / 60) {
-            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaPG(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTappeto(1 / 60); DIALOGO.avanza(1 / 60); avanzaNascosta(1 / 60); avanzaCabina(1 / 60); avanzaCantina(1 / 60); avanzaCandele(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
+            avanzaApparizione(1 / 60); avanzaAnima(1 / 60); if (!leiFerma()) aggiorna(1 / 60); avanzaTubo(1 / 60); avanzaPG(1 / 60); avanzaCamminatori(1 / 60); avanzaPorte(1 / 60); avanzaTele(1 / 60); avanzaTappeto(1 / 60); avanzaDiscesa(1 / 60); DIALOGO.avanza(1 / 60); avanzaNascosta(1 / 60); avanzaCabina(1 / 60); avanzaCantina(1 / 60); avanzaCandele(1 / 60); avanzaTransizione(1 / 60); avanzaProve(1 / 60); avanzaGuado(1 / 60); avanzaVita(1 / 60); OROLOGIO += 1 / 60; avanzaAcqua(1 / 60);
             LUCI.t += 1 / 60;
             avanzaErba(1 / 60); avanzaFiori(1 / 60);
           }

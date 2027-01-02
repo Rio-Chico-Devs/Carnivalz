@@ -145,7 +145,11 @@ def fai(prove=None):
     Image.fromarray(o).save(os.path.join(ART, FILE), optimize=True)
     # 'via': dove Lei non puo' stare mentre l'anta gira; 'lati': dove si sposta (il piu' vicino): a sinistra, a destra, davanti
     voce = {'file': FILE, 'n': len(F), 'w': W, 'h': H, 'x': X0 - SX, 'y': Y0 - SU, 'ms': MS, 'spia': [FESSURA[0], FESSURA[1] - 6],
-            'via': [610, 405, 770, 532], 'lati': [603, 779, 541]}
+            'via': [610, 405, 770, 532], 'lati': [603, 779, 541],
+            # la discesa: 'orlo' dove Lei ci mette piede e comincia a scendere da se', 'alto' il punto in cima ai gradini (dietro), i due
+            # fianchi da cui ci gira attorno, 'filo' l'orlo davanti che la copre, 'fondo' dove hanno i piedi quando non si vede piu'
+            'scende': {'orlo': [X0 - 3, Y0 - 3, X0 + LATO + 3, Y0 + LATO + 3], 'alto': [X0 + LATO // 2, Y0 - 9], 'fianchi': [X0 - 10, X0 + LATO + 10],
+                       'filo': Y0 + LATO, 'fondo': Y0 + LATO + 82}}
     print('botola', len(F), 'fotogrammi', o.shape)
     if prove:
         v = Image.new('RGB', (4 * (W * 3 + 8), 4 * (H * 3 + 8)))

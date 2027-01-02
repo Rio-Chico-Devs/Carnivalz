@@ -228,10 +228,9 @@ def ringhiera_dietro(A, m):
     return A, m
 
 
-def scalone(C, el):
-    """la scala, il pianerottolo e l'arco ritagliati dalla loro sala; il primo gradino e' sotto il vino. La mappa, le
-    ringhiere (i pezzi) e dove si cammina"""
-    M, A = C.M, sc.leggi('casa_scalone')
+def ritaglio(el):
+    """la scala, il pianerottolo e l'arco ritagliati dalla loro sala: l'immagine e dove sono pieni (anche per casa_discesa.py)"""
+    A = sc.leggi('casa_scalone')
     G, _ = sc.guscio_scalone(el)
     dentro = np.zeros(A.shape[:2], np.uint8)
     cv2.fillPoly(dentro, [np.array([(x + sc.OX, y) for x, y in sc.SAGOMA_SCALA], np.int32)], 1)
@@ -251,6 +250,13 @@ def scalone(C, el):
     m[260:311, 600:614] = False                                         # il marmo della sua sala accanto ai due pilastrini
     m[255:, 600:614] &= A[255:, 600:614] @ LUCE < 150
     A, m = ringhiera_dietro(A, m)
+    return A, m, su
+
+
+def scalone(C, el):
+    """lo scalone nella cantina; il primo gradino e' sotto il vino. La mappa, le ringhiere (i pezzi) e dove si cammina"""
+    M = C.M
+    A, m, su = ritaglio(el)
     ys, xs = np.nonzero(m)
     acqua = 362 - GIU                                                   # la riga del vino sulla faccia davanti
     v = ys < acqua

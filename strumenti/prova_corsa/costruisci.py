@@ -412,6 +412,8 @@ PG = {
 with open(os.path.join(LIV, 'porte.json'), encoding='utf-8') as _f:
     PORTE = _f.read()
 PORTE = json.loads(PORTE)['porte']
+with open(os.path.join(LIV, 'casa_porte.json'), encoding='utf-8') as _f:      # la porta blindata fra lo studio e il cammino (casa_blindata.py)
+    PORTE.update(json.load(_f)['porte'])
 # la sala teletrasporto (strumenti/livelli/teletrasporto.py): la piattaforma che si accende dal computer
 with open(os.path.join(LIV, 'teletrasporto.json'), encoding='utf-8') as _f:
     TELE = json.load(_f)
@@ -568,7 +570,9 @@ def zona(nome):
         **{k: pianta.get(k) for k in ('buio_pesto', 'luce_prova', 'diario', 'vino', 'tesori', 'rechazado', 'nascondigli')},
         # sotto la botola (casa_botola.py, casa_altare.py e le altre): l'anta, le candele che si accendono al passaggio, gli occhi
         # dietro le finestre del cammino, le cose da leggere, la vista che sale verso l'altare
-        **{k: pianta.get(k) for k in ('botola', 'candele', 'occhi', 'leggere', 'alza')},
+        **{k: pianta.get(k) for k in ('botola', 'candele', 'occhi', 'leggere', 'alza', 'sbuca')},
+        # lungo la scala le visioni nel vuoto (casa_visioni.py)
+        'visioni': dict(pianta['visioni'], vuoto=uri_mappa(os.path.join(LIV, pianta['visioni']['vuoto']))) if pianta.get('visioni') else None,
     }
     immagini = {f: uri(os.path.join(LIV, f)) for f in sorted(set(p[0] for p in pezzi)
                                                                | {c[k] for c in CAMMINATORI.get(nome, []) for k in ('giu', 'su', 'giu_ferma', 'su_ferma', 'lato', 'lato_sx', 'attesa', 'ferma', 'destra', 'sinistra') if k in c}
@@ -577,6 +581,10 @@ def zona(nome):
         immagini[z['tappeto']['file']] = uri(os.path.join(LIV, z['tappeto']['file']))
     for q in (z['occhi'] or []) + ([z['botola']] if z['botola'] else []):
         immagini[q['file']] = uri(os.path.join(LIV, q['file']))
+    if z['visioni']:
+        v_ = z['visioni']
+        for q in (v_['mano']['file'], v_['tv']['file'], v_['ombra']['file'], *(k['file'] for k in v_['fogli']), *v_['figura'].values()):
+            immagini[q] = uri(os.path.join(LIV, q))
     for c, k in (('porta_nascosta', 'luce'), ('ascensore', 'quadrante')):
         if z[c]:
             for q in (z[c], z[c][k]):

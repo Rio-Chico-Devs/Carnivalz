@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const [, , pag, cart] = process.argv;
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1500, height: 1000 } });
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: cart ? { width: 1500, height: 1000 } : { width: 640, height: 560 } });
   const err = []; p.on('pageerror', (e) => err.push(String(e)));
   await p.goto('file://' + pag + '?prova=1'); await p.waitForFunction(() => window.provaErba, null, { timeout: 60000 });
   await p.click('#campo'); const el = await p.$('#tela'); let tutto = true;

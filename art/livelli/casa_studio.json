@@ -12,11 +12,11 @@
  "limiti": [
   0,
   0,
-  1240,
+  1320,
   860
  ],
  "partenza": [
-  356,
+  366,
   284
  ],
  "verso": [
@@ -36,7 +36,7 @@
    "rett": [
     0,
     0,
-    1240,
+    1320,
     860
    ]
   }
@@ -71,22 +71,22 @@
    "accese": true
   },
   {
-   "x": 519,
+   "x": 537,
    "y": 366,
    "piede": 400,
    "cime": [
     [
-     511,
+     529,
      326,
      "grande"
     ],
     [
-     519,
+     537,
      319,
      "grande"
     ],
     [
-     528,
+     546,
      326,
      "grande"
     ]
@@ -99,22 +99,22 @@
    "accese": true
   },
   {
-   "x": 835,
+   "x": 869,
    "y": 362,
    "piede": 396,
    "cime": [
     [
-     827,
+     861,
      322,
      "grande"
     ],
     [
-     835,
+     869,
      315,
      "grande"
     ],
     [
-     844,
+     878,
      322,
      "grande"
     ]
@@ -127,22 +127,22 @@
    "accese": true
   },
   {
-   "x": 546,
+   "x": 574,
    "y": 526,
    "piede": 560,
    "cime": [
     [
-     538,
+     566,
      486,
      "grande"
     ],
     [
-     546,
+     574,
      479,
      "grande"
     ],
     [
-     555,
+     583,
      486,
      "grande"
     ]
@@ -155,22 +155,22 @@
    "accese": true
   },
   {
-   "x": 494,
+   "x": 504,
    "y": 682,
    "piede": 716,
    "cime": [
     [
-     486,
+     496,
      642,
      "grande"
     ],
     [
-     494,
+     504,
      635,
      "grande"
     ],
     [
-     503,
+     513,
      642,
      "grande"
     ]
@@ -183,22 +183,22 @@
    "accese": true
   },
   {
-   "x": 809,
+   "x": 837,
    "y": 678,
    "piede": 712,
    "cime": [
     [
-     801,
+     829,
      634,
      "grande"
     ],
     [
-     809,
+     837,
      627,
      "grande"
     ],
     [
-     818,
+     846,
      634,
      "grande"
     ]
@@ -211,22 +211,22 @@
    "accese": true
   },
   {
-   "x": 1038,
+   "x": 1090,
    "y": 670,
    "piede": 704,
    "cime": [
     [
-     1030,
+     1082,
      630,
      "grande"
     ],
     [
-     1038,
+     1090,
      623,
      "grande"
     ],
     [
-     1047,
+     1099,
      630,
      "grande"
     ]
@@ -239,23 +239,23 @@
    "accese": true
   },
   {
-   "x": 250,
-   "y": 786,
-   "piede": 786,
+   "x": 180,
+   "y": 790,
+   "piede": 790,
    "cime": [
     [
-     250,
-     771,
+     180,
+     775,
      "piccola"
     ],
     [
-     241,
-     772,
+     171,
+     776,
      "piccola"
     ],
     [
-     257,
-     770,
+     187,
+     774,
      "grande"
     ]
    ],
@@ -267,33 +267,33 @@
    "accese": true
   },
   {
-   "x": 1000,
-   "y": 786,
-   "piede": 786,
+   "x": 1060,
+   "y": 790,
+   "piede": 790,
    "cime": [
     [
-     997,
+     1057,
+     777,
+     "piccola"
+    ],
+    [
+     1061,
      773,
      "piccola"
     ],
     [
-     1001,
-     769,
+     1045,
+     779,
      "piccola"
     ],
     [
-     985,
-     775,
-     "piccola"
-    ],
-    [
-     1010,
-     776,
+     1070,
+     780,
      "grande"
     ],
     [
-     998,
-     782,
+     1058,
+     786,
      "piccola"
     ]
    ],
@@ -305,18 +305,18 @@
    "accese": true
   },
   {
-   "x": 690,
-   "y": 470,
-   "piede": 470,
+   "x": 716,
+   "y": 474,
+   "piede": 474,
    "cime": [
     [
-     686,
-     454,
+     712,
+     458,
      "grande"
     ],
     [
-     697,
-     459,
+     723,
+     463,
      "grande"
     ]
    ],
@@ -328,28 +328,28 @@
    "accese": true
   },
   {
-   "x": 540,
-   "y": 640,
-   "piede": 640,
+   "x": 560,
+   "y": 644,
+   "piede": 644,
    "cime": [
     [
-     543,
-     606,
+     563,
+     610,
      "grande"
     ],
     [
-     530,
-     620,
+     550,
+     624,
      "piccola"
     ],
     [
-     536,
-     611,
+     556,
+     615,
      "grande"
     ],
     [
-     553,
-     619,
+     573,
+     623,
      "piccola"
     ]
    ],
@@ -361,18 +361,18 @@
    "accese": true
   },
   {
-   "x": 1030,
-   "y": 590,
-   "piede": 590,
+   "x": 1090,
+   "y": 596,
+   "piede": 596,
    "cime": [
     [
-     1026,
-     574,
+     1086,
+     580,
      "grande"
     ],
     [
-     1037,
-     579,
+     1097,
+     585,
      "grande"
     ]
    ],
@@ -384,23 +384,23 @@
    "accese": true
   },
   {
-   "x": 420,
-   "y": 262,
-   "piede": 262,
+   "x": 446,
+   "y": 258,
+   "piede": 258,
    "cime": [
     [
-     429,
-     249,
+     455,
+     245,
      "piccola"
     ],
     [
-     417,
-     249,
+     443,
+     245,
      "grande"
     ],
     [
-     425,
-     258,
+     451,
+     254,
      "piccola"
     ]
    ],
@@ -412,13 +412,13 @@
    "accese": true
   },
   {
-   "x": 906,
-   "y": 262,
-   "piede": 262,
+   "x": 1094,
+   "y": 258,
+   "piede": 258,
    "cime": [
     [
-     904,
-     235,
+     1092,
+     231,
      "piccola"
     ]
    ],
@@ -442,21 +442,49 @@
    ]
   },
   {
-   "x": 596,
-   "y": 236,
-   "r": 60,
+   "x": 564,
+   "y": 270,
+   "r": 58,
    "cosa": "il pannello",
    "testo": [
     "Fotografie, appunti, filo rosso: tutto torna sempre alla stessa bambola."
    ]
   },
   {
-   "x": 762,
-   "y": 236,
-   "r": 56,
+   "x": 778,
+   "y": 288,
+   "r": 64,
    "cosa": "la lavagna",
    "testo": [
-    "Tre figure girate una dentro l'altra, coi numeri accanto. È la pianta di un altare."
+    "Un'ammonite misurata giro per giro, e accanto il rettangolo aureo. Il guscio e i numeri fanno la stessa curva.",
+    "Sotto, una riga cerchiata tre volte: «Il corridoio cresce allo stesso modo»."
+   ]
+  },
+  {
+   "x": 1010,
+   "y": 254,
+   "r": 58,
+   "cosa": "la lavagna",
+   "testo": [
+    "La pianta di un altare: una stella, un pentagono, un'altra stella. Ogni piano sta all'altro in parte aurea."
+   ]
+  },
+  {
+   "x": 1182,
+   "y": 436,
+   "r": 60,
+   "cosa": "la lavagna",
+   "testo": [
+    "Come si divide un segmento in parte aurea, con riga e compasso. I buchi del compasso sono consumati: l'ha rifatta centinaia di volte."
+   ]
+  },
+  {
+   "x": 610,
+   "y": 808,
+   "r": 60,
+   "cosa": "la lavagna",
+   "testo": [
+    "La bambola chiusa in un cerchio e in un quadrato. Testa, petto, gambe: 8, 5, 8, 13. Nessuna misura è a caso."
    ]
   }
  ]

@@ -141,7 +141,8 @@ def corsi(n, larga, B, rng):
                     break
             t = B[q]
             a, b = max(0, -x), min(t.shape[1], larga - x)
-            M[15 * k:15 * k + 15, x + a:x + b] = t[:, a:b]
+            if b > a:                                       # il primo puo' cadere tutto fuori a sinistra
+                M[15 * k:15 * k + 15, x + a:x + b] = t[:, a:b]
             x += t.shape[1]; ora.add(x); ultimo = q
         prima = ora; fughe.append(sorted(ora))
     return M, fughe

@@ -3,10 +3,11 @@ ricerca una lunga scala che si collega alla botola").
 
     /usr/bin/python3 -I strumenti/livelli/casa_studio.py [cartella_prove]      (8 s, dai pezzi della casa)
 
-Si arriva dalla scala di pietra nella parete di fondo (casa_discesa.py) e si va avanti dal buco strappato nella parete a destra, che
-qualcuno aveva ricucito col filo rosso (casa_tunnel.py). Dieci tavoli pieni di libri, fogli, solidi e bambole aperte; alla parete e
-sui cavalletti i pannelli di sughero con le fotografie legate dal filo e le lavagne con la pianta dell'altare. I tavoli sono fatti
-con le assi del tavolo della cucina di Bru (casa_pranzo.py); le cose piccole sono disegnate qui, a pixel, sulle tinte della casa."""
+Si arriva dalla scala di pietra, sotto l'arco nella parete di fondo (casa_discesa.py), e si va avanti dalla porta blindata a destra
+(casa_blindata.py, v237) verso la chiocciola (casa_tunnel.py). Dieci tavoli pieni di libri, fogli, solidi, fossili, compassi e bambole
+aperte; alla parete e sui cavalletti i pannelli di sughero con le fotografie legate dal filo e le lavagne con le costruzioni
+geometriche (casa_lavagne.py, v237: l'ammonite, il rettangolo aureo, la pianta dell'altare). I tavoli sono fatti con le assi del
+tavolo della cucina di Bru (casa_pranzo.py); le cose piccole sono disegnate qui, a pixel, sulle tinte della casa."""
 import json
 import os
 import sys
@@ -17,8 +18,9 @@ from PIL import Image
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
-import casa_altare as al          # noqa: E402
+import casa_blindata as bd        # noqa: E402
 import casa_interni as ci         # noqa: E402
+import casa_lavagne as lv         # noqa: E402
 import casa_pranzo as cp          # noqa: E402
 import casa_sotto as so           # noqa: E402
 import casa_sotto_pezzi as sp     # noqa: E402
@@ -27,7 +29,7 @@ import deforma as df              # noqa: E402
 
 ART = ci.ART
 ZONA = 'casa_studio'
-W, H, MURO = 1240, 860, 224
+W, H, MURO = 1320, 860, 224
 SOTTO = 'pezzi/casa/sotto/'
 T = {'c': (214, 196, 158), 'C': (184, 164, 126), 'D': (140, 120, 90), 'i': (74, 56, 48), 'g': (112, 88, 68), 'r': (150, 38, 44), 'R': (200, 66, 60),
      'k': (24, 17, 18), 'b': (78, 52, 36), 'B': (112, 77, 51), 'W': (146, 105, 70), 's': (112, 116, 124), 'S': (176, 180, 184), 't': (70, 74, 84),
@@ -66,7 +68,7 @@ def foto(k):
 
 
 def foglio(w, h, storto, che, rng):
-    """un foglio un poco girato: 'testo', 'giro' (la chiocciola), 'stella' (la pianta dell'altare), 'bambola', 'vuoto'"""
+    """un foglio un poco girato: 'testo', 'vuoto' o un disegno di casa_lavagne.ICONE (ammonite, oro, stella, cerchi, bambola)"""
     m = abs(int(round(storto * h)))
     a = tela(w + m + 1, h + 1)
     d = [int(round(storto * y)) + (m if storto < 0 else 0) for y in range(h)]
@@ -78,20 +80,13 @@ def foglio(w, h, storto, che, rng):
             x = 2
             while x < w - 3:
                 n = int(rng.integers(1, 5)); q(a, d[y] + x, y, d[y] + min(w - 2, x + n), y + 1, 'g' if rng.random() < 0.7 else 'i'); x += n + 1
-    elif che == 'giro':
-        t = np.linspace(0, 1, 90); r_ = (1 - t) * (min(w, h) / 2 - 2)
-        for x, y in zip(w / 2 + r_ * np.cos(t * 14), h / 2 + r_ * np.sin(t * 14)):
-            yy = int(np.clip(y, 0, h - 1)); q(a, d[yy] + int(x), yy, d[yy] + int(x) + 1, yy + 1, 'i')
-    elif che == 'stella':
-        for n, f, g in ((7, min(w, h) / 2 - 1.5, 0.2), (3, min(w, h) / 4 - 0.5, 0.9)):
-            P = [(w / 2 + f * (1 if k % 2 else 0.6) * np.cos(g + np.pi * k / n), h / 2 + f * (1 if k % 2 else 0.6) * np.sin(g + np.pi * k / n)) for k in range(2 * n + 1)]
-            for (x0, y0), (x1, y1) in zip(P[:-1], P[1:]):
-                riga_(a, x0 + d[int(np.clip(y0, 0, h - 1))], y0, x1 + d[int(np.clip(y1, 0, h - 1))], y1, 'i')
-    elif che == 'bambola':
-        x, y = w // 2 + d[h // 2], 2
-        q(a, x - 2, y, x + 3, y + 4, 'g'); q(a, x - 1, y + 1, x, y + 2, 'c'); q(a, x + 1, y + 1, x + 2, y + 2, 'c')
-        q(a, x - 1, y + 4, x + 2, y + 8, 'g'); q(a, x - 4, y + 5, x + 5, y + 6, 'g'); q(a, x - 2, y + 8, x - 1, y + 11, 'g'); q(a, x + 1, y + 8, x + 2, y + 11, 'g')
-        q(a, x, y + 5, x + 1, y + 7, 'R')
+    elif che in lv.ICONE:
+        I = lv.ICONE[che]; w_, h_ = max(len(r) for r in I), len(I)
+        x0, y0 = (w - w_) // 2, max(1, (h - h_) // 2)
+        for j, r in enumerate(I):
+            if y0 + j >= h - 1: break
+            for i, c in enumerate(r):
+                if c != '.' and 0 < x0 + i < w - 1: q(a, d[y0 + j] + x0 + i, y0 + j, d[y0 + j] + x0 + i + 1, y0 + j + 1, {'i': 'i', 'r': 'R', 'g': 'g'}[c])
     return a
 
 
@@ -145,57 +140,6 @@ def pannello(w, h, cose, legami, seme):
         filo(a, punte[i], punte[j])
     for x, y in punte:
         q(a, x - 1, y - 1, x + 2, y + 1, 'r'); a[y - 1, x - 1] = T['R'] + (255,); q(a, x, y + 1, x + 1, y + 2, 'k')
-    return a
-
-
-def lavagna(w, h, che, seme):
-    """una lavagna col gesso: 'altare' la pianta dell'altare coi numeri, 'giro' la chiocciola, 'bambola' la bambola misurata"""
-    rng = np.random.default_rng(seme)
-    a = tela(w, h); cornice(a, 0, 0, w, h); q(a, 5, 5, w - 5, h - 5, 'n')
-    for x0, y0, x1, y1 in ((0.10, 0.60, 0.44, 0.84), (0.60, 0.14, 0.92, 0.34)):           # dove e' stata cancellata col panno
-        P = np.array([(x0 * w, y0 * h + 5), (x0 * w + 9, y0 * h), (x1 * w, y0 * h + 2), (x1 * w - 6, y1 * h), (x0 * w + 4, y1 * h - 2)], np.int32)
-        m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [P], 1); m[:5] = m[-5:] = 0; m[:, :5] = m[:, -5:] = 0
-        a[m > 0] = T['N'] + (255,)
-
-    def scritte(x0, y0, x1, n):
-        for k in range(n):
-            x = x0
-            while x < x1 - 2:
-                l = int(rng.integers(1, 5)); q(a, x, y0 + 4 * k, min(x1, x + l), y0 + 4 * k + 1, 'h')
-                if rng.random() < 0.4: q(a, x, y0 + 4 * k - 1, x + 1, y0 + 4 * k + 1, 'h')
-                x += l + 2
-    if che == 'altare':
-        cx, cy, R = int(w * 0.42), h // 2, h / 2 - 10
-        for n, f, g_, st_, c in ((7, R, 0.3, 0.68, 'h'), (5, R * 0.68, 0.9, 0.30, 'H'), (3, R * 0.44, 1.7, 0.66, 'H')):
-            P = al.girandola(n, f, f * 0.64, np.rad2deg(g_), st_, 0, 0); P[:, 1] /= al.SCH; P = P + [cx, cy]
-            for (x0, y0), (x1, y1) in zip(P, np.roll(P, -1, 0)):
-                riga_(a, x0, y0, x1, y1, c)
-        q(a, cx, cy, cx + 1, cy + 1, 'R'); q(a, cx - 1, cy, cx + 2, cy + 1, 'R'); q(a, cx, cy - 1, cx + 1, cy + 2, 'R')
-        riga_(a, cx - R - 4, h - 8, cx + R + 4, h - 8, 'h'); riga_(a, cx - R - 4, h - 10, cx - R - 4, h - 7, 'h'); riga_(a, cx + R + 4, h - 10, cx + R + 4, h - 7, 'h')
-        scritte(int(cx + R + 10), 14, w - 9, (h - 30) // 4)
-    elif che == 'giro':
-        cx, cy, R = int(w * 0.60), h // 2, h / 2 - 9
-        t = np.linspace(0, 1, 500); r_ = R * (1 - t) ** 0.9
-        for x, y in zip(cx + r_ * np.cos(t * 17), cy + r_ * np.sin(t * 17)):
-            a[int(y), int(x)] = T['H'] + (255,)
-        for k in range(12):
-            g_ = k * np.pi / 6; riga_(a, cx + (R + 1) * np.cos(g_), cy + (R + 1) * np.sin(g_), cx + (R + 3) * np.cos(g_), cy + (R + 3) * np.sin(g_), 'h')
-        riga_(a, cx, cy, cx + R + 6, cy - R + 2, 'R')
-        scritte(9, 13, int(cx - R - 7), (h - 26) // 4)
-    else:
-        cx = w // 2; y0 = 11
-        for x0, y_, x1, y1 in ((-8, 0, 8, 14),):
-            for s in ((x0, y_, x1, y_), (x1, y_, x1 + 2, y_ + 7), (x1 + 2, y_ + 7, x1 - 2, y1), (x1 - 2, y1, x0 + 2, y1), (x0 + 2, y1, x0 - 2, y_ + 7), (x0 - 2, y_ + 7, x0, y_)):
-                riga_(a, cx + s[0], y0 + s[1], cx + s[2], y0 + s[3], 'H')
-        for dx in (-5, 4):
-            q(a, cx + dx, y0 + 5, cx + dx + 3, y0 + 8, 'H'); a[y0 + 6, cx + dx + 1] = T['n'] + (255,)
-        riga_(a, cx - 4, y0 + 11, cx + 4, y0 + 11, 'h')
-        for s in ((-5, 14, -7, 32), (5, 14, 7, 32), (-7, 32, 7, 32), (-6, 17, -20, 13), (-6, 21, -20, 17), (6, 17, 20, 13), (6, 21, 20, 17), (-6, 32, -11, 46), (-2, 32, -6, 47), (6, 32, 11, 46), (2, 32, 6, 47)):
-            riga_(a, cx + s[0], y0 + s[1], cx + s[2], y0 + s[3], 'H')
-        riga_(a, cx, y0 + 17, cx, y0 + 29, 'R')
-        for k in range(4): riga_(a, cx - 2, y0 + 18 + 3 * k, cx + 2, y0 + 18 + 3 * k, 'R')
-        scritte(9, 14, cx - 24, 9); scritte(cx + 26, 20, w - 9, 8)
-    q(a, 9, h - 5, 30, h - 4, 'H'); q(a, 36, h - 6, 44, h - 4, 'C')                          # il gesso e il cancellino sul bordo
     return a
 
 
@@ -256,7 +200,9 @@ def mappa_(righe, toni):
 def cose():
     B = dict(sp.STOFFA); B.update({'z': (120, 126, 136), 'Z': (222, 226, 230)})
     return {'libro': libro_aperto(), 'rocchetto': mappa_(ROCCHETTO, T), 'forbici': mappa_(FORBICI, T), 'barattolo': mappa_(BARATTOLO, T), 'calamaio': mappa_(CALAMAIO, T),
-            'aperta': mappa_(APERTA, B), 'libri': so.pezzo('libri'), 'candelabro': cp.senza_fiamma(so.pezzo('candelabro'))}
+            'aperta': mappa_(APERTA, B), 'libri': so.pezzo('libri'), 'candelabro': cp.senza_fiamma(so.pezzo('candelabro')),
+            'fossile_1': lv.fossile(7), 'fossile_2': lv.fossile(9, 'bruna'), 'fossile_3': lv.fossile(12, 'grigia', apre=200.0), 'fossile_4': lv.fossile(15, 'bruna', coste=20),
+            'compasso': lv.da_righe(lv.COMPASSO), 'squadra': lv.da_righe(lv.SQUADRA), 'lente': lv.da_righe(lv.LENTE)}
 
 
 def tavolo(w, assi, seme, alto=40):
@@ -298,7 +244,7 @@ def tavolo_pieno(w, assi, seme, roba, C):
             b = C[che]
         h_, w_ = b.shape[:2]
         x0, y0 = x - w_ // 2, alto + r_ - h_
-        m = ombra(b); m[:max(0, h_ - 7)] = 0 if not isinstance(che, tuple) and che not in ('libro', 'aperta', 'forbici') else m[:max(0, h_ - 7)]
+        m = ombra(b); m[:max(0, h_ - 7)] = 0 if not isinstance(che, tuple) and che not in PIATTE and not che.startswith('fossile') else m[:max(0, h_ - 7)]
         dove_ = np.zeros(A.shape[:2], bool); dove_[max(0, y0 + 1):y0 + 1 + h_, max(0, x0 + 2):x0 + 2 + w_] = m[max(0, -y0 - 1):, max(0, -x0 - 2):][:A.shape[0] - max(0, y0 + 1), :A.shape[1] - max(0, x0 + 2), 3] > 0
         dove_ &= A[..., 3] > 0
         A[dove_, :3] = (A[dove_, :3] * 0.5).astype(np.uint8)                                     # l'ombra attaccata alla cosa
@@ -308,16 +254,17 @@ def tavolo_pieno(w, assi, seme, roba, C):
     return A, cime
 
 
+PIATTE = ('libro', 'aperta', 'forbici', 'compasso', 'squadra', 'lente')
 F_ = lambda che, w=15, h=12, s=0.1: (che, w, h, s)
 TAVOLI = {  # nome: (lungo, assi, seme, roba)
-    'tavolo_1': (152, 6, 1, [(F_('testo'), 30, 20), (F_('giro', 17, 15, -0.12), 48, 34), ('libro', 78, 30), ('candelabro', 126, 30), ('libri', 22, 42), ('calamaio', 100, 22), (F_('testo', 16, 11, -0.1), 104, 40)]),
+    'tavolo_1': (152, 6, 1, [(F_('testo'), 30, 20), (F_('ammonite', 17, 16, -0.12), 50, 33), ('fossile_2', 76, 22), ('libro', 84, 38), ('candelabro', 128, 30), ('libri', 20, 42), ('lente', 106, 24), (F_('testo', 16, 11, -0.1), 112, 41)]),
     'tavolo_2': (172, 6, 2, [('aperta', 84, 37), (F_('bambola', 15, 16, 0.1), 42, 30), ('rocchetto', 116, 24), ('forbici', 120, 37), ('candelabro', 150, 30), (F_('testo'), 20, 24), ('barattolo', 24, 40)]),
-    'tavolo_3': (140, 6, 3, [('libri', 24, 30), ('solido_3', 56, 22), ('solido_1', 78, 34), ('solido_2', 102, 20), (F_('stella', 19, 17, 0.08), 54, 40), (F_('testo', 15, 12, -0.1), 120, 36)]),
-    'tavolo_4': (166, 6, 4, [('candelabro', 20, 30), ('libro', 56, 32), ('libri', 92, 26), (F_('testo', 16, 12, 0.1), 84, 40), ('libro', 122, 24), (F_('giro', 16, 15, 0.1), 148, 39)]),
+    'tavolo_3': (140, 6, 3, [('libri', 20, 28), ('solido_3', 50, 20), ('solido_1', 74, 32), ('solido_2', 98, 18), (F_('cerchi', 18, 14, 0.08), 46, 39), ('compasso', 104, 38), ('squadra', 124, 32)]),
+    'tavolo_4': (166, 6, 4, [('candelabro', 18, 30), (F_('oro', 23, 15, 0.0), 54, 32), ('compasso', 78, 36), ('libri', 98, 24), ('squadra', 104, 41), ('fossile_3', 126, 30), (F_('ammonite', 16, 15, 0.1), 150, 39)]),
     'tavolo_5': (128, 6, 5, [('barattolo', 20, 22), ('barattolo', 36, 28), ('aperta', 72, 36), ('rocchetto', 104, 22), ('rocchetto', 114, 32)]),
-    'tavolo_6': (150, 6, 6, [(F_('stella', 21, 18, -0.08), 34, 32), (F_('testo', 15, 12, 0.1), 60, 20), ('solido_4', 62, 38), ('libro', 92, 34), ('candelabro', 130, 30)]),
+    'tavolo_6': (150, 6, 6, [(F_('stella', 21, 17, -0.08), 34, 32), (F_('testo', 15, 12, 0.1), 60, 20), ('solido_4', 62, 38), ('squadra', 88, 27), ('libro', 98, 40), ('candelabro', 130, 30)]),
     'tavolo_8': (164, 6, 8, [('barattolo', 18, 24), ('barattolo', 34, 20), (F_('bambola', 15, 17, -0.1), 52, 38), ('libro', 84, 26), ('aperta', 122, 38), ('candelabro', 150, 26), (F_('testo', 15, 12, 0.12), 88, 41)]),
-    'tavolo_9': (146, 6, 9, [('libri', 20, 34), (F_('stella', 20, 17, 0.1), 50, 26), ('candelabro', 76, 30), (F_('giro', 17, 15, -0.1), 102, 36), ('solido_2', 126, 24), ('solido_3', 108, 20), (F_('testo', 16, 12, -0.12), 54, 42)]),
+    'tavolo_9': (146, 6, 9, [('fossile_4', 24, 32), (F_('stella', 20, 17, 0.1), 54, 24), ('candelabro', 78, 30), (F_('oro', 23, 15, -0.1), 106, 34), ('solido_2', 132, 24), ('fossile_1', 112, 18), ('lente', 46, 40), (F_('testo', 16, 12, -0.12), 72, 42)]),
     'tavolo_7': (134, 6, 7, [('libri', 22, 40), ('libri', 48, 26), ('libri', 112, 34), ('calamaio', 72, 24), ('libro', 82, 40)])}
 
 
@@ -328,18 +275,36 @@ def pezzi_dello_studio():
     for n, (w, assi, seme, roba) in TAVOLI.items():
         A, cime = tavolo_pieno(w, assi, seme, roba, C)
         sp.scrivi(n, A); E[n] = {'w': w, 'h': A.shape[0], 'assi': assi, 'cime': cime}
-    P = {'pannello_1': pannello(156, 88, [(0, 12, 12), (1, 50, 30), ('testo', 88, 10), (4, 124, 16), ('stella', 14, 48), ('testo', 82, 52), (1, 116, 54), ('bambola', 32, 58)],
+    P = {'pannello_1': pannello(156, 88, [(0, 12, 12), (1, 50, 30), ('testo', 88, 10), (4, 124, 16), ('ammonite', 14, 48), ('testo', 82, 52), (1, 116, 54), ('bambola', 34, 58)],
                                 [(0, 1), (1, 2), (2, 3), (1, 4), (1, 6), (3, 6), (4, 7)], 5),
-         'pannello_2': pannello(112, 82, [(2, 10, 10), (3, 46, 12), ('testo', 82, 10), (0, 30, 46), ('giro', 62, 44), (1, 88, 50)], [(0, 3), (1, 3), (1, 4), (2, 4), (3, 5)], 6),
-         'pannello_3': pannello(104, 78, [(1, 10, 12), ('bambola', 34, 30), (1, 58, 10), ('testo', 82, 28), (1, 60, 48), ('testo', 12, 46)], [(0, 2), (0, 4), (2, 4), (4, 3), (0, 5)], 7),
-         'lavagna_1': lavagna(138, 84, 'altare', 8), 'lavagna_2': lavagna(112, 78, 'bambola', 9), 'lavagna_3': lavagna(118, 78, 'giro', 10)}
+         'pannello_2': pannello(112, 82, [(2, 10, 10), (3, 46, 12), ('testo', 82, 10), (0, 30, 46), ('stella', 62, 44), (1, 88, 50)], [(0, 3), (1, 3), (1, 4), (2, 4), (3, 5)], 6),
+         'pannello_3': pannello(104, 78, [(1, 10, 12), ('bambola', 34, 30), (1, 58, 10), ('testo', 82, 28), (1, 60, 48), ('cerchi', 12, 46)], [(0, 2), (0, 4), (2, 4), (4, 3), (0, 5)], 7)}
+    for n, f in lv.TUTTE.items(): P[n] = f()
     for n, a in P.items():
         sp.scrivi(n, a)
-    for n in ('pannello_3', 'lavagna_2', 'lavagna_3', 'pannello_2'):
+    for n in ('pannello_2', 'pannello_3', 'lavagna_sezione', 'lavagna_bambola', 'lavagna_elica', 'lavagna_fillotassi'):
         sp.scrivi(n + '_piedi', sul_cavalletto(P[n]))
     for k in range(3):
         sp.scrivi('diploma_%d' % (k + 1), diploma(k))
+    sp.scrivi('fossile_grande', fossile_grande())
+    for n in ('lavagna_1', 'lavagna_2', 'lavagna_3', 'lavagna_2_piedi', 'lavagna_3_piedi'):             # quelle della v236
+        f = os.path.join(ART, SOTTO + n + '.png')
+        if os.path.exists(f): os.remove(f)
     return E
+
+
+def fossile_grande():
+    """l'ammonite grande sul suo piedistallo di pietra (casa_cantina)"""
+    p = so.pezzo('pezzi/casa/cantina/piedistallo'); f = lv.fossile(25, 'bruna', coste=22, apre=14.0)
+    f = f[:int(np.nonzero((f[..., 3] > 0).any(1))[0].max()) + 1]
+    h, w = p.shape[:2]; fh, fw = f.shape[:2]
+    o = tela(max(w, fw), h + fh - 14)
+    sopra(o, p, (o.shape[1] - w) // 2, fh - 14)
+    x = (o.shape[1] - fw) // 2
+    m = ombra(f); giu = m[fh - 14:]; dove_ = giu[..., 3] > 0
+    z = o[fh - 14 + 2:fh + 2, x + 2:x + 2 + fw]; k = dove_[:z.shape[0], :z.shape[1]] & (z[..., 3] > 0); z[k, :3] = (z[k, :3] * 0.5).astype(np.uint8)
+    sopra(o, f, x, 0)
+    return o
 
 
 def main():
@@ -359,13 +324,13 @@ def main():
     r2 = np.random.default_rng(15)
     for _ in range(46):
         x, y = int(r2.integers(70, W - 90)), int(r2.integers(MURO + 20, H - 84))
-        b = foglio(int(r2.integers(12, 18)), int(r2.integers(11, 17)), float(r2.choice([-0.35, -0.15, 0.12, 0.3])), str(r2.choice(['testo', 'testo', 'giro', 'stella', 'bambola'])), r2)
+        b = foglio(int(r2.integers(13, 18)), int(r2.integers(13, 17)), float(r2.choice([-0.35, -0.15, 0.12, 0.3])), str(r2.choice(['testo', 'testo', 'ammonite', 'stella', 'cerchi', 'bambola'])), r2)
         b[..., :3] = (b[..., :3] * 0.82).astype(np.uint8)
         om = np.zeros((H, W), bool); m = b[..., 3] > 0; om[y + 1:y + 1 + b.shape[0], x + 1:x + 1 + b.shape[1]] = m; M[om] = (M[om] * 0.5).astype(np.uint8)
         sopra(M, b, x, y)
     ok = np.zeros((H, W), bool); ok[MURO + 8:H - ci.MURI - 2, ci.MURI + 4:W - ci.MURI - 4] = True
     so.filo_per_terra(M, curva(FILO_ROSSO), ok)
-    toni = st.parete(M, {'W': W, 'muro': MURO, 'lato': 20, 'carta': 'carta_vecchia', 'strappi': 5}, el, rng)
+    toni = st.parete(M, {'W': W, 'muro': MURO, 'lato': 20, 'carta': 'carta_vecchia', 'strappi': 0}, el, rng)
     # sulla parete: i pannelli, le lavagne, i diplomi
     for n, x, y in SUL_MURO:
         t = so.pezzo(SOTTO + n); h_, w_ = t.shape[:2]; x0 = x - w_ // 2
@@ -379,19 +344,30 @@ def main():
         for k, (x, y) in enumerate(P): M[y, x] = df.FILO['chiaro'] if k % 7 else df.FILO['medio']
     ci.muri_carta(M, {}, el, 'carta_vecchia', toni)
     pezzi, candele = [], []
-    # la scala di Bru, da cui si arriva: sopra i gradini il buio
-    t = so.pezzo('scala_pietra').copy(); h, w = t.shape[:2]
-    vuoto = (t[..., 3] == 0) & (np.arange(h)[:, None] < 46) & (np.arange(w)[None, :] > 15) & (np.arange(w)[None, :] < w - 15)
-    t[vuoto] = (8, 9, 13, 255)
-    sx, sy = SCALA - w // 2, MURO + 26 - h
-    ci._metti(M, t, sx, sy)
+    # la scala di Bru, da cui si arriva: sotto l'arco intero, e salendo si perde nel buio; l'arco e' un pezzo, Lei ci passa sotto
+    arco = so.pezzo('arco'); ah, aw = arco.shape[:2]
+    ax, ay = SCALA - aw // 2, MURO + 4 - ah
+    vano = np.zeros((H, W), bool); dentro_ = (cv2.morphologyEx((arco[..., 3] > 127).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)) == 0)
+    dentro_[:30] = False; dentro_[:, :20] = dentro_[:, aw - 20:] = False
+    vano[ay:ay + ah, ax:ax + aw] = dentro_; vano[MURO:] = False
+    M[vano] = so.NERO
+    t = so.pezzo('scala_pietra'); h, w = t.shape[:2]
+    sx, sy = SCALA - w // 2, MURO + 2 - h
+    for y in range(h):                                            # salendo il buio la mangia, a gradini come lei
+        f = (1.0, 1.0, 0.92, 0.82, 0.70, 0.56, 0.42, 0.28, 0.16, 0.08, 0.0, 0.0, 0.0)[min(12, (h - 1 - y) // 11)]
+        riga = t[y, :, 3] > 127; yy = sy + y
+        if yy >= MURO: riga = riga & False
+        q_ = np.zeros(W, bool); q_[sx:sx + w] = riga; q_ &= vano[yy] if yy < MURO else False
+        c = np.zeros((W, 3)); c[sx:sx + w] = t[y, :, :3] * f + np.array(so.NERO) * (1 - f); M[yy, q_] = c[q_].astype(np.uint8)
     g = np.zeros((H, W), np.uint8)
-    cv2.fillPoly(g, [np.array([(sx + a, sy + b) for a, b in ((24, 36), (57, 36), (66, 141), (15, 141))], np.int32)], 1)
+    cv2.fillPoly(g, [np.array([(SCALA - 24, MURO + 8), (SCALA - 24, MURO - 20), (SCALA - 18, MURO - 62), (SCALA + 18, MURO - 62), (SCALA + 24, MURO - 20), (SCALA + 24, MURO + 8)], np.int32)], 1)
     ok |= g > 0
-    ok[MURO:MURO + 30, sx - 10:sx + 15] = False; ok[MURO:MURO + 30, sx + 67:sx + w + 10] = False
-    # il buco nella parete: era cucito, lo hanno strappato
-    buco(M, BUCO, rng)
-    ok[MURO - 4:MURO + 9, BUCO - 26:BUCO + 26] = True
+    ok[MURO:MURO + 14, ax:SCALA - 30] = False; ok[MURO:MURO + 14, SCALA + 30:ax + aw] = False
+    pezzi.append([ci.CART + 'arco.png', SCALA, MURO + 3, aw // 2, ah - 1])
+    # la porta blindata
+    bd.posa(M, BLINDATA, MURO)
+    ci._metti(M, so.pezzo('pezzi/squarcio/lampada_rossa'), *LAMPADA)
+    ok[MURO - 4:MURO + 9, BLINDATA - 24:BLINDATA + 24] = True
 
     def metti(f, x, y, osta=None, piede=None):
         b = so.pezzo(f); h_, w_ = b.shape[:2]
@@ -418,9 +394,8 @@ def main():
     for n, x, y in CANDELE:
         p, g_ = so.gruppo_candele(S_, n, x, y, accese=True)
         pezzi.append(p); candele.append(g_); so.ellisse_chiusa(ok, x, y - 1, S_[n]['w'] / 2 + 6, 9)
-    leggere = [{'x': TAVOLI_DOVE[0][1], 'y': TAVOLI_DOVE[0][2] + 6, 'r': 66, 'cosa': 'il fascicolo', 'testo': FASCICOLO},
-               {'x': 596, 'y': MURO + 12, 'r': 60, 'cosa': 'il pannello', 'testo': ['Fotografie, appunti, filo rosso: tutto torna sempre alla stessa bambola.']},
-               {'x': 762, 'y': MURO + 12, 'r': 56, 'cosa': 'la lavagna', 'testo': ['Tre figure girate una dentro l\'altra, coi numeri accanto. È la pianta di un altare.']}]
+    leggere = [{'x': TAVOLI_DOVE[0][1], 'y': TAVOLI_DOVE[0][2] + 6, 'r': 66, 'cosa': 'il fascicolo', 'testo': FASCICOLO}] + \
+        [{'x': x, 'y': y, 'r': r_, 'cosa': cosa, 'testo': testo} for x, y, r_, cosa, testo in SCRITTI]
     M, ok = so.scrivi_zona(ZONA, 'La stanza di studio', M, ok, pezzi, USCITE, (SCALA, MURO + 60), (0, 1), prove, candele=candele, leggere=leggere)
     notte(M, pezzi, candele, prove)
 
@@ -435,38 +410,6 @@ def curva(P):
     return np.concatenate(out)
 
 
-def buco(M, x, rng):
-    """lo strappo nella parete: il nero, l'orlo della carta e del legno spezzato, i punti rotti del filo che lo chiudeva"""
-    alto, mezzo = 128, 40
-    sx, dx, y = [], [], MURO
-    while y > MURO - alto:
-        k = (MURO - y) / float(alto)
-        l = mezzo * (1 - 0.72 * k ** 2.2)
-        sx.append((x - l + rng.integers(-5, 6), y)); dx.append((x + l + rng.integers(-5, 6), y)); y -= int(rng.integers(9, 17))
-    P = np.array(sx + [(x + 2, MURO - alto - 6)] + dx[::-1], np.int32)
-    m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [P], 1)
-    o = (cv2.dilate(m, np.ones((5, 5), np.uint8)) > 0) & ~(m > 0); o[MURO:] = False
-    M[o] = (150, 122, 92); o2 = (cv2.dilate(m, np.ones((3, 3), np.uint8)) > 0) & ~(m > 0); o2[MURO:] = False; M[o2] = (62, 42, 32)
-    m = m > 0; m[MURO:] = False
-    M[m] = so.NERO
-    # si intravede appena la carta viola del corridoio
-    c = np.asarray(Image.open(os.path.join(ART, ci.CART, 'carta_cella.png')).convert('RGB'))
-    d = cv2.distanceTransform(np.pad(m.astype(np.uint8), 1), cv2.DIST_L2, 5)[1:-1, 1:-1]
-    ys, xs = np.nonzero(d > 9)
-    M[ys, xs] = (c[ys % c.shape[0], xs % c.shape[1]] * 0.26).astype(np.uint8)
-    for lato, orlo in ((-1, sx), (1, dx)):                                     # i capi del filo strappato
-        for i in range(1, len(orlo), 1):
-            ox, oy = orlo[i]
-            a, b = int(ox + lato * 9), int(oy + rng.integers(-2, 3))
-            df.punto(M, (a, b), (int(ox - lato * 2), int(oy)))
-            lx, ly = ox - lato * 2, oy
-            for k in range(int(rng.integers(5, 15))):                          # pende dentro il buco
-                lx -= lato * (0.55 if k < 5 else 0.1); ly += 0.35 + 0.1 * k
-                if ly < MURO - 1: M[int(ly), int(lx)] = df.FILO['chiaro'] if k % 4 else df.FILO['medio']
-    for n, a, b in (('sasso_2', -50, 9), ('sasso_4', 46, 12), ('trave_2', 62, 6)):
-        t = so.pezzo('pezzi/casa/macerie/' + n); ci._metti(M, t, x + a - t.shape[1] // 2, MURO + b - t.shape[0] // 2)
-
-
 def notte(M, pezzi, candele, prove):
     from scipy.ndimage import gaussian_filter
     yy = np.mgrid[0:H, 0:W][0].astype(float)
@@ -475,29 +418,45 @@ def notte(M, pezzi, candele, prove):
     b = ci.MURI
     livello[H - b:] *= 0.72; livello[MURO:, :b] *= 0.72; livello[MURO:, W - b:] *= 0.72
     livello = gaussian_filter(livello, 10)
-    base = so.scrivi_notte(ZONA, livello, prove)
+    # le lavagne si devono leggere: la luna ci arriva un po' di piu', senza un bordo
+    chiara = np.zeros((H, W))
+    for n, x, y in SUL_MURO:
+        b = so.pezzo(SOTTO + n); chiara[y:y + b.shape[0], x - b.shape[1] // 2:x + b.shape[1] // 2] = 1
+    for n, x, y in IN_PIEDI:
+        if '_piedi' in n: b = so.pezzo(n); chiara[y - b.shape[0]:y - 34, x - b.shape[1] // 2:x + b.shape[1] // 2] = 1
+    livello = livello + 0.42 * gaussian_filter(chiara, 15)
+    # la spia rossa sopra la porta blindata: il vetro acceso, poca luce attorno che muore piano
+    base = so.scrivi_notte(ZONA, livello, prove, luci=bd.spia(H, W, *LAMPADA))
     if prove:
-        o = so.anteprima(ZONA, M, pezzi, base, candele, prove, lei=(560, 470))
+        o = so.anteprima(ZONA, M, pezzi, base, candele, prove, lei=(600, 480))
         o.save(os.path.join(prove, 'stu_n.png'))
 
 
-SCALA, BUCO = 356, 1096
-USCITE = {'su': {'rett': [SCALA - 17, MURO - 79, SCALA + 17, MURO - 56], 'entrata': [SCALA, MURO + 54], 'verso': [0, 1]},
-          'buco': {'rett': [BUCO - 26, MURO - 4, BUCO + 26, MURO + 9], 'entrata': [BUCO, MURO + 40], 'verso': [0, 1]}}
-TAPPETI = [(470, 452), (470, 640)]
-SUL_MURO = [('diploma_1', 446, 52), ('diploma_2', 446, 92), ('pannello_1', 596, 46), ('lavagna_1', 762, 48), ('diploma_3', 868, 56), ('diploma_1', 868, 94), ('pannello_2', 966, 50)]
-FILI_MURO = [((666, 66), (696, 56), 8), ((826, 70), (914, 62), 16), ((470, 64), (524, 60), 12), ((1014, 64), (1064, 120), 14)]
-FILO_ROSSO = [(356, 262), (380, 300), (470, 318), (560, 300), (632, 340), (640, 430), (700, 450), (820, 430), (900, 330), (1010, 300), (1080, 260), (1096, 228)]
-LIBRERIE = [('libreria', 92, 236), ('libreria_2', 150, 236), ('libreria', 208, 236), ('libreria_2', 266, 236), ('libreria_vecchia', 1008, 240), ('libreria', 1160, 236)]
-TAVOLI_DOVE = [('scrittoio', 196, 400), ('tavolo_1', 470, 400), ('tavolo_2', 772, 396), ('tavolo_3', 330, 552), ('tavolo_4', 610, 560), ('tavolo_5', 912, 552), ('tavolo_7', 156, 690),
-               ('tavolo_6', 440, 716), ('tavolo_8', 742, 712), ('tavolo_9', 1036, 704)]
-IN_PIEDI = [(SOTTO + 'lavagna_2_piedi', 1110, 430), (SOTTO + 'pannello_3_piedi', 1096, 566), (SOTTO + 'lavagna_3_piedi', 130, 540), (SOTTO + 'pannello_2_piedi', 608, 790),
-            ('statua_anelli', 1150, 300), ('mappamondo', 92, 300)]
-PICCOLE = [('sedia_spalle_1', 480, 424), ('sedia_spalle_2', 760, 420), ('sedia_spalle_1_specchio', 330, 578), ('sedia_spalle_2_specchio', 620, 586), ('sedia_spalle_1', 920, 578), ('sedia_spalle_2', 206, 430),
-           ('sedia_spalle_1_specchio', 446, 742), ('sedia_spalle_2', 1040, 730), ('sedia_spalle_1', 170, 716),
-           ('libri', 300, 268), ('libri', 84, 420), ('libri', 590, 268), ('libri', 690, 262), ('libri', 880, 300), ('libri', 232, 560), ('libri', 1000, 470), ('libri', 720, 560),
-           ('libri', 80, 790), ('libri', 300, 794), ('libri', 330, 786), ('libri', 880, 790), ('libri', 1160, 640), ('libri', 1150, 780), ('libri', 560, 268), ('libri', 820, 620)]
-CANDELE = [('candele_03', 250, 786), ('candele_05', 1000, 786), ('candele_02', 690, 470), ('candele_11', 540, 640), ('candele_02', 1030, 590), ('candele_04', 420, 262), ('candele_12', 906, 262)]
+SCALA, BLINDATA = 366, 1186
+LAMPADA = (1170, 46)
+USCITE = {'su': {'rett': [SCALA - 17, MURO - 62, SCALA + 17, MURO - 40], 'entrata': [SCALA, MURO + 40], 'verso': [0, 1]},
+          'blindata': {'rett': [BLINDATA - 24, MURO - 4, BLINDATA + 24, MURO + 9], 'entrata': [BLINDATA, MURO + 42], 'verso': [0, 1]}}
+TAPPETI = [(497, 456), (497, 644)]
+SUL_MURO = [('pannello_2', 118, 48), ('lavagna_prospettiva', 240, 42), ('diploma_1', 452, 42), ('diploma_2', 452, 80), ('pannello_1', 564, 46), ('lavagna_ammonite', 778, 29), ('lavagna_altare', 1010, 29)]
+FILI_MURO = [((168, 66), (182, 60), 4), ((472, 60), (492, 62), 6), ((634, 62), (664, 44), 9), ((890, 52), (914, 48), 7), ((1104, 70), (1128, 104), 8)]
+FILO_ROSSO = [(366, 250), (390, 300), (470, 322), (560, 300), (650, 336), (646, 430), (700, 452), (830, 436), (930, 330), (1060, 300), (1150, 300), (1186, 244)]
+LIBRERIE = [('libreria', 92, 236), ('libreria_2', 150, 236), ('libreria', 208, 236), ('libreria_2', 266, 236)]
+TAVOLI_DOVE = [('scrittoio', 196, 400), ('tavolo_1', 486, 400), ('tavolo_2', 806, 396), ('tavolo_3', 330, 552), ('tavolo_4', 640, 560), ('tavolo_5', 962, 552), ('tavolo_7', 156, 690),
+               ('tavolo_6', 450, 716), ('tavolo_8', 770, 712), ('tavolo_9', 1086, 704)]
+IN_PIEDI = [(SOTTO + 'lavagna_sezione_piedi', 1182, 424), (SOTTO + 'lavagna_fillotassi_piedi', 1186, 580), (SOTTO + 'lavagna_elica_piedi', 138, 544), (SOTTO + 'pannello_3_piedi', 300, 800),
+            (SOTTO + 'lavagna_bambola_piedi', 610, 798), (SOTTO + 'pannello_2_piedi', 930, 796),
+            ('statua_anelli', 564, 262), ('mappamondo', 92, 300), (SOTTO + 'fossile_grande', 778, 274)]
+PICCOLE = [('sedia_spalle_1', 496, 424), ('sedia_spalle_2', 794, 420), ('sedia_spalle_1_specchio', 330, 578), ('sedia_spalle_2_specchio', 650, 586), ('sedia_spalle_1', 970, 578), ('sedia_spalle_2', 206, 430),
+           ('sedia_spalle_1_specchio', 456, 742), ('sedia_spalle_2', 1090, 730), ('sedia_spalle_1', 170, 716),
+           ('libri', 300, 268), ('libri', 84, 420), ('libri', 620, 264), ('libri', 500, 262), ('libri', 900, 266), ('libri', 930, 272), ('libri', 232, 560), ('libri', 1060, 470), ('libri', 750, 566),
+           ('libri', 80, 790), ('libri', 226, 796), ('libri', 380, 790), ('libri', 840, 796), ('libri', 1240, 660), ('libri', 1228, 788), ('libri', 1040, 262), ('libri', 860, 626)]
+CANDELE = [('candele_03', 180, 790), ('candele_05', 1060, 790), ('candele_02', 716, 474), ('candele_11', 560, 644), ('candele_02', 1090, 596), ('candele_04', 446, 258), ('candele_12', 1094, 258)]
+SCRITTI = [(564, MURO + 46, 58, 'il pannello', ['Fotografie, appunti, filo rosso: tutto torna sempre alla stessa bambola.']),
+           (778, MURO + 64, 64, 'la lavagna', ['Un\'ammonite misurata giro per giro, e accanto il rettangolo aureo. Il guscio e i numeri fanno la stessa curva.',
+                                              'Sotto, una riga cerchiata tre volte: «Il corridoio cresce allo stesso modo».']),
+           (1010, MURO + 30, 58, 'la lavagna', ['La pianta di un altare: una stella, un pentagono, un\'altra stella. Ogni piano sta all\'altro in parte aurea.']),
+           (1182, 436, 60, 'la lavagna', ['Come si divide un segmento in parte aurea, con riga e compasso. I buchi del compasso sono consumati: l\'ha rifatta centinaia di volte.']),
+           (610, 808, 60, 'la lavagna', ['La bambola chiusa in un cerchio e in un quadrato. Testa, petto, gambe: 8, 5, 8, 13. Nessuna misura è a caso.'])]
 FASCICOLO = ['Un fascicolo lasciato aperto, come se qualcuno l\'avesse richiuso in fretta, tanti anni fa.',
              '«...sbalzi di umore frequenti, episodi depressivi persistenti. Livelli di disallineamento anomali per l\'età. Salute generale carente.» La firma in fondo è illeggibile.']
 

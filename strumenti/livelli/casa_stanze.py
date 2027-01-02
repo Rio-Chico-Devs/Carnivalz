@@ -302,7 +302,7 @@ LEGAMI = [(('casa_atrio', 'destra'), ('casa_scalone', 'sinistra')),
           (('casa_cantina', 'scale'), ('casa_cantina_sotto', 'scale')),
           (('casa_peluche', 'botola'), ('casa_discesa', 'su')),
           (('casa_discesa', 'giu'), ('casa_studio', 'su')),
-          (('casa_studio', 'buco'), ('casa_tunnel', 'inizio')),
+          (('casa_studio', 'blindata'), ('casa_tunnel', 'inizio')),
           (('casa_tunnel', 'porta'), ('casa_altare', 'porta'))]
 # la porta intagliata di casa_porta (nel disegno a 0,72: il rientro davanti alla porta, righe 250-266) e il varco a
 # destra dell'atrio (casa_interni.DESTRA_APERTA)

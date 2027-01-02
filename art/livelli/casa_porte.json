@@ -1,0 +1,37 @@
+{
+ "_nota": "Scritto da strumenti/livelli/casa_blindata.py: non toccare a mano.",
+ "porte": {
+  "casa_studio": [
+   {
+    "nome": "studio_blindata",
+    "n": 16,
+    "ms": 50,
+    "x": 1124,
+    "y": 82,
+    "vicino": [
+     1140,
+     216,
+     1232,
+     316
+    ],
+    "file": "pezzi/casa/porte/blindata.png"
+   }
+  ],
+  "casa_tunnel": [
+   {
+    "nome": "chiocciola_blindata",
+    "n": 16,
+    "ms": 50,
+    "x": 250,
+    "y": 60,
+    "vicino": [
+     266,
+     194,
+     358,
+     294
+    ],
+    "file": "pezzi/casa/porte/blindata.png"
+   }
+  ]
+ }
+}
