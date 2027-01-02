@@ -70,7 +70,7 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
 - No pull request unless asked. Use the attribution trailers the system gives. No model names in commits.
 
 ## The demo they play
-- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v241).
+- Artifact: https://claude.ai/artifact/1hegzxN9JJqiE2KHEjqHJS (v242 = v240).
 - To update it from a new conversation, first use the Artifact tool with `action: read` on that URL, then publish the
   rebuilt page with the same `url`. Publishing without `url` creates a new link.
 - Since v191 the page is published from files (`publish_files`, mode `replace`): `index.html` (the page, about 0.5 MB:
@@ -1314,24 +1314,6 @@ Handoff from the session that built the plains, the tree lake and the goblin cav
   commit 07236b5, about 1.5 ms more per frame) and v109 (all grass one tone lighter in the crest core, commit
   cf64709). Bru: "no dai meglio come all'inizio", "quello che non costava 1,5 ms di piu'": v111 is v107 again.
 
-## Pixel cleaning (v241; Bru, 2 January, with a wall monitor of the base circled at its corners and Wario Land 4 tiles as the measure:
-"facciamo un lavoro di pulizia dei pixel? ... ci sono davvero troppi pixel e troppi colori invece nelle altre immagini vedi la vera pixel
-art e il vero uso degli sfumi di pixel e scale di colori"; they dropped the halftone they had asked for: don't propose it again)
-- Done on the whole base first (their example); the other settings only if they say so. Painterly drawings (swamp, hills) need care: v96.
-- `/usr/bin/python3 strumenti/livelli/pixel_puri.py base [room or piece ...]` (1.5 min, needs `numba`), then `teletrasporto.py --puri`,
-  `porte.py`, `bolle.py`, `base_stanze.py`, `base_effetti.py` (10 s together, without `-I`). It always starts from the maps, pieces and
-  mirrors of commit `PARTENZA`: editor edits made after it must be imported again. Never rerun `base.py --passi`, hall, ali or degenza
-  on the cleaned maps (they would find the grout and the mirror from the old colours).
-- How: in-between pixels go to the nearer of their two colours, tones become even along lines, patches merge until only real faces and
-  lines are left (Mumford-Shah), the faces compete for the border pixels, each face takes one tone of `SCALE` (45 tones for the whole
-  base: neutral, gold, green, brown, red, yellow, cyan, blue, purple; shadows toward blue, lights toward cream, steps you can see), lines
-  are filled, no chequerboards, no crumbs: 94-190 colours a room became 20-32.
-- Black floors: `suolo_nero` redraws the grout as straight lines (1 px dark, 1 px lighter at each side, on the tone underneath), the
-  reflections as large square shapes, and writes `_specchio` again.
-- Drawn by hand in the script and stamped wherever the drawings repeat them: wall monitor, lamps (their painted halos are gone), the lamps'
-  reflection, the red eye, the cryo tube's glass. base_stanza (white on white) lost glass and veins that way: `stanza_bianca` only merges
-  near tones there.
-
 ## Defects of our own drawings (v239-v240; Bru: "possiamo risolvere questi difetti?")
 - Lei's sheets: never repeat or drop a pixel row to stretch a part. `/usr/bin/python3 -I strumenti/protagonisti/righe_giuste.py`
   (1 s, idempotent) redraws the frames that did (idles 2-4, sleep 7-10, get-up 13, 18, 23, 24, rope 3 and 8): hem and legs stay still, the
@@ -1420,7 +1402,9 @@ art e il vero uso degli sfumi di pixel e scale di colori"; they dropped the half
   pattern on every wall of the house, the valle without trees, the old swamp entrance back without its square patches; v217 Yhvina's animations in a
   continuous loop, never cut; v218 the kitchen from Bru's drawing, dark, with the moon through the window and wind on the leaves; v219 the dining hall with the long candlelit table behind the corridor's carved door, the kitchen beyond it, the library to the right of the living room; v220 the dining hall without windows and blue ghost flames on every candle of the house; v221 the kitchen's wind only on the leaves, the dining hall as dark as the kitchen, the candles' light thin and close to the flame; v222 the kitchen's wind as gusts that bend whole clumps of leaves ("ok meglio"); v223 no light wave on them any more ("sembra ancora troppo aria calda"); v224 the wind as whole crowns swaying, outline included, wave after wave without pauses (no feedback yet); v225 the staircase room, the gallery and the wooden corridor from Bru's three drawings, right of the hall (no feedback yet); v226 the wooden corridor with the house's small parquet squares instead of the drawing's big ones; v227 upstairs: the double staircase, two corridors, the plush room with covered furniture, the parents' bathroom, the closet and the attic; v228 the rug over the plush room's trapdoor, which Lei can lift; v229 the plush room smaller ("mi piace"), the parents' bed bigger, prompts for 32 pieces of furniture (sheets awaited); v230 four of Bru's own plushes in the heaps; v231 those plushes as small as the others, the hidden door under the forked stairs, the lift and the cellar labyrinth (barrel drawings awaited); v232 the stairs down to the last labyrinth, flooded with wine, the diary's hole, two treasures, the light buttons; v233 El Rechazado chases Lei there, six barrels to hide in; v234 the kitchen closed, the old lady's corridor, room and bathroom, the collapsed end, the gallery and the garden with the pool, the broken cell (no feedback yet); v235 the same window with purple curtains in the whole house; v236 the trapdoor opens: the long stair, the study, the spiral with the eyes, the boss room with the altar ("il tutto e' carino"); v237 the boss room straight, the spiral's joints under ribs, scientific blackboards, the whole entrance, an armoured door, stairs that match the trapdoor, the visions in the dark (no feedback yet); v238 the GBA screen trial ("i colori sono un po smorti"); v239 livelier colours, the Liscio screen, the
   defects of our drawings fixed (rows, light, copies, stripes, noise), Bru's eight wavy pieces of furniture in the house (no
-  feedback yet); v241 the whole base cleaned to true pixel art (see Pixel cleaning). Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
+  feedback yet); v241 the whole base redone by a program in 45 flat tones, lines and floor redrawn (commit 8b0cec7): "rimetti tutto
+  come prima e' stato un fallimento", so v242 is v240 again. Never clean or redraw the base's maps by program: it stays as it is. The
+  halftone screen was dropped too. Bru asked for image-generator prompts for stairs going up, props to scatter and furniture under dust sheets: their next sheets will come from those (same rules: flat #14171C background, isolated objects, no text, 3/4 view, light from the top-left). Chat uploads: GIFs up to about 250 KB arrive whole; Bru's 680 KB and 1.4 MB GIFs arrived as one still frame (JPG, then WebP); at 3x they came through (v178). Veronica's movement frames: Bru draws them.
 - Palude scenes: "perfetto"; v95 retraced sharper, waves inside Bru's outline. Bru wants them to look hand-made by a
   pixel artist, faithful to the drawing; v96 (posterized) was rejected, demo back to v95 as v97.
   Our own pieces stay as they are: the new scenes are made to match them, not the reverse. Scene life (v94): no feedback yet. Wading effect: approved (ring when still,

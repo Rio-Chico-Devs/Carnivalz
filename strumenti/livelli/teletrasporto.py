@@ -3,8 +3,7 @@ teletrasporto ora ha quel bagliore sulla piattaforma dobbiamo fare che parte spe
 attivarla, se attiva emette quel bagliore animato, il computer con il quale si puo' interagire deve anche essere animato
 lo schermo tipo brilla ... quando la tv e' accesa").
 
-Uso: /usr/bin/python3 strumenti/livelli/teletrasporto.py --puri [anteprime]   dopo pixel_puri.py (v241: cosi' d'ora in poi)
-     /usr/bin/python3 -I strumenti/livelli/teletrasporto.py [anteprime]   dal ricalco di base.py (dalle mappe, pochi secondi)
+Uso: /usr/bin/python3 -I strumenti/livelli/teletrasporto.py [anteprime]   (dalle mappe, pochi secondi)
 
 Il disegno ha la piattaforma accesa: resta in base_proiezione_accesa.png (la prima volta e' la mappa com'era; se
 base.py riscrive la mappa dal disegno, questa la riprende). La mappa base_proiezione.png diventa la sala spenta:
@@ -42,9 +41,9 @@ COLONNA = (598, 191, 751)                   # la colonna di luce: x da, y in cim
 # il bordo alto della cornice della piattaforma, colonna per colonna (misurato: sopra c'e' la colonna di luce)
 BORDO = [(598, 327), (606, 326), (612, 324), (618, 319), (636, 320), (660, 319), (684, 319), (708, 320),
          (726, 319), (732, 324), (740, 326), (751, 328)]
-DISCO_SPENTO = [(53, 68, 79), (81, 95, 110), (127, 138, 152), (127, 138, 152)]   # scuro, base, chiaro, luce (SCALE['neutro'])
+DISCO_SPENTO = [(87, 92, 93), (100, 107, 109), (112, 119, 127), (121, 127, 127)]   # scuro, base, chiaro, luce
 ANELLI_INCISI = [0.30, 0.50, 0.70, 0.90]    # dove, da accesa, ci sono gli anelli di luce (raggio del disco = 1)
-ORO_SPENTO = [(92, 70, 37), (143, 113, 64), (188, 159, 101), (226, 203, 148)]      # SCALE['oro']
+ORO_SPENTO = [(140, 116, 72), (168, 150, 107), (185, 158, 98), (203, 176, 111), (219, 184, 108)]
 ARTIGLI_DAVANTI = [((560, 465), (500, 420, 605, 562)), ((786, 465), (740, 420, 850, 562))]   # seme, riquadro
 # i quattro artigli come pezzi (v174, Bru: "dovresti poter salire sul portale ma solo da dietro"): il contorno tracciato
 # a mano sul loro filo scuro (dalla parte dell'anello, dove il filo non c'e', taglia la sagoma); il pezzo e' quello che
@@ -199,6 +198,8 @@ def spenta(L, I):
     cx, cy = CENTRO
     u, v = (xx - cx) / rx, (yy - cy) / ry
     tono = np.full((H, W), 1)
+    tono[(u + v < -0.55) & (rho > 0.55)] = 2                   # la fascia chiara in alto a sinistra
+    tono[(u + v > 0.75) & (rho > 0.7)] = 0                    # e quella scura in basso a destra
     for a in ANELLI_INCISI:                                    # gli anelli incisi: una riga scura, sotto una chiara
         d = rho - a
         tono[(d >= -0.012) & (d < 0.012)] = 0
@@ -208,7 +209,7 @@ def spenta(L, I):
     O[disco] = np.array(DISCO_SPENTO)[tono[disco]]
     # l'oro senza luce: per luminosita' sulla rampa dell'oro dei muri
     lu = luce(L.astype(float))
-    passi = np.digitize(lu[oro], [130, 175, 215])
+    passi = np.digitize(lu[oro], [130, 175, 205, 235])
     O[oro] = np.array(ORO_SPENTO)[passi]
     O = liscia_oro(O, oro & (rho <= 1.25), rho, (rx, ry))
     # l'acciaio tinto di crema dalla luce: il grigio neutro piu' vicino della stessa luminosita'
@@ -283,7 +284,7 @@ GIRO_N, GIRO_MS = 24, 120                       # il disco: un anello largo di l
 # di luce sale; l'oro dell'anello si scalda e tre riflessi gli girano attorno
 LUCE_DISCO = np.array([[0, 0, 0], [0.04, 0.12, 0.14], [0.08, 0.22, 0.25], [0.20, 0.52, 0.56], [0.36, 0.78, 0.80],
                        [0.70, 0.97, 0.98]])     # niente, alone lontano, alone vicino, solco, solco forte, lampo
-ORO_ACCESO = ORO_SPENTO + [(249, 224, 138), (251, 243, 207)]
+ORO_ACCESO = ORO_SPENTO + [(236, 206, 128), (250, 232, 168)]
 FASCIO = 0.5                                    # l'anello inciso a meta' disco: da qui all'orlo il disco e' tinto
 # v168 (Bru: "Dal portale elimina il fascio luminoso che va verso su e' cringe l'animazione per terra lasciala"): niente
 # piu' colonna di luce sopra il disco, resta solo la luce per terra
@@ -590,32 +591,19 @@ def striscia(fot):
     return np.concatenate(fot, axis=1)
 
 
-def pulita(L, N):
-    """la sala spenta dopo pixel_puri.py (v241): N e' la mappa pulita; il disco coi suoi anelli incisi e l'oro a fasce, coi toni della base"""
-    mas = maschere(L); disco, oro = mas[:2]; rho, raggi = ellisse(disco); H, W = disco.shape; yy, xx = np.mgrid[0:H, 0:W]; v = (yy - CENTRO[1]) / raggi[1]; N = N.copy(); tono = np.full((H, W), 1)
-    for a in ANELLI_INCISI:
-        d = rho - a; tono[(d >= -0.012) & (d < 0.012)] = 0; tono[(d >= 0.012) & (d < 0.03) & (v > 0)] = 2
-    tono[disco & ~nd.binary_erosion(disco, structure=np.array([[0, 1, 0], [0, 1, 0], [0, 0, 0]]), iterations=2)] = 0
-    N[disco] = np.array(DISCO_SPENTO)[tono[disco]]; anello = oro & (rho <= 1.25); N[anello] = np.array(ORO_SPENTO)[np.digitize(luce(L.astype(float))[anello], [130, 175, 235])]
-    return liscia_oro(N, anello, rho, raggi), mas
-
-
 def main():
-    puri = '--puri' in sys.argv
-    if puri: sys.argv.remove('--puri')
     prove = sys.argv[1] if len(sys.argv) > 1 else None
     # la mappa accesa: se la mappa ha il disco acceso (base.py l'ha appena riscritta dal disegno) e' lei
     m = np.asarray(Image.open(MAPPA).convert('RGB'))
-    if puri: pass
-    elif not os.path.exists(ACCESA) or luce(m[int(CENTRO[1]), int(CENTRO[0])].astype(float)) > 200:
+    if not os.path.exists(ACCESA) or luce(m[int(CENTRO[1]), int(CENTRO[0])].astype(float)) > 200:
         shutil.copy(MAPPA, ACCESA)
     L = np.asarray(Image.open(ACCESA).convert('RGB'))
     I = np.asarray(Image.open(INFERMERIA).convert('RGB'))
-    O, mas = pulita(L, m) if puri else spenta(L, I)
+    O, mas = spenta(L, I)
     _, (rx, ry) = ellisse(mas[0])                   # i raggi del disco (per il cono di luce della pagina)
     # la mappa spenta: solo dove cambia (fuori resta la mappa com'e', coi ritocchi dell'editor)
     attuale = np.asarray(Image.open(MAPPA).convert('RGB')).copy()
-    cambia = (O != (m if puri else L)).any(2)
+    cambia = (O != L).any(2)
     attuale[cambia] = O[cambia]
     Image.fromarray(attuale).save(MAPPA)
     os.makedirs(CART, exist_ok=True)
@@ -626,10 +614,7 @@ def main():
     consoli = []
     artigli = []
     for nome, poli in ARTIGLI.items():
-        if puri:                                  # la sagoma e' quella di prima, misurata sul ricalco
-            import pixel_puri as pp
-            pz_ = artiglio(pp.mappa('base_proiezione'), poli)
-        else: pz_ = artiglio(attuale, poli)
+        pz_ = artiglio(attuale, poli)
         ys, xs = np.nonzero(pz_)
         ax0, ay0, ax1, ay1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
         t = np.dstack([attuale[ay0:ay1, ax0:ax1], np.where(pz_[ay0:ay1, ax0:ax1], 255, 0).astype(np.uint8)])
@@ -646,7 +631,7 @@ def main():
     giro = [ologramma(k, 'giro') for k in range(OLO_N)]
     Image.fromarray(striscia(ap)).save(os.path.join(CART, 'ologramma_apre.png'))
     Image.fromarray(striscia(giro)).save(os.path.join(CART, 'ologramma_giro.png'))
-    (lx_, ly_), lente = lente_fotogrammi(attuale if puri else L)
+    (lx_, ly_), lente = lente_fotogrammi(L)
     Image.fromarray(striscia(lente)).save(os.path.join(CART, 'lente.png'))
     for vecchio in ['schermo_giro.png', 'colonna_accensione.png', 'colonna_giro.png'] + \
             ['schermo_%d.png' % i for i in range(1, 7)] + ['fronte.png']:
